@@ -82,7 +82,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                     var am = (global::Android.App.ActivityManager?)_context.GetSystemService(global::Android.Content.Context.ActivityService);
                     if (am is not null)
                     {
-                        var mi = new global::Android.OS.ActivityManager.MemoryInfo();
+                        var mi = new global::Android.App.ActivityManager.MemoryInfo();
                         am.GetMemoryInfo(mi);
                         var softCapBytes = (int)System.Math.Min(mi.TotalMem / 4, int.MaxValue); // 内存软顶：约可用内存 1/4
                         loadBuilder.SetTargetBufferBytes(softCapBytes);
@@ -189,7 +189,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             {
                 if (_player is null) return;
                 var p = _player.TrackSelectionParameters?.BuildUpon() ?? new TrackSelectionParameters.Builder();
-                if (maxVideoBitrate is { } cap) p.SetMaxVideoBitrate((int)Math.Min(cap, int.MaxValue));
+                if (maxVideoBitrate is { } cap) p.SetMaxVideoBitrate((int)System.Math.Min(cap, int.MaxValue));
                 else p.SetMaxVideoBitrate(int.MaxValue); // 智能=不设上限，降档逻辑交智能账
                 _player.TrackSelectionParameters = p.Build();
             }

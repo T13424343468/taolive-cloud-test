@@ -1816,7 +1816,8 @@ public partial class MainActivity : Activity
         if (_manager.Current is not { } cur) return;
         if (cur.Kernel is not ExoPlayerPlayer player) return;
         player.ApplyBitrateCeiling(capBps);
-        CrashNet.Record($"[画质] 套码率上限 {capBps is { } c ? $"{c / 1_000_000}M" : "智能"}（{why}）");
+        var capText = capBps is long c ? $"{c / 1_000_000}M" : "智能";
+        CrashNet.Record($"[画质] 套码率上限 {capText}（{why}）");
     }
 
     /// <summary>换源查账套上限（内核装载按当前源查账）：手动档直套；智能档取（或建）该源智能账。

@@ -1073,9 +1073,10 @@ public partial class MainActivity
                     canvas.DrawRoundRect(new RectF(l, t, r2, b), w * 0.12f, w * 0.12f, _stroke);
                     var text = new Paint(PaintFlags.AntiAlias) { Color = _stroke.Color };
                     text.TextSize = h * 0.36f;
-                    text.TextAlign = Paint.TextAlign.Center;
+                    text.TextAlign = Paint.Align.Center;
                     text.FakeBoldText = true;
-                    var fm = text.GetFontMetrics();
+                    var fm = new Paint.FontMetrics();
+                    text.GetFontMetrics(fm);
                     float ty = (t + b) / 2f - (fm.Ascent + fm.Descent) / 2f;
                     canvas.DrawText("HD", (l + r2) / 2f, ty, text);
                     break;

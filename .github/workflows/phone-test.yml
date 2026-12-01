@@ -95,6 +95,9 @@ jobs:
           grep -q '^hw.gpu.mode=' "$CFG" && sed -i 's|^hw.gpu.mode=.*|hw.gpu.mode=off|' "$CFG" || echo 'hw.gpu.mode=off' >> "$CFG"
           grep -q '^hw.cpu.ncore=' "$CFG" && sed -i 's|^hw.cpu.ncore=.*|hw.cpu.ncore=4|' "$CFG" || echo 'hw.cpu.ncore=4' >> "$CFG"
           grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=2048|' "$CFG" || echo 'hw.ramSize=2048' >> "$CFG"
+          # 云机盘紧（runner 实锤：可用 6.7G < 默认 userdata 7.4G）：缩 userdata/cache 分区
+          grep -q '^disk.dataPartition.size=' "$CFG" && sed -i 's|^disk.dataPartition.size=.*|disk.dataPartition.size=2048MB|' "$CFG" || echo 'disk.dataPartition.size=2048MB' >> "$CFG"
+          grep -q '^disk.cachePartition.size=' "$CFG" && sed -i 's|^disk.cachePartition.size=.*|disk.cachePartition.size=128MB|' "$CFG" || echo 'disk.cachePartition.size=128MB' >> "$CFG"
           cat "$CFG"
 
       - name: Boot emulator (KVM if available, else TCG)

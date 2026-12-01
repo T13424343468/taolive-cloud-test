@@ -176,9 +176,9 @@ jobs:
           </map>
           XML
           adb push taolive_prefs.xml /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || echo "SEED_PUSH_FAILED"
-          UID=$(adb shell dumpsys package com.taolive.phone | grep -m1 "userId=" | sed 's/.*userId=//;s/[^0-9].*//')
-          echo "app uid: $UID"
-          [ -n "$UID" ] && adb shell chown $UID:$UID /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
+          APP_UID=$(adb shell dumpsys package com.taolive.phone | grep -m1 "userId=" | sed 's/.*userId=//;s/[^0-9].*//')
+          echo "app uid: $APP_UID"
+          [ -n "$APP_UID" ] && adb shell chown $APP_UID:$APP_UID /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
           adb shell chmod 660 /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
           adb shell ls -l /data/data/com.taolive.phone/shared_prefs/ || true
 

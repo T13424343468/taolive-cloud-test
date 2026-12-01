@@ -163,6 +163,9 @@ public partial class MainActivity : Activity
         // 持久化设置（vc53 口径）：UI 缩放档 + 后台预热开关 + 进阶调优旋钮，启动装载
         //（缩放档须在 BuildRoot 前就位，全套令牌按档位重算）
         _prefs = GetSharedPreferences("taolive_prefs", FileCreationMode.Private)!;
+        // 设备能力表（vc6 老板令 2026-12-01「能拿的全拿，首装拿一次直接持久化」）：首启采集落盘，
+        // 之后每次启动只读这一次盘灌静态类，整个生命周期用内存份，铺屏/解码/布局随处可用
+        DeviceCaps.EnsureLoaded(this);
         // 尺寸跟系统（老板 2026-11-27 拍板「跟着系统显示大小做三套，不单独给设置项」）：
         // vc135 双跟随令（2026-11-28 老板拍板「全落」）：字体滑条 5 档归并三档——相对首启 fontScale
         // 比值 ≤1.05→小(1.0)、≤1.2→中(+10%)、>1.2→大(+20%)（步距「中10% 高20」）；
@@ -1249,7 +1252,7 @@ public partial class MainActivity : Activity
 
         // 手机版触屏层（界面岗 2026-11-27）：手势+控制条+方向锁，遥控键位保留兼容
         BuildTouchLayer();
-        ApplyOrientationLock(); // 方向锁启动装载（锁=钉当前方向，解锁=随传感器）
+        StartupForcePortrait(); // vc6 老板令 2026-12-01「无论是什么时候打开，都应该是竖屏」：启动清锁钉竖屏（会话内锁按钮仍可用）
     }
 
     /// <summary>频道抽屉呼出（vc53 口径）：半透明面板盖画面，播放不中断（不摘输出面，画面在面板下继续）。</summary>
@@ -1762,20 +1765,25 @@ public partial class MainActivity : Activity
         }
     }
 
-    /// <summary>画面等比拉满（2026-11-27 真机反馈第5条）：竖屏满宽（高 16:9 上下黑边）、横屏满高（宽 16:9 外溢裁切）。
-    /// 直播流主流 16:9，非 16:9 源按 16:9 框适配（真机验收后按需接内核视频尺寸回调）。</summary>
+    /// <summary>画面等比缩放后铺满（vc6 老板令 2026-12-01「等比缩放后铺满」）：按比例放大到盖满整屏，
+    /// 超出方向裁切（cover 模式），不变形、不留黑边。底账用设备能力表存档的整屏尺寸（首启采集一次，
+    /// 不赌布局现场读数——真机「画面视图停在撑满父容器」的病根即启动早期无确定屏幕数据）；存档缺位
+    /// 回落播放页实测尺寸。直播流主流 16:9，非 16:9 源按 16:9 框适配（真机验收后按需接内核视频尺寸回调）。</summary>
     private void ApplyVideoAspect()
     {
         if (_videoView is null || _playerPage is null) return;
-        int w = _playerPage.Width, h = _playerPage.Height;
-        if (w <= 0 || h <= 0) return;
+        int sw = DeviceCaps.ScreenShortSide, sh = DeviceCaps.ScreenLongSide;
+        int cw = _playerPage.Width, ch = _playerPage.Height; // 容器实测只用来判当前方向（存档只记设备屏本身）
+        if (sw <= 0 || sh <= 0) { sw = Math.Min(cw, ch); sh = Math.Max(cw, ch); }
+        if (sw <= 0 || sh <= 0) return;
+        bool landscape = cw > ch; // 未布局（0）默认竖屏——启动一律竖屏（vc6 老板令）
+        int aw = landscape ? sh : sw, ah = landscape ? sw : sh; // 当前方向的整屏宽高
         const double target = 16.0 / 9.0;
-        double vw, vh;
-        if (w >= h) { vh = h; vw = h * target; }   // 横屏：满高，宽按 16:9 外溢（左右裁切）
-        else { vw = w; vh = w / target; }          // 竖屏：满宽，高按 16:9（上下黑边）
+        double vw = Math.Max(aw, ah * target); // 等比放大到盖满：短边方向必满，另一向按 16:9 外溢
+        double vh = Math.Max(ah, aw / target);
         _videoView.LayoutParameters = new FrameLayout.LayoutParams((int)vw, (int)vh)
-        { Gravity = GravityFlags.Center };
-        PositionPersistentReadout(); // vc153：常驻读数黑区落位随画面区域变化重算（竖屏顶黑区/横屏左黑区）
+        { Gravity = GravityFlags.Center }; // 居中，FrameLayout 默认裁掉溢出（cover 裁切）
+        PositionPersistentReadout(); // vc153：常驻读数落位随画面区域变化重算（cover 无黑区，读数叠画面顶部/左侧窄条）
     }
 
     public override void OnWindowFocusChanged(bool hasFocus)

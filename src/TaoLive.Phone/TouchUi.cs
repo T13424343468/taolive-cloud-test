@@ -573,6 +573,20 @@ public partial class MainActivity
         }
     }
 
+    /// <summary>启动一律竖屏（vc6 老板令 2026-12-01「无论是什么时候打开，都应该是竖屏」）：
+    /// 启动即清继承档方向锁（含 1.0 同包名覆盖装继承的横屏锁档）并钉竖屏；会话内锁按钮仍可用
+    /// （仅当次会话有效，下次启动再清）。</summary>
+    public void StartupForcePortrait()
+    {
+        _orientationLocked = false;
+        var editor = _prefs.Edit();
+        editor?.PutBoolean("orientation_lock", false);
+        editor?.PutBoolean("orientation_lock_landscape", false);
+        editor?.Apply();
+        RequestedOrientation = ScreenOrientation.Portrait;
+        RefreshLockButton();
+    }
+
     private void RefreshLockButton()
     {
         if (_lockBtn is { } b)

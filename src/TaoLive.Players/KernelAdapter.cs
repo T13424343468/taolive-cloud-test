@@ -82,6 +82,8 @@ public sealed class ExoPlayerPlayer : IPlayer
         // 视频真实宽高回调（老板 2026-12-02 令接线）：内核探得即上抛，端壳按真实比例适配画面
         _kernel.VideoSizeChanged += (_, e) =>
             OnVideoSizeChanged?.Invoke(this, new PlayerVideoSizeEventArgs { Width = e.Width, Height = e.Height });
+        // 取片完成脉冲（老板 2026-12-02 令「逐片爬升」）：内核媒体块装载完成即上抛，端壳过智能闸升档
+        _kernel.SegmentLoaded += (_, _) => OnSegmentLoaded?.Invoke(this, EventArgs.Empty);
     }
 
     public string? CurrentChannelKey => _channelKey;
@@ -105,6 +107,7 @@ public sealed class ExoPlayerPlayer : IPlayer
     public event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick; // vc189 接线：内核帧元数据回调 10Hz 节流上抛
     public event EventHandler<string>? OnVideoFault; // 视频故障快速信号（老板 2026-12-02 令接线）：内核报错即上抛，坏线秒级递进
     public event EventHandler<PlayerVideoSizeEventArgs>? OnVideoSizeChanged; // 视频真实宽高（老板 2026-12-02 令接线）
+    public event EventHandler? OnSegmentLoaded; // 取片完成脉冲（老板 2026-12-02 令「逐片爬升」）
 
     public ExoPlayerPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver)
     {

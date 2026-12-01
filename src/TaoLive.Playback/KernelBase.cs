@@ -27,6 +27,10 @@ public abstract class KernelBase : IPlayerKernel
     /// 端壳按真实比例适配画面（cover），未知回落 16:9。</summary>
     public event EventHandler<VideoSizeEventArgs>? VideoSizeChanged;
 
+    /// <summary>取片完成脉冲（老板 2026-12-02 令「逐片爬升」）：内核每取完一片媒体块即转发，
+    /// 端壳过智能判断闸尝试升一档（清单/密钥等非媒体装载不上报）。</summary>
+    public event EventHandler? SegmentLoaded;
+
     public abstract Task<KernelState> GetStateAsync(CancellationToken ct);
     public abstract Task<BufferStats> GetBufferStatsAsync(CancellationToken ct);
 
@@ -64,6 +68,10 @@ public abstract class KernelBase : IPlayerKernel
     /// <summary>平台内核探得视频真实宽高时调用（老板 2026-12-02 令接线）：基座只转发。</summary>
     protected void RaiseVideoSize(int width, int height)
         => VideoSizeChanged?.Invoke(this, new VideoSizeEventArgs { Width = width, Height = height });
+
+    /// <summary>平台内核取完一片媒体块时调用（老板 2026-12-02 令「逐片爬升」）：基座只转发。</summary>
+    protected void RaiseSegmentLoaded()
+        => SegmentLoaded?.Invoke(this, EventArgs.Empty);
 }
 
 internal static class ClockExt

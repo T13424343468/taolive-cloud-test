@@ -5,6 +5,7 @@ using Android.Views;
 using AndroidX.Media3.Common;
 using AndroidX.Media3.DataSource;
 using AndroidX.Media3.ExoPlayer;
+using AndroidX.Media3.ExoPlayer.Analytics;
 using AndroidX.Media3.ExoPlayer.Source;
 using Java.Lang;
 using TaoLive.Contracts;
@@ -31,6 +32,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private KernelState _state = KernelState.Idle;
     private BufferConfig _config = new();
     private Forwarder? _forwarder;
+    private SegmentLoadForwarder? _segmentForwarder; // 取片监听桥随源装配（老板 2026-12-02 令「逐片爬升」），换源重建
     private readonly FrameTickForwarder _frameTickForwarder; // 帧脉冲桥随内核装配一次（vc189，老线 vc76 口径），Play 全程复用
     private DateTimeOffset _lastTickRaised; // 10Hz 节流账（渲染线程顺序回调，免锁）
     private IntPtr _surfaceHandle;
@@ -94,6 +96,10 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
                 var player = builder.Build()!;
                 player.AddListener(forwarder);
+                // 逐片爬升接线（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：媒体块取完即上报端壳，
+                // 端壳过闸尝试升一档（下一片生效）；清单/密钥等非媒体装载不上报
+                _segmentForwarder = new SegmentLoadForwarder(this);
+                player.AddAnalyticsListener(_segmentForwarder);
                 // 帧脉冲接线（vc189，真机「出音不出画」根因）：视频帧真上屏才有节拍，
                 // 遮罩撤牌/零帧守卫/帧活账全靠它——漏接则画面在播而遮罩永挂
                 player.SetVideoFrameMetadataListener(_frameTickForwarder);
@@ -336,5 +342,19 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         public void OnVideoFrameAboutToBeRendered(long presentationTimeUs, long eventTimeMs,
             AndroidX.Media3.Common.Format? format, global::Android.Media.MediaFormat? mediaFormat)
             => _owner.HandleFrameAboutToBeRendered();
+    }
+
+    /// <summary>取片监听桥（老板 2026-12-02 令「逐片爬升」）：媒体块（DATA_TYPE_MEDIA）装载完成即上报，
+    /// 清单/密钥等非媒体装载不掺和。回调在主线程到达。</summary>
+    private sealed class SegmentLoadForwarder : Java.Lang.Object, IAnalyticsListener
+    {
+        private readonly ExoPlayerKernel _owner;
+        public SegmentLoadForwarder(ExoPlayerKernel owner) => _owner = owner;
+
+        public void OnLoadCompleted(AnalyticsListenerEventTime? eventTime, LoadEventInfo? loadEventInfo, MediaLoadData? mediaLoadData)
+        {
+            if (mediaLoadData is null || mediaLoadData.DataType != C.DataTypeMedia) return;
+            _owner.RaiseSegmentLoaded();
+        }
     }
 }

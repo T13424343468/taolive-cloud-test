@@ -20,16 +20,6 @@ public static class BitrateCapLadder
     /// <summary>手动档名（越界按智能兜底，不抛）。</summary>
     public static string NameOf(long? capBps)
         => capBps is { } cap && Array.FindIndex(Caps, c => c == cap) is { } i && i >= 0 ? Names[i] : SmartName;
-
-    /// <summary>识设备内存起步档：低配机开局不顶满档，防起播即卡；读不到内存按顶档（不猜低配）。</summary>
-    public static int StartIndexForMemory(long totalMemBytes)
-    {
-        if (totalMemBytes <= 0) return Caps.Length - 1;
-        var gb = totalMemBytes / (1024L * 1024 * 1024);
-        return gb < 2 ? 1          // <2GB：标清 2M 起步
-             : gb < 3 ? 2          // <3GB：高清 4M 起步
-             : Caps.Length - 1;    // ≥3GB：蓝光顶档起步
-    }
 }
 
 /// <summary>按源画质记账（源键持久化）：手动档落 bps，智能档不落值（删键=回智能）。
@@ -77,9 +67,10 @@ public sealed class BitrateCapStore
     }
 }
 
-/// <summary>智能档账本（接线4 智能档真智能）：单源单实例，随源换新。
-/// 降档沿：水位快跌（3 秒窗）/间歇断水/抖动疑点（事前兆头提前降）、内核报错（事后兜底降）——均立即降一档；
-/// 升档沿：稳定满冷静期逐档回升，降快升慢。手动档不建本账（手动优先）。</summary>
+/// <summary>智能档账本（接线4 智能档真智能 + 老板 2026-12-02 令「逐片爬升过智能闸」）：单源单实例，随源换新。
+/// 出画取片逐片爬档：第 1 片最低档，此后每取完一片过一道智能判断闸——判据与智能档同一套
+/// （水位快跌/间歇断水/抖动疑点/内核报错），近期无坏兆头才放行升一档，不放行保持当前，爬到设定档位封顶。
+/// 降档沿：坏兆头立即降（智能档）；手动档只冻结爬升不降档（手动优先）。降快升慢有冷静期。</summary>
 public sealed class SmartBitrate
 {
     /// <summary>升档冷静期：降档后至少静默 2 分钟才准回升，回升间隔 5 分钟（降快升慢）。</summary>
@@ -97,30 +88,66 @@ public sealed class SmartBitrate
     private long _waterPeakMs;   // 快跌窗峰值水位
     private long _waterPeakAtMs;
 
+    /// <summary>爬升封顶档索引（老板令「对应档位停升」）：智能档=顶档；手动档=设定档索引。</summary>
+    public int CeilingIndex { get; private set; }
+
+    /// <summary>手动档=true：坏兆头只冻结爬升不降档（手动优先，档位归老板定）。</summary>
+    public bool HoldOnly { get; private set; }
+
     public SmartBitrate(int startIndex, long nowMs)
     {
         _index = Math.Clamp(startIndex, 0, _caps.Length - 1);
-        _lastDropAtMs = nowMs; // 起步即视作降档点：升档沿从满冷静期起算
+        CeilingIndex = _caps.Length - 1;
+        _lastDropAtMs = 0; // 起爬闸开放（老板令「第 1 片最低，第 2 片升」）：坏兆头入账后才进冷静期
         _lastRaiseAtMs = nowMs;
+        _waterPeakAtMs = nowMs;
     }
 
     /// <summary>当前生效码率上限（智能账永远有上限，顶档=蓝光 16M）。</summary>
     public long CurrentCap => _caps[_index];
     public int Index => _index;
 
+    /// <summary>换源起爬（老板令「第 1 片=最低档」）：档位归零重爬，封顶/手动口径随源设定；
+    /// 冷静期账保留——刚降过档的源回台不立刻放开爬升（降档不白降）。</summary>
+    public void ResetForSourceLoad(int ceilingIndex, bool holdOnly)
+    {
+        _index = 0;
+        CeilingIndex = Math.Clamp(ceilingIndex, 0, _caps.Length - 1);
+        HoldOnly = holdOnly;
+        _waterPeakMs = 0;
+    }
+
+    /// <summary>同源换档（画质弹层）：封顶与手动口径即时生效；目标下调立即降到位，上调保持当前继续爬。</summary>
+    public void Retarget(int ceilingIndex, bool holdOnly)
+    {
+        CeilingIndex = Math.Clamp(ceilingIndex, 0, _caps.Length - 1);
+        HoldOnly = holdOnly;
+        if (_index > CeilingIndex) _index = CeilingIndex;
+    }
+
+    /// <summary>逐片爬升闸（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：每取完一片尝试升一档，
+    /// 判据与智能档同一套——近期无坏兆头（快跌/断水/抖动/报错，冷静期口径）才放行；封顶或冷静期未满保持当前。</summary>
+    public bool OnSegmentLoaded(long nowMs)
+    {
+        if (_index >= CeilingIndex) return false;                  // 已到设定档位：停升
+        if (nowMs - _lastDropAtMs < SettleToRaiseMs) return false; // 智能闸：近期有坏兆头，保持当前
+        _index++;
+        _lastRaiseAtMs = nowMs;
+        return true;
+    }
+
     /// <summary>水位读数喂账（守卫泵 3 秒一拍）：窗内快跌/间歇断水在此判。</summary>
-    /// <returns>true=本拍判出降档兆头（已降档）。</returns>
+    /// <returns>true=本拍判出降档且已降一档（手动档只冻结爬升，返回 false）。</returns>
     public bool OnWaterSample(long waterMs, long nowMs)
     {
         // 间歇断水：水位见底（<1 秒）即兆头，不等快跌窗
-        if (waterMs < 1_000) { Drop(nowMs); return true; }
+        if (waterMs < 1_000) return Drop(nowMs);
         // 快跌：3 秒窗内水位跌去 2/3
         if (nowMs - _waterPeakAtMs > FastDrainWindowMs) { _waterPeakMs = waterMs; _waterPeakAtMs = nowMs; }
         else if (waterMs * FastDrainDropRatioDen < _waterPeakMs * FastDrainDropRatioNum && _waterPeakMs >= 4_000)
         {
             _waterPeakMs = waterMs; _waterPeakAtMs = nowMs; // 兆头记后重立峰，防同峰连发
-            Drop(nowMs);
-            return true;
+            return Drop(nowMs);
         }
         return false;
     }
@@ -131,11 +158,11 @@ public sealed class SmartBitrate
     /// <summary>内核报错（事后兜底降档）。</summary>
     public void OnFault(long nowMs) => Drop(nowMs);
 
-    /// <summary>稳定喂账（守卫泵每拍）：满冷静期且未顶档则回升一档（降快升慢）。</summary>
+    /// <summary>稳定喂账兜底（守卫泵每拍）：取片脉冲缺失时的慢速回升沿（5 分钟一档），同样封顶过闸。</summary>
     /// <returns>true=本拍回升一档。</returns>
     public bool TickStable(long nowMs)
     {
-        if (_index >= _caps.Length - 1) return false;                       // 已顶档
+        if (_index >= CeilingIndex) return false;                           // 已到设定档位
         if (nowMs - _lastDropAtMs < SettleToRaiseMs) return false;          // 降档后冷静期未满
         if (nowMs - _lastRaiseAtMs < RaiseIntervalMs) return false;         // 距上次回升未满间隔
         _index++;
@@ -143,9 +170,12 @@ public sealed class SmartBitrate
         return true;
     }
 
-    private void Drop(long nowMs)
+    /// <summary>坏兆头入账：智能档降一档，手动档只冻结爬升（冷静期重起算）。</summary>
+    private bool Drop(long nowMs)
     {
-        if (_index > 0) _index--;
         _lastDropAtMs = nowMs;
+        if (HoldOnly || _index <= 0) return false;
+        _index--;
+        return true;
     }
 }

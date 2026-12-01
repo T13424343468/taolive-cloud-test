@@ -229,6 +229,7 @@ public partial class MainActivity : Activity
             WireVideoFault(player); // vc66 审查修正：内核视频故障信号→只出声守卫快速递进（根因上屏）
             WireVideoSize(player); // 视频真实宽高接线（老板 2026-12-02 令）：内核探得即重算画面比例
             WireGateDot(player); // 开画闸三色圆点接线（老板 2026-12-02 定稿）：首帧绿/报错红
+            WireSegmentPulse(player); // 逐片爬升接线（老板 2026-12-02 令）：取片脉冲过智能闸升档
             return player;
         }
 
@@ -276,6 +277,20 @@ public partial class MainActivity : Activity
                 _videoW = e.Width;
                 _videoH = e.Height;
                 ApplyVideoAspect(); // 真实比例到手即重算 cover
+            });
+        }
+
+        // 逐片爬升接线（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：内核每取完一片媒体块，
+        // 端壳过闸尝试升一档——判据与智能档同一套（近期无快跌/断水/抖动/报错才放行），
+        // 放行才套新上限（下一片生效）；封顶或冷静期未满保持当前。热备攒流的脉冲不掺和。
+        void WireSegmentPulse(ExoPlayerPlayer player)
+        {
+            player.OnSegmentLoaded += (_, _) => _main.Post(() =>
+            {
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                if (_smartBitrate is not { } smart) return;
+                if (smart.OnSegmentLoaded(System.Environment.TickCount64))
+                    ApplyKernelBitrateCap(smart.CurrentCap, $"逐片爬升→{BitrateCapLadder.Names[smart.Index]}（智能闸放行）");
             });
         }
 
@@ -1702,14 +1717,14 @@ public partial class MainActivity : Activity
     {
         if (_waterLevelText is null) return;
         long? aheadMs = FaithfulAheadMs();
-        if (aheadMs is null)
-        {
-            if (_lastWaterText.Length > 0) _waterLevelText.TextFormatted = GateDotLine(_lastWaterText); // 读不出≠没货：保持上一拍
-            return;
-        }
-        _lastWaterText = HeadlineLine(aheadMs.Value);
-        _waterLevelText.TextFormatted = GateDotLine(_lastWaterText); // 开画闸圆点随拍跟色（老板 2026-12-02 定稿）
+        if (aheadMs is { } a) _lastHeadlineAheadMs = a;
+        // 读不出≠没货：保持上一拍数值继续刷（圆点跟当前闸色、画面时刻跟钟走）——与节目单条同口径
+        // （vc3 手机真机实锤：中断态整行冻结，画面时刻与控制条/节目单条错位）
+        _lastWaterText = HeadlineLine(_lastHeadlineAheadMs ?? 0);
+        _waterLevelText.TextFormatted = GateDotLine(_lastWaterText);
     }
+
+    private long? _lastHeadlineAheadMs; // 页头读数上一拍（读不出续刷不归零）
 
     /// <summary>页头第二行文案单点：实时水位（整秒）+ 画面时刻（现在−水位，HH:mm:ss）。</summary>
     private static string HeadlineLine(long bufferedMs) =>
@@ -1722,15 +1737,15 @@ public partial class MainActivity : Activity
     {
         if (_epgNow is null) return;
         long? aheadMs = FaithfulAheadMs(); // 保真读数单点（vc157 对齐手机 vc152 两截相加）
-        if (aheadMs is null)
-        {
-            if (_lastEpgClock.Length > 0) _epgNow.Text = EpgNowLine(_lastEpgClock); // 读不出：保持上一拍
-            return;
-        }
-        _lastEpgClock = PictureClock(aheadMs.Value);
+        if (aheadMs is { } a) _lastEpgAheadMs = a;
+        // 读不出≠没货：保持上一拍数值继续刷（画面时刻跟钟走、圆点跟当前闸色）——与页头同口径
+        // （vc3 手机真机实锤：中断态整行冻结错位）
+        _lastEpgClock = PictureClock(_lastEpgAheadMs ?? 0);
         _epgNow.Text = EpgNowLine(_lastEpgClock);
-        if (_epgWater is { } water) water.TextFormatted = GateDotLine($"实时水位：{(int)Math.Round(aheadMs.Value / 1000.0)}秒"); // 开画闸圆点随拍跟色（老板 2026-12-02 定稿）
+        if (_epgWater is { } water) water.TextFormatted = GateDotLine($"实时水位：{(int)Math.Round((_lastEpgAheadMs ?? 0) / 1000.0)}秒");
     }
+
+    private long? _lastEpgAheadMs; // 节目单条读数上一拍（读不出续刷不归零）
 
     private string EpgNowLine(string clock) => (_epgNowTitle is { } title ? $"{title}  ·  " : "") + $"画面时刻：{clock}";
 
@@ -1797,19 +1812,6 @@ public partial class MainActivity : Activity
         key => _prefs.GetString(key, null),
         (key, val) => _prefs.Edit()?.PutString(key, val)?.Apply());
 
-    /// <summary>设备总内存（识设备内存起步档）；读不到按 0=不猜低配。</summary>
-    private long TotalMemBytes()
-    {
-        try
-        {
-            var am = (ActivityManager?)GetSystemService(ActivityService);
-            var mi = new ActivityManager.MemoryInfo();
-            am?.GetMemoryInfo(mi);
-            return mi.TotalMem;
-        }
-        catch { return 0; }
-    }
-
     /// <summary>内核套码率上限：当前会话内核在播才套（热备攒流不掺）。</summary>
     private void ApplyKernelBitrateCap(long? capBps, string why)
     {
@@ -1820,30 +1822,43 @@ public partial class MainActivity : Activity
         CrashNet.Record($"[画质] 套码率上限 {capText}（{why}）");
     }
 
-    /// <summary>换源查账套上限（内核装载按当前源查账）：手动档直套；智能档取（或建）该源智能账。
-    /// 智能账按源留存——回台续账，事后降档不白降。</summary>
+    private string? _rampKey; // 已起爬源键（老板 2026-12-02 令「逐片爬升」）：同源换档不重爬，换源才归零重爬
+
+    /// <summary>换源查账套上限（内核装载按当前源查账）：手动档与智能档同走逐片爬升（老板 2026-12-02 令
+    /// 「手动/智能都算，第 1 片最低档」）——手动档封顶设定档、坏兆头只冻结爬升；智能档封顶顶档、兆头降档。
+    /// 智能账按源留存——回台续账（冷静期不白降），档位归零重爬。</summary>
     private void ApplyBitrateCapForSource(string sourceUrl)
     {
-        var manual = sourceUrl.Length > 0 ? BitrateCaps.GetCap(sourceUrl) : null;
-        if (manual is { } cap)
-        {
-            _smartBitrate = null; // 手动优先：手动档不参与自适应
-            ApplyKernelBitrateCap(cap, "手动档");
-            return;
-        }
-        if (sourceUrl.Length == 0) { _smartBitrate = null; return; }
+        if (sourceUrl.Length == 0) { _smartBitrate = null; _rampKey = null; return; }
+        var manual = BitrateCaps.GetCap(sourceUrl);
+        int ceilingIdx = manual is { } cap
+            ? Math.Clamp(Array.FindIndex(BitrateCapLadder.Caps, c => c == cap), 0, BitrateCapLadder.Caps.Length - 1)
+            : BitrateCapLadder.Caps.Length - 1;
         if (!_smartBitrates.TryGetValue(sourceUrl, out var smart))
         {
-            smart = new SmartBitrate(BitrateCapLadder.StartIndexForMemory(TotalMemBytes()), System.Environment.TickCount64);
+            smart = new SmartBitrate(0, System.Environment.TickCount64); // 起步最低档（老板令「第一次最低」）
             _smartBitrates[sourceUrl] = smart;
+            _rampKey = null; // 新账必起爬
         }
         _smartBitrate = smart;
-        ApplyKernelBitrateCap(smart.CurrentCap, $"智能档（{BitrateCapLadder.Names[smart.Index]}）");
+        if (sourceUrl != _rampKey)
+        {
+            smart.ResetForSourceLoad(ceilingIdx, holdOnly: manual is not null);
+            _rampKey = sourceUrl;
+            ApplyKernelBitrateCap(smart.CurrentCap, manual is { } m
+                ? $"手动档起爬→{BitrateCapLadder.Names[smart.Index]}（封顶{BitrateCapLadder.NameOf(m)}）"
+                : $"智能档起爬→{BitrateCapLadder.Names[smart.Index]}");
+            return;
+        }
+        smart.Retarget(ceilingIdx, holdOnly: manual is not null); // 同源换档：下调立即生效，上调保持当前继续爬
+        ApplyKernelBitrateCap(smart.CurrentCap, manual is { } m2
+            ? $"手动档换账→{BitrateCapLadder.Names[smart.Index]}（封顶{BitrateCapLadder.NameOf(m2)}）"
+            : $"智能档换账→{BitrateCapLadder.Names[smart.Index]}");
     }
 
     /// <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
     /// 事前兆头=水位快跌/间歇断水与抖动疑点（帧脉记账沿）；事后兜底=内核报错（WireVideoFault 沿）；
-    /// 稳定回升=Playing 且水位健康满冷静期逐档升，降快升慢。手动档只对账不喂账（手动优先）。</summary>
+    /// 逐片爬升主沿=取片脉冲过智能闸（WireSegmentPulse），本泵 TickStable 只作脉冲缺失兜底（5 分钟一档）。</summary>
     private void PumpBitrateCap()
     {
         var cur = _manager.Current;

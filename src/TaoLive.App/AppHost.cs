@@ -31,6 +31,7 @@ public static class AppHost
         if (await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false))
             await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
         await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
+        await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
         await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
 
         var services = new ServiceCollection();
@@ -156,6 +157,22 @@ public static class AppHost
                 Enabled = true,
             }, ct).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>探源班备源种子灌库（2026-12-02 老板令「把新的种子数据更新进去」）：
+    /// 嵌入资源 BuiltinBackupSeed.json（探源班四仓库聚合探活产物：33 台补源 + 5 新台 46 条活源），
+    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台。
+    /// 无条件执行（区别于首灌台单）：覆盖装升级时存量库也能补进新源。</summary>
+    private static async Task SeedBackupSourcesAsync(CancellationToken ct)
+    {
+        var asm = typeof(AppHost).Assembly;
+        var name = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("BuiltinBackupSeed.json", StringComparison.Ordinal));
+        if (name is null) return;
+        using var stream = asm.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        var json = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
+        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
     }
 
     /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。</summary>

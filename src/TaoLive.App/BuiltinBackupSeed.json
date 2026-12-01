@@ -1,0 +1,454 @@
+{
+ "channels": [
+  {
+   "name": "CCTV15音乐",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://204.12.221.218:8181/3m1080p/cctv15.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV5+体育赛事",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV13新闻",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV1综合",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv1hd",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV2财经",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://204.12.221.218:8181/3m1080p/cctv2.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV3综艺",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv3hd",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV4中文国际",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://74.91.26.218:82/live/cctv4hd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV7国防军事",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://74.91.26.218:82/live/cctv7hd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV9纪录",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV10科教",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv10hd.m3u8?auth=test20251009",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV11戏曲",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://74.91.26.218:82/live/cctv11hd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV12社会与法",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://107.150.60.122/live/cctv12hd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV14少儿",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://198.204.228.26/live/cctv14hd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "延边卫视",
+   "category": "省台",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://srs.iyb983.cn:443/video/CYS/index.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "http://120.76.248.139/live/bfgd/4200000117.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV5体育",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://101.35.240.114:88/live.php?id=CCTV5",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV6电影",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://101.35.240.114:88/live.php?id=CCTV6",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CCTV8电视剧",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://101.35.240.114:88/live.php?id=CCTV8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "海峡卫视",
+   "category": "省台",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://8.138.7.223/tv/hxws.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "三沙卫视",
+   "category": "省台",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://107.150.60.122/live/ssws.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CETV-3",
+   "category": "专项",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://198.204.228.26/live/cetv3.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN西班牙语",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://0472.org/hls/cgtnx.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN阿拉伯语",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://0472.org/hls/cgtna.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "https://0472.org/hls/cgtn.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN纪录",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "https://0472.org/hls/cgtnd.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CETV1",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://198.204.228.26/live/cetv1hd.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cetv1hd",
+     "type": "hls"
+    },
+    {
+     "url": "http://38.75.136.137:98/gslb/dsdqpub/cetv1hd.m3u8?auth=testpub",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN俄语",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://0472.org/hls/cgtne.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "CGTN法语",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
+     "type": "hls"
+    },
+    {
+     "url": "https://0472.org/hls/cgtnf.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "东南卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "东方卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "内蒙古卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "吉林卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "山西卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://m3u8.channel.wsrtv.com.cn/cms/videos/nmip-media/channellive/channel7/playlist.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "广东卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "新疆卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://218.84.12.186:8001/hls/main/playlist.m3u8?zxinjd",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "河北卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "浙江卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://ali-m-l.cztv.com:80/channels/lantian/channel001/1080p.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "海南卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
+     "type": "hls"
+    }
+   ]
+  },
+  {
+   "name": "黑龙江卫视",
+   "category": "",
+   "logo": null,
+   "sources": [
+    {
+     "url": "https://idclive.hljtv.com:4430/live/hljws_own.m3u8",
+     "type": "hls"
+    }
+   ]
+  }
+ ]
+}

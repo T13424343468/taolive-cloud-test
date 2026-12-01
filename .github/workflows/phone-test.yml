@@ -172,8 +172,19 @@ jobs:
           adb shell "dumpsys activity activities | grep -i taolive.phone" || echo "ACTIVITY_NOT_TOP"
           adb logcat -d > logcat-full.txt || true
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-60s.png || true
-          sleep 120
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-180s.png || true
+          # 换台验证（老板令 2026-12-01「不会换个台测？能不能灵活点？」）：上下键切邻台逐台取证，
+          # 不再只盯默认台一条路——默认台被风控拒了，邻台还有别的源可验
+          adb shell input keyevent 20
+          sleep 45
+          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-1-45s.png || true
+          adb shell input keyevent 20
+          sleep 45
+          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-2-90s.png || true
+          adb shell input keyevent 19
+          sleep 30
+          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-back-30s.png || true
+          sleep 60
+          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-240s.png || true
           adb shell "dumpsys activity processes | grep -i taolive.phone | head -20" > proc-info.txt || true
           adb shell "ps -A | grep taolive" > proc-ps.txt || true
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
@@ -194,6 +205,7 @@ jobs:
           name: taolive-next-phone-evidence
           path: |
             launch-*.png
+            switch-*.png
             logcat-full.txt
             logcat-continuous.txt
             proc-info.txt

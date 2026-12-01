@@ -1,7 +1,8 @@
-// 内核适配器（新写，2026-12-01 加速令）：旧 IPlayer 契约 → 新 IPlayerKernel（MediaPlayer 内核）。
-// 选型记录：Media3/ExoPlayer 官方 NuGet 无货（实测 NotFound），新内核落 MediaPlayer（设计书 4.7 优先系统栈）；
+// 内核适配器（新写，2026-12-01 加速令）：旧 IPlayer 契约 → 新 IPlayerKernel（ExoPlayer 内核）。
+// 老板 2026-12-01 令「ExoPlayer 回归任发动机」：Media3 绑定包本地实有（此前「无货」系包名误记），
+// 内核换 ExoPlayerKernel（真机 IllegalStateException 已修：内核全操作投递主线程）。
 // 界面层契约（ExoPlayerPlayer 名字与事件）逐字保留，实现全走新内核，旧 ExoPlayer 代码零复用。
-// 已知边界：MediaPlayer 不支持自定义请求头（Referer/UA 场景缺口，换内核时补）。
+// 请求头（Referer/UA）经 DefaultHttpDataSource.Factory 落地，MediaPlayer 时代缺口已补。
 namespace TaoLive.Players;
 
 using Android.Content;
@@ -13,7 +14,7 @@ using TaoLive.Model;
 
 public sealed class ExoPlayerPlayer : IPlayer
 {
-    private readonly MediaPlayerKernel _kernel;
+    private readonly ExoPlayerKernel _kernel; // 播放路唯一内核（老板令 ExoPlayer 回归任发动机）
     private string? _channelKey;
     private string? _channelName;
     private IntPtr _surface;
@@ -24,7 +25,7 @@ public sealed class ExoPlayerPlayer : IPlayer
 
     public ExoPlayerPlayer(Context context)
     {
-        _kernel = new MediaPlayerKernel();
+        _kernel = new ExoPlayerKernel(context);
         _kernel.FirstFrameRendered += (_, _) =>
             OnFirstFrame?.Invoke(this, new PlayerFirstFrameEventArgs { AtUtc = DateTimeOffset.UtcNow });
         _kernel.ErrorOccurred += (_, e) =>

@@ -151,7 +151,7 @@ public static class DeviceCaps
             try
             {
 #pragma warning disable CS0618 // GetHdrCapabilities：判 HDR 支持唯一口径
-                dto.HdrSupported = disp?.GetHdrCapabilities()?.GetSupportedTypes()?.Length > 0;
+                dto.HdrSupported = disp?.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
 #pragma warning restore CS0618
             }
             catch { dto.HdrSupported = false; }

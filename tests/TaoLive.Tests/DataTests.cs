@@ -1,0 +1,331 @@
+using TaoLive.Data;
+using TaoLive.Contracts;
+using Xunit;
+
+namespace TaoLive.Tests;
+
+/// <summary>
+/// L0 数据层测试：每仓储基本 CRUD + 去重 + 滚动清理 + 种子幂等。
+/// 断言先行（编码规范一.10）：什么输入、什么预期，逐条落明。
+/// </summary>
+public class DataTests : IDisposable
+{
+    private readonly string _dbPath;
+    private readonly DataHub _hub;
+
+    public DataTests()
+    {
+        _dbPath = Path.Combine(Path.GetTempPath(), $"taolive-test-{Guid.NewGuid():N}.db");
+        _hub = new DataHub(_dbPath);
+        _hub.Initializer.EnsureDatabaseAsync(CancellationToken.None).GetAwaiter().GetResult();
+    }
+
+    public void Dispose()
+    {
+        try { File.Delete(_dbPath); } catch (IOException) { }
+    }
+
+    private async Task<long> NewChannelAsync(string name = "CCTV-1", string category = "央视")
+        => await _hub.Channels.InsertAsync(new ChannelEntity
+        {
+            Name = name, Category = category, Origin = ChannelOrigin.Builtin,
+        }, CancellationToken.None);
+
+    private async Task<long> NewSourceAsync(string url = "http://s1/live.m3u8")
+        => await _hub.Sources.InsertAsync(new SourceEntity
+        {
+            Url = url, SourceType = SourceType.Hls,
+        }, CancellationToken.None);
+
+    // ---------- DatabaseInitializer ----------
+
+    [Fact]
+    public async Task EnsureDatabase_CreatesAll13Tables()
+    {
+        // 断言：建库后 13 张表全部存在。
+        var tables = await _hub.Db.WriteAsync(c =>
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name";
+            using var r = cmd.ExecuteReader();
+            List<string> list = [];
+            while (r.Read()) list.Add(r.GetString(0));
+            return list;
+        }, CancellationToken.None);
+
+        string[] expected =
+        [
+            "channels", "feeds", "sources", "channel_sources", "source_stats",
+            "watch_stats", "favorites", "play_history", "settings",
+            "source_probe_queue", "user_prefs", "resources", "epg_programs",
+        ];
+        foreach (var t in expected) Assert.Contains(t, tables);
+    }
+
+    [Fact]
+    public async Task EnsureDatabase_RebuildsWhenCorrupted()
+    {
+        // 断言：损坏库文件被备份后重建，EnsureDatabaseAsync 返回 true。
+        _hub.Db.Dispose();
+        File.WriteAllText(_dbPath, "this is not a sqlite database at all");
+        var hub2 = new DataHub(_dbPath);
+        var rebuilt = await hub2.Initializer.EnsureDatabaseAsync(CancellationToken.None);
+        Assert.True(rebuilt);
+        // 重建后可正常写入。
+        var id = await hub2.Channels.InsertAsync(new ChannelEntity { Name = "X", Category = "其他", Origin = ChannelOrigin.Builtin }, CancellationToken.None);
+        Assert.True(id > 0);
+    }
+
+    [Fact]
+    public async Task SeedBuiltin_IsIdempotent_NoDuplicateChannels()
+    {
+        // 断言：同一份种子灌两次，频道不重复、源不重复。
+        var seed = """{"channels":[{"name":"CCTV-1","category":"央视","sources":[{"url":"http://a/1.m3u8","type":"hls"}]}]}""";
+        var seedPath = Path.Combine(Path.GetTempPath(), $"seed-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(seedPath, seed);
+        try
+        {
+            await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+            await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+
+            var all = await _hub.Channels.GetPageAsync(0, 100, CancellationToken.None);
+            Assert.Single(all);
+            var srcs = await _hub.Sources.GetByChannelAsync(all[0].ChannelId, CancellationToken.None);
+            Assert.Single(srcs);
+        }
+        finally { File.Delete(seedPath); }
+    }
+
+    // ---------- ChannelRepository ----------
+
+    [Fact]
+    public async Task Channel_InsertFindUpdateDisable()
+    {
+        var id = await NewChannelAsync();
+        var got = await _hub.Channels.GetByIdAsync(id, CancellationToken.None);
+        Assert.NotNull(got);
+        Assert.Equal("CCTV-1", got!.Name);
+
+        // FindByName 归一（大小写不敏感）。
+        var found = await _hub.Channels.FindByNameAsync("cctv-1", CancellationToken.None);
+        Assert.NotNull(found);
+        Assert.Equal(id, found!.ChannelId);
+
+        got!.ShortName = "C1";
+        await _hub.Channels.UpdateAsync(got, CancellationToken.None);
+        var updated = await _hub.Channels.GetByIdAsync(id, CancellationToken.None);
+        Assert.Equal("C1", updated!.ShortName);
+
+        await _hub.Channels.SetEnabledAsync(id, false, CancellationToken.None);
+        var disabled = await _hub.Channels.GetByIdAsync(id, CancellationToken.None);
+        Assert.False(disabled!.Enabled);
+        // 停用频道不出现在分页（分页只出 enabled=1）。
+        var page = await _hub.Channels.GetPageAsync(0, 10, CancellationToken.None);
+        Assert.Empty(page);
+    }
+
+    // ---------- FeedRepository ----------
+
+    [Fact]
+    public async Task Feed_UrlUnique_GetDueRespectsInterval()
+    {
+        var f1 = new FeedEntity { Name = "内置官方源", Url = "http://feed/builtin.json", Kind = FeedKind.Builtin };
+        var id1 = await _hub.Feeds.InsertAsync(f1, CancellationToken.None);
+        // 同 URL 二次插入应失败（UNIQUE 去重键）。
+        await Assert.ThrowsAsync<TaoLiveException>(async () =>
+        {
+            try
+            {
+                await _hub.Feeds.InsertAsync(new FeedEntity { Name = "重复", Url = "http://feed/builtin.json" }, CancellationToken.None);
+            }
+            catch (TaoLiveException) { throw; }
+            catch (Exception ex) { throw new TaoLiveException(ErrorCode.Internal, "wrapped", ex); }
+        });
+
+        // 从未刷新 → 立即到期。
+        var due = await _hub.Feeds.GetDueAsync(DateTime.UtcNow, CancellationToken.None);
+        Assert.Contains(due, f => f.FeedId == id1);
+
+        // 刚刷新成功 → 24h 内不再到期。
+        f1.FeedId = id1;
+        f1.LastSyncAt = DbMapping.NowIso();
+        f1.LastSyncStatus = SyncStatus.Ok;
+        await _hub.Feeds.UpdateAsync(f1, CancellationToken.None);
+        var due2 = await _hub.Feeds.GetDueAsync(DateTime.UtcNow, CancellationToken.None);
+        Assert.DoesNotContain(due2, f => f.FeedId == id1);
+    }
+
+    // ---------- SourceRepository + ChannelSourceRepository ----------
+
+    [Fact]
+    public async Task Source_UrlDedup_LinkAndPriority()
+    {
+        var ch = await NewChannelAsync();
+        var s1 = await NewSourceAsync("http://s1/a.m3u8");
+        // 同 URL 再插 → 去重（FindByUrl 命中同一行）。
+        var dup = await _hub.Sources.FindByUrlAsync("http://s1/a.m3u8", CancellationToken.None);
+        Assert.NotNull(dup);
+        Assert.Equal(s1, dup!.SourceId);
+
+        var s2 = await NewSourceAsync("http://s2/a.m3u8");
+        await _hub.ChannelSources.LinkAsync(ch, s1, 0, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(ch, s2, 1, CancellationToken.None);
+        // Link 幂等：重复 Link 不产生重复行，只更新 priority。
+        await _hub.ChannelSources.LinkAsync(ch, s1, 2, CancellationToken.None);
+        var links = await _hub.ChannelSources.GetByChannelAsync(ch, CancellationToken.None);
+        Assert.Equal(2, links.Count);
+
+        var byChannel = await _hub.Sources.GetByChannelAsync(ch, CancellationToken.None);
+        Assert.Equal(2, byChannel.Count);
+
+        await _hub.Sources.UpdateStatusAsync(s1, SourceStatus.Ok, 88.5, CancellationToken.None);
+        var updated = await _hub.Sources.GetByIdAsync(s1, CancellationToken.None);
+        Assert.Equal(SourceStatus.Ok, updated!.Status);
+        Assert.Equal(88.5, updated.QualityScore);
+
+        await _hub.Sources.SetBlacklistedAsync(s1, true, CancellationToken.None);
+        var black = await _hub.Sources.GetByIdAsync(s1, CancellationToken.None);
+        Assert.True(black!.Blacklisted);
+
+        await _hub.ChannelSources.UnlinkAsync(ch, s2, CancellationToken.None);
+        var after = await _hub.ChannelSources.GetByChannelAsync(ch, CancellationToken.None);
+        Assert.Single(after);
+    }
+
+    // ---------- SourceStatsRepository ----------
+
+    [Fact]
+    public async Task SourceStats_TrimsToKeepLimit()
+    {
+        var s = await NewSourceAsync();
+        for (int i = 0; i < 130; i++)
+        {
+            await _hub.SourceStats.InsertAsync(new SourceStatsEntity
+            {
+                SourceId = s, Success = true, LatencyMs = i, CheckAt = DbMapping.NowIso(),
+            }, CancellationToken.None);
+        }
+        await _hub.SourceStats.TrimAsync(s, SourceStatsRepository.KeepPerSource, CancellationToken.None);
+        var recent = await _hub.SourceStats.GetRecentAsync(s, 500, CancellationToken.None);
+        // 断言：仅保留最近 100 条。
+        Assert.Equal(100, recent.Count);
+        // 保留的是最新的一批（最新时延 129 在内，最早的 0 不在）。
+        Assert.Contains(recent, x => x.LatencyMs == 129);
+        Assert.DoesNotContain(recent, x => x.LatencyMs == 0);
+    }
+
+    // ---------- WatchStatsRepository ----------
+
+    [Fact]
+    public async Task WatchStats_AggregatesNotAppends()
+    {
+        var ch = await NewChannelAsync();
+        await _hub.WatchStats.RecordWatchAsync(ch, 60, CancellationToken.None);
+        await _hub.WatchStats.RecordWatchAsync(ch, 30, CancellationToken.None);
+        var stat = await _hub.WatchStats.GetByChannelAsync(ch, CancellationToken.None);
+        Assert.NotNull(stat);
+        Assert.Equal(2, stat!.WatchCount);
+        Assert.Equal(90, stat.TotalSeconds);
+        // TopHabit 可取到。
+        var top = await _hub.WatchStats.GetTopHabitAsync(10, CancellationToken.None);
+        Assert.Contains(top, w => w.ChannelId == ch);
+    }
+
+    // ---------- FavoriteRepository ----------
+
+    [Fact]
+    public async Task Favorite_AddIsIdempotent_Remove()
+    {
+        var ch = await NewChannelAsync();
+        await _hub.Favorites.AddAsync(ch, CancellationToken.None);
+        await _hub.Favorites.AddAsync(ch, CancellationToken.None);
+        Assert.True(await _hub.Favorites.ExistsAsync(ch, CancellationToken.None));
+        var all = await _hub.Favorites.GetAllAsync(CancellationToken.None);
+        Assert.Single(all);
+        await _hub.Favorites.RemoveAsync(ch, CancellationToken.None);
+        Assert.False(await _hub.Favorites.ExistsAsync(ch, CancellationToken.None));
+    }
+
+    // ---------- PlayHistoryRepository ----------
+
+    [Fact]
+    public async Task PlayHistory_KeepsOnlyLatestPerChannel()
+    {
+        var ch1 = await NewChannelAsync("A");
+        var ch2 = await NewChannelAsync("B");
+        await _hub.PlayHistory.UpsertAsync(ch1, 10, CancellationToken.None);
+        await _hub.PlayHistory.UpsertAsync(ch1, 20, CancellationToken.None); // 覆盖旧条
+        await _hub.PlayHistory.UpsertAsync(ch2, 5, CancellationToken.None);
+
+        var latest = await _hub.PlayHistory.GetLatestAsync(CancellationToken.None);
+        Assert.NotNull(latest);
+        // ch2 后写 → 最新是 ch2。
+        Assert.Equal(ch2, latest!.ChannelId);
+
+        var byCh = await _hub.PlayHistory.GetLatestByChannelAsync(ch1, CancellationToken.None);
+        Assert.Equal(20, byCh!.PositionSeconds);
+    }
+
+    // ---------- SettingRepository / UserPrefRepository / ResourceRepository ----------
+
+    [Fact]
+    public async Task Settings_Upsert_Roundtrip()
+    {
+        await _hub.Settings.SetAsync("last_channel", "3", CancellationToken.None);
+        Assert.Equal("3", await _hub.Settings.GetAsync("last_channel", CancellationToken.None));
+        await _hub.Settings.SetAsync("last_channel", "7", CancellationToken.None);
+        Assert.Equal("7", await _hub.Settings.GetAsync("last_channel", CancellationToken.None));
+        await _hub.Settings.SetAsync("empty_key", null, CancellationToken.None);
+        Assert.Null(await _hub.Settings.GetAsync("empty_key", CancellationToken.None));
+
+        await _hub.UserPrefs.SetAsync("video_quality", "{\"level\":\"high\"}", CancellationToken.None);
+        Assert.Equal("{\"level\":\"high\"}", await _hub.UserPrefs.GetAsync("video_quality", CancellationToken.None));
+
+        await _hub.Resources.UpsertAsync(new ResourceEntity { ResKey = "logo:cctv1", ResPath = "logos/cctv1.png", ResKind = "logo" }, CancellationToken.None);
+        var res = await _hub.Resources.GetByKeyAsync("logo:cctv1", CancellationToken.None);
+        Assert.Equal("logos/cctv1.png", res!.ResPath);
+    }
+
+    // ---------- SourceProbeQueueRepository ----------
+
+    [Fact]
+    public async Task ProbeQueue_EnqueueDequeue_FailStreak()
+    {
+        var s = await NewSourceAsync();
+        await _hub.ProbeQueue.EnqueueAsync(s, DbMapping.NowIso(), 0, CancellationToken.None);
+        var due = await _hub.ProbeQueue.GetDueAsync(DateTime.UtcNow.AddMinutes(1), 10, CancellationToken.None);
+        Assert.Single(due);
+
+        await _hub.ProbeQueue.SetFailStreakAsync(s, 3, CancellationToken.None);
+        await _hub.ProbeQueue.DequeueAsync(s, CancellationToken.None);
+        var after = await _hub.ProbeQueue.GetDueAsync(DateTime.UtcNow.AddMinutes(1), 10, CancellationToken.None);
+        Assert.Empty(after);
+    }
+
+    // ---------- EpgRepository ----------
+
+    [Fact]
+    public async Task Epg_ReplaceIsIdempotent_RollsOldEntries()
+    {
+        var ch = await NewChannelAsync();
+        var now = DateTime.UtcNow;
+        var progs = new List<EpgEntity>
+        {
+            new() { ChannelId = ch, StartTime = DbMapping.ToIso(now.AddHours(1))!, EndTime = DbMapping.ToIso(now.AddHours(2))!, Title = "新闻联播" },
+            new() { ChannelId = ch, StartTime = DbMapping.ToIso(now.AddHours(2))!, EndTime = DbMapping.ToIso(now.AddHours(3))!, Title = "天气预报" },
+        };
+        await _hub.Epg.ReplaceChannelAsync(ch, progs, CancellationToken.None);
+        await _hub.Epg.ReplaceChannelAsync(ch, progs, CancellationToken.None); // 幂等：重复替换不重复
+
+        var from = await _hub.Epg.GetByChannelAsync(ch, now, now.AddDays(1), CancellationToken.None);
+        Assert.Equal(2, from.Count);
+
+        var current = await _hub.Epg.GetCurrentAsync(ch, now.AddMinutes(90), CancellationToken.None);
+        Assert.NotNull(current);
+        Assert.Equal("新闻联播", current!.Title);
+
+        // 无当前节目 → null（不阻塞播放口径）。
+        var none = await _hub.Epg.GetCurrentAsync(ch, now.AddHours(-5), CancellationToken.None);
+        Assert.Null(none);
+    }
+}

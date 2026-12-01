@@ -499,7 +499,7 @@ public class ResourceGateTests
     {
         var gate = new ResourceGate();
         for (var i = 0; i < 6; i++)
-            gate.Report(i < 2, 100);   // 4/6 失败 > 50%
+            gate.Report(i >= 4, 100);   // 4/6 失败 > 50%（i=0..3 为失败）
         Assert.True(gate.IsWeakNetwork);
         Assert.False(gate.TryAcquire("probe", out _));
     }

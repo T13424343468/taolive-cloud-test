@@ -527,7 +527,9 @@ public partial class MainActivity
             string? lastLabel = null;
             if (TaoLive.App.AppHost.Initialized)
             {
-                var feeds = TaoLive.App.AppHost.Hub.Feeds.GetAllAsync(CancellationToken.None).GetAwaiter().GetResult();
+                var sync = TaoLive.App.AppHost.Services
+                    .GetService(typeof(TaoLive.Contracts.IFeedSyncService)) as TaoLive.Contracts.IFeedSyncService;
+                var feeds = sync?.GetFeedsAsync(CancellationToken.None).GetAwaiter().GetResult() ?? [];
                 var lastSync = feeds.Where(f => f.Enabled)
                     .Select(f => f.LastSyncAt).OfType<string>()
                     .OrderByDescending(s => s).FirstOrDefault();

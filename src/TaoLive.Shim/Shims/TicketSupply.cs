@@ -361,7 +361,7 @@ public sealed class WebTicketDesk
 
     private readonly object _gate = new();
     private readonly Dictionary<string, Ticket> _cache = new();
-    private readonly Dictionary<string, (string PlayUrl, string ChannelKey, string EndpointUrl)> _byPlayUrl = new();
+    private readonly Dictionary<string, (string PlayUrl, string ChannelKey, SourceEndpoint Endpoint)> _byPlayUrl = new();
     private readonly Dictionary<string, (DateTime Until, int Streak)> _cooldown = new();
     private readonly Dictionary<string, (string Json, long FetchedAt)> _tables = new();
     private readonly Dictionary<string, Task<string?>> _tableFlights = new();
@@ -406,8 +406,8 @@ public sealed class WebTicketDesk
 
     public async Task<string?> ResolveAsync(SourceEndpoint endpoint, string channelKey, string channelName)
     {
-        if (endpoint.Kind != SourceKind.Web)
-            return endpoint.Url; // 直连端点原样放行
+        if (endpoint.Ticket == SourceTicketKind.Direct)
+            return endpoint.Url; // 直连端点原样放行（取票方式落在源上，不靠主机名猜）
 
         var key = $"{channelKey}|{endpoint.Url}";
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -421,40 +421,41 @@ public sealed class WebTicketDesk
             return null;
         }
 
-        string? url = host switch
+        string? url = endpoint.Ticket switch
         {
-            "bkliveinfo.ysp.cctv.cn" => await ResolveYspAsync(endpoint.Url).ConfigureAwait(false),
-            "api-bt.nmtv.cn" => await ResolveTableAsync("nmtv", channelName, FetchNmtvTableAsync).ConfigureAwait(false),
-            "api2019.gxtv.cn" => await ResolveTableAsync("gxtv", channelName, FetchGxtvTableAsync).ConfigureAwait(false),
-            "zlive-das.cztv.com" => await ResolveCztvAsync(endpoint.Url).ConfigureAwait(false),
-            "api.gzstv.com" => await ResolveByRefererAsync(endpoint.Url, "https://www.gzstv.com/").ConfigureAwait(false),
-            "kapi.kankanews.com" => await ResolveKankanAsync(endpoint.Url).ConfigureAwait(false),
-            "lived.jstv.com" => ResolveJstvAsync(endpoint.Url),
-            _ => null, // 未登记的 Web 取票口不放行 API 地址直喂内核
+            SourceTicketKind.YspCkey => await ResolveYspAsync(endpoint.Url).ConfigureAwait(false),
+            SourceTicketKind.NmtvTable => await ResolveTableAsync("nmtv", channelName, FetchNmtvTableAsync).ConfigureAwait(false),
+            SourceTicketKind.GxtvTable => await ResolveTableAsync("gxtv", channelName, FetchGxtvTableAsync).ConfigureAwait(false),
+            SourceTicketKind.CztvPage => await ResolveCztvAsync(endpoint.Url).ConfigureAwait(false),
+            SourceTicketKind.GzstvReferer => await ResolveByRefererAsync(endpoint.Url, "https://www.gzstv.com/").ConfigureAwait(false),
+            SourceTicketKind.KankanSign => await ResolveKankanAsync(endpoint.Url).ConfigureAwait(false),
+            SourceTicketKind.JstvSign => ResolveJstvAsync(endpoint.Url),
+            _ => null, // Ticket 未登记：不放行 API 地址直喂内核
         };
         if (string.IsNullOrEmpty(url))
         {
             Reporter?.Invoke($"[取票] {host} 失败（返回空）");
             return null;
         }
-        PutCache(key, url, channelKey, endpoint.Url, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        PutCache(key, url, channelKey, endpoint, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         return url;
     }
 
     /// <summary>坏票轮换：按 playurl 反查端点，作废旧票并重取（清单 403 换新票口径）。</summary>
     public async Task<string?> ReissueAsync(string failingUrl)
     {
-        string? channelKey; string? endpointUrl;
+        string? channelKey;
+        SourceEndpoint? endpoint = null;
         lock (_gate)
         {
             if (!_byPlayUrl.TryGetValue(failingUrl, out var hit)) return null;
-            channelKey = hit.ChannelKey; endpointUrl = hit.EndpointUrl;
-            _cache.Remove($"{channelKey}|{endpointUrl}");
+            channelKey = hit.ChannelKey;
+            endpoint = hit.Endpoint;
+            _cache.Remove($"{channelKey}|{hit.Endpoint.Url}");
             _byPlayUrl.Remove(failingUrl);
         }
         Reporter?.Invoke("[取票] 坏票轮换：旧票作废重取");
-        var ep = new SourceEndpoint(endpointUrl!, SourceKind.Web, 1);
-        return await ResolveAsync(ep, channelKey!, channelKey!).ConfigureAwait(false);
+        return await ResolveAsync(endpoint!, channelKey!, channelKey!).ConfigureAwait(false);
     }
 
     public void Invalidate(string channelKey, string endpointUrl)
@@ -693,14 +694,14 @@ public sealed class WebTicketDesk
         }
     }
 
-    private void PutCache(string key, string playUrl, string channelKey, string endpointUrl, long nowEpoch)
+    private void PutCache(string key, string playUrl, string channelKey, SourceEndpoint endpoint, long nowEpoch)
     {
         lock (_gate)
         {
             var old = _cache.TryGetValue(key, out var t) ? t.PlayUrl : null;
             if (!string.IsNullOrEmpty(old)) _byPlayUrl.Remove(old!);
             _cache[key] = new Ticket { PlayUrl = playUrl, FetchedAt = nowEpoch };
-            _byPlayUrl[playUrl] = (playUrl, channelKey, endpointUrl);
+            _byPlayUrl[playUrl] = (playUrl, channelKey, endpoint);
             _cooldown.Remove(key); // 取票成功=退避全额恢复
         }
     }

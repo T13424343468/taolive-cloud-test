@@ -393,7 +393,7 @@ public partial class MainActivity : Activity
             for (int i = session.CurrentLineIndex + 1; i < session.LineCount; i++)
             {
                 if (session.PeekQueueEndpoint(i) is not { } ep) continue;
-                if (ep.Kind == SourceKind.Web)
+                if (ep.Ticket != SourceTicketKind.Direct)
                 {
                     var resolved = await resolver.ResolveAsync(ep, ch?.Id ?? "", ch?.Name ?? "").ConfigureAwait(false);
                     if (!string.IsNullOrWhiteSpace(resolved)) backups.Add(resolved);
@@ -1140,7 +1140,7 @@ public partial class MainActivity : Activity
             if (!ep.IsValid) continue;
             try
             {
-                if (ep.Kind == SourceKind.Web)
+                if (ep.Ticket != SourceTicketKind.Direct)
                 {
                     var url = await _resolver.ResolveAsync(ep, ch.Id, ch.Name).ConfigureAwait(false);
                     if (!string.IsNullOrEmpty(url))

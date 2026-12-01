@@ -249,7 +249,7 @@ public class ChannelWarmer
     {
         foreach (var ep in ch.Sources)
         {
-            if (ep.Kind == SourceKind.Web) continue;
+            if (ep.Ticket != SourceTicketKind.Direct) continue;
             if (await Session.StreamProbe.PullAsync(ep.Url, ch.UserAgent, ct).ConfigureAwait(false)) return true;
         }
         return false;

@@ -1391,7 +1391,7 @@ public partial class MainActivity : Activity
             if (!ep.IsValid) continue;
             try
             {
-                if (ep.Kind == SourceKind.Web)
+                if (ep.Ticket != SourceTicketKind.Direct)
                 {
                     var url = await _resolver.ResolveAsync(ep, ch.Id, ch.Name).ConfigureAwait(false);
                     if (!string.IsNullOrEmpty(url))

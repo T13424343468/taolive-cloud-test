@@ -639,7 +639,7 @@ public class TicketFusedProber : IHandshakeProber
     {
         for (int i = 0; i < candidates.Count; i++)
         {
-            if (candidates[i].Kind != SourceKind.Web) continue;
+            if (candidates[i].Ticket == SourceTicketKind.Direct) continue;
             var url = await _resolve(channel, candidates[i]).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(url) &&
                 await StreamProbe.PullAsync(url, channel.UserAgent, ct).ConfigureAwait(false))

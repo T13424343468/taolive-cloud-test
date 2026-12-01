@@ -245,9 +245,6 @@ jobs:
           sleep 2
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png landscape-tap.png || true
           DUMP ui-landscape-tap.xml
-          ui-seeded.xml
-          ui-seeded-tap.xml
-          ui-clean.xml
           adb shell settings put system accelerometer_rotation 1 || true
           adb shell settings put system user_rotation 0 || true
 
@@ -257,8 +254,6 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-ps-5min.txt || true
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-8min.png || true
           adb shell "dumpsys dropbox --print" > dropbox-5min.txt 2>/dev/null || true
-          if [ -s proc-ps-5min.txt ]; then echo "APP_ALIVE_AT_5MIN"; else echo "APP_DEAD_AT_5MIN"; fi
-
           if [ -s proc-ps-5min.txt ]; then echo "APP_ALIVE_AT_5MIN"; else echo "APP_DEAD_AT_5MIN"; fi
 
       - name: Clean-pref control (清档对照：pm clear 后重启，画面应回 16:9 居中)

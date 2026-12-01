@@ -7,6 +7,7 @@ namespace TaoLive.Players;
 
 using Android.Content;
 using Android.Views;
+using TaoLive.Catalog;
 using TaoLive.Contracts;
 using TaoLive.Foundation;
 using TaoLive.Kernel.Android;
@@ -15,6 +16,7 @@ using TaoLive.Model;
 public sealed class ExoPlayerPlayer : IPlayer
 {
     private readonly ExoPlayerKernel _kernel; // 播放路唯一内核（老板令 ExoPlayer 回归任发动机）
+    private Func<SourceEndpoint, Task<string?>>? _streamResolver; // 取票回调（MainActivity 装配注入）
     private string? _channelKey;
     private string? _channelName;
     private IntPtr _surface;
@@ -60,7 +62,11 @@ public sealed class ExoPlayerPlayer : IPlayer
     public event EventHandler<string>? OnVideoFault;
 #pragma warning restore CS0067
 
-    public ExoPlayerPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver) => this;
+    public ExoPlayerPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver)
+    {
+        _streamResolver = resolver; // 真存回调：Web 取票口先取票再喂内核（API 地址直喂内核=「容器格式不支持」根因）
+        return this;
+    }
     public ExoPlayerPlayer WithManifestReissue(Func<string, Task<string?>> reissue) => this;
 
     public void Play(PlaybackParams params_)
@@ -69,16 +75,33 @@ public sealed class ExoPlayerPlayer : IPlayer
         _channelName = params_.Channel.Name;
         var headers = new Dictionary<string, string>();
         if (!string.IsNullOrWhiteSpace(params_.Channel.Referer)) headers["Referer"] = params_.Channel.Referer;
-        if (!string.IsNullOrWhiteSpace(params_.Channel.UserAgent)) headers["User-Agent"] = params_.Channel.UserAgent;
-        _ = PlayAsync(params_.Endpoint.Url, headers);
+        // UA 纪律（旧线 2026-11-27 真机实锤）：频道未带 UA 时统一兜底洗过指纹的浏览器 UA，
+        // 不让内核以缺省身份发请求（Dalvik UA 被 CDN 4xx 指纹放行口径）
+        headers["User-Agent"] = !string.IsNullOrWhiteSpace(params_.Channel.UserAgent)
+            ? params_.Channel.UserAgent : TicketResolver.ClientUserAgent;
+        _ = PlayAsync(params_.Endpoint, headers);
     }
 
-    private async Task PlayAsync(string url, Dictionary<string, string> headers)
+    private async Task PlayAsync(SourceEndpoint endpoint, Dictionary<string, string> headers)
     {
         try
         {
+            // 取票闸：Web 取票口先换真实流地址；取不到票报错收口（老板令「不用了 直接报错」），
+            // 不把 API 取票地址当流媒体直喂内核（云测 run 46631458862 实锤的嗅探失败根因）
+            var url = endpoint.Url;
+            if (_streamResolver is not null)
+            {
+                var resolved = await _streamResolver(endpoint).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(resolved))
+                {
+                    Reporter?.Invoke($"[内核] 取票失败，报错收口：{_channelName}");
+                    OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "TicketFailed", Message = $"取票失败：{_channelName}" });
+                    return;
+                }
+                url = resolved;
+            }
             if (_surface != IntPtr.Zero) await _kernel.AttachSurfaceAsync(_surface).ConfigureAwait(false);
-            await _kernel.LoadAsync(url, headers.Count > 0 ? headers : null, CancellationToken.None).ConfigureAwait(false);
+            await _kernel.LoadAsync(url, headers, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
         }
         catch (Exception ex)

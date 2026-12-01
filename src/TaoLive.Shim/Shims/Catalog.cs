@@ -208,25 +208,31 @@ public static class ChannelTable
     }
 }
 
-/// <summary>取票器（界面契约保留）：直连端点原样放行；Web 取票口在新底层归 L3 供给侧，
-/// 适配版不实现签名链（vc183 代码不复用令），Web 端点返回 null 走备源自救。</summary>
+/// <summary>取票器（界面契约保留）：直连端点原样放行；Web 取票口走 TicketSupply 供给侧
+/// （cKey 签名链/整表解密，协议按素材口径移植，结构命名全新）。</summary>
 public class TicketResolver
 {
-    public static string? CacheDirPath { get; set; }
-    public static string ClientUserAgent => "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 TaoLive/1.0";
+    private static string? _cacheDirPath;
+    private readonly WebTicketDesk _desk = new();
+
+    public static string? CacheDirPath
+    {
+        get => _cacheDirPath;
+        set => _cacheDirPath = value;
+    }
+    public static string ClientUserAgent => WebTicketDesk.ClientUserAgent;
     public static Action<string>? Reporter { get; set; }
     public HttpClient Http { get; } = new();
 
+    static TicketResolver() => WebTicketDesk.Reporter = s => Reporter?.Invoke(s); // 供给侧日志并入取票器出口
+
+    public TicketResolver() => _desk.AttachPassportDir(_cacheDirPath);
+
     public Task<string?> ResolveAsync(SourceEndpoint endpoint, string channelKey, string channelName)
-    {
-        if (endpoint.Kind != SourceKind.Web)
-            return Task.FromResult<string?>(endpoint.Url); // 直连端点原样放行
-        Reporter?.Invoke($"[取票] Web 取票口待 L3 供给侧接入：{channelName}");
-        return Task.FromResult<string?>(null);
-    }
-    public void Invalidate(string channelKey, string endpointUrl) { }
-    public Task<string?> ReissueAsync(string failingUrl) => Task.FromResult<string?>(null);
-    public void FlushCacheNow() { }
+        => _desk.ResolveAsync(endpoint, channelKey, channelName);
+    public void Invalidate(string channelKey, string endpointUrl) => _desk.Invalidate(channelKey, endpointUrl);
+    public Task<string?> ReissueAsync(string failingUrl) => _desk.ReissueAsync(failingUrl);
+    public void FlushCacheNow() => _desk.FlushCacheNow();
 }
 
 /// <summary>预热器（界面契约保留）：直连端点轻探焐热；Web 端点待 L3 供给侧。</summary>

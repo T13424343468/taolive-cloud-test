@@ -82,6 +82,10 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 var mediaItemBuilder = new MediaItem.Builder();
                 mediaItemBuilder.SetUri(url);
                 mediaItemBuilder.SetLiveConfiguration(new MediaItemLiveConfiguration.Builder().Build());
+                // HLS 显式 MIME（旧线 vc183 纪律）：清单地址以 .m3u8 结尾时不再依赖嗅探，
+                // 避免 CDN 返回非典型 Content-Type 时误判容器格式
+                if (url.EndsWith(".m3u8", System.StringComparison.OrdinalIgnoreCase))
+                    mediaItemBuilder.SetMimeType(MimeTypes.ApplicationM3u8);
                 var item = mediaItemBuilder.Build() ?? throw new InvalidOperationException("MediaItem build returned null");
                 player.SetMediaItem(item);
                 player.Prepare();

@@ -190,6 +190,37 @@ jobs:
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
 
+      - name: Touch and layout forensics (老板真机两症状取证：画面比例+触摸呼出)
+        run: |
+          DUMP() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1 || true; }
+          # ① 竖屏 TextureView 实际边界（ApplyVideoAspect 是否生效：应 1080x607 居中，非全屏）
+          DUMP ui-portrait.xml
+          # ② 单击画面下部（避开中央空态链接）：控制条应出
+          adb shell input tap 540 2000 || true
+          sleep 2
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png tap-controlbar.png || true
+          DUMP ui-after-tap.xml
+          # ③ 左边缘右滑：抽屉应出
+          adb shell input swipe 20 1200 700 1200 400 || true
+          sleep 2
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png swipe-drawer.png || true
+          DUMP ui-after-swipe.xml
+          adb shell input keyevent 4 || true
+          sleep 2
+          # ④ 转横屏：TextureView 边界应 1920x1080 居中（老板真机变形取证）
+          adb shell settings put system accelerometer_rotation 0 || true
+          adb shell settings put system user_rotation 1 || true
+          sleep 3
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png landscape-idle.png || true
+          DUMP ui-landscape.xml
+          # ⑤ 横屏单击：控制条应出
+          adb shell input tap 1200 540 || true
+          sleep 2
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png landscape-tap.png || true
+          DUMP ui-landscape-tap.xml
+          adb shell settings put system accelerometer_rotation 1 || true
+          adb shell settings put system user_rotation 0 || true
+
       - name: Stability watch (5min alive check)
         run: |
           sleep 300
@@ -206,6 +237,11 @@ jobs:
           path: |
             launch-*.png
             switch-*.png
+            tap-controlbar.png
+            swipe-drawer.png
+            landscape-idle.png
+            landscape-tap.png
+            ui-*.xml
             logcat-full.txt
             logcat-continuous.txt
             proc-info.txt

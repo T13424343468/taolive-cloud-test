@@ -140,4 +140,31 @@ public class SessionFailoverTests
         Assert.Equal(PlaybackState.Failed, session.State); // 出画账已重置：维持起播收口
         Assert.True(allFailed);
     }
+
+    [Fact]
+    public void 换台停旧内核_旧会话摘表不再漏播()
+    {
+        // vc188 真机「出音不出画」实锤：换台新建会话但旧会话不停机，旧内核音频漏播
+        var players = new List<FakePlayer>();
+        var manager = new PlaybackSessionManager(() =>
+        {
+            var p = new FakePlayer();
+            players.Add(p);
+            return new PlaybackSession(p, new FixedClock());
+        });
+        var ch1 = new Channel("cctv1", "CCTV1综合", "央视",
+            new[] { "https://a.example/1.m3u8" }.Select(u => new SourceEndpoint(u, SourceKind.Cdn, 1)).ToList());
+        var ch2 = new Channel("cctv2", "CCTV2财经", "央视",
+            new[] { "https://b.example/2.m3u8" }.Select(u => new SourceEndpoint(u, SourceKind.Cdn, 1)).ToList());
+
+        var s1 = manager.SwitchTo(ch1);
+        var s2 = manager.SwitchTo(ch2);
+
+        Assert.NotSame(s1, s2); // 换台新建会话
+        Assert.Null(manager.TryGet("cctv1")); // 旧会话已摘表（单会话口径不留僵尸）
+        Assert.Same(s2, manager.TryGet("cctv2"));
+        Assert.True(players.Count == 2, $"工厂应发两个内核，实发 {players.Count}"); // 旧会话一个、新会话一个
+        Assert.Equal(1, players[0].PlayCount); // 旧会话起播过一次
+        Assert.Equal(1, players[1].PlayCount); // 新会话起播
+    }
 }

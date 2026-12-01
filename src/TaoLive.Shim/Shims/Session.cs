@@ -1082,10 +1082,20 @@ public class PlaybackSessionManager
         var s = Current;
         if (s is null || s.CurrentChannel?.Id != channel.Id)
         {
+            var old = s;
             s = Begin();
             Current = s;
             _sessions[channel.Id] = s;
             CurrentChanged?.Invoke(this, s);
+            // 换台停旧内核（vc188 口径，真机「出音不出画」实锤 2026-12-01）：旧会话各持独享内核，
+            // 不停机则旧路音频继续漏播、新路停在连接界面——单会话口径下旧会话必须立即停机摘表
+            if (old is not null)
+            {
+                try { old.Supersede(); } catch { }
+                var oldId = old.CurrentChannel?.Id;
+                if (oldId is not null && _sessions.TryGetValue(oldId, out var retained) && ReferenceEquals(retained, old))
+                    _sessions.Remove(oldId);
+            }
         }
         _onSwitchingChannel?.Invoke(channel);
         s.ChangeChannel(channel);

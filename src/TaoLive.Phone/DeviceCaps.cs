@@ -119,11 +119,11 @@ public static class DeviceCaps
             Manufacturer = Build.Manufacturer ?? "",
             Model = Build.Model ?? "",
             SoC = !string.IsNullOrEmpty(Build.Hardware) ? Build.Hardware : (Build.Board ?? ""),
-            Cores = Environment.ProcessorCount,
+            Cores = System.Environment.ProcessorCount,
         };
         var appDm = ctx.Resources!.DisplayMetrics!;
         dto.Density = appDm.Density;
-        dto.DensityDpi = appDm.DensityDpi;
+        dto.DensityDpi = (int)appDm.DensityDpi; // 绑定枚举 DisplayMetricsDensity 显式转 int 存档
 
         if (ctx is Activity act)
         {
@@ -150,8 +150,8 @@ public static class DeviceCaps
             }
             try
             {
-#pragma warning disable CS0618 // HdrCapabilities：判 HDR 支持唯一口径
-                dto.HdrSupported = disp?.HdrCapabilities?.SupportedHdrTypes?.Length > 0;
+#pragma warning disable CS0618 // GetHdrCapabilities：判 HDR 支持唯一口径
+                dto.HdrSupported = disp?.GetHdrCapabilities()?.SupportedHdrTypes?.Length > 0;
 #pragma warning restore CS0618
             }
             catch { dto.HdrSupported = false; }
@@ -170,7 +170,7 @@ public static class DeviceCaps
         {
             // 硬解清单：软解（omx.google / c2.android / c2.google）不算硬解
             var list = new MediaCodecList(MediaCodecListKind.AllCodecs);
-            foreach (var info in list.CodecInfos)
+            foreach (var info in list.GetCodecInfos())
             {
                 if (info.IsEncoder) continue;
                 string n = info.Name.ToLowerInvariant();

@@ -31,11 +31,17 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private KernelState _state = KernelState.Idle;
     private BufferConfig _config = new();
     private Forwarder? _forwarder;
+    private readonly FrameTickForwarder _frameTickForwarder; // 帧脉冲桥随内核装配一次（vc189，老线 vc76 口径），Play 全程复用
+    private DateTimeOffset _lastTickRaised; // 10Hz 节流账（渲染线程顺序回调，免锁）
     private IntPtr _surfaceHandle;
     private IReadOnlyDictionary<string, string>? _headers;
     private long _bufferedMsSnapshot; // 主线程快照：读数经主线程刷新，后台线程读缓存值
 
-    public ExoPlayerKernel(Context context) => _context = context;
+    public ExoPlayerKernel(Context context)
+    {
+        _context = context;
+        _frameTickForwarder = new FrameTickForwarder(this);
+    }
 
     public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
@@ -72,6 +78,9 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
                 var player = builder.Build()!;
                 player.AddListener(forwarder);
+                // 帧脉冲接线（vc189，真机「出音不出画」根因）：视频帧真上屏才有节拍，
+                // 遮罩撤牌/零帧守卫/帧活账全靠它——漏接则画面在播而遮罩永挂
+                player.SetVideoFrameMetadataListener(_frameTickForwarder);
                 if (_surfaceHandle != IntPtr.Zero)
                 {
                     var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
@@ -168,10 +177,22 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private void ReleasePlayer()
     {
         if (_player is null) return;
+        try { _player.ClearVideoFrameMetadataListener(null); } catch { }
         try { _player.ClearVideoSurface(); } catch { }
         try { _player.Release(); } catch { }
         _player = null;
         _forwarder = null;
+    }
+
+    /// <summary>帧回调上报（vc189 接线，老线 vc76 口径 10Hz 节流）：渲染线程高频回调按 100ms 拍合并；
+    /// 内核已释放（_player 为空）后的在途回调即弃。</summary>
+    internal void HandleFrameAboutToBeRendered()
+    {
+        if (_player is null) return;
+        var now = DateTimeOffset.UtcNow;
+        if (_lastTickRaised != default && now - _lastTickRaised < TimeSpan.FromMilliseconds(100)) return;
+        _lastTickRaised = now;
+        RaiseFrameTick(now);
     }
 
     /// <summary>播放点之后的存货毫秒（主线程刷新快照）：未就绪/位置异常按 0=无读数，防误判趋势。</summary>
@@ -228,5 +249,16 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             _owner.SetState(KernelState.Error);
             _owner.RaiseError(Contracts.ErrorCode.Internal, $"ExoPlayer error: {code}", decoderIssue);
         }
+    }
+
+    /// <summary>帧元数据监听桥（vc189 接线，老线同款）：Media3 渲染线程回调 → 帧脉冲。</summary>
+    private sealed class FrameTickForwarder : Java.Lang.Object, AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListener
+    {
+        private readonly ExoPlayerKernel _owner;
+        public FrameTickForwarder(ExoPlayerKernel owner) : base() => _owner = owner;
+
+        public void OnVideoFrameAboutToBeRendered(long presentationTimeUs, long eventTimeMs,
+            AndroidX.Media3.Common.Format? format, Android.Media.MediaFormat? mediaFormat)
+            => _owner.HandleFrameAboutToBeRendered();
     }
 }

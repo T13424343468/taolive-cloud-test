@@ -19,6 +19,10 @@ public abstract class KernelBase : IPlayerKernel
     public event EventHandler<KernelErrorEventArgs>? ErrorOccurred;
     public event EventHandler<BufferingEventArgs>? BufferingChanged;
 
+    /// <summary>视频帧脉冲（vc189 接线）：视频帧真上屏时触发（内核侧 10Hz 节流）。
+    /// 壳层遮罩撤牌、零帧守卫、帧活账全挂此信号——缺线则「画面在播、遮罩永挂」=真机出音不出画根因。</summary>
+    public event EventHandler<DateTimeOffset>? FrameTick;
+
     public abstract Task<KernelState> GetStateAsync(CancellationToken ct);
     public abstract Task<BufferStats> GetBufferStatsAsync(CancellationToken ct);
 
@@ -48,6 +52,10 @@ public abstract class KernelBase : IPlayerKernel
     /// <summary>平台内核缓冲变化时调用。</summary>
     protected void RaiseBuffering(BufferStats stats, bool isBuffering)
         => BufferingChanged?.Invoke(this, new BufferingEventArgs { Stats = stats, IsBuffering = isBuffering });
+
+    /// <summary>平台内核视频帧即将上屏时调用（vc189）：节流在内核侧做，基座只转发。</summary>
+    protected void RaiseFrameTick(DateTimeOffset atUtc)
+        => FrameTick?.Invoke(this, atUtc);
 }
 
 internal static class ClockExt

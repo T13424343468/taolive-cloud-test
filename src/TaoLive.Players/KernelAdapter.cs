@@ -73,6 +73,10 @@ public sealed class ExoPlayerPlayer : IPlayer
             if (e.IsBuffering) OnBufferingStart?.Invoke(this, new PlayerBufferingEventArgs { IsSeeking = false });
             else OnBufferingEnd?.Invoke(this, new PlayerBufferingEventArgs { IsSeeking = false });
         };
+        // 帧脉冲接线（vc189，真机「出音不出画」根因）：内核帧元数据回调 → 契约 OnFrameTick。
+        // 壳层遮罩撤牌（VeilFrameTick）、零帧守卫、帧活账全挂此信号——漏接则画面在播而遮罩永挂
+        _kernel.FrameTick += (_, atUtc) =>
+            OnFrameTick?.Invoke(this, new PlayerFrameTickEventArgs { AtUtc = atUtc });
     }
 
     public string? CurrentChannelKey => _channelKey;
@@ -88,8 +92,8 @@ public sealed class ExoPlayerPlayer : IPlayer
     public event EventHandler<PlayerBufferingEventArgs>? OnBufferingStart;
     public event EventHandler<PlayerBufferingEventArgs>? OnBufferingEnd;
     public event EventHandler<PlayerErrorEventArgs>? OnError;
-#pragma warning disable CS0067 // 适配层暂未触发：帧脉冲/视频故障信号待内核事件接线（Media3 换装时补）
-    public event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick;
+    public event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick; // vc189 接线：内核帧元数据回调 10Hz 节流上抛
+#pragma warning disable CS0067 // 适配层暂未触发：视频故障快速信号待内核诊断监听接线（零帧守卫兜底递进）
     public event EventHandler<string>? OnVideoFault;
 #pragma warning restore CS0067
 

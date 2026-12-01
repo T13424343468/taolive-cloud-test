@@ -258,7 +258,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         public FrameTickForwarder(ExoPlayerKernel owner) : base() => _owner = owner;
 
         public void OnVideoFrameAboutToBeRendered(long presentationTimeUs, long eventTimeMs,
-            AndroidX.Media3.Common.Format? format, Android.Media.MediaFormat? mediaFormat)
+            AndroidX.Media3.Common.Format? format, global::Android.Media.MediaFormat? mediaFormat)
             => _owner.HandleFrameAboutToBeRendered();
     }
 }

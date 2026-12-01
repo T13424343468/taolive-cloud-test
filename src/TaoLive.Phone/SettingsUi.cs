@@ -105,7 +105,7 @@ public partial class MainActivity
     {
         _backupPrefill?.Dispose();
         var prefill = new TaoLive.Cache.BackupPrefill(url, new TaoLive.Players.SegmentHttpTransport(),
-            TaoLive.Foundation.BufferInventory.TargetMs, () => RunOnUiThread(() =>
+            AdvancedTuning.PrefetchWindowSec * 1000, () => RunOnUiThread(() =>
             {
                 if (ReferenceEquals(s, _manager.Current)) s.NotifyBackupWaterReady(endpoint);
             }));
@@ -553,9 +553,10 @@ public partial class MainActivity
         }
         catch (Exception ex) { lines.Add($"! 内核检查失败：{ex.Message}"); }
         // vc146 刀④（老板 2026-11-28 20:23 批）：内核小库存读数挪统计页做参考——页头水位已改读缓存层真实库存
+        // 开画闸三色（老板 2026-12-02 定稿）：快照纯文本以文字态呈现（绿=首帧已出/灰=攒流中/红=异常）
         lines.Add(BufferedMsNow() is { } kb
-            ? $"✓ 内核贴边库存 {kb / 1000} 秒（vc146 起页头水位改读缓存层真实库存，此数为内核参考读数）"
-            : "! 内核贴边库存读数不可靠（重接/换票/准备期）");
+            ? $"✓ 开画闸：{_gateDot switch { GateDotState.Opened => "绿（首帧已出）", GateDotState.Faulted => "红（异常）", _ => "灰（攒流中）" }} · 内核贴边库存 {kb / 1000} 秒（vc146 起页头水位改读缓存层真实库存，此数为内核参考读数）"
+            : "! 开画闸：读数不可靠（重接/换票/准备期）");
         // 运行日志
         string tail = "";
         try { tail = DiagLog.ReadTail(System.IO.Path.Combine(FilesDir!.AbsolutePath!, "taolive_crash.log"), 256 * 1024); }
@@ -1525,11 +1526,20 @@ public partial class MainActivity
     /// <summary>旋钮档位（vc111 v10 原型：点行弹底部档位选择，点选即生效）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
     private static readonly int[] AdvGateSteps = { 1, 2, 3, 5, 8, 12 };
     private static readonly int[] AdvReprobeMinSteps = { 1, 2, 5, 10, 15 };
-    private static readonly int[] AdvCacheSecSteps = { 15, 30, 60, 120, 300 };
     private static readonly int[] AdvWindowSecSteps = { 30, 45, 60 }; // #67 库存档三档位（老板令 2026-11-15）
     private static readonly int[] AdvLagSecSteps = { 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 }; // 落后目标 5 秒一档（老板令 2026-11-16）
     private static readonly int[] AdvRetrySecSteps = { 30, 60, 120, 300, 600 }; // 起步；封顶 16 分钟（AdvancedTuning.DefaultRetryMaxMs 口径）
     private static readonly int[] AdvFailoverCapSteps = { 1, 2, 3, 4, 5, 6, 8, 10 }; // 防快切闸：下限 1 次/分钟全局钳死（蓝图 v2.5），上限 10
+    // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s+不限制；毫秒存档，界面按秒展示）
+    private static readonly int[] AdvBufStartSteps = { 600, 800, 1000, 1200, 1500, 2000, 3000 };
+    private static readonly int[] AdvBufOngoingSteps = { 8000, 15000, 30000, 45000, 60000 };
+    private static readonly int[] AdvBufMaxSteps = { 60000, 120000, 240000, 0 }; // 0=不限制哨兵（Foundation.MaxBufferUnlimitedSentinelMs）
+
+    /// <summary>毫秒→秒文案：整秒不带小数，非整秒保留一位（1.2 秒口径）。</summary>
+    private static string MsSecText(long ms) => ms % 1000 == 0 ? $"{ms / 1000}" : (ms / 1000.0).ToString("0.#");
+
+    /// <summary>缓冲上限文案：哨兵 0 显「不限制」，其余按秒。</summary>
+    private static string MaxBufText(long ms) => ms == 0 ? "不限制" : $"{MsSecText(ms)} 秒";
 
     private void ShowAdvancedTuningPanel()
     {
@@ -1583,7 +1593,8 @@ public partial class MainActivity
                 Refresh();
             }
 
-            // 7 个旋钮（每项下挂一行人话作用说明）：写入 AdvancedTuning 即时生效（播放链读门面）
+            // 10 个旋钮（每项下挂一行人话作用说明）：写入 AdvancedTuning 即时生效（播放链读门面）；
+            // 缓冲三档例外——LoadControl 不可热改，改档后新开的台生效（内核下次装载重建读新值）
             AddTuningRow("网络解析出毛病时，撑几次失败才启动自救判别——调低自救快但易误伤，调高稳但自救慢",
                 AdvGateSteps,
                 () => $"自愈门槛：连败 {AdvancedTuning.SelfHealFailGate} 次（默认 3）",
@@ -1596,12 +1607,6 @@ public partial class MainActivity
                 v => $"自愈回探：{v} 分钟",
                 v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, v * 60_000L, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs),
                 () => (int)(AdvancedTuning.SelfHealReprobeMs / 60_000));
-            AddTuningRow("频道清单数据在手上留多久不重取——留久省流量，留短换台信息更新鲜",
-                AdvCacheSecSteps,
-                () => $"清单缓存：{AdvancedTuning.ListCacheSec} 秒（默认 60）",
-                v => $"清单缓存：{v} 秒",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, v, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs),
-                () => AdvancedTuning.ListCacheSec);
             AddTuningRow("被源服务器拒绝后退多远再试——跟风控博弈的分寸：调急了容易挨打，调钝了台恢复慢（封顶 16 分钟）",
                 AdvRetrySecSteps,
                 () => $"重试节奏：起步 {AdvancedTuning.RetryBaseMs / 1000} 秒（默认 120）",
@@ -1629,6 +1634,25 @@ public partial class MainActivity
                 v => $"防快切闸：{v} 次/分钟",
                 v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, v),
                 () => AdvancedTuning.FailoverCapPerMin);
+            // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 1.2s/30s/120s，上限档含不限制
+            AddTuningRow("出画门槛：缓冲攒到多少才出画面——调低出画快但容易开了又卡，调高起播更稳但等得久；改档后新开的台生效（默认 1.2 秒）",
+                AdvBufStartSteps,
+                () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",
+                v => $"起播水位：{MsSecText(v)} 秒",
+                v => AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs),
+                () => (int)AdvancedTuning.StartWatermarkMs);
+            AddTuningRow("播放中水位：手里存量跌破这条线就继续往下攒——攒得深抗网络抖动但直播延迟感重，攒得浅跟得紧；改档后新开的台生效（默认 30 秒）",
+                AdvBufOngoingSteps,
+                () => $"播放中水位：{MsSecText(AdvancedTuning.OngoingWatermarkMs)} 秒",
+                v => $"播放中水位：{MsSecText(v)} 秒",
+                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs),
+                () => (int)AdvancedTuning.OngoingWatermarkMs);
+            AddTuningRow("缓冲上限：手里最多囤多少存量，防内存无界——调低省内存但抗抖差，调高更耐卡，不限制交内核按内存软顶兜底；改档后新开的台生效（默认 120 秒）",
+                AdvBufMaxSteps,
+                () => $"缓冲上限：{MaxBufText(AdvancedTuning.MaxBufferMs)}",
+                v => $"缓冲上限：{MaxBufText(v)}",
+                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v),
+                () => (int)AdvancedTuning.MaxBufferMs);
 
             var tip = new TextView(this)
             {
@@ -1799,12 +1823,13 @@ public partial class MainActivity
         _prefs.Edit()
             ?.PutInt("adv_fail_gate", AdvancedTuning.SelfHealFailGate)
             ?.PutInt("adv_reprobe_min", (int)(AdvancedTuning.SelfHealReprobeMs / 60_000))
-            ?.PutInt("adv_cache_sec", AdvancedTuning.ListCacheSec)
             ?.PutInt("adv_retry_base_sec", (int)(AdvancedTuning.RetryBaseMs / 1000))
-            ?.PutInt("adv_retry_max_min", (int)(AdvancedTuning.RetryMaxMs / 60_000))
             ?.PutInt("adv_prefetch_sec", AdvancedTuning.PrefetchWindowSec) // #67 库存档旋钮
             ?.PutInt("adv_live_lag_sec", AdvancedTuning.LiveLagSec) // 落后目标旋钮（老板令 2026-11-16）
             ?.PutInt("adv_failover_cap", AdvancedTuning.FailoverCapPerMin) // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            ?.PutInt("adv_buf_start_ms", (int)AdvancedTuning.StartWatermarkMs) // 缓冲三档（老板令 2026-12-01）
+            ?.PutInt("adv_buf_ongoing_ms", (int)AdvancedTuning.OngoingWatermarkMs)
+            ?.PutInt("adv_buf_max_ms", (int)AdvancedTuning.MaxBufferMs)
             ?.Apply();
     }
 }

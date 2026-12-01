@@ -33,6 +33,14 @@ public interface IPlayer : IDisposable
     event EventHandler<PlayerErrorEventArgs>? OnError;
     event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick;
     event EventHandler<string>? OnVideoFault;
+    /// <summary>视频真实宽高回调（老板 2026-12-02 令接线）：内核探得即报，端壳按真实比例适配画面。</summary>
+    event EventHandler<PlayerVideoSizeEventArgs>? OnVideoSizeChanged;
+}
+
+public sealed class PlayerVideoSizeEventArgs : EventArgs
+{
+    public required int Width { get; init; }
+    public required int Height { get; init; }
 }
 
 public sealed class PlayerFirstFrameEventArgs : EventArgs
@@ -103,11 +111,17 @@ public static class AdvancedTuning
     public const int DefaultFailGate = 3;
     public const long DefaultReprobeMs = 30_000;
     public const int DefaultListCacheSec = 300;
-    public const long DefaultRetryBaseMs = 2_000;
+    public const long DefaultRetryBaseMs = 120_000; // 出厂 120 秒：与端壳旋钮默认档（adv_retry_base_sec=120）同源
     public const long DefaultRetryMaxMs = 60_000;
     public const int DefaultPrefetchWindowSec = 12;
     public const int DefaultLiveLagSec = 6;
     public const int DefaultFailoverCapPerMin = 6;
+    // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s；上限档含「不限制」哨兵 0，下发走 SetBufferConfigAsync）
+    public const long DefaultStartWatermarkMs = 1_200;
+    public const long DefaultOngoingWatermarkMs = 30_000;
+    public const long DefaultMaxBufferMs = 120_000;
+    /// <summary>缓冲上限「不限制」档哨兵：0=不设上限（内核转 int.MaxValue + 内存软顶兜底）。</summary>
+    public const long MaxBufferUnlimitedSentinelMs = 0;
 
     public static int SelfHealFailGate { get; private set; } = DefaultFailGate;
     public static long SelfHealReprobeMs { get; private set; } = DefaultReprobeMs;
@@ -117,6 +131,9 @@ public static class AdvancedTuning
     public static int FailoverCapPerMin { get; private set; } = DefaultFailoverCapPerMin;
     public static int PrefetchWindowSec { get; private set; } = DefaultPrefetchWindowSec;
     public static int LiveLagSec { get; private set; } = DefaultLiveLagSec;
+    public static long StartWatermarkMs { get; private set; } = DefaultStartWatermarkMs;
+    public static long OngoingWatermarkMs { get; private set; } = DefaultOngoingWatermarkMs;
+    public static long MaxBufferMs { get; private set; } = DefaultMaxBufferMs;
 
     // 刀开关（vc160 刀②④ / vc160 刀④；默认开，诊断时可关回原口径）
     private static volatile bool _knifeZeroFrameGuard = true;
@@ -141,8 +158,20 @@ public static class AdvancedTuning
         PrefetchWindowSec = prefetchWindowSec; LiveLagSec = liveLagSec;
         FailoverCapPerMin = failoverCapPerMin;
     }
+    /// <summary>缓冲三档落值（端壳旋钮与启动读档共用）：顺序钳制 起播 ≤ 播放中 ≤ 上限——
+    /// Media3 LoadControl 口径要求 min ≤ max 单调，乱序档位在此归位，端壳不必各自防。
+    /// 上限「不限制」档=哨兵 0，不参与钳制（0 会被钳成 ongoing，哨兵语义即毁）。</summary>
+    public static void ApplyBuffer(long startMs, long ongoingMs, long maxMs)
+    {
+        if (ongoingMs < startMs) ongoingMs = startMs;
+        if (maxMs != MaxBufferUnlimitedSentinelMs && maxMs < ongoingMs) maxMs = ongoingMs;
+        StartWatermarkMs = startMs; OngoingWatermarkMs = ongoingMs; MaxBufferMs = maxMs;
+    }
     public static void ResetToDefaults()
-        => Apply(DefaultFailGate, DefaultReprobeMs, DefaultListCacheSec, DefaultRetryBaseMs, DefaultRetryMaxMs);
+    {
+        Apply(DefaultFailGate, DefaultReprobeMs, DefaultListCacheSec, DefaultRetryBaseMs, DefaultRetryMaxMs);
+        ApplyBuffer(DefaultStartWatermarkMs, DefaultOngoingWatermarkMs, DefaultMaxBufferMs); // 缓冲三档随还原回出厂
+    }
 }
 
 /// <summary>备援源登记表（界面层读兜底源；新底层暂空表，订阅源并入走 L3）。</summary>

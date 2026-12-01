@@ -453,6 +453,9 @@ public partial class MainActivity
         };
         right.AddView(flipBtn);
 
+        // 画质按钮（接线4，老板 2026-12-02 令「按源设置」操作栏入口）：弹档位层——智能+五档，点当前档反选回智能
+        AddIcon(right, BarIconView.IconKind.Quality, "画质", (_, _) => { HideControlBar(); ShowQualitySheet(); });
+
         // 设置按钮（vc144 老板令「操作栏顺序：列表、锁定/解锁、全屏/返回、设置」）：设置挪到右组末位
         AddIcon(right, BarIconView.IconKind.Gear, "设置", (_, _) => { HideControlBar(); OpenSettingsPanel(); });
 
@@ -527,7 +530,7 @@ public partial class MainActivity
         _cbNowName.Text = epg;
         _cbNowName.Visibility = hasNow || hasNext ? ViewStates.Visible : ViewStates.Gone;
         _cbNowTime.Text = $"画面时刻：{clock}";
-        _cbAuxWater.Text = $"· 实时水位：{buffered / 1000}秒";
+        _cbAuxWater.TextFormatted = GateDotLine($"· 实时水位：{buffered / 1000}秒"); // 开画闸圆点随拍跟色（老板 2026-12-02 定稿）
     }
 
     /// <summary>换台（触屏滑动手势口径）：±1 环绕，走既有 PlayAt 链路（预检死台拦截、防抖全继承）。</summary>
@@ -911,7 +914,7 @@ public partial class MainActivity
     /// 与全屏/锁图标同风格（单色描边、IconGlyph 字号、44dp 热区、几何居中），根除字体度量与几何中心两套混排的错位。</summary>
     private sealed class BarIconView : View
     {
-        internal enum IconKind { Prev, Next, List, Gear, Refresh, Close, Doc, Folder, Trash }
+        internal enum IconKind { Prev, Next, List, Gear, Refresh, Close, Doc, Folder, Trash, Quality }
         private IconKind _kind = IconKind.List;
         private readonly Paint _stroke = new(PaintFlags.AntiAlias) { StrokeCap = Paint.Cap.Round, StrokeJoin = Paint.Join.Round };
 
@@ -1062,6 +1065,19 @@ public partial class MainActivity
                     canvas.DrawPath(bodyP, _stroke);
                     canvas.DrawLine(w * 0.40f, h * 0.42f, w * 0.42f, h * 0.68f, _stroke);
                     canvas.DrawLine(w * 0.60f, h * 0.42f, w * 0.58f, h * 0.68f, _stroke);
+                    break;
+                }
+                case IconKind.Quality: // 画质：圆角框内「HD」字样（接线4 操作栏入口）
+                {
+                    float l = w * 0.14f, t = h * 0.24f, r2 = w * 0.86f, b = h * 0.76f;
+                    canvas.DrawRoundRect(new RectF(l, t, r2, b), w * 0.12f, w * 0.12f, _stroke);
+                    var text = new Paint(PaintFlags.AntiAlias) { Color = _stroke.Color };
+                    text.TextSize = h * 0.36f;
+                    text.TextAlign = Paint.TextAlign.Center;
+                    text.FakeBoldText = true;
+                    var fm = text.GetFontMetrics();
+                    float ty = (t + b) / 2f - (fm.Ascent + fm.Descent) / 2f;
+                    canvas.DrawText("HD", (l + r2) / 2f, ty, text);
                     break;
                 }
             }

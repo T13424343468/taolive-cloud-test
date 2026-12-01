@@ -38,6 +38,8 @@ public sealed class ExoPlayerPlayer : IPlayer
         _kernel.ErrorOccurred += (_, e) =>
         {
             Reporter?.Invoke($"[内核] {e.Code}: {e.Message}");
+            _lastFaultUtc = DateTimeOffset.UtcNow; // 换源冷却退避账（老板 2026-12-02 令接线）：报错即记账
+            OnVideoFault?.Invoke(this, $"{e.Code}: {e.Message}"); // 视频故障快速信号（老板 2026-12-02 令接线）：坏线秒级递进
             // 坏票轮换（vc165 口径，云测 46639412160 实锤补线）：清单 4xx（票失效/防盗链拒绝）或直播流
             // 提前结束，先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞
             if (IsReissueEligible(e.Message) && _reissue is not null && _lastLoadedUrl is not null)
@@ -77,6 +79,9 @@ public sealed class ExoPlayerPlayer : IPlayer
         // 壳层遮罩撤牌（VeilFrameTick）、零帧守卫、帧活账全挂此信号——漏接则画面在播而遮罩永挂
         _kernel.FrameTick += (_, atUtc) =>
             OnFrameTick?.Invoke(this, new PlayerFrameTickEventArgs { AtUtc = atUtc });
+        // 视频真实宽高回调（老板 2026-12-02 令接线）：内核探得即上抛，端壳按真实比例适配画面
+        _kernel.VideoSizeChanged += (_, e) =>
+            OnVideoSizeChanged?.Invoke(this, new PlayerVideoSizeEventArgs { Width = e.Width, Height = e.Height });
     }
 
     public string? CurrentChannelKey => _channelKey;
@@ -86,16 +91,20 @@ public sealed class ExoPlayerPlayer : IPlayer
     public long? DiskAheadMs => null;
     public bool StartupGateAccumulating => false;
     public bool StartupGateOpened => true;
-    public bool CurrentSourceCooling => false;
+    // 换源冷却读数（老板 2026-12-02 令接线）：内核报错即记退避账，60 秒窗固定值（无旋钮）——
+    // 守卫出手前看灯：冷却期内不主动换源，防坏源被高频重试打爆
+    public bool CurrentSourceCooling
+        => _lastFaultUtc != default && (DateTimeOffset.UtcNow - _lastFaultUtc).TotalSeconds < SourceCoolingWindowSec;
+    private DateTimeOffset _lastFaultUtc; // 最近一次内核报错时刻（退避账起点）
+    private const int SourceCoolingWindowSec = 60; // 冷却窗固定值（老板令：无旋钮）
 
     public event EventHandler<PlayerFirstFrameEventArgs>? OnFirstFrame;
     public event EventHandler<PlayerBufferingEventArgs>? OnBufferingStart;
     public event EventHandler<PlayerBufferingEventArgs>? OnBufferingEnd;
     public event EventHandler<PlayerErrorEventArgs>? OnError;
     public event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick; // vc189 接线：内核帧元数据回调 10Hz 节流上抛
-#pragma warning disable CS0067 // 适配层暂未触发：视频故障快速信号待内核诊断监听接线（零帧守卫兜底递进）
-    public event EventHandler<string>? OnVideoFault;
-#pragma warning restore CS0067
+    public event EventHandler<string>? OnVideoFault; // 视频故障快速信号（老板 2026-12-02 令接线）：内核报错即上抛，坏线秒级递进
+    public event EventHandler<PlayerVideoSizeEventArgs>? OnVideoSizeChanged; // 视频真实宽高（老板 2026-12-02 令接线）
 
     public ExoPlayerPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver)
     {
@@ -199,7 +208,8 @@ public sealed class ExoPlayerPlayer : IPlayer
     public void SeekBack(long backMs) { /* MediaPlayer 无回退跳原语，适配版空实现 */ }
     public void SeekForward(long forwardMs) { }
     public void SetStartupGateMode(BufferInventory.Mode mode) { /* 缓冲闸经 SetBufferConfigAsync 下发 */ }
-    public void ApplyBitrateCeiling(long? maxVideoBitrate) { }
+    public void ApplyBitrateCeiling(long? maxVideoBitrate)
+        => _kernel.ApplyMaxVideoBitrate(maxVideoBitrate); // 码率上限落内核（老板 2026-12-02 令接线）：TrackSelectionParameters.setMaxVideoBitrate
     public void Dispose() => _ = _kernel.StopAsync(CancellationToken.None);
 }
 

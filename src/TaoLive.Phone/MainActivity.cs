@@ -82,6 +82,11 @@ public partial class MainActivity : Activity
     private long? _zeroFrameSinceMs;    // vc160 刀②⑤：开画放行后从未出帧的首帧宽限账起点（有帧/递进/换台/过渡/挂面即清）
     private readonly FrameStopJudge _frameJudge = new(); // vc160 刀④：帧停/卡顿分判器（基线静态账跨壳存活）
     private long? _failoverAtMs; // 换源黑屏埋点账（黑屏镜黄④）：换源起点 → Playing 出画恢复时长落运行台账
+    // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」）：按源记账 + 智能档账本 ——
+    private BitrateCapStore? _bitrateCaps;
+    private string? _bitrateCapKey;                  // 当前已套上限的源键（换源即重查账，泵内对账）
+    private readonly Dictionary<string, SmartBitrate> _smartBitrates = new(StringComparer.Ordinal); // 智能账按源留存（回台续账）
+    private SmartBitrate? _smartBitrate;             // 当前源的智能账（手动档=null，手动优先）
     private Java.Lang.Runnable _toastHide = default!;
     // 文案矩阵单点（方案书 v2.4 §25 + vc113 原型对照令）：失败终态三件套文案——
     // 发生了什么（信号中断，正在自动重试·第 X/6 次）+ 为什么（已自动换线尝试）+ 能怎么办（等 / 立即重试 / 打开频道列表）；
@@ -217,12 +222,16 @@ public partial class MainActivity : Activity
         AdvancedTuning.Apply(
             _prefs.GetInt("adv_fail_gate", AdvancedTuning.DefaultFailGate),
             _prefs.GetInt("adv_reprobe_min", 5) * 60_000L,
-            _prefs.GetInt("adv_cache_sec", AdvancedTuning.DefaultListCacheSec),
+            AdvancedTuning.DefaultListCacheSec, // 清单缓存旋钮已删（接线9）：固定出厂默认
             _prefs.GetInt("adv_retry_base_sec", 120) * 1000L,
-            _prefs.GetInt("adv_retry_max_min", 120) * 60_000L,
+            AdvancedTuning.DefaultRetryMaxMs, // 重试封顶残留键已清（接线9）：固定出厂默认
             _prefs.GetInt("adv_prefetch_sec", AdvancedTuning.DefaultPrefetchWindowSec), // #67 库存档旋钮
             _prefs.GetInt("adv_live_lag_sec", AdvancedTuning.DefaultLiveLagSec), // 落后目标旋钮（老板令 2026-11-16）
             _prefs.GetInt("adv_failover_cap", AdvancedTuning.DefaultFailoverCapPerMin)); // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+        AdvancedTuning.ApplyBuffer( // 缓冲三档读档（老板令 2026-12-01）：起播/播放中/上限接进内核
+            _prefs.GetInt("adv_buf_start_ms", (int)AdvancedTuning.DefaultStartWatermarkMs),
+            _prefs.GetInt("adv_buf_ongoing_ms", (int)AdvancedTuning.DefaultOngoingWatermarkMs),
+            _prefs.GetInt("adv_buf_max_ms", (int)AdvancedTuning.DefaultMaxBufferMs));
         CrashNet.Install(); // 未捕获异常先落日志再放行（崩溃日志页可查可清）
 
         // vc180 重建（vc161 基线）：TaoAura 换装期挂线整体剥离，启动路径纯 ExoPlayer 直出
@@ -247,7 +256,19 @@ public partial class MainActivity : Activity
         // 新底层组合根点火（加速令 2026-12-01）：建库+灌内置台单+装配 L0~L4 服务图，后台跑不挡起播；
         // 内核工厂给新底层 IPlayerKernel（Kernel.Android 实现），与壳层 IPlayer 内核（KernelFactory）分账
         _ = TaoLive.App.AppHost.InitAsync(
-            () => new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!),
+            () =>
+            {
+                var kernel = new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!);
+                // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/8s/30s，进阶调优可调；
+                // 内核装载（LoadCore）建播放器时读配置，首播前落值即全程生效
+                kernel.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
+                {
+                    StartPlaybackWatermarkMs = AdvancedTuning.StartWatermarkMs,
+                    OngoingWatermarkMs = AdvancedTuning.OngoingWatermarkMs,
+                    MaxBufferMs = AdvancedTuning.MaxBufferMs,
+                }, System.Threading.CancellationToken.None);
+                return kernel;
+            },
             FilesDir!.AbsolutePath);
 
         // 每会话独享内核（Current+Standby 双实例热切的资源前提）；
@@ -261,6 +282,8 @@ public partial class MainActivity : Activity
             WireFramePulse(player); // 画面平稳埋点（方案书 v76/v20：帧回调 10Hz → 滑窗 P95 断言）
             WireVeilReveal(player); // 换台遮罩真实出画撤除（真机反馈批#11 续修 2026-11-15）
             WireVideoFault(player); // vc66 审查修正：内核视频故障信号→只出声守卫快速递进（根因上屏）
+            WireVideoSize(player); // 视频真实宽高接线（老板 2026-12-02 令）：内核探得即重算画面比例
+            WireGateDot(player); // 开画闸三色圆点接线（老板 2026-12-02 定稿）：首帧绿/报错红
             return player;
         }
 
@@ -293,7 +316,37 @@ public partial class MainActivity : Activity
                 }
                 CrashNet.Record($"[只出声兜底] 内核视频故障：{detail}——零帧账判过期，守卫下一拍递进");
                 _lastVideoFrameAtMs = System.Environment.TickCount64 - 60_000;
+                _smartBitrate?.OnFault(System.Environment.TickCount64); // 智能档事后兜底：报错降档记账（接线4，回台续账）
                 c.NotifyVideoFault(detail); // vc85 两增强①⑥：坏帧信号进健康线（实测账降权+链路裕度负项）
+            });
+        }
+
+        // 视频真实宽高接线（老板 2026-12-02 令）：内核探得流宽高即记账并重算画面比例——
+        // 守卫 ReferenceEquals 当前会话内核（参照 WireVideoFault 写法），热备攒流的尺寸不掺和
+        void WireVideoSize(ExoPlayerPlayer player)
+        {
+            player.OnVideoSizeChanged += (_, e) => _main.Post(() =>
+            {
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                _videoW = e.Width;
+                _videoH = e.Height;
+                ApplyVideoAspect(); // 真实比例到手即重算 cover
+            });
+        }
+
+        // 开画闸圆点接线（老板 2026-12-02 定稿）：首帧已出=绿（救回也走这条变绿）；内核报错=红。
+        // 守卫 ReferenceEquals 当前会话内核，热备攒流不掺和
+        void WireGateDot(ExoPlayerPlayer player)
+        {
+            player.OnFirstFrame += (_, _) => _main.Post(() =>
+            {
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                _gateDot = GateDotState.Opened;
+            });
+            player.OnVideoFault += (_, _) => _main.Post(() =>
+            {
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                _gateDot = GateDotState.Faulted;
             });
         }
 
@@ -812,16 +865,22 @@ public partial class MainActivity : Activity
         }
     }
 
-    /// <summary>默认台来源（老板令 2026-11-15 #17）：开机进收藏第一个（按频道表顺序取最先收藏的台）；
-    /// 无收藏=全表第一个。断点台口径废止。</summary>
+    /// <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
+    /// 无常看账（新装/账空）回落收藏第一个（老板令 2026-11-15 #17）；再无=全表第一个。断点台口径废止。</summary>
     private int DefaultChannelIndex() => DefaultChannelIndex(_favorites);
 
     /// <summary>带收藏集合入参：供泵线程快照口径复用（主线程读者用工作集重载即可）。</summary>
     private int DefaultChannelIndex(HashSet<string> favorites)
     {
+        var top = _watchLedger.Snapshot().OrderByDescending(t => t.TotalMs).FirstOrDefault(); // 常看 TOP1
+        if (!string.IsNullOrEmpty(top.EpgKey))
+        {
+            for (int i = 0; i < _channels.Count; i++)
+                if (string.Equals(_channels[i].EpgKey, top.EpgKey, StringComparison.Ordinal)) return i;
+        }
         for (int i = 0; i < _channels.Count; i++)
             if (favorites.Contains(_channels[i].Id)) return i;
-        return 0; // 无收藏=列表首位
+        return 0; // 无常看账且无收藏=列表首位
     }
 
     // 生命周期打点（埋点补充 2026-11-15）：电视 ROM 杀后台/回前台黑屏排查锚点——
@@ -1576,6 +1635,8 @@ public partial class MainActivity : Activity
         _zeroFrameSinceMs = null; // vc160 刀②⑤：换台清首帧宽限账，新台重新起算
         _stallRebuildCount = 0;
         _zeroFrameWaterDetaches = 0; // vc172：换台清水位闸账
+        _videoW = 0; _videoH = 0; // 换台清视频宽高账（老板 2026-12-02 令）：新台探得前回落 16:9
+        _gateDot = GateDotState.Accumulating; // 换台圆点回灰（攒流中），首帧到沿变绿
         // 频道上下文由内核 Play 自取（每会话独享内核，双实例不共用上下文）
         if (_manager.Current is { } cur && cur.CurrentChannel?.Id == ch.Id)
         {
@@ -1765,6 +1826,9 @@ public partial class MainActivity : Activity
         }
     }
 
+    private int _videoW; // 视频真实宽高（老板 2026-12-02 令接线）：内核探得即记账，换台清零回落 16:9
+    private int _videoH;
+
     /// <summary>画面等比缩放后铺满（vc6 老板令 2026-12-01「等比缩放后铺满」）：按比例放大到盖满整屏，
     /// 超出方向裁切（cover 模式），不变形、不留黑边。底账用设备能力表存档的整屏尺寸（首启采集一次，
     /// 不赌布局现场读数——真机「画面视图停在撑满父容器」的病根即启动早期无确定屏幕数据）；存档缺位
@@ -1778,8 +1842,9 @@ public partial class MainActivity : Activity
         if (sw <= 0 || sh <= 0) return;
         bool landscape = cw > ch; // 未布局（0）默认竖屏——启动一律竖屏（vc6 老板令）
         int aw = landscape ? sh : sw, ah = landscape ? sw : sh; // 当前方向的整屏宽高
-        const double target = 16.0 / 9.0;
-        double vw = Math.Max(aw, ah * target); // 等比放大到盖满：短边方向必满，另一向按 16:9 外溢
+        // 真实比例优先（老板 2026-12-02 令接线）：内核探得流宽高按真实比例 cover；未知回落 16:9
+        double target = _videoW > 0 && _videoH > 0 ? (double)_videoW / _videoH : 16.0 / 9.0;
+        double vw = Math.Max(aw, ah * target); // 等比放大到盖满：短边方向必满，另一向按真实比例外溢
         double vh = Math.Max(ah, aw / target);
         _videoView.LayoutParameters = new FrameLayout.LayoutParams((int)vw, (int)vh)
         { Gravity = GravityFlags.Center }; // 居中，FrameLayout 默认裁掉溢出（cover 裁切）
@@ -1837,6 +1902,169 @@ public partial class MainActivity : Activity
         public void OnSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) { }
 
         public void OnSurfaceTextureUpdated(SurfaceTexture surface) { }
+    }
+
+    // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」） ——————————————————
+
+    /// <summary>按源记账存取（懒建）：同一份偏好落盘，键=源 URL 摘要，不落明文长 URL。</summary>
+    private BitrateCapStore BitrateCaps => _bitrateCaps ??= new BitrateCapStore(
+        key => _prefs.GetString(key, null),
+        (key, val) => _prefs.Edit()?.PutString(key, val)?.Apply());
+
+    /// <summary>设备总内存（识设备内存起步档）；读不到按 0=不猜低配。</summary>
+    private long TotalMemBytes()
+    {
+        try
+        {
+            var am = (ActivityManager?)GetSystemService(ActivityService);
+            var mi = new ActivityManager.MemoryInfo();
+            am?.GetMemoryInfo(mi);
+            return mi.TotalMem;
+        }
+        catch { return 0; }
+    }
+
+    /// <summary>内核套码率上限：当前会话内核在播才套（热备攒流不掺）。</summary>
+    private void ApplyKernelBitrateCap(long? capBps, string why)
+    {
+        if (_manager.Current is not { } cur) return;
+        if (cur.Kernel is not ExoPlayerPlayer player) return;
+        player.ApplyBitrateCeiling(capBps);
+        CrashNet.Record($"[画质] 套码率上限 {capBps is { } c ? $"{c / 1_000_000}M" : "智能"}（{why}）");
+    }
+
+    /// <summary>换源查账套上限（内核装载按当前源查账）：手动档直套；智能档取（或建）该源智能账。
+    /// 智能账按源留存——回台续账，事后降档不白降。</summary>
+    private void ApplyBitrateCapForSource(string sourceUrl)
+    {
+        var manual = sourceUrl.Length > 0 ? BitrateCaps.GetCap(sourceUrl) : null;
+        if (manual is { } cap)
+        {
+            _smartBitrate = null; // 手动优先：手动档不参与自适应
+            ApplyKernelBitrateCap(cap, "手动档");
+            return;
+        }
+        if (sourceUrl.Length == 0) { _smartBitrate = null; return; }
+        if (!_smartBitrates.TryGetValue(sourceUrl, out var smart))
+        {
+            smart = new SmartBitrate(BitrateCapLadder.StartIndexForMemory(TotalMemBytes()), System.Environment.TickCount64);
+            _smartBitrates[sourceUrl] = smart;
+        }
+        _smartBitrate = smart;
+        ApplyKernelBitrateCap(smart.CurrentCap, $"智能档（{BitrateCapLadder.Names[smart.Index]}）");
+    }
+
+    /// <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
+    /// 事前兆头=水位快跌/间歇断水（水位读数）与抖动疑点（帧判记账）；事后兜底=内核报错（WireVideoFault 沿）；
+    /// 稳定回升=Playing 且水位健康满冷静期逐档升，降快升慢。手动档只对账不喂账（手动优先）。</summary>
+    private void PumpBitrateCap()
+    {
+        var cur = _manager.Current;
+        var url = cur?.CurrentEndpoint?.Url ?? "";
+        if (url != _bitrateCapKey)
+        {
+            _bitrateCapKey = url;
+            ApplyBitrateCapForSource(url);
+        }
+        if (_smartBitrate is null || cur is null || cur.State != PlaybackState.Playing) return;
+        long now = System.Environment.TickCount64;
+        var water = FaithfulAheadMs();
+        if (_smartBitrate.OnWaterSample(water ?? long.MaxValue, now))
+        {
+            ApplyKernelBitrateCap(_smartBitrate.CurrentCap, $"智能降档→{BitrateCapLadder.Names[_smartBitrate.Index]}（水位兆头）");
+            return;
+        }
+        if (water is { } w && w >= 4_000 && _smartBitrate.TickStable(now))
+            ApplyKernelBitrateCap(_smartBitrate.CurrentCap, $"智能回升→{BitrateCapLadder.Names[_smartBitrate.Index]}（稳定满冷静期）");
+    }
+
+    /// <summary>画质档位弹层（操作栏入口，老板 2026-12-02 令）：智能+五档，点当前档反选回智能。</summary>
+    private void ShowQualitySheet()
+    {
+        CloseQualitySheet(); // 窗口唯一令同口径：先收旧层
+        try
+        {
+            var url = _manager.Current?.CurrentEndpoint?.Url ?? "";
+            long? manual = url.Length > 0 ? BitrateCaps.GetCap(url) : null;
+            var overlay = new FrameLayout(this) { Clickable = true };
+            overlay.SetBackgroundColor(Color.Argb(140, 0, 0, 0)); // 遮罩：点即收层
+            overlay.Click += (_, _) => CloseQualitySheet();
+
+            var sheet = new LinearLayout(this) { Orientation = Orientation.Vertical };
+            var sheetBg = new GradientDrawable();
+            sheetBg.SetColor(InkTranslucency.PanelColor(this));
+            sheetBg.SetCornerRadius(Dp(14));
+            sheet.Background = sheetBg;
+            int padSheet = Dp(20);
+            sheet.SetPadding(padSheet, Dp(14), padSheet, Dp(18));
+
+            var head = new TextView(this)
+            {
+                Text = manual is null ? $"画质：{BitrateCapLadder.SmartName}" : $"画质：{BitrateCapLadder.NameOf(manual)}",
+                TextSize = UiScale.Item,
+            };
+            head.SetTextColor(InkTranslucency.TextPrimary(this));
+            InkTranslucency.ApplyReadabilityShadow(head);
+            sheet.AddView(head, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(6) });
+
+            View OptLine() => new View(this) { Background = new Android.Graphics.Drawables.ColorDrawable(Color.ParseColor("#3A444D")) };
+            sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) });
+            // 选项：智能 + 五档；点当前档=反选回智能（老板令）
+            var options = new List<(string Label, long? Cap, bool Selected)>();
+            if (manual is null)
+                options.Add(($"{BitrateCapLadder.SmartName}（当前）", null, true));
+            else
+                options.Add((BitrateCapLadder.SmartName, null, false));
+            foreach (var cap in BitrateCapLadder.Caps)
+                options.Add((manual == cap ? $"{BitrateCapLadder.NameOf(cap)}（当前）" : BitrateCapLadder.NameOf(cap), cap, manual == cap));
+            foreach (var (label, cap, selected) in options)
+            {
+                var opt = new TextView(this) { Text = label, TextSize = UiScale.Item, Gravity = GravityFlags.CenterVertical };
+                opt.SetPadding(Dp(16), Dp(14), Dp(16), Dp(14));
+                opt.SetTextColor(selected
+                    ? InkTranslucency.TextPrimary(this)
+                    : Color.ParseColor(InkTranslucency.TextSecondary));
+                var pill = new GradientDrawable();
+                pill.SetCornerRadius(Dp(10));
+                pill.SetColor(Color.Transparent);
+                pill.SetStroke(Math.Max(1, UiScale.Px(1)), Color.Argb(selected ? 255 : InkTranslucency.FocusStrokeAlpha,
+                    InkTranslucency.PaperR, InkTranslucency.PaperG, InkTranslucency.PaperB));
+                opt.Background = pill;
+                long? capVal = cap;
+                opt.Click += (_, _) =>
+                {
+                    if (url.Length > 0)
+                    {
+                        bool deselect = manual == capVal; // 点当前档=反选回智能
+                        BitrateCaps.SetCap(url, deselect ? null : capVal);
+                        _bitrateCapKey = null; // 强制下一拍重查账套上限
+                        ShowToast(deselect ? "画质：智能（默认）" : $"画质：{BitrateCapLadder.NameOf(capVal)}");
+                    }
+                    CloseQualitySheet();
+                };
+                sheet.AddView(opt, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) });
+                sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) });
+            }
+
+            overlay.AddView(sheet, new FrameLayout.LayoutParams(-1, -2)
+            { Gravity = GravityFlags.Bottom, LeftMargin = Dp(12), RightMargin = Dp(12), BottomMargin = Dp(12) });
+            _qualityOverlay = overlay;
+            UpdatePersistentReadoutVisibility(); // 浮层开=常驻读数藏（vc153 同口径）
+            _root.AddView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        }
+        catch (Exception ex) { CrashNet.Record($"[画质] 档位弹层打开失败：{ex.Message}"); }
+    }
+
+    private FrameLayout? _qualityOverlay; // 画质档位弹层（窗口唯一令：独立层，返回键逐层收口）
+
+    /// <summary>画质弹层纯关闭（幂等，重复调无害）。</summary>
+    private void CloseQualitySheet()
+    {
+        if (_qualityOverlay is null) return;
+        _root.RemoveView(_qualityOverlay);
+        _qualityOverlay.Dispose();
+        _qualityOverlay = null;
+        UpdatePersistentReadoutVisibility(); // 浮层收=常驻读数回场重判
     }
 
     // —— 看门狗泵（会话层 Tick：缓冲超时/卡流自救） ——————————————————
@@ -1961,6 +2189,28 @@ public partial class MainActivity : Activity
     }
 
     private string _lastWaterText = ""; // 上一拍页头第二行文案（水位+画面时刻）：读数不可靠期间保持显示，不闪归零（vc85 水位跟手令）
+
+    // —— 开画闸三色圆点（老板 2026-12-02 定稿：接，列表页同款样式）——————
+    // 灰=闸未开（攒流中）、绿=闸开（首帧已出）、红=异常（内核报错/会话失败，救回变绿）。
+    // 挂所有显示实时水位的地方：页头水位行/沉浸常驻读数/控制条行3（Phone）、页头水位行/节目单条（TV）；
+    // 诊断快照页为纯文本，以「开画闸：绿/灰/红」文字态呈现，不挂色点。
+    private enum GateDotState { Accumulating, Opened, Faulted }
+    private GateDotState _gateDot = GateDotState.Accumulating;
+    private string GateDotColor() => _gateDot switch
+    {
+        GateDotState.Opened => "#7ED182",  // 列表页同款绿
+        GateDotState.Faulted => "#E97F7F", // 列表页同款红
+        _ => "#B5C4D0",                    // 列表页同款灰
+    };
+
+    /// <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后。</summary>
+    private Android.Text.ISpannable GateDotLine(string body)
+    {
+        var sp = new Android.Text.SpannableString($"● {body}");
+        sp.SetSpan(new Android.Text.Style.ForegroundColorSpan(Android.Graphics.Color.ParseColor(GateDotColor())),
+            0, 1, Android.Text.SpanTypes.ExclusiveInclusive);
+        return sp;
+    }
     private string? _epgNowTitle;       // 当前节目名：null=官方缺表降级（控制条只显画面时刻）
     private string? _epgNextText;       // 接下来两条「HH:mm 节目名 · …」（vc113 对照原型 v24–v26 节目单口径）
 
@@ -2003,11 +2253,11 @@ public partial class MainActivity : Activity
         long? aheadMs = FaithfulAheadMs(); // 保真读数单点（vc152 两截相加）
         if (aheadMs is null)
         {
-            if (_lastWaterText.Length > 0) _waterLevelText.Text = _lastWaterText; // 读不出≠没货：保持上一拍
+            if (_lastWaterText.Length > 0) _waterLevelText.TextFormatted = GateDotLine(_lastWaterText); // 读不出≠没货：保持上一拍
             return;
         }
         _lastWaterText = HeadlineLine(aheadMs.Value);
-        _waterLevelText.Text = _lastWaterText;
+        _waterLevelText.TextFormatted = GateDotLine(_lastWaterText); // 开画闸圆点随拍跟色（老板 2026-12-02 定稿）
     }
 
     /// <summary>页头第二行文案单点：实时水位（整秒）+ 画面时刻（现在−水位，HH:mm:ss）。</summary>
@@ -2192,16 +2442,17 @@ public partial class MainActivity : Activity
     private void SetReadoutText(string line)
     {
         if (_persistentReadoutText is null) return;
+        // 开画闸圆点（老板 2026-12-02 定稿）：常驻读数也挂——首字符圆点着三色，正文跟后
         if (!_readoutLandscape)
         {
-            _persistentReadoutText.Text = line;
+            _persistentReadoutText.TextFormatted = GateDotLine(line);
             if (_persistentReadoutText2 is { } t2) t2.Visibility = ViewStates.Gone;
             return;
         }
         string vert = VerticalReadoutText(line);
         string[] rows = vert.Length == 0 ? Array.Empty<string>() : vert.Split('\n');
         int half = (rows.Length + 1) / 2;
-        _persistentReadoutText.Text = string.Join('\n', rows.Take(half));
+        _persistentReadoutText.TextFormatted = GateDotLine(string.Join('\n', rows.Take(half)));
         if (_persistentReadoutText2 is { } col2)
         {
             col2.Text = string.Join('\n', rows.Skip(half));
@@ -2347,6 +2598,7 @@ public partial class MainActivity : Activity
         {
             CrashNet.Record($"[帧判] 卡顿坐实（2 秒窗×3 连续偏离），平稳疑点记账（{cur.CurrentChannel?.Name ?? "?"}）");
             cur.NotifySmoothnessSuspect();
+            _smartBitrate?.OnJitter(System.Environment.TickCount64); // 智能档事前兆头：抖动提前降档（接线4）
         }
     }
 
@@ -2364,6 +2616,7 @@ public partial class MainActivity : Activity
                 // 抽屉开着画面也在播：自救泵跟会话走，不跟面板键位走（vc53 画面常驻口径）
                 if (_manager.Current is not null) _manager.Tick();
                 PumpAudioOnlyGuard(); // #75 音画同出兜底：播放中 5 秒零视频帧即介入（内核 READY 态看门狗覆盖不到）
+                PumpBitrateCap(); // 画质档位（接线4）：换源对账+智能档信号喂账（3 秒拍同口径）
                 Pump();
             }, 3000);
         }
@@ -2380,6 +2633,8 @@ public partial class MainActivity : Activity
     {
         // ① 自绘确认框（最上层小浮层）：返回=取消收框
         if (_confirmOverlay is not null) { CloseConfirmOverlay(); return true; }
+        // ①' 画质档位弹层：返回=收层回播放（接线4 操作栏入口）
+        if (_qualityOverlay is not null) { CloseQualitySheet(); return true; }
         // ② 进阶调优档位弹层：子级回上一级（收弹层回进阶调优页）
         if (_advGearOverlay is not null) { CloseAdvGearSheetOnly(); ShowAdvancedTuningPanel(); return true; }
         // ③~⑥ 各全屏子页：回设置页（关闭即上一级）

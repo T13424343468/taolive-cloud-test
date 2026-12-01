@@ -67,11 +67,27 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 }
 
                 var loadBuilder = new DefaultLoadControl.Builder();
+                // 「不限制」档（老板 2026-12-02 定稿）：上限哨兵 0 → LoadControl 上限放开 int.MaxValue，
+                // 另设内存软顶（约可用内存 1/4，setTargetBufferBytes）兜底防内存无界
+                var maxBufferMs = _config.MaxBufferMs == 0
+                    ? int.MaxValue
+                    : (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue);
                 loadBuilder.SetBufferDurationsMs(
                     /* minBufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue),
-                    /* maxBufferMs */ (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue),
+                    /* maxBufferMs */ maxBufferMs,
                     /* bufferForPlaybackMs */ (int)System.Math.Min(_config.StartPlaybackWatermarkMs, int.MaxValue),
                     /* bufferForPlaybackAfterRebufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue));
+                if (_config.MaxBufferMs == 0)
+                {
+                    var am = (global::Android.App.ActivityManager?)_context.GetSystemService(global::Android.Content.Context.ActivityService);
+                    if (am is not null)
+                    {
+                        var mi = new global::Android.OS.ActivityManager.MemoryInfo();
+                        am.GetMemoryInfo(mi);
+                        var softCapBytes = (int)System.Math.Min(mi.TotalMem / 4, int.MaxValue); // 内存软顶：约可用内存 1/4
+                        loadBuilder.SetTargetBufferBytes(softCapBytes);
+                    }
+                }
 
                 var builder = new ExoPlayerBuilder(_context);
                 builder.SetLoadControl(loadBuilder.Build()!);
@@ -143,7 +159,54 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         return Task.CompletedTask;
     }
 
-    public Task SetTrackAsync(TrackSelection selection, CancellationToken ct) => Task.CompletedTask;
+    public Task SetTrackAsync(TrackSelection selection, CancellationToken ct)
+    {
+        // 字幕/音轨选路真实现（老板 2026-12-02 令接线）：Media3 TrackSelectionParameters 落地；
+        // 界面侧暂隐藏（多数直播源无可选轨），预留通道先接通
+        _main.Post(() =>
+        {
+            try
+            {
+                if (_player is null) return;
+                var p = _player.TrackSelectionParameters?.BuildUpon() ?? new TrackSelectionParameters.Builder();
+                // 音轨/字幕偏好经参数面表达（Media3 无按 id 直选原语，走偏好通道）
+                if (!string.IsNullOrEmpty(selection.AudioTrackId)) p.SetPreferredAudioLanguage(selection.AudioTrackId);
+                if (!string.IsNullOrEmpty(selection.SubtitleTrackId)) p.SetPreferredTextLanguage(selection.SubtitleTrackId);
+                _player.TrackSelectionParameters = p.Build();
+            }
+            catch { /* 选路失败不致命，保持原轨 */ }
+        });
+        return Task.CompletedTask;
+    }
+
+    /// <summary>码率上限落内核（老板 2026-12-02 令「按源设置」）：TrackSelectionParameters.setMaxVideoBitrate；
+    /// null=回智能（清上限）。生效于下次轨道重选，装载后调用即全程有效。</summary>
+    public void ApplyMaxVideoBitrate(long? maxVideoBitrate)
+    {
+        _main.Post(() =>
+        {
+            try
+            {
+                if (_player is null) return;
+                var p = _player.TrackSelectionParameters?.BuildUpon() ?? new TrackSelectionParameters.Builder();
+                if (maxVideoBitrate is { } cap) p.SetMaxVideoBitrate((int)Math.Min(cap, int.MaxValue));
+                else p.SetMaxVideoBitrate(int.MaxValue); // 智能=不设上限，降档逻辑交智能账
+                _player.TrackSelectionParameters = p.Build();
+            }
+            catch { /* 参数面失败保持原状 */ }
+        });
+    }
+
+    /// <summary>首帧兜底查询（老板 2026-12-02 令）：OnVideoSizeChanged 漏报时首帧沿直接读播放器宽高补报。</summary>
+    internal void RaiseVideoSizeFallback()
+    {
+        try
+        {
+            var vs = _player?.VideoSize;
+            if (vs is { } size && size.Width > 0 && size.Height > 0) RaiseVideoSize(size.Width, size.Height);
+        }
+        catch { /* 读不到即不报，端壳按 16:9 回落 */ }
+    }
 
     /// <summary>接输出面：传入 Surface 句柄（壳层持有所有权，不转移）；起播前挂面，换台重挂不重建设置。</summary>
     public Task AttachSurfaceAsync(IntPtr surfaceHandle)
@@ -238,7 +301,20 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             }
         }
 
-        public void OnRenderedFirstFrame() => _owner.RaiseFirstFrame();
+        public void OnRenderedFirstFrame()
+        {
+            _owner.RaiseFirstFrame();
+            _owner.RaiseVideoSizeFallback(); // 首帧兜底查询（老板 2026-12-02 令）：防 OnVideoSizeChanged 漏报
+        }
+
+        /// <summary>视频真实宽高回调（老板 2026-12-02 令接线）：Media3 探得流宽高即上报端壳。</summary>
+        public void OnVideoSizeChanged(VideoSize? videoSize)
+        {
+            if (videoSize is null) return;
+            var w = videoSize.Width;
+            var h = videoSize.Height;
+            if (w > 0 && h > 0) _owner.RaiseVideoSize(w, h);
+        }
 
         public void OnPlayerError(PlaybackException? error)
         {

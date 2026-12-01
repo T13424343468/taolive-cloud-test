@@ -23,6 +23,10 @@ public abstract class KernelBase : IPlayerKernel
     /// 壳层遮罩撤牌、零帧守卫、帧活账全挂此信号——缺线则「画面在播、遮罩永挂」=真机出音不出画根因。</summary>
     public event EventHandler<DateTimeOffset>? FrameTick;
 
+    /// <summary>视频真实宽高回调（老板 2026-12-02 令接线）：内核探得流的真实宽高即转发，
+    /// 端壳按真实比例适配画面（cover），未知回落 16:9。</summary>
+    public event EventHandler<VideoSizeEventArgs>? VideoSizeChanged;
+
     public abstract Task<KernelState> GetStateAsync(CancellationToken ct);
     public abstract Task<BufferStats> GetBufferStatsAsync(CancellationToken ct);
 
@@ -56,6 +60,10 @@ public abstract class KernelBase : IPlayerKernel
     /// <summary>平台内核视频帧即将上屏时调用（vc189）：节流在内核侧做，基座只转发。</summary>
     protected void RaiseFrameTick(DateTimeOffset atUtc)
         => FrameTick?.Invoke(this, atUtc);
+
+    /// <summary>平台内核探得视频真实宽高时调用（老板 2026-12-02 令接线）：基座只转发。</summary>
+    protected void RaiseVideoSize(int width, int height)
+        => VideoSizeChanged?.Invoke(this, new VideoSizeEventArgs { Width = width, Height = height });
 }
 
 internal static class ClockExt

@@ -15,6 +15,7 @@ using System.Buffers.Binary;
 using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
+using TaoLive.Foundation;
 using TaoLive.Model;
 
 /// <summary>取票协议纯数学件（TEA/校验和/封包），协议口径与素材侧逐字节一致。</summary>
@@ -369,7 +370,9 @@ public sealed class WebTicketDesk
     private readonly DeviceIdentity _passport = new();
 
     public static readonly TimeSpan RenewInterval = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan CooldownBase = TimeSpan.FromMinutes(2);
+    // 退避起步走「重试节奏」旋钮（老板 2026-12-02 令接线，总纲「旋钮写活不写死」）：出厂 120 秒与
+    // 端壳旋钮默认档同源（AdvancedTuning.RetryBaseMs），用户调档取票冷却同步跟手
+    private static TimeSpan CooldownBase => TimeSpan.FromMilliseconds(AdvancedTuning.RetryBaseMs);
     private static readonly TimeSpan CooldownMax = TimeSpan.FromHours(2);
     private static readonly TimeSpan TableTtl = TimeSpan.FromSeconds(60);
 

@@ -788,6 +788,7 @@ public class PlaybackSession
     private int _endpointIndex;
     private int _selfHealAttempts;
     private int _failoverCount;
+    private readonly Queue<long> _failoverTickMs = new(); // 防快切闸：滑窗内真实换线时刻账（FailoverCapPerMin 口径）
     private bool _everDrawn; // 出画账（vc187）：本会话出过首帧即 true，Start/ChangeChannel 重置——封顶换线判据
     private IntPtr _surfaceHandle;
     private bool _wired;
@@ -815,7 +816,10 @@ public class PlaybackSession
     public Func<Channel, IEnumerable<SourceEndpoint>, IEnumerable<SourceEndpoint>>? QueueOrderer { get; set; }
     public QualityHealthStore? QualityBook { get; set; }
     public Func<SourceEndpoint, bool>? OfficialHealthGreen { get; set; }
-    public TimeSpan ProactiveInventoryFloor { get; set; } = TimeSpan.FromMilliseconds(MainSignalWaterFloorMs);
+    // 主动备货水位下限（老板 2026-12-02 令接线）：min(7 秒, 落后目标档÷2)——落后目标旋钮（LiveLagSec）
+    // 调小则备货线同步收紧，出厂 6 秒档=3 秒，仍高于主信号水线 1 秒
+    public TimeSpan ProactiveInventoryFloor { get; set; } =
+        TimeSpan.FromMilliseconds(Math.Min(7_000, AdvancedTuning.LiveLagSec * 1000L / 2));
     public TimeSpan DefaultOpenTimeout { get; set; } = TimeSpan.FromSeconds(12);
     public TimeSpan OpenTimeout { get; set; } = TimeSpan.FromSeconds(12);
     public bool IsForeground { get; set; } = true;
@@ -957,6 +961,17 @@ public class PlaybackSession
 
     public void ForceFailover(string reason)
     {
+        // 防快切闸（老板 2026-11-17 拍板第 7 旋钮接线，2026-12-02 定稿默认值 6 不降档）：
+        // 滑窗 60 秒内换线达 FailoverCapPerMin 次即按住不切——同秒连环换线死循环形态由闸兜底，
+        // 窗口滑出后下一拍恢复；闸只拦换线动作，不记次数不改状态（守卫泵下一拍重入）
+        var nowMs = _clock.NowMs;
+        while (_failoverTickMs.Count > 0 && nowMs - _failoverTickMs.Peek() >= (long)FailoverThrottleWindow.TotalMilliseconds)
+            _failoverTickMs.Dequeue();
+        if (_failoverTickMs.Count >= AdvancedTuning.FailoverCapPerMin)
+        {
+            SessionTrace.Emit($"[会话] 防快切闸：{FailoverThrottleWindow.TotalSeconds:0} 秒内换线已达 {AdvancedTuning.FailoverCapPerMin} 次，按住不切（{reason}）");
+            return;
+        }
         QualityBook?.ReportBufferingTrip(_channel?.EpgKey ?? "", _channel?.SourceId ?? "", _endpoint?.Url ?? "");
         // 备源补队（登记表 + 订阅档案），vc183 口径
         if (_channel is not null && FallbackSourceProvider is { } provider && _queue.Count <= _endpointIndex + 1)
@@ -967,6 +982,7 @@ public class PlaybackSession
             _endpointIndex++;
             var to = _queue[_endpointIndex];
             _failoverCount++;
+            _failoverTickMs.Enqueue(nowMs); // 只记真实换线，被闸按住的尝试不占额度
             try { Failover?.Invoke(this, new FailoverEventArgs(from, to, _failoverCount, reason)); } catch { }
             PlayCurrent($"换线自救：{reason}");
         }

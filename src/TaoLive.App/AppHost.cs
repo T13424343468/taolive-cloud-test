@@ -90,9 +90,46 @@ public static class AppHost
             return svc;
         });
 
+        // 习惯预热（4.3，老板 2026-12-02 令接线）：预热动作=按台预取源清单（读库落源池），
+        // 不建播放会话；播放高峰让路由 PreheatService 内资源闸保证
+        services.AddSingleton<IPreheatService>(sp => new PreheatService(
+            sp.GetRequiredService<IWatchStatsService>(), gate,
+            async (ids, ct) =>
+            {
+                var sources = sp.GetRequiredService<ISourceService>();
+                foreach (var id in ids)
+                    await sources.GetSourcesAsync(id, ct).ConfigureAwait(false);
+            }));
+
         Services = services.BuildServiceProvider();
         Initialized = true;
+        StartHabitPreheat();
     }
+
+    private static CancellationTokenSource? _preheatCts;
+
+    /// <summary>启动错峰预热（4.3）：90 秒后预热常看 Top5。错峰=避开起播首帧与首批绿点；
+    /// 预热失败静默（进台走既有起播链路），InitAsync 幂等保证只排一次。</summary>
+    private static void StartHabitPreheat()
+    {
+        _preheatCts = new CancellationTokenSource();
+        var ct = _preheatCts.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(HabitPreheatDelaySec * 1000, ct).ConfigureAwait(false);
+                var ids = await Services.GetRequiredService<IWatchStatsService>()
+                    .GetTopHabitChannelsAsync(HabitPreheatTopN, ct).ConfigureAwait(false);
+                await Services.GetRequiredService<IPreheatService>().WarmupAsync(ids, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { }
+            catch { /* 预热失败不挡启动 */ }
+        }, ct);
+    }
+
+    private const int HabitPreheatDelaySec = 90;
+    private const int HabitPreheatTopN = 5;
 
     /// <summary>内置订阅合集登记（2026-12-01 落码，老板 11-26 拍板「只做内置订阅」）：
     /// 旧线沿用地址登记成内置 feed（Kind=Builtin，不可删），幂等按 URL 去重。

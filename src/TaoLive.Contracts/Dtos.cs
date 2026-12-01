@@ -67,9 +67,9 @@ public sealed class BufferConfig
     /// <summary>起播水位（毫秒）：缓冲达到即出画。</summary>
     public long StartPlaybackWatermarkMs { get; set; } = 1200;
     /// <summary>持续播放水位（毫秒）：低于则再缓冲。</summary>
-    public long OngoingWatermarkMs { get; set; } = 8000;
-    /// <summary>缓冲上限（毫秒），防内存无界。</summary>
-    public long MaxBufferMs { get; set; } = 30000;
+    public long OngoingWatermarkMs { get; set; } = 30000;
+    /// <summary>缓冲上限（毫秒），防内存无界；0=不限制（内核转 int.MaxValue + 内存软顶兜底）。</summary>
+    public long MaxBufferMs { get; set; } = 120000;
 }
 
 public sealed class TrackSelection
@@ -84,6 +84,13 @@ public sealed class FirstFrameEventArgs : EventArgs
 {
     /// <summary>从装载调用到首帧上屏的耗时（毫秒）——出画快度量点。</summary>
     public long RenderLatencyMs { get; init; }
+}
+
+/// <summary>视频真实宽高（老板 2026-12-02 令接线）：内核探得即报，端壳按真实比例适配画面。</summary>
+public sealed class VideoSizeEventArgs : EventArgs
+{
+    public int Width { get; init; }
+    public int Height { get; init; }
 }
 
 public sealed class KernelErrorEventArgs : EventArgs

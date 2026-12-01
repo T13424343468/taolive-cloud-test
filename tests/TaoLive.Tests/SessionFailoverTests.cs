@@ -23,6 +23,7 @@ public class SessionFailoverTests
         public event EventHandler<PlayerBufferingEventArgs>? OnBufferingEnd;
         public event EventHandler<PlayerFrameTickEventArgs>? OnFrameTick;
         public event EventHandler<string>? OnVideoFault;
+        public event EventHandler<PlayerVideoSizeEventArgs>? OnVideoSizeChanged;
 #pragma warning restore CS0067
         public long BufferedMs => 0;
 

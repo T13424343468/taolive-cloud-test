@@ -3854,7 +3854,10 @@ public partial class MainActivity : Activity
                 // vc133 老板令（15:07 拍板方案B项）：左缘钳 8dp——孔贴左缘机型 tx=max(0,…) 恒 0，
                 // 左弧贴屏缘被裁（真机实锤 x=0）；钳 8dp 后左弧完整，孔心右偏 8dp 仍完整包住
                 //（胶囊内距 10dp/侧 > 8dp 偏移，孔不会出胶囊）。
-                float tx = Math.Max(UiScale.Dp(8), _cutoutHoleCenterX - pw / 2f);
+                // vc6 老板令（12-02 02:09「改它是为了两边宽度一致对称」）：胶囊严格按孔心横向居中——
+                // tx=孔心−半宽，孔左右两边宽度恒相等；仅当几何放不下（孔心太贴屏缘、胶囊半宽超出孔心
+                // 到屏边距离）才贴左 0dp 兜底，3dp 微弧贴边也不显裁切。
+                float tx = Math.Max(0f, _cutoutHoleCenterX - pw / 2f);
                 _toast.TranslationX = tx;
                 float ty = Math.Max(UiScale.Dp(8), _cutoutHoleCenterY - ph / 2f); // 尽量孔居竖向正中；孔贴顶机型钳 8dp
                 _toast.TranslationY = ty;
@@ -4068,8 +4071,11 @@ public partial class MainActivity : Activity
         UpdatePersistentReadoutVisibility(); // vc153：提示胶囊亮相=常驻读数让位（定稿显隐口径）
         LayoutToastTextAroundHole(text);
         // vc132 老板令（14:29「圆角弧度也不用那么大」）：横屏竖放胶囊圆角收小 14dp，竖屏维持全胶囊形
+        // vc6 老板令（12-02 02:08「能收多小收多小 只要不是直线 微弧就行 但要处理圆角」+02:10「横竖屏
+        // 都一样的要求」）：横竖屏圆角统一收 3dp 微弧——GradientDrawable 圆角描边正常出弧、四角不出
+        // 直角毛边；竖屏包孔定位本就严格孔心居中（tx=孔心−半宽），横屏同口径对齐。
         bool landscape = Resources!.Configuration!.Orientation == Android.Content.Res.Orientation.Landscape;
-        _toast.Background = InkTranslucency.PillBackground(this, landscape ? 14f : 999f);
+        _toast.Background = InkTranslucency.PillBackground(this, 3f);
         // vc132 老板令（14:37 总口径）：亮度条与提示胶囊互斥——提示胶囊亮相即收亮度条，不同屏
         if (_hudBright is { } hb && hb.Visibility == ViewStates.Visible)
         {

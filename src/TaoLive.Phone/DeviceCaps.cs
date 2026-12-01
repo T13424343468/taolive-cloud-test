@@ -151,7 +151,7 @@ public static class DeviceCaps
             try
             {
 #pragma warning disable CS0618 // GetHdrCapabilities：判 HDR 支持唯一口径
-                dto.HdrSupported = disp?.GetHdrCapabilities()?.SupportedHdrTypes?.Length > 0;
+                dto.HdrSupported = disp?.GetHdrCapabilities()?.GetSupportedTypes()?.Length > 0;
 #pragma warning restore CS0618
             }
             catch { dto.HdrSupported = false; }
@@ -170,13 +170,13 @@ public static class DeviceCaps
         {
             // 硬解清单：软解（omx.google / c2.android / c2.google）不算硬解
             var list = new MediaCodecList(MediaCodecListKind.AllCodecs);
-            foreach (var info in list.GetCodecInfos())
+            foreach (var info in list.GetCodecInfos() ?? Array.Empty<MediaCodecInfo>())
             {
                 if (info.IsEncoder) continue;
                 string n = info.Name.ToLowerInvariant();
                 bool hw = !n.Contains("omx.google") && !n.Contains("c2.android") && !n.Contains("c2.google") && !n.Contains(".sw");
                 if (!hw) continue;
-                foreach (var t in info.SupportedTypes)
+                foreach (var t in info.GetSupportedTypes() ?? Array.Empty<string>())
                 {
                     if (t == "video/avc") dto.HwAvc = true;
                     else if (t == "video/hevc") dto.HwHevc = true;

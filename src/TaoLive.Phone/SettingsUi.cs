@@ -533,7 +533,7 @@ public partial class MainActivity
                 var lastSync = feeds.Where(f => f.Enabled)
                     .Select(f => f.LastSyncAt).OfType<string>()
                     .OrderByDescending(s => s).FirstOrDefault();
-                lastLabel = lastSync is { } t ? LastRefreshLabel(DateTimeOffset.Parse(t)) : null;
+                lastLabel = lastSync is { } t ? LastRefreshLabel(DateTimeOffset.Parse(t).LocalDateTime) : null;
             }
             lines.Add(lastLabel is { } l
                 ? $"✓ 源订阅可达 · 最近刷新 {l}"

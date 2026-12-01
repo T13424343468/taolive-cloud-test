@@ -162,6 +162,26 @@ jobs:
           adb install -r TaoLive-phone.apk
           adb shell pm list packages | grep com.taolive.phone || echo "PACKAGE_NOT_FOUND"
 
+      - name: Seed inherited prefs (vc183 同包名继承实验：预置横屏锁档再首启)
+        run: |
+          adb root || true
+          sleep 3
+          adb wait-for-device || true
+          adb shell mkdir -p /data/data/com.taolive.phone/shared_prefs || true
+          cat > taolive_prefs.xml <<'XML'
+          <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+          <map>
+              <boolean name="orientation_lock" value="true" />
+              <boolean name="orientation_lock_landscape" value="true" />
+          </map>
+          XML
+          adb push taolive_prefs.xml /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || echo "SEED_PUSH_FAILED"
+          UID=$(adb shell dumpsys package com.taolive.phone | grep -m1 "userId=" | sed 's/.*userId=//;s/[^0-9].*//')
+          echo "app uid: $UID"
+          [ -n "$UID" ] && adb shell chown $UID:$UID /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
+          adb shell chmod 660 /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
+          adb shell ls -l /data/data/com.taolive.phone/shared_prefs/ || true
+
       - name: Launch app and capture evidence
         run: |
           adb logcat -G 16M || true
@@ -193,6 +213,13 @@ jobs:
       - name: Touch and layout forensics (老板真机两症状取证：画面比例+触摸呼出)
         run: |
           DUMP() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1 || true; }
+          # ⓪ 继承档状态取证（种子=横屏锁，模拟老板真机 vc5 覆盖装 vc183）：应复现「满屏拉伸+触摸呼不出」
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png seeded-state.png || true
+          DUMP ui-seeded.xml
+          adb shell input tap 1200 540 || true
+          sleep 2
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png seeded-tap.png || true
+          DUMP ui-seeded-tap.xml
           # ① 竖屏 TextureView 实际边界（ApplyVideoAspect 是否生效：应 1080x607 居中，非全屏）
           DUMP ui-portrait.xml
           # ② 单击画面下部（避开中央空态链接）：控制条应出
@@ -218,6 +245,9 @@ jobs:
           sleep 2
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png landscape-tap.png || true
           DUMP ui-landscape-tap.xml
+          ui-seeded.xml
+          ui-seeded-tap.xml
+          ui-clean.xml
           adb shell settings put system accelerometer_rotation 1 || true
           adb shell settings put system user_rotation 0 || true
 
@@ -228,6 +258,18 @@ jobs:
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-8min.png || true
           adb shell "dumpsys dropbox --print" > dropbox-5min.txt 2>/dev/null || true
           if [ -s proc-ps-5min.txt ]; then echo "APP_ALIVE_AT_5MIN"; else echo "APP_DEAD_AT_5MIN"; fi
+
+          if [ -s proc-ps-5min.txt ]; then echo "APP_ALIVE_AT_5MIN"; else echo "APP_DEAD_AT_5MIN"; fi
+
+      - name: Clean-pref control (清档对照：pm clear 后重启，画面应回 16:9 居中)
+        run: |
+          adb shell pm clear com.taolive.phone || true
+          sleep 2
+          adb shell monkey -p com.taolive.phone -c android.intent.category.LAUNCHER 1 || true
+          sleep 60
+          adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png clean-relaunch.png || true
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/ui.xml ui-clean.xml >/dev/null 2>&1 || true
 
       - name: Upload evidence
         uses: actions/upload-artifact@v4

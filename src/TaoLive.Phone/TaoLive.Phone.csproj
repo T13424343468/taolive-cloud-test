@@ -30,6 +30,7 @@
          DisableTransitiveProjectReferences 断开 App 的新底层传递引用，
          避免旧命名空间（TaoLive.Session 等）与新底层同名类型二义 -->
     <ProjectReference Include="../TaoLive.Shim/TaoLive.Shim.csproj" />
+    <ProjectReference Include="../TaoLive.Players/TaoLive.Players.csproj" />
     <ProjectReference Include="../TaoLive.App/TaoLive.App.csproj" />
     <ProjectReference Include="../TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj" />
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />

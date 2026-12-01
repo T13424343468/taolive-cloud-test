@@ -139,7 +139,7 @@ public static class DeviceCaps
             }
             else
             {
-#pragma warning disable CS0618 // GetRealMetrics/DefaultDisplay：API<30 取整屏（含挖孔）唯一口径
+#pragma warning disable CS0618, CA1422 // GetRealMetrics/DefaultDisplay：API<30 取整屏（含挖孔）唯一口径
                 var dm = new DisplayMetrics();
                 disp = act.WindowManager!.DefaultDisplay!;
                 disp.GetRealMetrics(dm);
@@ -150,7 +150,7 @@ public static class DeviceCaps
             }
             try
             {
-#pragma warning disable CS0618 // GetHdrCapabilities：判 HDR 支持唯一口径
+#pragma warning disable CS0618, CA1422 // GetHdrCapabilities：判 HDR 支持唯一口径
                 dto.HdrSupported = disp?.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
 #pragma warning restore CS0618
             }

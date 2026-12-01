@@ -191,7 +191,7 @@ public partial class MainActivity : Activity
         // 新底层组合根点火（加速令 2026-12-01）：建库+灌内置台单+装配 L0~L4 服务图，后台跑不挡起播；
         // 内核工厂给新底层 IPlayerKernel（Kernel.Android 实现），与壳层 IPlayer 内核（KernelFactory）分账
         _ = TaoLive.App.AppHost.InitAsync(
-            () => new TaoLive.Kernel.Android.MediaPlayerKernel(),
+            () => new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!),
             FilesDir!.AbsolutePath);
 
         // 每会话独享内核（Current+Standby 双实例热切的资源前提）；

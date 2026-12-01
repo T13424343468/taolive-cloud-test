@@ -788,6 +788,7 @@ public class PlaybackSession
     private int _endpointIndex;
     private int _selfHealAttempts;
     private int _failoverCount;
+    private bool _everDrawn; // 出画账（vc187）：本会话出过首帧即 true，Start/ChangeChannel 重置——封顶换线判据
     private IntPtr _surfaceHandle;
     private bool _wired;
 
@@ -837,6 +838,15 @@ public class PlaybackSession
         _player.OnError += (_, e) =>
         {
             SessionTrace.Emit($"[会话] 内核错误：{e.Code} {e.Message}");
+            // 坏票轮换封顶（vc187 口径）：出过画的会话升级换线不断链——12:47:43 云测实锤第三次 403
+            // 封顶上抛时 _state 已是 Failed，走收口分支断链；凭出画账强制换线，备源补队与队列耗尽
+            // 收口机制现成（ForceFailover）。从未出画则维持老板 2026-12-01 令「起播阶段报错收口」
+            // 不变（防同秒连环换线死循环，真机 18:08 实锤）。
+            if (e.Message.Contains("坏票轮换封顶", StringComparison.Ordinal) && _everDrawn)
+            {
+                ForceFailover(e.Message);
+                return;
+            }
             if (_state == PlaybackState.Playing)
             {
                 ForceFailover(e.Message); // 出画后断流：备源自救（设计书 4.5 保留）
@@ -870,6 +880,7 @@ public class PlaybackSession
         _queue.Add(p.Endpoint);
         _endpointIndex = 0;
         _selfHealAttempts = 0;
+        _everDrawn = false; // 新一次起播重置出画账（封顶换线判据按本次会话算）
         StartedAtUtc = _clock.UtcNow;
         Transition(PlaybackState.Buffering, "起播");
         try { _player.Play(p); }
@@ -889,6 +900,7 @@ public class PlaybackSession
         _queue.AddRange(endpoints);
         _endpointIndex = 0;
         _selfHealAttempts = 0;
+        _everDrawn = false; // 换台重置出画账（封顶换线判据按本次会话算）
         if (_queue.Count == 0) { Transition(PlaybackState.Failed, "无源"); return; }
         PlayCurrent("换台");
     }
@@ -933,6 +945,7 @@ public class PlaybackSession
 
     public void NotifyFirstFrame()
     {
+        _everDrawn = true; // 出画账先记再走状态机（重复首帧事件也保账）
         if (_state == PlaybackState.Playing) return;
         QualityBook?.ReportGood(_channel?.EpgKey ?? "", _channel?.SourceId ?? "", _endpoint?.Url ?? "");
         Transition(PlaybackState.Playing, "首帧");

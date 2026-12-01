@@ -40,14 +40,31 @@ public sealed class ExoPlayerPlayer : IPlayer
             Reporter?.Invoke($"[内核] {e.Code}: {e.Message}");
             // 坏票轮换（vc165 口径，云测 46639412160 实锤补线）：清单 4xx（票失效/防盗链拒绝）或直播流
             // 提前结束，先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞
-            if (IsReissueEligible(e.Message) && _reissue is not null && _lastLoadedUrl is not null
-                && Interlocked.Increment(ref _reissueCount) <= MaxReissuePerPlay)
+            if (IsReissueEligible(e.Message) && _reissue is not null && _lastLoadedUrl is not null)
             {
-                Reporter?.Invoke($"[内核] 坏票轮换：换新票重试（第 {_reissueCount} 次）");
-                _ = ReissueAndReloadAsync();
-                return; // 轮换中不上抛：自救让路
+                var attempt = Interlocked.Increment(ref _reissueCount);
+                if (attempt <= MaxReissuePerPlay)
+                {
+                    Reporter?.Invoke($"[内核] 坏票轮换：换新票重试（第 {attempt} 次）");
+                    _ = ReissueAndReloadAsync();
+                    return; // 轮换中不上抛：自救让路
+                }
+                // 封顶上抛（vc187 口径）：消息带「坏票轮换封顶」明确标记，会话层凭出画账决定换线还是收口；
+                // 同时附 403 目标 URL，云测日志直接归因打在清单还是分片
+                Reporter?.Invoke($"[内核] 坏票轮换封顶（{MaxReissuePerPlay} 次）：上抛换线");
+                OnError?.Invoke(this, new PlayerErrorEventArgs
+                {
+                    Code = e.Code.ToString(),
+                    Message = $"坏票轮换封顶（{e.Message}）@ {_lastLoadedUrl}",
+                });
+                return;
             }
-            OnError?.Invoke(this, new PlayerErrorEventArgs { Code = e.Code.ToString(), Message = e.Message });
+            // 非轮换资格错误：原样上抛，附最近装载地址归因（403 打在清单还是分片，云测日志可见）
+            OnError?.Invoke(this, new PlayerErrorEventArgs
+            {
+                Code = e.Code.ToString(),
+                Message = _lastLoadedUrl is null ? e.Message : $"{e.Message} @ {_lastLoadedUrl}",
+            });
         };
         _kernel.BufferingChanged += (_, e) =>
         {

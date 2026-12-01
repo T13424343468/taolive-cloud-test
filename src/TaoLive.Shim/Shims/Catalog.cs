@@ -155,34 +155,34 @@ public static class ChannelTable
             list.Add(new Channel(t.Id, t.Name, t.Cat, new[]
             {
                 new SourceEndpoint($"https://bkliveinfo.ysp.cctv.cn/?cnlid={t.Cnlid}&livepid={t.Livepid}&defn={t.Defn}",
-                    SourceKind.Web, 1),
+                    SourceKind.Web, 1, SourceTicketKind.YspCkey),
             }));
         foreach (var (code, name) in Cztv)
             list.Add(new Channel($"cztv{code}", name, "省台", new[]
             {
                 new SourceEndpoint($"https://zlive-das.cztv.com/zapp/live/tv/channel/playInfo?channelId={code}&platform=WEB",
-                    SourceKind.Web, 1),
+                    SourceKind.Web, 1, SourceTicketKind.CztvPage),
             }));
         foreach (var (id, name) in Gzstv)
             list.Add(new Channel($"gz{id}", name, "省台", new[]
             {
-                new SourceEndpoint($"https://api.gzstv.com/v1/tv/{id}", SourceKind.Web, 1),
+                new SourceEndpoint($"https://api.gzstv.com/v1/tv/{id}", SourceKind.Web, 1, SourceTicketKind.GzstvReferer),
             }));
         foreach (var (id, name) in Kankan)
             list.Add(new Channel($"kn{id}", name, "省台", new[]
             {
                 new SourceEndpoint($"https://kapi.kankanews.com/content/pc/tv/channel/detail?channel_id={id}",
-                    SourceKind.Web, 1),
+                    SourceKind.Web, 1, SourceTicketKind.KankanSign),
             }));
         foreach (var (title, sid) in Nmtv)
         {
             var cat = title.Contains("呼和浩特") || title.Contains("包头") ? "城市台" : "省台";
-            list.Add(new Channel($"nmtv{sid}", title, cat, new[] { new SourceEndpoint(NmtvApi, SourceKind.Web, 1) }));
+            list.Add(new Channel($"nmtv{sid}", title, cat, new[] { new SourceEndpoint(NmtvApi, SourceKind.Web, 1, SourceTicketKind.NmtvTable) }));
         }
         foreach (var (chan, name) in Jstv)
             list.Add(new Channel($"js_{chan}", name, "省台", new[]
             {
-                new SourceEndpoint($"https://lived.jstv.com/{chan}pro.m3u8", SourceKind.Cdn, 1),
+                new SourceEndpoint($"https://lived.jstv.com/{chan}pro.m3u8", SourceKind.Cdn, 1, SourceTicketKind.JstvSign),
             }));
         foreach (var (sid, name) in Xatv)
             list.Add(new Channel($"xa{sid}", name, "城市台", new[]
@@ -190,7 +190,7 @@ public static class ChannelTable
                 new SourceEndpoint($"https://stream.xiancity.cn/live/{sid}/index.m3u8", SourceKind.Cdn, 1),
             }));
         foreach (var (name, cat) in Gxtv)
-            list.Add(new Channel($"gx_{name}", name, cat, new[] { new SourceEndpoint(GxtvApi, SourceKind.Web, 1) }));
+            list.Add(new Channel($"gx_{name}", name, cat, new[] { new SourceEndpoint(GxtvApi, SourceKind.Web, 1, SourceTicketKind.GxtvTable) }));
         foreach (var (name, url, cat) in CityDirect)
         {
             var kind = Uri.TryCreate(url, UriKind.Absolute, out var u) && u.HostNameType == UriHostNameType.IPv4

@@ -106,7 +106,7 @@ internal static class TicketMath
 }
 
 /// <summary>央视频 cKey 本地签名与取票 URL 拼装（cKey 生成零网络；guid 同设备固定，服务端按设备画像下发清晰度）。</summary>
-internal static class CkeyMinter
+public static class CkeyMinter
 {
     public const uint Platform = 4330403;
     public const string AppVersion = "V8.22.1035.3031";
@@ -116,8 +116,8 @@ internal static class CkeyMinter
         using var ms = new MemoryStream();
         ms.Write(TicketMath.U32((uint)ts));
         ms.Write(TicketMath.Lp(guid.Length >= 5 ? guid[^5..] : ""));
-        ms.Write(TicketMath.Lp("null"));
-        ms.Write(TicketMath.Lp("null"));
+        ms.Write(TicketMath.Lp("")); // 素材口径：GuardTail("null") 对短串返回空
+        ms.Write(TicketMath.Lp(""));
         ms.Write(TicketMath.Lp("-1"));
         // 包体是原始字节：必须按字节封长，不能经字符串转码（高位字节会被 UTF-8 重编码）
         var body = ms.ToArray();
@@ -166,8 +166,8 @@ internal static class CkeyMinter
         var packet = new byte[body.Length + 2];
         packet[0] = (byte)(body.Length >> 8); packet[1] = (byte)body.Length;
         body.CopyTo(packet, 2);
-        var sum = TicketMath.U32(TicketMath.Checksum(packet));
-        packet[18] = sum[3]; packet[19] = sum[2]; packet[20] = sum[1]; packet[21] = sum[0];
+        var sum = TicketMath.U32(TicketMath.Checksum(packet)); // U32 已是大端：MSB→LSB 顺位落 18..21
+        packet[18] = sum[0]; packet[19] = sum[1]; packet[20] = sum[2]; packet[21] = sum[3];
         return packet;
     }
 
@@ -426,6 +426,10 @@ public sealed class WebTicketDesk
             "bkliveinfo.ysp.cctv.cn" => await ResolveYspAsync(endpoint.Url).ConfigureAwait(false),
             "api-bt.nmtv.cn" => await ResolveTableAsync("nmtv", channelName, FetchNmtvTableAsync).ConfigureAwait(false),
             "api2019.gxtv.cn" => await ResolveTableAsync("gxtv", channelName, FetchGxtvTableAsync).ConfigureAwait(false),
+            "zlive-das.cztv.com" => await ResolveCztvAsync(endpoint.Url).ConfigureAwait(false),
+            "api.gzstv.com" => await ResolveByRefererAsync(endpoint.Url, "https://www.gzstv.com/").ConfigureAwait(false),
+            "kapi.kankanews.com" => await ResolveKankanAsync(endpoint.Url).ConfigureAwait(false),
+            "lived.jstv.com" => ResolveJstvAsync(endpoint.Url),
             _ => null, // 未登记的 Web 取票口不放行 API 地址直喂内核
         };
         if (string.IsNullOrEmpty(url))
@@ -501,6 +505,99 @@ public sealed class WebTicketDesk
         }
         MarkCooldown(entryUrl, DateTime.UtcNow);
         return null;
+    }
+
+    // ---- 浙江 cztv：入口页抓 m3u8 → CDN auth_key 签名（旧线逐字移植） ----------------
+
+    private static readonly Regex M3u8Regex = new(
+        "https?://[^\"\\\\\\s]+\\.m3u8[^\"\\\\\\s]*", RegexOptions.Compiled);
+
+    private async Task<string?> ResolveCztvAsync(string api)
+    {
+        var body = await HttpGetStringAsync(api, "https://www.cztv.com/").ConfigureAwait(false);
+        if (body is null) return null;
+        var urls = M3u8Regex.Matches(body).Select(m => m.Value.Replace("\\/", "/")).Distinct().ToList();
+        if (urls.Count == 0) return null;
+        var pick = urls.FirstOrDefault(u => u.Contains("1080")) ?? urls[0];
+        pick = UpgradeHttps(pick);
+        return CztvSign.SignPlayUrl(pick, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RandomToken());
+    }
+
+    // ---- 贵州 gzstv：Referer 防盗链取票 → 首个 m3u8（旧线逐字移植） ------------------
+
+    private async Task<string?> ResolveByRefererAsync(string api, string referer)
+    {
+        var body = await HttpGetStringAsync(api, referer).ConfigureAwait(false);
+        if (body is null) return null;
+        var m = M3u8Regex.Match(body);
+        return m.Success ? m.Value.Replace("\\/", "/") : null;
+    }
+
+    // ---- 上海 kankan：MD5 排序签名（旧线逐字移植；取流与取票同 UA） ------------------
+
+    private async Task<string?> ResolveKankanAsync(string api)
+    {
+        var channelId = Regex.Match(api, "channel_id=([^&]+)").Groups[1].Value;
+        if (string.IsNullOrEmpty(channelId)) return null;
+
+        var nonce = RandomToken();
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var pars = new SortedDictionary<string, string>
+        {
+            ["platform"] = "mobile", ["version"] = "2.46.0", ["nonce"] = nonce,
+            ["timestamp"] = ts, ["Api-Version"] = "v1", ["channelId"] = channelId,
+        };
+        var sign = KankanSign.Sign(pars, long.Parse(ts), nonce);
+        var qs = string.Join("&", pars.Select(kv => $"{kv.Key}={kv.Value}"));
+
+        using var req = new HttpRequestMessage(HttpMethod.Get,
+            $"https://kapi.kankanews.com/content/pc/tv/channel/detail?{qs}");
+        req.Headers.TryAddWithoutValidation("sign", sign);
+        req.Headers.TryAddWithoutValidation("User-Agent", ClientUserAgent);
+        req.Headers.TryAddWithoutValidation("Referer", "https://live.kankanews.com/");
+        req.Headers.TryAddWithoutValidation("M-Uuid", "taolive-tv-01");
+        string body;
+        try
+        {
+            using var resp = await _http.SendAsync(req).ConfigureAwait(false);
+            body = await ReadCappedAsync(resp).ConfigureAwait(false) ?? "";
+        }
+        catch { return null; }
+        var m = M3u8Regex.Match(body.Replace("\\/", "/"));
+        if (m.Success) Reporter?.Invoke("[取票] kapi.kankanews.com 成功（MD5 排序签名）");
+        return m.Success ? m.Value : null;
+    }
+
+    // ---- 江苏 jstv：腾讯云防盗链签名（旧线逐字移植；直链补 txSecret/txTime） --------
+
+    private static string? ResolveJstvAsync(string url)
+    {
+        var m = Regex.Match(url, "lived\\.jstv\\.com/([a-z0-9]+)pro\\.m3u8", RegexOptions.IgnoreCase);
+        if (!m.Success) return url;
+        var signed = JstvSign.PlayUrl(m.Groups[1].Value, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        Reporter?.Invoke("[取票] lived.jstv.com 签名补链");
+        return signed;
+    }
+
+    private async Task<string?> HttpGetStringAsync(string url, string? referer)
+    {
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.TryAddWithoutValidation("User-Agent", ClientUserAgent);
+            if (!string.IsNullOrEmpty(referer)) req.Headers.TryAddWithoutValidation("Referer", referer);
+            using var resp = await _http.SendAsync(req).ConfigureAwait(false);
+            return await ReadCappedAsync(resp).ConfigureAwait(false);
+        }
+        catch { return null; }
+    }
+
+    private static string RandomToken()
+    {
+        const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        var r = new byte[10];
+        Random.Shared.NextBytes(r);
+        return new string(r.Select(b => chars[b % chars.Length]).ToArray());
     }
 
     // ---- 整表源（内蒙古/广西）：TTL 内同源只发 1 次，并发首查单飞 -------------------
@@ -650,3 +747,82 @@ public sealed class WebTicketDesk
         return Encoding.UTF8.GetString(buf, 0, n);
     }
 }
+
+// ---- 浙江 cztv CDN auth_key 签名（旧线逐字移植） ------------------------------------
+
+public static class CztvSign
+{
+    public static readonly Dictionary<string, string> CdnKeys = new()
+    {
+        ["zwebl01.cztv.com"] = "CHWr9VybUeBZE1VB", ["zwebl02.cztv.com"] = "CHWr9VybUeBZE1VB",
+        ["zwebl03.cztv.com"] = "CHWr9VybUeBZE1VB", ["zwebl04.cztv.com"] = "CHWr9VybUeBZE1VB",
+        ["zwebl05.cztv.com"] = "CHWr9VybUeBZE1VB", ["zwebl06.cztv.com"] = "CHWr9VybUeBZE1VB",
+        ["zwebl07.cztv.com"] = "CHWr9VybUeBZE1VB", ["zhfivel01.cztv.com"] = "9T08yiAoqM4eeCwV",
+        ["zhfivel02.cztv.com"] = "9T08yiAoqM4eeCwV", ["zhfivel03.cztv.com"] = "9T08yiAoqM4eeCwV",
+        ["zhfivel04.cztv.com"] = "9T08yiAoqM4eeCwV", ["zhfivel05.cztv.com"] = "9T08yiAoqM4eeCwV",
+        ["zhfivel06.cztv.com"] = "9T08yiAoqM4eeCwV",
+    };
+
+    /// <summary>auth_key 签名（摸底实测算法：md5(path-ts-rand-0-key)）。</summary>
+    public static string BuildAuthKey(string path, long ts, string rand, string key)
+    {
+        using var md5 = System.Security.Cryptography.MD5.Create();
+        var raw = $"{path}-{ts}-{rand}-0-{key}";
+        var h = md5.ComputeHash(Encoding.UTF8.GetBytes(raw));
+        return $"{ts}-{rand}-0-{Convert.ToHexString(h).ToLowerInvariant()}";
+    }
+
+    public static string SignPlayUrl(string url, long ts, string rand)
+    {
+        var uri = new Uri(url);
+        if (!CdnKeys.TryGetValue(uri.Host, out var key)) return url;
+        return $"{url}?auth_key={BuildAuthKey(uri.AbsolutePath, ts, rand, key)}";
+    }
+}
+
+// ---- 上海 kankan 请求签名（旧线逐字移植） --------------------------------------------
+
+public static class KankanSign
+{
+    public const string Secret = "28c8edde3d61a0411511d3b1866f0636";
+
+    public static string Sign(SortedDictionary<string, string> pars, long ts, string nonce)
+    {
+        var merged = new SortedDictionary<string, string> { ["timestamp"] = ts.ToString(), ["nonce"] = nonce };
+        foreach (var kv in pars) merged[kv.Key] = kv.Value;
+        var qs = string.Join("&", merged.Select(kv => $"{kv.Key}={kv.Value}"));
+        using var md5 = System.Security.Cryptography.MD5.Create();
+        var h = md5.ComputeHash(Encoding.UTF8.GetBytes(qs + Secret));
+        return Convert.ToHexString(h).ToLowerInvariant();
+    }
+}
+
+// ---- 江苏 jstv 腾讯云防盗链签名（旧线逐字移植） --------------------------------------
+
+public static class JstvSign
+{
+    public const string OriginKey = "7cSrbhisZe2tF3N3ZGPN";
+
+    public static string DecodedKey()
+    {
+        var sliced = OriginKey[6..^3];
+        var padded = sliced.PadRight(sliced.Length + (4 - sliced.Length % 4) % 4, '=');
+        return Encoding.UTF8.GetString(Convert.FromBase64String(padded));
+    }
+
+    public static (string TxSecret, string TxTime) Sign(string decodedKey, string chan, long epoch)
+    {
+        var txTime = epoch.ToString("x8");
+        using var md5 = System.Security.Cryptography.MD5.Create();
+        var raw = $"{decodedKey}{chan}{txTime}";
+        var h = md5.ComputeHash(Encoding.UTF8.GetBytes(raw));
+        return (Convert.ToHexString(h).ToLowerInvariant(), txTime);
+    }
+
+    public static string PlayUrl(string chan, long epoch)
+    {
+        var (secret, txTime) = Sign(DecodedKey(), chan, epoch);
+        return $"https://lived.jstv.com/{chan}pro.m3u8?txSecret={secret}&txTime={txTime}";
+    }
+}
+

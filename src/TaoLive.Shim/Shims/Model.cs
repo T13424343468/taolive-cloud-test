@@ -21,8 +21,29 @@ public enum SourceKind
     Web,
 }
 
-/// <summary>源端点：URL + 种类 + 权重（数据契约，随台单素材固化）。</summary>
-public sealed record SourceEndpoint(string Url, SourceKind Kind, int Weight)
+/// <summary>取票方式（老板令 12-01：取票方式落在源上）——每个源自带脾气，收录时按实测归类。</summary>
+public enum SourceTicketKind
+{
+    /// <summary>直连：地址即流，无需取票。</summary>
+    Direct,
+    /// <summary>央视频 cKey 本地签名（TEA 封包）。</summary>
+    YspCkey,
+    /// <summary>浙江 cztv：入口页抓流 + CDN auth_key 签名。</summary>
+    CztvPage,
+    /// <summary>贵州 gzstv：Referer 防盗链取票。</summary>
+    GzstvReferer,
+    /// <summary>上海 kankan：MD5 排序参数请求签名。</summary>
+    KankanSign,
+    /// <summary>内蒙古：XXTEA 整表解密 + 行级定位。</summary>
+    NmtvTable,
+    /// <summary>广西：整表定位。</summary>
+    GxtvTable,
+    /// <summary>江苏 jstv：腾讯云防盗链签名补链。</summary>
+    JstvSign,
+}
+
+/// <summary>源端点：URL + 种类 + 权重 + 取票方式（数据契约，随台单素材固化）。</summary>
+public sealed record SourceEndpoint(string Url, SourceKind Kind, int Weight, SourceTicketKind Ticket = SourceTicketKind.Direct)
 {
     public bool IsValid => !string.IsNullOrWhiteSpace(Url)
         && Uri.TryCreate(Url, UriKind.Absolute, out var uri)

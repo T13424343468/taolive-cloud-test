@@ -18,5 +18,6 @@
     <ProjectReference Include="../../src/TaoLive.Playback/TaoLive.Playback.csproj" />
     <ProjectReference Include="../../src/TaoLive.Session/TaoLive.Session.csproj" />
     <ProjectReference Include="../../src/TaoLive.Services/TaoLive.Services.csproj" />
+    <ProjectReference Include="../../src/TaoLive.Shim/TaoLive.Shim.csproj" />
   </ItemGroup>
 </Project>

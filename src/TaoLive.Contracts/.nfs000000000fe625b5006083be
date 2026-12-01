@@ -61,6 +61,8 @@ public interface IWatchStatsRepository
     Task<WatchStatsEntity?> GetByChannelAsync(long channelId, CancellationToken ct);
     Task<IReadOnlyList<WatchStatsEntity>> GetTopHabitAsync(int topN, CancellationToken ct);  // 习惯预热取 Top N
     Task RecordWatchAsync(long channelId, int seconds, CancellationToken ct);                // 聚合累加，不存流水
+    /// <summary>习惯分落库（L3 算分后写入；契约增补 2026-12-01，主班定版）。</summary>
+    Task UpdateHabitScoreAsync(long channelId, double habitScore, CancellationToken ct);
 }
 
 public interface IFavoriteRepository

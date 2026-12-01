@@ -430,6 +430,7 @@ public sealed class WebTicketDesk
             SourceTicketKind.GzstvReferer => await ResolveByRefererAsync(endpoint.Url, "https://www.gzstv.com/").ConfigureAwait(false),
             SourceTicketKind.KankanSign => await ResolveKankanAsync(endpoint.Url).ConfigureAwait(false),
             SourceTicketKind.JstvSign => ResolveJstvAsync(endpoint.Url),
+            SourceTicketKind.PendingFix => null, // 待修：探活复核改判的 API 地址，不放行取票也不直喂内核
             _ => null, // Ticket 未登记：不放行 API 地址直喂内核
         };
         if (string.IsNullOrEmpty(url))

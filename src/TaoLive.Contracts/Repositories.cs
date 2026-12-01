@@ -35,6 +35,7 @@ public interface ISourceRepository
     Task<long> InsertAsync(SourceEntity e, CancellationToken ct);
     Task UpdateStatusAsync(long sourceId, string status, double qualityScore, CancellationToken ct);
     Task SetBlacklistedAsync(long sourceId, bool blacklisted, CancellationToken ct);
+    Task SetTicketKindAsync(long sourceId, string kind, CancellationToken ct);           // 探活行为复核改判取票方式
     Task DeleteAsync(long sourceId, CancellationToken ct);                                // 订阅源清理失效源用
 }
 

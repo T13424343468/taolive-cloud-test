@@ -43,6 +43,8 @@ public sealed class SourceEntity
     public bool Blacklisted { get; set; }
     public string? LastCheckAt { get; set; }
     public string CreatedAt { get; set; } = "";
+    /// <summary>取票方式（老板令 12-01 落源）：direct/ysp_ckey/cztv_page/gzstv_referer/kankan_sign/nmtv_table/gxtv_table/jstv_sign/pending_fix；收录时按主机族归类，探活按行为复核。</summary>
+    public string TicketKind { get; set; } = "direct";
 }
 
 public sealed class ChannelSourceEntity

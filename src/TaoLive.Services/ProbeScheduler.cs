@@ -88,7 +88,7 @@ public sealed class ProbeScheduler : IProbeScheduler
             return;
         }
 
-        var (success, latencyMs, failReason) = await ProbeHttpAsync(source, ct);
+        var (success, latencyMs, failReason, contentType) = await ProbeHttpAsync(source, ct);
         _reporter?.Report(success, latencyMs ?? SlowLatencyMs);
 
         var stat = new SourceStatsEntity
@@ -108,6 +108,8 @@ public sealed class ProbeScheduler : IProbeScheduler
 
         if (success)
         {
+            // 行为复核改判（2026-12-01 落码）：按响应内容类型复核取票方式，不把 API 地址当死源拉黑
+            await ReclassifyByBehaviorAsync(source, contentType, ct);
             var slow = IsConsistentlySlow(recent);
             await _sources.UpdateStatusAsync(sourceId, slow ? SourceStatus.Slow : SourceStatus.Ok, score, ct);
             if (source.Blacklisted)
@@ -135,7 +137,7 @@ public sealed class ProbeScheduler : IProbeScheduler
         await _queue.SetFailStreakAsync(sourceId, newStreak, ct);
     }
 
-    private async Task<(bool Success, int? LatencyMs, string? FailReason)> ProbeHttpAsync(SourceEntity source, CancellationToken ct)
+    private async Task<(bool Success, int? LatencyMs, string? FailReason, string? ContentType)> ProbeHttpAsync(SourceEntity source, CancellationToken ct)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(5));
@@ -156,22 +158,60 @@ public sealed class ProbeScheduler : IProbeScheduler
                     ApplyHeaders(getReq, source.Headers);
                 using var getResp = await _http.SendAsync(getReq, HttpCompletionOption.ResponseHeadersRead, cts.Token);
                 sw.Stop();
-                return (IsSuccess(getResp.StatusCode), (int)sw.ElapsedMilliseconds, null);
+                return (IsSuccess(getResp.StatusCode), (int)sw.ElapsedMilliseconds, null, getResp.Content.Headers.ContentType?.ToString());
             }
             sw.Stop();
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return (false, (int)sw.ElapsedMilliseconds, FailReason.NotFound);
-            return (IsSuccess(resp.StatusCode), (int)sw.ElapsedMilliseconds, null);
+                return (false, (int)sw.ElapsedMilliseconds, FailReason.NotFound, resp.Content.Headers.ContentType?.ToString());
+            return (IsSuccess(resp.StatusCode), (int)sw.ElapsedMilliseconds, null, resp.Content.Headers.ContentType?.ToString());
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return (false, null, FailReason.Timeout);
+            return (false, null, FailReason.Timeout, null);
         }
         catch (HttpRequestException ex)
         {
             var reason = ex.Message.Contains("404") ? FailReason.NotFound : FailReason.Other;
-            return (false, null, reason);
+            return (false, null, reason, null);
         }
+    }
+
+    /// <summary>
+    /// 行为复核改判（2026-12-01 落码）：探活拿到 2xx 后按响应内容类型复核取票方式——
+    /// 流类型（mpegurl/video/mp2t/octet-stream）= 直连实锤，纠正误判的家族归类；
+    /// JSON/HTML = API/页面地址：已知主机族改判对应取票方式，未知家族改判 pending_fix
+    /// （不放行取票也不直喂内核，更不当死源拉黑）。
+    /// </summary>
+    private async Task ReclassifyByBehaviorAsync(SourceEntity source, string? contentType, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(contentType))
+            return;
+        var ctLower = contentType.ToLowerInvariant();
+        string kind;
+        if (ctLower.Contains("mpegurl") || ctLower.Contains("video/") ||
+            ctLower.Contains("mp2t") || ctLower.Contains("octet-stream"))
+        {
+            if (source.TicketKind == "direct")
+                return; // 已按直连放行，无需改判
+            kind = "direct"; // 流内容=直连实锤
+        }
+        else if (ctLower.Contains("json") || ctLower.Contains("html") ||
+                 ctLower.Contains("xml"))
+        {
+            var byHost = TicketKindClassifier.Classify(source.Url);
+            if (byHost != "direct")
+                kind = byHost; // 已知主机族：改判对应取票方式
+            else if (source.TicketKind == "pending_fix")
+                return; // 已是待修，不动
+            else
+                kind = "pending_fix"; // 未知家族的 API/页面：待修，不直喂内核
+        }
+        else
+        {
+            return; // 其他内容类型不妄判，维持原归类
+        }
+        if (kind != source.TicketKind)
+            await _sources.SetTicketKindAsync(source.SourceId, kind, ct);
     }
 
     private static void ApplyHeaders(HttpRequestMessage req, string headersJson)

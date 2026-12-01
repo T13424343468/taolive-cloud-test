@@ -31,6 +31,7 @@ public static class AppHost
         if (await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false))
             await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
         await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
+        await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
 
         var services = new ServiceCollection();
 
@@ -91,6 +92,33 @@ public static class AppHost
 
         Services = services.BuildServiceProvider();
         Initialized = true;
+    }
+
+    /// <summary>内置订阅合集登记（2026-12-01 落码，老板 11-26 拍板「只做内置订阅」）：
+    /// 旧线沿用地址登记成内置 feed（Kind=Builtin，不可删），幂等按 URL 去重。
+    /// 同步节奏由 FeedSyncService 指数退避管理，探活与坏票轮换兜底上游源质量。</summary>
+    private static async Task SeedBuiltinFeedsAsync(CancellationToken ct)
+    {
+        var feeds = new (string Name, string Url)[]
+        {
+            ("IPTV4 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
+            ("IPTV6 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u"),
+            ("高清典藏合集（suxuang）", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
+        };
+        foreach (var (name, url) in feeds)
+        {
+            if (await Hub.Feeds.FindByUrlAsync(url, ct).ConfigureAwait(false) is not null)
+                continue; // 已登记（含用户侧同名地址），不重复入库
+            await Hub.Feeds.InsertAsync(new Contracts.FeedEntity
+            {
+                Name = name,
+                Url = url,
+                Kind = Contracts.FeedKind.Builtin,
+                Format = "m3u",
+                SyncIntervalHours = 24,
+                Enabled = true,
+            }, ct).ConfigureAwait(false);
+        }
     }
 
     /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。</summary>

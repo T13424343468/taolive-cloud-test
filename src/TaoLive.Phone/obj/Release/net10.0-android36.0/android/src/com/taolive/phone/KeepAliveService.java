@@ -1,0 +1,45 @@
+package com.taolive.phone;
+
+
+public class KeepAliveService
+	extends android.app.Service
+	implements
+		mono.android.IGCUserPeer
+{
+
+	public KeepAliveService ()
+	{
+		super ();
+		if (getClass () == KeepAliveService.class) {
+			mono.android.TypeManager.Activate ("TaoLive.Phone.KeepAliveService, TaoLive.Phone", "", this, new java.lang.Object[] {  });
+		}
+	}
+
+	public android.os.IBinder onBind (android.content.Intent p0)
+	{
+		return n_onBind (p0);
+	}
+
+	private native android.os.IBinder n_onBind (android.content.Intent p0);
+
+	public int onStartCommand (android.content.Intent p0, int p1, int p2)
+	{
+		return n_onStartCommand (p0, p1, p2);
+	}
+
+	private native int n_onStartCommand (android.content.Intent p0, int p1, int p2);
+
+	private java.util.ArrayList refList;
+	public void monodroidAddReference (java.lang.Object obj)
+	{
+		if (refList == null)
+			refList = new java.util.ArrayList ();
+		refList.add (obj);
+	}
+
+	public void monodroidClearReferences ()
+	{
+		if (refList != null)
+			refList.clear ();
+	}
+}

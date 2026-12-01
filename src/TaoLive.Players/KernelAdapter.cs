@@ -17,6 +17,11 @@ public sealed class ExoPlayerPlayer : IPlayer
 {
     private readonly ExoPlayerKernel _kernel; // 播放路唯一内核（老板令 ExoPlayer 回归任发动机）
     private Func<SourceEndpoint, Task<string?>>? _streamResolver; // 取票回调（MainActivity 装配注入）
+    private Func<string, Task<string?>>? _reissue; // 坏票轮换回调（vc165：清单 4xx/断流换新票重试同源）
+    private string? _lastLoadedUrl; // 最近喂内核的流地址（轮换按它反查作废旧票）
+    private IReadOnlyDictionary<string, string>? _lastHeaders; // 装载时请求头（轮换重装同头）
+    private int _reissueCount; // 本次播放已轮换次数（封顶防循环）
+    private const int MaxReissuePerPlay = 2;
     private string? _channelKey;
     private string? _channelName;
     private IntPtr _surface;
@@ -33,6 +38,15 @@ public sealed class ExoPlayerPlayer : IPlayer
         _kernel.ErrorOccurred += (_, e) =>
         {
             Reporter?.Invoke($"[内核] {e.Code}: {e.Message}");
+            // 坏票轮换（vc165 口径，云测 46639412160 实锤补线）：清单 4xx（票失效/防盗链拒绝）或直播流
+            // 提前结束，先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞
+            if (IsReissueEligible(e.Message) && _reissue is not null && _lastLoadedUrl is not null
+                && Interlocked.Increment(ref _reissueCount) <= MaxReissuePerPlay)
+            {
+                Reporter?.Invoke($"[内核] 坏票轮换：换新票重试（第 {_reissueCount} 次）");
+                _ = ReissueAndReloadAsync();
+                return; // 轮换中不上抛：自救让路
+            }
             OnError?.Invoke(this, new PlayerErrorEventArgs { Code = e.Code.ToString(), Message = e.Message });
         };
         _kernel.BufferingChanged += (_, e) =>
@@ -67,7 +81,11 @@ public sealed class ExoPlayerPlayer : IPlayer
         _streamResolver = resolver; // 真存回调：Web 取票口先取票再喂内核（API 地址直喂内核=「容器格式不支持」根因）
         return this;
     }
-    public ExoPlayerPlayer WithManifestReissue(Func<string, Task<string?>> reissue) => this;
+    public ExoPlayerPlayer WithManifestReissue(Func<string, Task<string?>> reissue)
+    {
+        _reissue = reissue; // 真存回调：坏票轮换按播放地址反查换新票（此前空壳致 403 后吃缓存死票全灭）
+        return this;
+    }
 
     public void Play(PlaybackParams params_)
     {
@@ -101,6 +119,9 @@ public sealed class ExoPlayerPlayer : IPlayer
                 url = resolved;
             }
             if (_surface != IntPtr.Zero) await _kernel.AttachSurfaceAsync(_surface).ConfigureAwait(false);
+            _lastLoadedUrl = url; // 轮换反查锚点
+            _lastHeaders = headers;
+            _reissueCount = 0; // 新一次播放重置轮换账
             await _kernel.LoadAsync(url, headers, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
         }
@@ -112,6 +133,36 @@ public sealed class ExoPlayerPlayer : IPlayer
     }
 
     public void Pause() => _ = _kernel.PauseAsync(CancellationToken.None);
+
+    /// <summary>坏票轮换资格：清单 4xx（票失效/防盗链拒绝）或直播流提前结束——都按「票死了」处理换新票。</summary>
+    private static bool IsReissueEligible(string message)
+        => message.Contains("BAD_HTTP_STATUS", StringComparison.OrdinalIgnoreCase)
+           || message.Contains("live stream ended", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>换新票重装同源：换不到新票或重装再败则上抛交自救，绝不无限轮换。</summary>
+    private async Task ReissueAndReloadAsync()
+    {
+        try
+        {
+            var fresh = _reissue!(_lastLoadedUrl!);
+            var newUrl = await fresh.ConfigureAwait(false);
+            if (string.IsNullOrEmpty(newUrl))
+            {
+                Reporter?.Invoke("[内核] 坏票轮换：换不到新票，上抛自救");
+                OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "Internal", Message = "坏票轮换失败" });
+                return;
+            }
+            _lastLoadedUrl = newUrl;
+            if (_surface != IntPtr.Zero) await _kernel.AttachSurfaceAsync(_surface).ConfigureAwait(false);
+            await _kernel.LoadAsync(newUrl!, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
+            await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Reporter?.Invoke($"[内核] 坏票轮换重装失败：{ex.Message}");
+            OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "Internal", Message = ex.Message });
+        }
+    }
     public void Resume() => _ = _kernel.PlayAsync(CancellationToken.None);
     public void Stop() => _ = _kernel.StopAsync(CancellationToken.None);
     public void AttachSurface(IntPtr surfaceHandle)

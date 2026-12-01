@@ -1,0 +1,14 @@
+<api type="release" assembly-name="Xamarin.AndroidX.Media3.Decoder" mvid="d4c949c0e222491bb3ecb8e71ea0d648">
+  <module assembly-name="Xamarin.AndroidX.Media3.Decoder" mvid="d4c949c0e222491bb3ecb8e71ea0d648" mvid-bytes="wEnJ1CLiG0mz7LjnHqDWSA==">
+    <duplicates>
+      <entry java-name="androidx/media3/decoder/Buffer" managed-type-name="AndroidX.Media3.Decoder.BufferInvoker" token="33554437" />
+      <entry java-name="androidx/media3/decoder/CryptoConfig" managed-type-name="AndroidX.Media3.Decoder.ICryptoConfigInvoker" token="33554441" />
+    </duplicates>
+    <types-scratch>
+      <entry key="androidx/media3/decoder/Buffer" java-name="androidx/media3/decoder/Buffer" managed-type-name="AndroidX.Media3.Decoder.Buffer" token="33554436" />
+      <entry key="androidx/media3/decoder/CryptoInfo" java-name="androidx/media3/decoder/CryptoInfo" managed-type-name="AndroidX.Media3.Decoder.CryptoInfo" token="33554438" />
+      <entry key="androidx/media3/decoder/DecoderInputBuffer" java-name="androidx/media3/decoder/DecoderInputBuffer" managed-type-name="AndroidX.Media3.Decoder.DecoderInputBuffer" token="33554439" />
+      <entry key="androidx/media3/decoder/CryptoConfig" java-name="androidx/media3/decoder/CryptoConfig" managed-type-name="AndroidX.Media3.Decoder.ICryptoConfig" token="33554440" skip-in-java-to-managed="True" />
+    </types-scratch>
+  </module>
+</api>

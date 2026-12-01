@@ -520,13 +520,21 @@ public partial class MainActivity
                 : "! 网络不可用（无活动网络）");
         }
         catch (Exception ex) { lines.Add($"! 网络检查失败：{ex.Message}"); }
-        // 源订阅
+        // 源订阅（2026-12-01 接线改道随修：读数改走新底层 feeds 表——壳层老通道已停用，LastRefreshedAt 恒空会误报「尚未刷新」）
         if (!_subEnabled) lines.Add("– 源订阅未开启（设置行可开）");
         else
         {
-            var last = SubscriptionSourceStore.Shared.LastRefreshedAt;
-            lines.Add(last is { } t
-                ? $"✓ 源订阅可达 · 最近刷新 {LastRefreshLabel(t)}"
+            string? lastLabel = null;
+            if (TaoLive.App.AppHost.Initialized)
+            {
+                var feeds = TaoLive.App.AppHost.Hub.Feeds.GetAllAsync(CancellationToken.None).GetAwaiter().GetResult();
+                var lastSync = feeds.Where(f => f.Enabled)
+                    .Select(f => f.LastSyncAt).OfType<string>()
+                    .OrderByDescending(s => s).FirstOrDefault();
+                lastLabel = lastSync is { } t ? LastRefreshLabel(DateTimeOffset.Parse(t)) : null;
+            }
+            lines.Add(lastLabel is { } l
+                ? $"✓ 源订阅可达 · 最近刷新 {l}"
                 : "! 源订阅已开启 · 尚未完成首次刷新");
         }
         // 播放
@@ -921,21 +929,31 @@ public partial class MainActivity
             return;
         }
         _subRefreshPending = false;
-        var names = _channels.Select(c => c.Name).ToList();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
             {
-                var added = SubscriptionSourceStore.Shared
-                    .RefreshAsync(names, TaoLive.Catalog.TicketResolver.ClientUserAgent,
-                        abortWhenBusy: () => (Shell?.IsPlaybackBusy() ?? true) || !MainActivity._subEnabled).GetAwaiter().GetResult(); // vc96 第 12 轮 P3 修：拉源途中关开关即中止（在途轮也守开关语义）；vc96 出包闸修：static 成员经类名访问（Shell?. 实例引用在 Release 档 CS0176）
+                // 接线改道（2026-12-01 落码）：壳层老收录通道已停用（返回 0 空转），收录职责归 L3 FeedSync——
+                // 改调新底层 RefreshChannelsAsync（SyncAllDueAsync：内置+订阅全量刷新，指数退避+资源闸让路）。
+                // 组合根未点火完（冷启动竞态）按本轮空过，下轮开关/补跑再进。
+                int added = 0;
+                if (TaoLive.App.AppHost.Initialized)
+                {
+                    var channels = TaoLive.App.AppHost.Services
+                        .GetService(typeof(TaoLive.Contracts.IChannelService)) as TaoLive.Contracts.IChannelService;
+                    if (channels is not null)
+                    {
+                        channels.RefreshChannelsAsync(CancellationToken.None).GetAwaiter().GetResult();
+                        added = 1; // L3 通道无逐条计数，>0 视为有动作（并入数由 MergeSubscriptionChannels 汇报）
+                    }
+                }
                 RunOnUiThread(() =>
                 {
-                    if (!_subEnabled) return; // vc96 第 12 轮 P3 修：拉源途中被关（abort 优雅返回带部分结果），并入前再守一道，关=不并入不弹提示
-                    // 订阅新收录频道并入列表（目录外主流台，表尾追加）；并入数>0 才提示（startup 静默不弹）
+                    if (!_subEnabled) return; // 拉源途中被关：关=不并入不弹提示
+                    // 订阅新收录频道并入列表（表尾追加）；并入数>0 才提示（startup 静默不弹）
                     var newChannels = MergeSubscriptionChannels(silent: startup);
                     if (!startup && newChannels > 0) ShowToast($"源订阅：新收录频道 {newChannels} 个");
-                    else if (!startup && added > 0) ShowToast($"源订阅：新收录 {added} 路");
+                    else if (!startup && added > 0) ShowToast("源订阅：刷新完成");
                 });
                 // 刷新途中播放开始了（拉源中途让道）：挂起待停播补跑，保证收录完整（开关已关则不挂，vc96 第 12 轮 P3 修）
                 if (_subEnabled && IsPlaybackBusy() && !_subRefreshPending)

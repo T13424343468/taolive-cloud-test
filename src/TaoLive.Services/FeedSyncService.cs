@@ -194,6 +194,8 @@ public sealed class FeedSyncService : IFeedSyncService
                     Url = entry.Url,
                     SourceType = GuessSourceType(entry.Url),
                     OriginFeedId = feed.FeedId,
+                    // 收录归类（2026-12-01 落码）：按主机族判取票方式，未命中 direct，探活按行为复核
+                    TicketKind = TicketKindClassifier.Classify(entry.Url),
                     CreatedAt = NowText(),
                 };
                 source.SourceId = await _sources.InsertAsync(source, ct);

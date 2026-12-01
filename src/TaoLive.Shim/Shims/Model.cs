@@ -40,6 +40,8 @@ public enum SourceTicketKind
     GxtvTable,
     /// <summary>江苏 jstv：腾讯云防盗链签名补链。</summary>
     JstvSign,
+    /// <summary>待修：探针无法归类（未知主机族且行为不像直连）——不放行取票也不直喂内核，等签名法逆向或替代源。</summary>
+    PendingFix,
 }
 
 /// <summary>源端点：URL + 种类 + 权重 + 取票方式（数据契约，随台单素材固化）。</summary>

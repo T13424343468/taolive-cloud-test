@@ -1,0 +1,610 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TaoLive.Tv</name>
+    </assembly>
+    <members>
+        <member name="T:TaoLive.Tv.AndroidMainThreadDispatcher">
+            <summary>
+            主线程调度器（2.0 W5）：会话层事件经它回 Android 主线程。
+            一期口径：内核/网络线程不得直接摸 UI 与 ExoPlayer，统一过主线程。
+            </summary>
+        </member>
+        <member name="T:TaoLive.Tv.BootReceiver">
+            <summary>
+            开机自启（方案书收口批②：BootReceiver+开关行，安装默认开启；照 vc53 BootReceiver 口径搬运）：
+            BOOT_COMPLETED 拉起主界面进默认台（⑥）。已知限制（vc53 实测定）：
+            Android 3.1+ 停止状态拦截——首次开机自启生效前需手动启动过一次；
+            部分国产 ROM 默认拦第三方自启，TCL 雷鸟 ROM 以真机实测为准（设置页自启行长按可跳系统自启管理放行）。
+            </summary>
+        </member>
+        <member name="T:TaoLive.Tv.ChannelLogoMap">
+            <summary>
+            内置台标资源映射（B 包第 12 项，v4 同源 63 枚 PNG，零网络依赖真机必现）。
+            key = 台名去空格后精确匹配——不用前缀匹配，杜绝「CCTV5+ 误配 CCTV5」一类传染；
+            映射外的台返回 null，界面降级为首字占位（与 v4 ChannelLogo 口径一致）。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Tv.ChannelLogoMap.Map">
+            <summary>台名（去空格）→ Android drawable 资源名（logo_ 前缀，SDK 自动从文件名生成）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.ChannelLogoMap.ResourceName(System.String)">
+            <summary>台名（内部已做去空格）→ 资源名；无内置台标返回 null。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.ChannelLogoMap.Count">
+            <summary>映射表条数（测试断言：与搬运的 63 枚 PNG 一一对应）。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.CrashNet">
+            <summary>
+            崩溃拦截网（2.0 自建，口径照 vc53）：任何未捕获异常先落日志再放行，崩溃原因可查可报。
+            日志写在应用私有目录 taolive_crash.log；写入前 1MB 两代轮转封顶，绝不限时占满存储。
+            主线程只入队（有界，满了丢新条），后台定时器每秒攒批一次写入——磁盘 IO 不占主线程；
+            进程即死路径（未捕获异常处理器）走 RecordNow 同步落盘——进程来不及等批量。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.Install">
+            <summary>挂接未捕获异常：托管域 + Java 侧线程（含内核渲染线程）双入口，记日志后照常交系统，不吞异常。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.VersionTag">
+            <summary>包版本标识（vc99 令：崩溃日志面板标题与启动行均带，真机截图一眼分清新旧包）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.Record(System.Exception)">
+            <summary>记录一条异常（异常对象版）。主线程只入队，磁盘 IO 交给后台批量拍。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.Record(System.String)">
+            <summary>记录一条异常（文本版）。主线程只入队，磁盘 IO 交给后台批量拍。
+            vc95 诊断：同步镜像一条到系统日志（Log.Info，tag=taolive）——云端测试 logcat 直出，
+            台账文件拉取时机受限时（Case A 拉到空账）链路卡点仍可从 logcat 取证。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.RecordNow(System.String)">
+            <summary>同步落盘（不走批量队列）——仅供进程即死的兜底路径（未捕获异常处理器）使用。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.Enqueue(System.String)">
+            <summary>入队（有界：满了丢新条，保队列稳定不膨胀）。
+            vc73 审查清零 P2：配额走 Interlocked 原子计数——原「先查 Count 再入队」两步非原子，
+            并发下会略超 512（不致命，但口径应精确）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.Flush">
+            <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.CrashNet.WriteAndRotate(System.String)">
+            <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶），再追加本次内容。
+            vc73 审查清零 P2：轮转与追加同一把 _ioGate 互斥——RecordNow（进程即死兜底）与后台
+            Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
+            落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.UncaughtCrashPeer">
+            <summary>
+            Java 侧未捕获异常挂接：任何线程（含内核渲染线程）抛出的异常，先记日志，
+            再交给系统默认处理器照常弹错，不吞异常。
+            </summary>
+        </member>
+        <member name="T:TaoLive.Tv.DiagLog">
+            <summary>
+            自诊断摘要与导出（2.0 自建，口径照 vc53）：五类现成数据只读展示 +
+            导出完整诊断文件到文件管理器可见目录。不新增采集、不外传、不碰播放链路。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.DiagLog.Export(Android.Content.Context,System.String)">
+            <summary>导出到外部存储应用目录（文件管理器可达）；不可达或失败返回空。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.DiagLog.ReadTail(System.String,System.Int32)">
+            <summary>按尾偏移读日志尾部（fix53 口径），主线程 IO 有界，不整读全文件。
+            vc73 审查清零 P2 修：字节偏移可能切进 UTF-8 多字节序列中段，起读点落在续字节（0b10xxxxxx）
+            时 StreamReader 产出替换符——首字符乱码。前跳到序列首字节再交给读取器；start==0 无此问题。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.DiagLog.RecentFailuresFromLog(System.String,System.Int32)">
+            <summary>从日志尾部提取最近的失败/崩溃打点（最多 max 条）。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.InkTranslucency">
+            <summary>
+            全局透明化视觉基线（vc53 完整版整套搬运；v1.0.8 第15项，用户 23:25 拍板）：
+            - 所有焦点/确认选中效果按透明做——效果层=低透明度细边框+极淡底色，绝不复用旧实色高亮；
+            - 面板/列表底色同样极淡（播放画面可见），越透明越好；
+            - 底线：低配电视上肉眼可辨，不因过度透明看不见焦点；
+            - 统一一套参数，覆盖频道列表、分类树、设置面板、收藏排序、FlashInfo，与水墨主题一致。
+            vc53 增补（v1.0.9 第③项）：亮度自适应（暗房底色加深一档）、信息条/亮牌/当前台高亮独立档。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.PanelAlpha">
+            <summary>面板/列表底色透明度：v1.0.9 第③项调深（56→76），亮画面上文字仍清晰可读，保持半透明水墨质感。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.PanelDeepAlpha">
+            <summary>进阶调优页底色：加深一档，不跟画面亮度走（vc41 口径；vc53 真值 120，11-15 对基线校正 130→120）。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.FocusFillAlpha">
+            <summary>焦点/确认效果层底色透明度：v1.0.9 第③项加深（40→64），高亮更醒目。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.FocusStrokeAlpha">
+            <summary>焦点细边框透明度：v1.0.9 第③项加深（104→160），低配电视肉眼清晰可辨。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.InfoAlphaBright">
+            <summary>FlashInfo/信息条底色透明度：#66 老板令 2026-11-15 起改按系统亮度连续自适应——
+            原固定 200 过闷；亮屏（亮画面上白字需深底托住）取 152、暗房取 88 高透，中间线性插值，
+            文字清晰由可读性阴影兜底。范围钳制 64–200。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.LoadingAlpha">
+            <summary>起播亮牌底色透明度。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.CurrentFillAlpha">
+            <summary>当前台高亮底色透明度：v1.0.9 第③项新增，强调色半透明底，一眼认出正在看的台。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.TextSecondary">
+            <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.IsLowBrightness(Android.Content.Context)">
+            <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.PanelColor(Android.Content.Context)">
+            <summary>自适应面板/列表底色：暗屏时加深一档，文字更容易看清。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.PanelColorDeep(Android.Content.Context)">
+            <summary>进阶调优页底色：固定加深一档，不跟画面亮度走（vc41 口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.HintAlphaFor(Android.Content.Context)">
+            <summary>#66 提示底自适应透明度：按系统亮度 0–255 连续插值——亮屏取 InfoAlphaBright（亮画面上
+            白字需深底托住），暗房取 InfoAlphaDark（高透），中间线性过渡；钳制 64–200。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.InfoColor(Android.Content.Context)">
+            <summary>自适应信息条底色：#66 起改高透+按系统亮度连续自适应（亮屏深托字、暗房高透），文字由可读性阴影兜底。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.HintBackground(Android.Content.Context)">
+            <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
+            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.LoadingColor(Android.Content.Context)">
+            <summary>自适应亮牌底色：暗屏时加深一档。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.SwitchVeilColor">
+            <summary>换台遮罩底色：固定不透明水墨深底（真机反馈批#2 修 2026-11-15，vc53「铺干净底色遮住旧内容」
+            SwitchRevealPolicy 口径）——亮牌底 216 仍透旧画面，盖不住 GPU 残留；遮罩盖底不跟亮度走。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.CurrentRowFill(Android.Content.Context)">
+            <summary>当前台高亮底色：强调色半透明底，一眼认出正在看的台，暗屏时略加深。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.TextPrimary(Android.Content.Context)">
+            <summary>主文字色（v1.0.9 第③项「亮度自适应」）：暗屏（夜间/暗房）自动提到纯白。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.ApplyReadabilityShadow(Android.Widget.TextView)">
+            <summary>可读性兜底：文字加深色投影，亮暗底上都清晰（标准 TextView API，全机型可用）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.FocusDrawable">
+            <summary>焦点/确认效果层：极淡底 + 细边框圆角（统一一套，面板行/按钮全局复用）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.AccentFocusDrawable">
+            <summary>危险项/改动项聚焦效果层：朱砂细边框+朱砂极淡底（同 FocusDrawable 同构换色）。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity">
+            <summary>
+            电视端主入口（2.0 W5 接线 + vc53 界面整套搬运 2026-11-15 老板真机令）：
+            界面视觉与交互照 vc53——全屏视频垫底、半透明水墨抽屉盖画面、亮度自适应、
+            真实台标列表（无台标=首字占位）、五分类页签、底部节目单、顶部信息条、起播亮牌、水墨退出弹窗。
+            底层保留 2.0 事件/会话架构（PlaybackSessionManager + ExoPlayer 内核 + TextureView 挂面），
+            即「vc53 的皮，2.0 的骨」。操作逻辑：菜单键呼/收抽屉、上下换台、左右切页签、确认收藏、频道号直达。
+            </summary>
+            <summary>
+            软件设置面板 + 三子页（崩溃日志全屏 / 自诊断 / 进阶调优）+ 显示大小档 + 三级跳。
+            UI 布局与文案照 vc53（eef464b MainActivity 对应段）；2.0 只接真实接线面：
+            预检握手已接真（常驻循环预检，MainActivity.StartPrecheckLoop）；
+            开机自启已接真（方案书收口批②：BootReceiver+开关行，BootReceiver.OnReceive 读同一份偏好）；
+            后台预热开关真实控制开机全量预热与换台邻台预取。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Tv.MainActivity.BootWarmAllGraceMs">
+            <summary>开机全表备货避让节拍（老板批 2026-11-16 第③条·避让）：先让预检探出默认台/收藏台首批绿点，备货再上路。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.WatchArm(TaoLive.Model.Channel)">
+            <summary>观看时长记账（刀三，账本口径=画面真实可见期间）：出画起算，同台续账不重开；
+            封账在换台/失败终态/退壳。纯本地零网络，账本自带节流落盘。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.WatchSeal">
+            <summary>封账：把当前观看段记进账本（非正段不入账，账本自拒脏数据）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.HandleSessionStateChanged(TaoLive.Session.SessionStateEventArgs)">
+            <summary>
+            failover 转接器摘旧挂新防双收，事件体读本壳界面状态（遮罩/空态/健康账回写）。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.VeilFrameTick(TaoLive.Players.ExoPlayerPlayer)">
+            <summary>帧节拍遮罩撤除（真机反馈批#11 续修；#15 起内核跨壳存活，帧节拍经 Shell 打到当前壳）：
+            只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
+            真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.EnterByBootAsync">
+            <summary>
+            开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
+            初值 15 秒，超时照常进；预检先焐热取票缓存，默认台随后起播（顺序定死）；预热超时/失败照常进，起播走既有重试。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.DefaultChannelIndex">
+            <summary>默认台来源（老板令 2026-11-15 #17）：开机进收藏第一个（按频道表顺序取最先收藏的台）；
+            无收藏=全表第一个。断点台口径废止。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.DefaultChannelIndex(System.Collections.Generic.HashSet{System.String})">
+            <summary>带收藏集合入参：供泵线程快照口径复用（主线程读者用工作集重载即可）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OnTrimMemory(Android.Content.TrimMemory)">
+            <summary>
+            内存压力缩编钩子（老板令 #25：低配机不等系统来杀，先自瘦身）：系统内存告警
+            （RunningLow 及更重）即清让位会话释放内核，当前台/热备不动——
+            旧台缓存主动让路，防低配档被 ROM 直接整进程杀掉（预防于被杀之前）。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowList">
+            <summary>频道抽屉呼出（vc53 口径）：半透明面板盖画面，播放不中断（不摘输出面，画面在面板下继续）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowPlayer">
+            <summary>抽屉收起回播放（vc53 口径）：画面本就没停，撤面板+亮回节目单条即可。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ExitOrCollapseList">
+            <summary>vc53 口径：退出确认弹窗开着=取消继续播放；列表开着=先收抽屉回画面（不强制起播，
+            当前台死流才补播，绝不让用户关掉列表面对黑屏）；都收着才弹退出确认。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ListNav(System.Int32)">
+            <summary>vc53 口径：播放页左右键=列表翻页/呼出——列表没开就呼出，开了整页翻，长按连滚。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PlayUserAt(System.Int32)">
+            <summary>用户发起的切台入口（vc151 对齐手机 vc146 老板令：切的就是当前台=不做任何处理——
+            不重起播、不亮牌、不刷信息条，只回播放页收列表）。会话已挂/在连该台才免动；
+            失败/空闲档放行走 PlayAt 重起播（=手动重试）。重连/重试等内部路径仍走 PlayAt（同台重起播口径不变）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ProbeChannelAsync(TaoLive.Model.Channel)">
+            <summary>预检轻探（vc53 口径）：Web 取票口换票成功即服务器可达（结果落 5 分钟缓存）；直连源只取头数据验证，不建视频传输。
+            探测结果回灌断网监测（方案书 v82，白屏镜红①）：成功=网络可达；全源失败=一次失败回灌；
+            恢复沿触发当前台静默自动重连。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.HostOf(TaoLive.Model.SourceEndpoint)">
+            <summary>台账端点主机（埋点补充 2026-11-15）：URL 原文太长不进台账，只记主机；解析失败记原串截尾。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.HandleNetRecovered">
+            <summary>断网恢复沿（方案书 v82）：网络恢复自动重连失败终态的当前台，静默自愈不打断用户操作；
+            退避账窗内不抢跑（既有重试节奏不动），回主线程泵再动会话。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.StartPrecheckLoop">
+            <summary>常驻循环预检（vc53 口径）：保态复测列表不闪烁；轮间歇 20 秒；单轮失败下一轮再来。
+            vc82 收编③：自跑 while 循环退役，登记进统一调度器（慢探档、20 秒一轮、轮次串行）——
+            探活仍逐台自过全局单车道（ChannelPrecheck 内部口径不变），取消账（CTS）保留：停预检即在途轮收场。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PrecheckQueue">
+            <summary>预检轮次序（老板批 2026-11-16 第③条：体检顺序重排）——默认台与收藏台排最前、其余原序垫后：
+            装上后第一批绿点先落在用户马上要看的台上，不再陪全表慢慢排队。同台变体由 RunAsync 按首现位置归组，
+            健康账按 SourceId:EpgKey 记账，归并重复变体不重复计账。
+            收藏走快照 _favoritesView（vc84 首轮交叉审查修）：本方法跑在调度泵线程，
+            HashSet 工作集只许主线程摸——这里只读快照，不碰工作集。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.FallbackHealthHintOf(TaoLive.Model.SourceEndpoint)">
+            <summary>备援候选健康提示（收口批①轻排序只读账，不写账）：
+            候选 URL 对上台目录内来源变体（同址匹配），取健康账结论——活源带核验时间（账新者在前，越旧权重越低）；
+            无账/未探返回 null（保持注册表纪律序）。只动同台内排序，不改台间顺序（v28 条款）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowLoading(TaoLive.Model.Channel)">
+            <summary>亮牌（雷二·延迟亮）：换台后 0.8 秒内没出首帧才亮，明确反馈「没死机」；
+            真机反馈批#16：文字亮到本台第一帧真出画才撤，期间带「约还需X秒出画」倒计时。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowSwitchVeil">
+            <summary>换台遮罩（vc53 铺干净底色口径，真机反馈批#2/#8 修）：换台过渡即铺不透明水墨深底盖旧画面，
+            新流首帧到齐才撤。#73 Loading 全程在场修（2026-11-15 老板令）：内核反复上报缓冲会多次走到这里——
+            此前每次重铺都把字样藏掉、停掉倒计时，老板实锤「全程全黑屏没有 Loading」。改：字样跟遮罩同寿命，
+            有台名即亮字并重启倒计时（亮到真出画一并撤）；失败终态由调用方先清台名（空态接管）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.StartVeilCountdown(System.String)">
+            <summary>出画倒计时（真机反馈批#16）：亮牌文字不因内核 Ready 提前消失，亮到本台第一帧真出画；
+            「约还需X秒」按进程级出画耗时指数均值倒着算，每秒刷新，下限 1 秒——不吹精确，给得住预期。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.RefreshEpg(TaoLive.Model.Channel)">
+            <summary>换台即刷新：先清空+隐藏旧节目单条，后台拉官方节目单，有数据才亮底部节目区并按 7 秒计时收起；
+            失败/映射外/无数据静默隐藏（vc53 RefreshEpg 同口径）。
+            vc82 收编评估（2026-11-16）：不进调度器不过车道——节目单是换台即显的界面直拉路（当前壳序号作废旧账、
+            结果回主线程泵），进调度器会被长轮次（预检轮 10 分钟级）压住晚到不可接受；请求自带 6 秒超时、
+            失败静默、单请求低频，不构成抢网面。开机默认台焐热同理保持内联（开机链路顺序定死，不是后台路）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowEpgBar">
+            <summary>v22 第 12 项：节目单条亮出并按 7 秒无操作计时自动收起（换台刷新即重计）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.SuppressEpgForDrawer">
+            <summary>v22 第 13 项：抽屉打开先收节目单条（隐藏+停计时），节目单条压在抽屉下且不叠字。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OnTextureAvailable(Android.Graphics.SurfaceTexture)">
+            <summary>SurfaceTexture 就绪：自建 Surface 并补挂当前会话（首帧创建/回前台重建同路径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OnTextureDestroyed">
+            <summary>SurfaceTexture 销毁：摘会话面并释放自建 Surface；返回 true 纹理随销毁释放。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PumpAudioOnlyGuard">
+            <summary>#75 音画同出兜底（2026-11-15 老板令，泵 3 秒节拍内调；vc66 重写治「画一直黑几秒后全线路不可达」）：
+            「音出画不出」=内核 READY 态视频断供/慢热。vc66 三修：
+            ①零帧判定窗随真机出画耗时自校准（RevealEtaMs 指数均值×2，下限 20 秒）——慢热盒子不被死窗掐死重起，
+              画面在路上就被拦下重起是「画永远出不来」的第一根因（真机实锤：以前无守卫等得久但等得到）；
+            ②遮罩挂起期（出画倒计时中）同样值守——音频先出视频死时立刻走递进，不再干等安全网掀盖露黑；
+            ③计数只认用户换台与帧恢复归零（Buffering 过渡清账缺陷已修），2 次重建→切线路→线路走完强制进换源队列，
+              备源耗尽即全线路不可达终态（空态文案接管），全程递进不原地打转。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.BufferedMsNow">
+            <summary>当前画面水位读数单点：无会话按 0 计；读数不可靠（重接/换票/准备期）返回 null，各显示点自行保持上一拍。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.FaithfulAheadMs">
+            <summary>保真水位读数单点（vc157 对齐手机 vc152 两截相加口径，老板 2026-11-29 13:24 令「可以 覆盖不允许有缺口」）：
+            实时水位=所有未播可播画面的秒数=内核能直接播的（PlaybackSession.BufferedStockMs）+ 磁盘落盘未进内核的
+            （消费位之后已灌段账 MediaCache.CurrentAheadMs）。两截被消费位天然切开不重不漏，和=未播可播总数。
+            vc151 只读磁盘半截，内核那几秒漏报。防护：内核读不出按 0 计；磁盘未换代（null）该半截按 0 计不回退；
+            两截全读不出返回 null（显示层保持上一拍）。仅显示点（页头/节目单条）改读此单点；
+            水位稳闸泵保留内核读数 BufferedMsNow 口径不动（对齐手机 vc152）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PictureClock(System.Int64)">
+            <summary>画面绝对时刻单点：现在−水位换算（源头延迟可标定），HH:mm:ss。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.UpdateWaterLevel">
+            <summary>列表页头第二行（vc85 施工包5；vc157 对齐手机 vc152 保真口径）：「实时水位：XX秒 · 画面时刻：XX:XX:XX」。
+            实时水位=保真读数（FaithfulAheadMs 两截相加：内核 BufferedMs+磁盘已灌段账，覆盖不允许有缺口）；
+            画面时刻=现在−水位换算的绝对时刻（源头延迟可标定），同一拍一并跟刷，两读数同源不错位。
+            读数不可靠（两截全读不出）保持上一拍显示，只有真没货才显 0。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.HeadlineLine(System.Int64)">
+            <summary>页头第二行文案单点：实时水位（整秒）+ 画面时刻（现在−水位，HH:mm:ss）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.UpdateEpgClock">
+            <summary>播放页节目单条跟刷（老板令 2026-11-17 EPG 播放页联动）：当前节目名+画面时刻，
+            官方缺表降级只显时刻；两读数与抽屉页头同源同拍，不错位。
+            老板令 2026-11-17：节目单条再挂实时水位（上下排列），同一读数同拍跟刷。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.MainActivity.WaterStableLineMs">
+            <summary>水位稳判据（老板放行口径 2026-11-17 定稿）：连续 15 秒 &gt; 15 秒线——线与窗都是 15 秒，一把尺。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.UpdateWaterStable">
+            <summary>水位稳驱动（vc86 放行口径，秒泵每拍驱动）：会话不在播=开机/空闲/失败档放行（边界①）并清账；
+            在播但读数不可靠=判稳窗冻结（边界④：不推进不清零）；读数连续 15 秒&gt;15 秒线才判稳，掉线即清账。
+            判稳期间偷拉主源由 StealthPipeline 让路闸同尺暂停（F3 修：防 15s 线振荡活锁）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.EnsureWaterPump">
+            <summary>水位独立秒泵（vc85 水位跟手令，老板拍板「每秒都能看到最新变化」）：
+            从 3 秒自救泵摘出，1 秒一拍跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
+            vc86：同一拍驱动水位稳闸（放行口径），UI 与车道读同一把尺。
+            停泵跟自救泵同一旗（OnDestroy 后不泄漏）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ConfirmExit">
+            <summary>退出确认弹窗（v1.0.9 用户拍板；vc22 水墨浮层样式整套搬运）：窗底透明+半透明水墨面板，
+            「退出」=朱砂细边框+朱砂极淡底，「取消」=纸白细边框+极淡底；焦点导航、默认焦点落「取消」、
+            返回键=第二次返回直接退出（vc53 v1.0.12 口径）。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity.DialogActionPeer">
+            <summary>标准监听器适配（vc53 v1.0.9）：把 Android 弹窗回调接成普通 C# 动作，避免匿名监听类散落。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ToggleFavoriteOnCurrent">
+            <summary>收藏当前台（vc53 确认键收藏口径）：播放页按确认即收藏/取消，信息条给结果。
+            收藏账与顺序账同步写（11-15 通读修）：取消收藏同撤顺序账，重收藏不因顺序账残留把台序弄丢。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.SyncFavorite(TaoLive.Model.Channel)">
+            <summary>收藏账与顺序账一次写齐（11-15 通读修）：此前只有收藏动作写顺序账，取消收藏残留旧序号，
+            再收藏时 Toggle 反把顺序账条目顶掉——排序入口（按顺序账认台）对该台失效。两账同源同步。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PersistFavorites">
+            <summary>收藏状态与顺序一并持久化（StringSet 管「是否收藏」；order 串管顺序，vc53 口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.TryEnterSortMode">
+            <summary>入口：列表内长按确认键且焦点在收藏台上；非收藏台亮牌说明，不硬进。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.HandleSortKey(Android.Views.Keycode)">
+            <summary>排序键位（vc53 原文口径）：上下逐位挪、左右按屏快速挪、确认放下保存、返回取消复原、信息键一键置顶。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.RefreshSortList">
+            <summary>排序中/排序后重建列表（焦点跟随被排序的台，vc53 RefreshSortList 口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.StyleTabs">
+            <summary>页签行着色（vc53 StyleTabs 同款）：当前标签朱砂底浅字，其余极淡底。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.MergeSubscriptionChannels(System.Boolean)">
+            <summary>订阅新收录频道并入频道列表（老板 2026-11-26 令「最好还能有新收录」）：
+            目录外主流台（省级卫视/CCTV/CGTN，IsMainstreamNewChannel 口径，订阅库已限额）接在表尾，编号顺延不变号；
+            列表已建则原适配器换表重建行（ItemClick 接线不动）。返回本次并入的新频道数。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ApplyListWidth(System.Collections.Generic.IReadOnlyList{TaoLive.Model.Channel})">
+            <summary>列表宽度恒定（vc65 老板令 2026-11-15：列表页每次打开宽度都一样，「地方台」页签不换行）。
+            根因（#72 口径的副作用）：宽度按当前页签 adapter.Rows 贴内容估——打开所在页签/收藏不同，面板就漂移；
+            面板窄于页签行自然宽时最后签被挤换行。修法：估宽改按<b>全表</b>最长频道行（含收藏星位），恒定公式不随页签/收藏变；
+            页签行最小宽并入下限兜底；上限半屏、下限 300dp 钳制不变。
+            #15 尺寸令：估宽基准随档缩放；#72 列表贴内容口径保留（行宽计入台标+边距，无重复留白）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OnPrecheckHealthChanged(System.String,TaoLive.Session.ChannelHealth)">
+            <summary>健康点刷新节流（方案书收口批②：更新节流 5 秒）。只读账刷新展示，不写账。
+            真机反馈批#4 打点（2026-11-15）：状态沿逐条落运行日志（不节流），圆点转绿口径按日志对账。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.DebouncedSwitch(System.Int32)">
+            <summary>换台去抖入口（W8 SwitchDebouncer 口径）：窗口内连按取末次按键，停稳才真切。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowToast(System.String)">
+            <summary>信息条（vc53 InfoBar 口径）：顶部居中，自动隐藏；文案即给即显。
+            #66：每次亮条重取自适应水墨皮——开关灯/调亮度后底色随之变化，不必等重建界面。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowEmptyState(System.String)">
+            <summary>失败终态驻留空态（v77）：显示至离开失败态；样式照 vc53 水墨面板口径。
+            文案矩阵（方案书 v2.4 §25）单点：空态文案=常量，退级提示按等待时长叠加，不另开文案源。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.MainActivity.ChannelListAdapter.Rows">
+            <summary>当前装配的行（宽度随内容重算用）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.BuildRows(System.Collections.Generic.IReadOnlyList{TaoLive.Model.Channel},System.Collections.Generic.HashSet{System.String},TaoLive.Session.ListTabs.Tab,System.Func{TaoLive.Model.Channel,TaoLive.Session.ChannelHealth},System.Collections.Generic.IReadOnlyList{System.Int32})">
+            <summary>行装配（vc53 DrawerSupport.BuildRows 口径一比一）：
+            收藏标签=收藏顺次铺开（按 favoriteOrder，未入册的按频道表序缀后）+空态行；其余标签=收藏成组置顶，无信号分组收口（全部标签），
+            装配完无任何频道行补空态行（不白屏）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.ChannelAt(System.Int32)">
+            <summary>行对应的频道；分组头行返回空。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.PositionOf(System.String)">
+            <summary>频道所在行位置（呼出列表焦点落当前台行用）；不在表内返回 -1。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.Refresh(System.Collections.Generic.HashSet{System.String},System.Nullable{TaoLive.Session.ListTabs.Tab},System.Collections.Generic.IReadOnlyList{System.Int32})">
+            <summary>收藏/标签/健康账变化后重建行（保持选中位置不跳）；favoriteOrder 传排序后的收藏顺序。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.ReplaceChannels(System.Collections.Generic.IReadOnlyList{TaoLive.Model.Channel})">
+            <summary>订阅新收录频道并入后整体换表（订阅并入批）：重建行并刷新，ItemClick 等接线保持原适配器实例不动。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity.ChannelListAdapter.RowHolder">
+            <summary>行视图复用件（vc73 审查清零 P2）：行视图一次建齐挂 Tag，绑定只改文案/颜色/可见性/背景——
+            旧实现每次 GetView 都 RemoveAllViews 并 new 全套子视图，低配 TV 快速滚动 GC 压力大、掉帧。
+            header 行与频道行同一张布局，按行型切可见性（GONE 不占位），视觉与旧逐项一致。
+            派生 Java.Lang.Object：View.Tag 收 Java 对象，普通 CLR 对象挂 Tag 会炸。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
+            <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.Dp(System.Single)">
+            <summary>密度换算（#15 尺寸令：所有页面所有元素跟档位走，间距不豁免；真机反馈批#70 口径归一：
+            乘 UiScale.Scale 与字体侧同账——此前只乘 Factor 漏了 BaseSize/SpecBase×ScreenScale，
+            间距/按钮高度相对字体整体缩水 1.8 倍，装不下字就盖字、旋钮色块对不齐符号）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OnSessionWeakFill(System.Object,TaoLive.Model.SourceEndpoint)">
+            <summary>灌速探针预热（vc89 老板拍板「一次平稳」）：弱线起播期后台焐热下一条备线的票——
+            走既有 TicketResolver 取票链路落缓存，干库秒切时零取票等待。不切线不动画面；
+            仅前台会话发车，后台线程跑（探针信号在会话泵线程），失败照常走既有自救不碍事。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.EnforceSingleWindow">
+            <summary>统一闸：开新窗口前先关掉其它全部窗口（幂等，重复调无害）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.BuildSettingsPanel">
+            <summary>
+            设置面板（真机反馈批#19，老板令「底部全宽流式、一行摆多项、说明收进帮助行、不留大面积留白」）：
+            面板全宽贴底；行区用 FlowLayout 按内容从左往右摆，一行放得下几项摆几项、放不下才换行；
+            键位说明收成底部常驻帮助行；内容多时行区封顶滚动。字号走 #68 语义字号令（Title/Item/Caption），间距走随档缩放的 Dp。
+            </summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity.FlowLayout">
+            <summary>
+            流式布局（真机反馈批#19）：子项按内容从左往右排，一行放不下才换行——设置行一行摆多项。
+            量测/摆放均按子项实测宽高（行内自带的 padding 即项间距），面板全宽时天然铺满不留空白。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.FlowLayout.#ctor(Android.Content.Context,System.Int32,System.Int32)">
+            <summary>
+            流式布局（真机反馈批#19）：子项按内容从左往右排，一行放不下才换行——设置行一行摆多项。
+            量测/摆放均按子项实测宽高（行内自带的 padding 即项间距），面板全宽时天然铺满不留空白。
+            </summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity.MaxHeightScrollView">
+            <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.MainActivity._settingsRows">
+            <summary>当前面板可聚焦行（添加序=流式视觉序：从左到右、从上到下）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.FocusSettingsRow(System.Int32)">
+            <summary>焦点落到指定行并滚入可视区。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.SettingsFocusMove(System.Int32,System.Int32)">
+            <summary>方向键移焦点：左右=同序列前/后一项；上下=按视觉行分组找相邻行中水平最近的项。
+            封顶/到底时停在原行不环绕（面板行少，环绕易晕）。总是消费按键返回 true。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ToggleAutoStart">
+            <summary>⑤开机自启开关（方案书收口批②）：与 BootReceiver 同读一份偏好（默认开）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.OpenAutoStartSettings">
+            <summary>长按自启行跳系统自启管理（照 vc53 三级降级口径，遥控器放行入口）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.TogglePrecheck">
+            <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化，
+            开=常驻循环预检+预热（共车道同起同停）随启停。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.IsPlaybackBusy">
+            <summary>播放/热备是否在跑（拉源避让判据：任一在跑即让道）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.KickSubscriptionRefresh(System.Boolean)">
+            <summary>后台拉合集并试活入库；播放中挂起待停播补跑（startup 静默不弹提示）。线程池跑，不占主线程。
+            vc96 第 12 轮 P3 修：入口补源订阅开关闸——挂起补跑回调（ScheduleSubRecheck）只查挂起账与播放占用，
+            用户关掉开关后停播仍会续跑拉源并入频道（违背「关=不拉源」语义）；入口统一拦截并清挂起账。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.MainActivity._subRecheckHandler">
+            <summary>挂起补跑轮询：每 30s 查一次，停播即补跑；仍播继续挂。
+            vc93 审查清零 P2：复用单一主线程 Handler——此前每轮 new Handler 链式自续，
+            壳销毁后仅靠布尔守卫停链，消息队列里残留挂起的回调解引用旧壳（轻微泄漏面）。
+            单例 Handler 挂主 Looper，链式自续只排队不新建；停链仍由 _subRefreshPending 守卫（口径不变）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CycleDisplaySize">
+            <summary>大→中→小循环，档位记忆；界面重建即时生效——真机反馈批#15 原地换皮：会话跨 Recreate 存活，
+            正在看的台不断流不重连。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ReadLogTail(System.String,System.Int32)">
+            <summary>按尾偏移读日志尾部（fix53 口径），主线程 IO 有界。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.BuildRunStats(System.String)">
+            <summary>运行统计聚合（真机反馈批#12 统计令 2026-11-15）：台账原文太长不好读，聚合成关键数字。
+            只扫近期台账尾 1MB（崩溃日志 1MB×2 代轮转封顶，覆盖近期）；各标记行按前缀计数，末次值带出。
+            纯解析无副作用，行格式与打点侧（MainActivity 埋点/取票/连接失败）逐一对齐，不猜行文。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ShowRunStatsPanel">
+            <summary>运行统计面板：只读聚合，无清理键防误操作；关闭键即回设置页。读盘解析走后台（#23）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CloseCrashOverlayOnly">
+            <summary>#64 窗口唯一令：崩溃/运行统计面板纯关闭（不回设置页），供统一闸复用。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.BuildOverlayPanel(System.String,System.String,Android.Widget.ScrollView@)">
+            <summary>子页面板骨架：标题 + 权重铺满的滚动正文 + 统一内边距。按钮行由各页自挂（键位各不同）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.LoadOverlayBodyAsync(Android.Widget.ScrollView,System.Func{System.String},System.String,System.Func{System.Boolean})">
+            <summary>
+            日志正文后台装载（真机反馈批#23，老板令「一定不能卡线程」）：点开先出占位文案，
+            读盘+解析全在后台线程，主线程只收结果刷新——运行统计/崩溃日志/自诊断三页共用。
+            面板先开先关（读盘期间关闭）：回帖前校验面板还开着，关了就丢弃结果不碰已释放视图。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.StyleOverlayButton(Android.Widget.TextView,Android.Graphics.Drawables.GradientDrawable)">
+            <summary>自管面板按钮统一描边（崩溃日志/自诊断/进阶调优共用，ui-remote 归一条款）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CloseDiagOverlayOnly">
+            <summary>#64 窗口唯一令：自诊断面板纯关闭（不回设置页），供统一闸复用。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CloseLicenseOverlayOnly">
+            <summary>#64 窗口唯一令：许可面板纯关闭（不回设置页），供统一闸复用。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.BuildDiagSnapshot">
+            <summary>五类摘要组装：全部经现有公开接口/公开成员取数，不落设备标识、不新增采集。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.LogSizeLabel(System.Int32)">
+            <summary>
+            运行日志大小显示口径（真机反馈批 2026-11-15 修）：原整除 1024，日志不足 1KB 显示「0KB」，
+            与崩溃日志页「有内容」看似矛盾（实为同一文件同一账，纯显示口径）；改 KB 向上取整，空账明示「暂无日志」。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Tv.MainActivity.AdvGateSteps">
+            <summary>旋钮档位（确认键循环）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CloseAdvancedOverlayOnly">
+            <summary>#64 窗口唯一令：进阶调优面板纯关闭（不回设置页），供统一闸复用。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.UiScale">
+            <summary>
+            界面缩放档（vc53 显示大小口径，2.0 自实现）：T(系数)=基准字号×缩放系数，Sp(裸字号)/Px(裸像素)随档缩放。
+            显示大小档（真机反馈批 #61 尺寸回抬令 2026-11-15 19:3x 老板拍板「中档=肉眼最舒适」）：
+            大=2/3(24sp)、中=5/9(20sp)、小=1/3(12sp)，默认中；覆盖 #14 的整体×2/3 压缩口径。
+            #68 语义字号令（2026-11-15 老板拍板）：标题/项/说明三类语义字号（Title/Item/Caption），
+            同角色跨页面同字号；Sp/Px 入参重定标为「中档实值」（#15 时把最终观感值又乘了一遍档系数的错账就此拨正）。
+            #69 屏宽自适应令（2026-11-15 老板拍板）：全部实值随屏宽走（1920px 宽=基准 1:1），防写死兼容性问题。
+            Sp(裸字号)/Px(裸像素)随档缩放（#16-#19 全元素跟档口径保留），prefs 键 ui_scale / taolive_prefs；
+            改档由 CycleDisplaySize 走 Recreate() 即时生效——真机反馈批#15 原地换皮：会话跨重建存活，正在看的台不断流。
+            </summary>
+        </member>
+        <member name="P:TaoLive.Tv.UiScale.ScreenScale">
+            <summary>#69 屏宽自适应定标（2026-11-15 老板令）：实值随屏宽走，1920px 宽=基准 1:1；
+            更宽的屏整体放大、更窄的屏整体缩小，档位在基准上照常叠加可调。OnCreate 装载。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.UiScale.Scale">
+            <summary>总缩放系数（#68 重定标+#69 屏宽自适应）：裸最终值 × Scale = 当前档实值；中档 1920 宽=1.0 原值直出。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.UiScale.Title">
+            <summary>#68 语义字号令：标题/项/说明三类，同角色同字号，列表/设置/弹窗观感一致。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.UiScale.Sp(System.Single)">
+            <summary>
+            裸最终 sp 字号随档缩放（真机反馈批#15 尺寸令 2026-11-15 老板拍板：所有页面所有元素跟三档走；
+            #68 重定标：入参按「中档实字号」计——#15 把最终观感值又乘了一遍档系数，字缩了一半多，就此拨正）。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Tv.UiScale.Px(System.Single)">
+            <summary>裸最终 px 尺寸随档缩放（#68 重定标同口径）：内边距/间距/行高等裸 px 值统一过这里。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>

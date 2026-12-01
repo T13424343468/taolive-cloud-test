@@ -73,6 +73,7 @@ internal sealed class FakeSourceRepo : ISourceRepository
         return Task.CompletedTask;
     }
     public Task SetBlacklistedAsync(long id, bool b, CancellationToken ct) { var s = Rows.FirstOrDefault(x => x.SourceId == id); if (s is not null) s.Blacklisted = b; return Task.CompletedTask; }
+    public Task SetTicketKindAsync(long id, string kind, CancellationToken ct) { var s = Rows.FirstOrDefault(x => x.SourceId == id); if (s is not null) s.TicketKind = kind; return Task.CompletedTask; }
     public Task DeleteAsync(long id, CancellationToken ct) { Rows.RemoveAll(s => s.SourceId == id); return Task.CompletedTask; }
 }
 

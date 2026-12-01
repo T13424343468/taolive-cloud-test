@@ -2215,7 +2215,8 @@ public partial class MainActivity : Activity
         _ => "#B5C4D0",                    // 列表页同款灰
     };
 
-    /// <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后。</summary>
+    /// <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后（竖屏横排口径）。
+    /// 横屏竖排不用此法——圆点改独立小圆点视图摆两列正中间（老板 12-02 令「放在两行中间」）。</summary>
     private Android.Text.ISpannable GateDotLine(string body)
     {
         var sp = new Android.Text.SpannableString($"● {body}");
@@ -2288,6 +2289,7 @@ public partial class MainActivity : Activity
     private TextView? _persistentReadoutText; // 读数文本（竖屏单行横排；横屏逐字竖排）
     private LinearLayout? _readoutColumns;    // 横屏两列容器（vc154 老板令：缩小字体+两列显示，竖排太长太挤）
     private TextView? _persistentReadoutText2; // 横屏第二列（竖屏隐藏；两列均分竖排行数）
+    private View? _readoutDot;                // 横屏独立圆点（老板 12-02 令：摆两列正中间，色跟闸色；竖屏隐藏走行内字符点）
     private long? _lastReadoutAheadMs;        // 读数上一拍：读不出保持上一拍，不闪归零
     private bool _readoutLandscape;           // 当前竖排/横排模式（转屏切换重建文本）
 
@@ -2348,7 +2350,18 @@ public partial class MainActivity : Activity
         InkTranslucency.ApplyReadabilityShadow(_persistentReadoutText2);
         var col2Lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
-        col2Lp.LeftMargin = UiScale.Px(10); // 两列呼吸间距
+        col2Lp.LeftMargin = UiScale.Px(4); // 两列间距收窄（老板 12-02 令：横屏黑区窄，10dp→4dp 保两列都进黑区）
+        // 老板 12-02 令「独占一行的话就放在两行中间」：独立小圆点摆两列正中间（竖排字符点变形撑宽列，退场）；
+        // 尺寸定档 7dp，色跟闸色每拍同刷（SetReadoutText 横屏分支）。
+        var dotBg = new Android.Graphics.Drawables.GradientDrawable();
+        dotBg.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
+        dotBg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
+        _readoutDot = new View(this) { Background = dotBg, Visibility = ViewStates.Gone };
+        var dotLp = new LinearLayout.LayoutParams(UiScale.Px(7), UiScale.Px(7));
+        dotLp.LeftMargin = UiScale.Px(3);
+        dotLp.RightMargin = UiScale.Px(3);
+        dotLp.Gravity = GravityFlags.CenterVertical;
+        _readoutColumns.AddView(_readoutDot, dotLp);
         _readoutColumns.AddView(_persistentReadoutText2, col2Lp);
         _persistentReadoutText2.Visibility = ViewStates.Gone; // 竖屏单列
         _persistentReadout.AddView(_readoutColumns, new FrameLayout.LayoutParams(
@@ -2380,16 +2393,23 @@ public partial class MainActivity : Activity
         if (landscape)
         {
             // 横屏：容器=左侧黑区整条，文本垂直居中；无黑区兜底窄条贴屏左（不压画面）。
-            // vc154 老板令「避开区域」：左内距让开挖孔/状态栏安全区+8dp 呼吸边（与列表页 vc127 同口径）。
+            // vc154 老板令「避开区域」：左内距让开挖孔/状态栏安全区（vc154 +8dp 呼吸边收窄 2dp——
+            // 老板 12-02 令「水位显示往左一点」：横屏黑区窄，呼吸边挤占可视宽）。
             int videoLeft = _videoView is { } vv && vv.Left > 0 ? vv.Left : UiScale.Px(48);
             int safeLeft = 0;
             if (OperatingSystem.IsAndroidVersionAtLeast(30) && Window!.DecorView!.RootWindowInsets is { } insL)
-                safeLeft = Math.Max(0, insL.GetInsets(WindowInsets.Type.DisplayCutout()).Left + UiScale.Px(8));
+                safeLeft = Math.Max(0, insL.GetInsets(WindowInsets.Type.DisplayCutout()).Left + UiScale.Px(2));
             lp.Width = videoLeft;
             lp.Height = ViewGroup.LayoutParams.MatchParent;
             lp.Gravity = GravityFlags.Left;
             lp.LeftMargin = 0; lp.TopMargin = 0;
             _persistentReadout.SetPadding(safeLeft, 0, 0, 0);
+            // 老板 12-02 令「往左一点」：两列改贴左安全边排（原水平居中会把整块往右推、第二列溢进画面区）
+            if (_readoutColumns is { } colsL && colsL.LayoutParameters is FrameLayout.LayoutParams colsLpL)
+            {
+                colsLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
+                colsL.LayoutParameters = colsLpL;
+            }
             // 字号定档缩小（vc154 老板令「字体没必要这么大」）：0.7×基准，两列后仍放不下再缩，下限 9dp 物理字号
             if (_persistentReadoutText is { } tv)
             {
@@ -2417,6 +2437,12 @@ public partial class MainActivity : Activity
             lp.Gravity = GravityFlags.Top | GravityFlags.CenterHorizontal;
             lp.LeftMargin = 0; lp.TopMargin = 0;
             _persistentReadout.SetPadding(0, safeTop, 0, 0);
+            // 转回竖屏：两列恢复水平居中（横屏改贴左，转屏回位）
+            if (_readoutColumns is { } colsP && colsP.LayoutParameters is FrameLayout.LayoutParams colsLpP)
+            {
+                colsLpP.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
+                colsP.LayoutParameters = colsLpP;
+            }
             if (_persistentReadoutText is { } tv) tv.TextSize = baseSp; // 单行固定档
         }
         _persistentReadout.LayoutParameters = lp;
@@ -2461,12 +2487,22 @@ public partial class MainActivity : Activity
         {
             _persistentReadoutText.TextFormatted = GateDotLine(line);
             if (_persistentReadoutText2 is { } t2) t2.Visibility = ViewStates.Gone;
+            if (_readoutDot is { } dotP) dotP.Visibility = ViewStates.Gone; // 竖屏走行内字符点，独立圆点隐藏
             return;
         }
         string vert = VerticalReadoutText(line);
         string[] rows = vert.Length == 0 ? Array.Empty<string>() : vert.Split('\n');
         int half = (rows.Length + 1) / 2;
-        _persistentReadoutText.TextFormatted = GateDotLine(string.Join('\n', rows.Take(half)));
+        // 老板 12-02 令「绿点应该在文字上方」+「独占一行的话就放在两行中间」：横屏圆点不再挂进文字
+        // （原「● 实」同行把首行撑宽近三倍、整列被撑宽、第二列被顶进画面区裁切——真机截图实锤），
+        // 改独立小圆点视图摆两列正中间，列宽收回单字宽；圆点色跟当前闸色每拍同刷。
+        _persistentReadoutText.Text = string.Join('\n', rows.Take(half));
+        if (_readoutDot is { } dot)
+        {
+            if (dot.Background is Android.Graphics.Drawables.GradientDrawable bg)
+                bg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
+            dot.Visibility = ViewStates.Visible;
+        }
         if (_persistentReadoutText2 is { } col2)
         {
             col2.Text = string.Join('\n', rows.Skip(half));
@@ -4050,7 +4086,13 @@ public partial class MainActivity : Activity
         // vc117 老板令（2026-11-28）：避让定位不许闪烁——要么不出现，出现就在终位。
         // 先隐形定位，竖屏包孔在 Post 对齐后、其余定位即终位，落定才亮相。
         _toast.Visibility = ViewStates.Invisible;
-        PositionToastPill(() => _toast.Visibility = ViewStates.Visible);
+        // 老板 12-02 令「浮动胶囊和水位显示没有互斥」：亮相前判早了（_toast 还 Invisible，
+        // toastUp=false 读数没让位），横屏竖放胶囊与左缘读数同位必叠——亮相即重判让位。
+        PositionToastPill(() =>
+        {
+            _toast.Visibility = ViewStates.Visible;
+            UpdatePersistentReadoutVisibility();
+        });
         _main.RemoveCallbacks(_toastHide);
         _main.PostDelayed(_toastHide, 2200);
     }

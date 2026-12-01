@@ -837,7 +837,18 @@ public class PlaybackSession
         _player.OnError += (_, e) =>
         {
             SessionTrace.Emit($"[会话] 内核错误：{e.Code} {e.Message}");
-            ForceFailover(e.Message);
+            if (_state == PlaybackState.Playing)
+            {
+                ForceFailover(e.Message); // 出画后断流：备源自救（设计书 4.5 保留）
+            }
+            else
+            {
+                // 起播阶段错误：直接报错收口（老板 2026-12-01 令「不用了 直接报错」）——
+                // 不自动连环换线重试（同秒连发「起播失败→Failed→Buffering」死循环形态，真机 18:08 实锤）；
+                // 错误原样上屏，重试交用户手动（OK 键/点台=手动重试）。
+                Transition(PlaybackState.Failed, e.Message);
+                try { AllSourcesFailed?.Invoke(this, new AllSourcesFailedEventArgs(_channel?.Id ?? "", e.Message)); } catch { }
+            }
         };
         _player.OnVideoFault += (_, detail) => NotifyVideoFault(detail);
     }

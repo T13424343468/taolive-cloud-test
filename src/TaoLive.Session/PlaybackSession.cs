@@ -95,7 +95,14 @@ public sealed class PlaybackSession : IPlaybackSession
     private void OnKernelError(object? sender, KernelErrorEventArgs e)
     {
         if (_stopped) return;
-        // 自救走后台，不阻塞内核事件线程
+        // 起播阶段（未出画）内核错误：直接报错收口（老板 2026-12-01 令「不用了 直接报错」），
+        // 不自动连环换源重试（同秒「起播失败→Failed→Buffering」死循环形态，真机 18:08 实锤）
+        if (_state == PlaybackState.Loading)
+        {
+            SetState(PlaybackState.Error, "startup_error");
+            return;
+        }
+        // 播放中断流自救走后台，不阻塞内核事件线程
         _ = Task.Run(() => RequestRecoveryAsync(RecoveryReason.KernelError, CancellationToken.None));
     }
 

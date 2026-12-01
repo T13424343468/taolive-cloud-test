@@ -20,6 +20,7 @@ public sealed class MediaPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernel
     private KernelState _state = KernelState.Idle;
     private BufferConfig _config = new();
     private long _lastBufferedPercent;
+    private volatile bool _prepared; // prepared 闸：PrepareAsync 是异步的，prepared 前 Start/Pause 必抛 IllegalStateException（真机 2026-12-01 18:08 实锤：每次起播必炸→好源被误判全线路不可达）
 
     public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
@@ -42,6 +43,7 @@ public sealed class MediaPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernel
                 try { if (surface is not null) player.SetSurface(surface); } catch { }
             }
             SetState(KernelState.Buffering);
+            _prepared = false; // 新一轮装载：prepared 闸复位，OnPrepared 回调放行
             player.PrepareAsync();
         }
         return Task.CompletedTask;
@@ -49,13 +51,18 @@ public sealed class MediaPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernel
 
     public override Task PlayAsync(CancellationToken ct)
     {
-        lock (_lock) { _player?.Start(); SetState(KernelState.Playing); }
+        lock (_lock)
+        {
+            // prepared 闸：未 prepared 不抢跑 Start（PreparedListener 回调里会自动 Start），
+            // 抢跑=IllegalStateException→会话误判源死连环换线（真机 18:08 死循环根因）
+            if (_prepared) { try { _player?.Start(); SetState(KernelState.Playing); } catch { } }
+        }
         return Task.CompletedTask;
     }
 
     public override Task PauseAsync(CancellationToken ct)
     {
-        lock (_lock) { _player?.Pause(); SetState(KernelState.Paused); }
+        lock (_lock) { if (_prepared) { try { _player?.Pause(); SetState(KernelState.Paused); } catch { } } }
         return Task.CompletedTask;
     }
 
@@ -122,6 +129,7 @@ public sealed class MediaPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernel
 
         public void OnPrepared(MediaPlayer? mp)
         {
+            _owner._prepared = true; // prepared 闸放行：此后 Start/Pause 合法
             _owner.SetState(KernelState.Buffering);
             mp?.Start();
             _owner.SetState(KernelState.Playing);
@@ -196,6 +204,7 @@ public sealed class MediaPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernel
     private void ReleasePlayer()
     {
         if (_player is null) return;
+        _prepared = false; // 释放即落闸：旧实例句柄不可再 Start/Pause
         try { _player.Stop(); } catch { }
         try { _player.Release(); } catch { }
         _player = null;

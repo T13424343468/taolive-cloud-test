@@ -1,4 +1,5 @@
 using Android.Content;
+using Android.OS;
 using Android.Runtime;
 using Android.Views;
 using AndroidX.Media3.Common;
@@ -18,10 +19,13 @@ namespace TaoLive.Kernel.Android;
 /// 新写不复用 vc183 内核代码（加速令「不要用代码」）；HEVC 走设备硬解（ExoPlayer 由 MediaCodec 选路），
 /// 解码失败经 OnPlayerError 归因（解码类错误名归为解码能力问题，不与网络故障混报）。
 /// 自定义请求头（Referer/UA）经 DefaultHttpDataSource.Factory 落地——MediaPlayer 的头通道缺口在此补齐。
+/// 线程口径（真机 2026-12-01 实锤）：ExoPlayer 全部操作必须在创建线程（主 Looper）调用，
+/// 会话层从后台线程进 LoadAsync——内核统一投递主线程执行，读数经主线程快照回传。
 /// </summary>
 public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions
 {
     private readonly Context _context;
+    private readonly Handler _main = new Handler(Looper.MainLooper!);
     private IExoPlayer? _player;
     private readonly object _lock = new();
     private KernelState _state = KernelState.Idle;
@@ -29,75 +33,84 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private Forwarder? _forwarder;
     private IntPtr _surfaceHandle;
     private IReadOnlyDictionary<string, string>? _headers;
+    private long _bufferedMsSnapshot; // 主线程快照：读数经主线程刷新，后台线程读缓存值
 
     public ExoPlayerKernel(Context context) => _context = context;
 
     public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
-        lock (_lock)
+        _headers = headers;
+        // 全程主线程：释放旧实例→建新实例→挂面→挂 MediaItem→Prepare（真机 IllegalStateException 修法）
+        _main.Post(() =>
         {
-            ReleasePlayer();
-            _headers = headers;
-            var forwarder = new Forwarder(this);
-            _forwarder = forwarder;
-
-            // 步进式 setter（绑定空性标注下链式触发 CS8602，拆步落局部变量消除，同旧口径）
-            var httpFactory = new DefaultHttpDataSource.Factory();
-            httpFactory.SetAllowCrossProtocolRedirects(true);
-            if (headers is not null)
+            try
             {
-                if (headers.TryGetValue("User-Agent", out var ua) && !string.IsNullOrWhiteSpace(ua))
-                    httpFactory.SetUserAgent(ua);
-                if (headers.TryGetValue("Referer", out var referer) && !string.IsNullOrWhiteSpace(referer))
-                    httpFactory.SetDefaultRequestProperties(new Dictionary<string, string> { ["Referer"] = referer });
+                ReleasePlayer();
+                var forwarder = new Forwarder(this);
+                _forwarder = forwarder;
+
+                // 步进式 setter（绑定空性标注下链式触发 CS8602，拆步落局部变量消除，同旧口径）
+                var httpFactory = new DefaultHttpDataSource.Factory();
+                httpFactory.SetAllowCrossProtocolRedirects(true);
+                if (headers is not null)
+                {
+                    if (headers.TryGetValue("User-Agent", out var ua) && !string.IsNullOrWhiteSpace(ua))
+                        httpFactory.SetUserAgent(ua);
+                    if (headers.TryGetValue("Referer", out var referer) && !string.IsNullOrWhiteSpace(referer))
+                        httpFactory.SetDefaultRequestProperties(new Dictionary<string, string> { ["Referer"] = referer });
+                }
+
+                var loadBuilder = new DefaultLoadControl.Builder();
+                loadBuilder.SetBufferDurationsMs(
+                    /* minBufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue),
+                    /* maxBufferMs */ (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue),
+                    /* bufferForPlaybackMs */ (int)System.Math.Min(_config.StartPlaybackWatermarkMs, int.MaxValue),
+                    /* bufferForPlaybackAfterRebufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue));
+
+                var builder = new ExoPlayerBuilder(_context);
+                builder.SetLoadControl(loadBuilder.Build()!);
+                builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
+                var player = builder.Build()!;
+                player.AddListener(forwarder);
+                if (_surfaceHandle != IntPtr.Zero)
+                {
+                    var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
+                    try { if (surface is not null) player.SetVideoSurface(surface); } catch { }
+                }
+                _player = player;
+
+                var mediaItemBuilder = new MediaItem.Builder();
+                mediaItemBuilder.SetUri(url);
+                mediaItemBuilder.SetLiveConfiguration(new MediaItemLiveConfiguration.Builder().Build());
+                var item = mediaItemBuilder.Build() ?? throw new InvalidOperationException("MediaItem build returned null");
+                player.SetMediaItem(item);
+                player.Prepare();
+                SetState(KernelState.Buffering);
             }
-
-            // 步进式 builder（消 CS8602 可空链，同旧口径）：绑定 fluent 链挂在可空返回上会报空解引用
-            var loadBuilder = new DefaultLoadControl.Builder();
-            loadBuilder.SetBufferDurationsMs(
-                /* minBufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue),
-                /* maxBufferMs */ (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue),
-                /* bufferForPlaybackMs */ (int)System.Math.Min(_config.StartPlaybackWatermarkMs, int.MaxValue),
-                /* bufferForPlaybackAfterRebufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue));
-
-            var builder = new ExoPlayerBuilder(_context);
-            builder.SetLoadControl(loadBuilder.Build()!);
-            builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
-            var player = builder.Build()!;
-            player.AddListener(forwarder);
-            if (_surfaceHandle != IntPtr.Zero)
+            catch (System.Exception ex)
             {
-                var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
-                try { if (surface is not null) player.SetVideoSurface(surface); } catch { }
+                SetState(KernelState.Error);
+                RaiseError(Contracts.ErrorCode.Internal, $"ExoPlayer load failed: {ex.Message}");
             }
-            _player = player;
-
-            var mediaItemBuilder = new MediaItem.Builder();
-            mediaItemBuilder.SetUri(url);
-            mediaItemBuilder.SetLiveConfiguration(new MediaItemLiveConfiguration.Builder().Build());
-            var item = mediaItemBuilder.Build() ?? throw new InvalidOperationException("MediaItem build returned null");
-            player.SetMediaItem(item);
-            player.Prepare();
-            SetState(KernelState.Buffering);
-        }
+        });
         return Task.CompletedTask;
     }
 
     public override Task PlayAsync(CancellationToken ct)
     {
-        lock (_lock) { _player?.Play(); SetState(KernelState.Playing); }
+        _main.Post(() => { try { _player?.Play(); SetState(KernelState.Playing); } catch { } });
         return Task.CompletedTask;
     }
 
     public override Task PauseAsync(CancellationToken ct)
     {
-        lock (_lock) { _player?.Pause(); SetState(KernelState.Paused); }
+        _main.Post(() => { try { _player?.Pause(); SetState(KernelState.Paused); } catch { } });
         return Task.CompletedTask;
     }
 
     public override Task StopAsync(CancellationToken ct)
     {
-        lock (_lock) { ReleasePlayer(); SetState(KernelState.Idle); }
+        _main.Post(() => { try { ReleasePlayer(); SetState(KernelState.Idle); } catch { } });
         return Task.CompletedTask;
     }
 
@@ -106,7 +119,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     public override Task<BufferStats> GetBufferStatsAsync(CancellationToken ct)
         => Task.FromResult(new BufferStats
         {
-            BufferedDurationMs = BufferedMsSnapshot(),
+            BufferedDurationMs = Volatile.Read(ref _bufferedMsSnapshot),
             BufferedBytes = 0, // Media3 不直接给字节数；抖动检测走毫秒水位
             ThroughputBytesPerSecond = -1,
         });
@@ -123,15 +136,18 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     public Task AttachSurfaceAsync(IntPtr surfaceHandle)
     {
         _surfaceHandle = surfaceHandle;
-        lock (_lock)
+        _main.Post(() =>
         {
-            if (_player is not null && surfaceHandle != IntPtr.Zero)
+            try
             {
-                var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(surfaceHandle, JniHandleOwnership.DoNotTransfer);
-                try { if (surface is not null) _player.SetVideoSurface(surface); }
-                catch { /* 挂面失败走错误沿自救 */ }
+                if (_player is not null && surfaceHandle != IntPtr.Zero)
+                {
+                    var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(surfaceHandle, JniHandleOwnership.DoNotTransfer);
+                    if (surface is not null) _player.SetVideoSurface(surface);
+                }
             }
-        }
+            catch { /* 挂面失败走错误沿自救 */ }
+        });
         return Task.CompletedTask;
     }
 
@@ -139,7 +155,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     public Task DetachSurfaceAsync()
     {
         _surfaceHandle = IntPtr.Zero;
-        lock (_lock) { try { _player?.ClearVideoSurface(); } catch { } }
+        _main.Post(() => { try { _player?.ClearVideoSurface(); } catch { } });
         return Task.CompletedTask;
     }
 
@@ -154,25 +170,22 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         _forwarder = null;
     }
 
-    /// <summary>播放点之后的存货毫秒（内核窗实读）：未就绪/位置异常按 0=无读数，防误判趋势。</summary>
-    private long BufferedMsSnapshot()
+    /// <summary>播放点之后的存货毫秒（主线程刷新快照）：未就绪/位置异常按 0=无读数，防误判趋势。</summary>
+    private void RefreshBufferedSnapshot()
     {
         try
         {
-            lock (_lock)
-            {
-                if (_player is null) return 0;
-                long buffered = _player.BufferedPosition;
-                long position = _player.CurrentPosition;
-                if (buffered < 0 || position < 0) return 0; // TIME_UNSET=未就绪：按无读数
-                return System.Math.Max(0, buffered - position);
-            }
+            if (_player is null) { Volatile.Write(ref _bufferedMsSnapshot, 0L); return; }
+            long buffered = _player.BufferedPosition;
+            long position = _player.CurrentPosition;
+            if (buffered < 0 || position < 0) { Volatile.Write(ref _bufferedMsSnapshot, 0L); return; } // TIME_UNSET=未就绪
+            Volatile.Write(ref _bufferedMsSnapshot, System.Math.Max(0, buffered - position));
         }
-        catch { return 0; } // 内核已释放等边界：按无读数，交既有卡流自救路径兜底
+        catch { Volatile.Write(ref _bufferedMsSnapshot, 0L); } // 内核已释放等边界：按无读数
     }
 
     /// <summary>内核事件桥：Media3 Player.Listener 绑定接口（全默认方法，只重写契约需要的回调）。
-    /// OnPlaybackStateChanged 映射 Buffering/Ready/Ended 三态；OnRenderedFirstFrame=出画量点；
+    /// 回调在主线程到达；OnPlaybackStateChanged 映射 Buffering/Ready/Ended 三态；OnRenderedFirstFrame=出画量点；
     /// OnPlayerError 归因（错误名含解码类字样归为解码能力问题，HEVC 场景不与网络故障混报）。</summary>
     private sealed class Forwarder : Java.Lang.Object, IPlayerListener
     {
@@ -181,15 +194,16 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
 
         public void OnPlaybackStateChanged(int playbackState)
         {
+            _owner.RefreshBufferedSnapshot();
             switch (playbackState)
             {
                 case BasePlayer.InterfaceConsts.StateBuffering:
                     _owner.SetState(KernelState.Buffering);
-                    _owner.RaiseBuffering(new BufferStats { BufferedDurationMs = _owner.BufferedMsSnapshot() }, true);
+                    _owner.RaiseBuffering(new BufferStats { BufferedDurationMs = Volatile.Read(ref _owner._bufferedMsSnapshot) }, true);
                     break;
                 case BasePlayer.InterfaceConsts.StateReady:
                     _owner.SetState(KernelState.Playing);
-                    _owner.RaiseBuffering(new BufferStats { BufferedDurationMs = _owner.BufferedMsSnapshot() }, false);
+                    _owner.RaiseBuffering(new BufferStats { BufferedDurationMs = Volatile.Read(ref _owner._bufferedMsSnapshot) }, false);
                     break;
                 case BasePlayer.InterfaceConsts.StateEnded:
                     _owner.SetState(KernelState.Ended);

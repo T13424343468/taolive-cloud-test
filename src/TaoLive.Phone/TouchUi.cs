@@ -351,6 +351,7 @@ public partial class MainActivity
         // 条级上下内距 10/6→20/16 补回（左右不动，左右账走让位线）。
         _controlBar.SetPadding(0, UiScale.Dp(20), 0, UiScale.Dp(16));
         _controlBar.Background = InkTranslucency.PanelBgWithBottomCorner(this, BottomCornerRadiusPx());
+        _controlBar.Elevation = UiScale.Px(3); // 瓷釉令：沉投影托体积（静态 elevation，非实时模糊）
 
         // vc116③ 统一信息分块令：横竖屏统一三行结构（行1 台名+清晰度 mini / 行2 节目名+画面时刻 /
         // 行3 水位+接下来），信息分块不再横屏特判；全部单行不换行、读数段完整不截断。
@@ -635,6 +636,7 @@ public partial class MainActivity
         if (_cbBtnLeft is { } l && l.LayoutParameters is LinearLayout.LayoutParams ll) ll.LeftMargin = clear;
         if (_cbBtnRight is { } r && r.LayoutParameters is LinearLayout.LayoutParams rl) rl.RightMargin = clear;
         _controlBar.Background = InkTranslucency.PanelBgWithBottomCorner(this, BottomCornerRadiusPx());
+        _controlBar.Elevation = UiScale.Px(3); // 瓷釉令：沉投影托体积（静态 elevation，非实时模糊）
         _main.Post(() =>
         {
             if (_controlBar is null) return;
@@ -642,6 +644,7 @@ public partial class MainActivity
             if (_cbBtnLeft is { } l2 && l2.LayoutParameters is LinearLayout.LayoutParams ll2) ll2.LeftMargin = clear2;
             if (_cbBtnRight is { } r2 && r2.LayoutParameters is LinearLayout.LayoutParams rl2) rl2.RightMargin = clear2;
             _controlBar.Background = InkTranslucency.PanelBgWithBottomCorner(this, BottomCornerRadiusPx());
+        _controlBar.Elevation = UiScale.Px(3); // 瓷釉令：沉投影托体积（静态 elevation，非实时模糊）
         });
     }
 

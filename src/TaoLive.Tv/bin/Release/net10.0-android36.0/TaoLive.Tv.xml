@@ -132,6 +132,28 @@
         <member name="F:TaoLive.Tv.InkTranslucency.TextSecondary">
             <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
         </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.GlazeEdgeR">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.GlazeEdgeG">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.GlazeEdgeB">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.GlazeEdgeAlpha">
+            <summary>暗包边透明度。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.InkTranslucency.GlazeGlossAlpha">
+            <summary>釉面高光峰值透明度（极轻，只给有底元素；全透明皮不加，避免画面蒙白雾）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.Porcelainify(Android.Graphics.Drawables.Drawable,System.Single,System.Boolean)">
+            <summary>瓷釉皮：暗包边一圈 + 极轻釉面高光，叠在内层皮外；内层底色与透明度原样保留。
+            圆角半径按像素给（与内层皮同口径）；gloss=false 用于全透明皮（无底无体积，只包边）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.InkTranslucency.GlossLayer(System.Single)">
+            <summary>釉面高光层：顶部极轻白渐变→透明（静态渐变，非实时模糊）。</summary>
+        </member>
         <member name="M:TaoLive.Tv.InkTranslucency.IsLowBrightness(Android.Content.Context)">
             <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
         </member>
@@ -150,7 +172,8 @@
         </member>
         <member name="M:TaoLive.Tv.InkTranslucency.HintBackground(Android.Content.Context)">
             <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
-            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
+            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。
+            瓷釉令（2026-12-02）：外圈暗包边+顶部釉面高光，水墨底透明度原样保留。</summary>
         </member>
         <member name="M:TaoLive.Tv.InkTranslucency.LoadingColor(Android.Content.Context)">
             <summary>自适应亮牌底色：暗屏时加深一档。</summary>

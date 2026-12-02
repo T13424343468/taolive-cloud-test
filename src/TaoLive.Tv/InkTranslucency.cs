@@ -48,6 +48,47 @@ public static class InkTranslucency
     /// <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
     public const string TextSecondary = "#D8E2EC";
 
+    // ── 瓷釉令牌（2026-12-02 老板拍板：手机+TV 界面元素瓷釉质感，与排源同包交付）──
+    // 瓷釉管「边和体积」（暗包边+沉投影+极轻釉面高光），透明管「底色透多少光」，两维度可叠加；
+    // 底色透明度原样保留，全走语义令牌，纯静态图层不用实时模糊。TV 端无 UiScale，圆角/内缩走裸像素。
+    /// <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+    public const byte GlazeEdgeR = 0x14, GlazeEdgeG = 0x1A, GlazeEdgeB = 0x20;
+
+    /// <summary>暗包边透明度。</summary>
+    public const int GlazeEdgeAlpha = 150;
+
+    /// <summary>釉面高光峰值透明度（极轻，只给有底元素；全透明皮不加，避免画面蒙白雾）。</summary>
+    public const int GlazeGlossAlpha = 14;
+
+    /// <summary>瓷釉皮：暗包边一圈 + 极轻釉面高光，叠在内层皮外；内层底色与透明度原样保留。
+    /// 圆角半径按像素给（与内层皮同口径）；gloss=false 用于全透明皮（无底无体积，只包边）。</summary>
+    public static Drawable Porcelainify(Drawable inner, float cornerRadiusPx, bool gloss = true)
+    {
+        float r = Math.Max(1f, cornerRadiusPx);
+        var edge = new GradientDrawable();
+        edge.SetShape(ShapeType.Rectangle);
+        edge.SetColor(Color.Argb(GlazeEdgeAlpha, GlazeEdgeR, GlazeEdgeG, GlazeEdgeB));
+        edge.SetCornerRadius(r + 1f);
+        var layers = gloss
+            ? new Drawable[] { edge, inner, GlossLayer(r) }
+            : new Drawable[] { edge, inner };
+        var ld = new LayerDrawable(layers);
+        int inset = 1; // 内层缩进，露出暗包边一圈
+        ld.SetLayerInset(1, inset, inset, inset, inset);
+        if (gloss) ld.SetLayerInset(2, inset, inset, inset, inset);
+        return ld;
+    }
+
+    /// <summary>釉面高光层：顶部极轻白渐变→透明（静态渐变，非实时模糊）。</summary>
+    private static GradientDrawable GlossLayer(float cornerRadiusPx)
+    {
+        var gl = new GradientDrawable(GradientDrawable.Orientation.TopBottom,
+            new int[] { Color.Argb(GlazeGlossAlpha, 255, 255, 255), Color.Transparent });
+        gl.SetShape(ShapeType.Rectangle);
+        gl.SetCornerRadius(Math.Max(0f, cornerRadiusPx));
+        return gl;
+    }
+
     /// <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
     public static bool IsLowBrightness(Context ctx)
     {
@@ -85,14 +126,15 @@ public static class InkTranslucency
     public static Color InfoColor(Context ctx) => Color.Argb(HintAlphaFor(ctx), InkR, InkG, InkB);
 
     /// <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
-    /// #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
-    public static GradientDrawable HintBackground(Context ctx)
+    /// #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。
+    /// 瓷釉令（2026-12-02）：外圈暗包边+顶部釉面高光，水墨底透明度原样保留。</summary>
+    public static Drawable HintBackground(Context ctx)
     {
         var d = new GradientDrawable(GradientDrawable.Orientation.LeftRight, new int[] { 0, 0 });
         d.SetColor(InfoColor(ctx));
         d.SetStroke(1, Color.Argb(FocusStrokeAlpha, PaperR, PaperG, PaperB));
         d.SetCornerRadius(8f);
-        return d;
+        return Porcelainify(d, 8f);
     }
 
     /// <summary>自适应亮牌底色：暗屏时加深一档。</summary>

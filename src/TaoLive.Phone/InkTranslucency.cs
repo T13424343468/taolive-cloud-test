@@ -49,6 +49,68 @@ public static class InkTranslucency
     /// <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
     public const string TextSecondary = "#D8E2EC";
 
+    // ── 瓷釉令牌（2026-12-02 老板拍板：手机+TV 界面元素瓷釉质感，与排源同包交付）──
+    // 瓷釉管「边和体积」（暗包边+沉投影+极轻釉面高光），透明管「底色透多少光」，两维度可叠加；
+    // 底色透明度原样保留，全走语义令牌，纯静态图层不用实时模糊。
+    /// <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+    public const byte GlazeEdgeR = 0x14, GlazeEdgeG = 0x1A, GlazeEdgeB = 0x20;
+
+    /// <summary>暗包边透明度。</summary>
+    public const int GlazeEdgeAlpha = 150;
+
+    /// <summary>釉面高光峰值透明度（极轻，只给有底元素；全透明皮不加，避免画面蒙白雾）。</summary>
+    public const int GlazeGlossAlpha = 14;
+
+    /// <summary>瓷釉皮：暗包边一圈 + 极轻釉面高光，叠在内层皮外；内层底色与透明度原样保留。
+    /// 圆角半径按像素给（与内层皮同口径）；gloss=false 用于全透明皮（无底无体积，只包边）。</summary>
+    public static Drawable Porcelainify(Drawable inner, float cornerRadiusPx, bool gloss = true)
+    {
+        float r = Math.Max(1f, cornerRadiusPx);
+        var edge = new GradientDrawable();
+        edge.SetShape(ShapeType.Rectangle);
+        edge.SetColor(Color.Argb(GlazeEdgeAlpha, GlazeEdgeR, GlazeEdgeG, GlazeEdgeB));
+        edge.SetCornerRadius(r + UiScale.Px(1));
+        var layers = gloss
+            ? new Drawable[] { edge, inner, GlossLayer(r) }
+            : new Drawable[] { edge, inner };
+        var ld = new LayerDrawable(layers);
+        int inset = Math.Max(1, UiScale.Px(1)); // 内层缩进，露出暗包边一圈
+        ld.SetLayerInset(1, inset, inset, inset, inset);
+        if (gloss) ld.SetLayerInset(2, inset, inset, inset, inset);
+        return ld;
+    }
+
+    /// <summary>瓷釉皮（贴底面板专用）：底部两角自长圆角的同构暗包边——圆角数组逐角 +1px，
+    /// 与 PanelBgWithBottomCorner 同构；gloss=false 用于全透明皮。</summary>
+    public static Drawable Porcelainify(Drawable inner, float[] cornerRadiiPx, bool gloss = true)
+    {
+        var edge = new GradientDrawable();
+        edge.SetShape(ShapeType.Rectangle);
+        edge.SetColor(Color.Argb(GlazeEdgeAlpha, GlazeEdgeR, GlazeEdgeG, GlazeEdgeB));
+        var edgeRadii = new float[cornerRadiiPx.Length];
+        for (int i = 0; i < cornerRadiiPx.Length; i++) edgeRadii[i] = cornerRadiiPx[i] + UiScale.Px(1);
+        edge.SetCornerRadii(edgeRadii);
+        var layers = gloss
+            ? new Drawable[] { edge, inner, GlossLayer(0f, cornerRadiiPx) }
+            : new Drawable[] { edge, inner };
+        var ld = new LayerDrawable(layers);
+        int inset = Math.Max(1, UiScale.Px(1));
+        ld.SetLayerInset(1, inset, inset, inset, inset);
+        if (gloss) ld.SetLayerInset(2, inset, inset, inset, inset);
+        return ld;
+    }
+
+    /// <summary>釉面高光层：顶部极轻白渐变→透明（静态渐变，非实时模糊）。</summary>
+    private static GradientDrawable GlossLayer(float cornerRadiusPx, float[]? cornerRadiiPx = null)
+    {
+        var gl = new GradientDrawable(GradientDrawable.Orientation.TopBottom,
+            new int[] { Color.Argb(GlazeGlossAlpha, 255, 255, 255), Color.Transparent });
+        gl.SetShape(ShapeType.Rectangle);
+        if (cornerRadiiPx != null) gl.SetCornerRadii(cornerRadiiPx);
+        else gl.SetCornerRadius(Math.Max(0f, cornerRadiusPx));
+        return gl;
+    }
+
     /// <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
     public static bool IsLowBrightness(Context ctx)
     {
@@ -72,13 +134,14 @@ public static class InkTranslucency
     public static Color PanelColorDeep(Context ctx) => Color.Argb(PanelDeepAlpha, InkR, InkG, InkB);
 
     /// <summary>vc119 丝滑过渡令：贴底面板背景——同 PanelColor 底色，底部两角自长圆角（半径=系统圆角），
-    /// 弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。</summary>
+    /// 弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。
+    /// 瓷釉令（2026-12-02）：外包暗包边一圈+顶部釉面高光，底色透明度原样保留。</summary>
     public static Android.Graphics.Drawables.Drawable PanelBgWithBottomCorner(Context ctx, int bottomRadiusPx)
     {
         var d = new Android.Graphics.Drawables.GradientDrawable();
         d.SetColor(PanelColor(ctx));
         d.SetCornerRadii(new float[] { 0f, 0f, 0f, 0f, bottomRadiusPx, bottomRadiusPx, bottomRadiusPx, bottomRadiusPx });
-        return d;
+        return Porcelainify(d, new float[] { 0f, 0f, 0f, 0f, bottomRadiusPx, bottomRadiusPx, bottomRadiusPx, bottomRadiusPx });
     }
 
     /// <summary>近实色水墨面板底（手机版整改令 2026-11-27）：抽屉/设置面板在手机亮画面（台标）上
@@ -100,47 +163,53 @@ public static class InkTranslucency
     public static Color InfoColor(Context ctx) => Color.Argb(HintAlphaFor(ctx), InkR, InkG, InkB);
 
     /// <summary>vc116 提示胶囊皮（界面元素统一皮口径）：全透明填充 + 胶囊描边（纸白 FocusStrokeAlpha），
-    /// 去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。</summary>
-    public static GradientDrawable PillBackground(Context ctx)
+    /// 去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。
+    /// 瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
+    public static Android.Graphics.Drawables.Drawable PillBackground(Context ctx)
     {
         var d = new GradientDrawable(GradientDrawable.Orientation.LeftRight, new int[] { 0, 0 });
         d.SetColor(Color.Transparent);
         d.SetStroke(Math.Max(1, UiScale.Px(1)), Color.Argb(FocusStrokeAlpha, PaperR, PaperG, PaperB)); // vc134 统一换算令：细线也跟档（基准≈1px 观感不变）
         d.SetCornerRadius(999f); // 胶囊
-        return d;
+        return Porcelainify(d, 999f, gloss: false);
     }
 
     /// <summary>提示胶囊皮（vc132 老板令「圆角弧度不用那么大」）：指定圆角半径（dp）的胶囊描边——
     /// 横屏竖放胶囊收小弧度用；传大值即全胶囊形。
     /// vc134 统一换算令（2026-11-28 老板拍板「统一」）：圆角改走 UiScale.Dp 统一口径——
     /// 原 cornerDp×Density 少乘字号档，切字号档圆角不跟；并入后与间距/文字同一套比例。</summary>
-    public static GradientDrawable PillBackground(Context ctx, float cornerDp)
+    public static Android.Graphics.Drawables.Drawable PillBackground(Context ctx, float cornerDp)
     {
-        var d = PillBackground(ctx);
-        d.SetCornerRadius(UiScale.Dp(cornerDp));
-        return d;
+        // 瓷釉令：按指定圆角重取内层胶囊（避免在带包边的 LayerDrawable 上改圆角），外包边同构
+        var inner = new GradientDrawable(GradientDrawable.Orientation.LeftRight, new int[] { 0, 0 });
+        inner.SetColor(Color.Transparent);
+        inner.SetStroke(Math.Max(1, UiScale.Px(1)), Color.Argb(FocusStrokeAlpha, PaperR, PaperG, PaperB));
+        inner.SetCornerRadius(UiScale.Dp(cornerDp));
+        return Porcelainify(inner, UiScale.Dp(cornerDp), gloss: false);
     }
 
     /// <summary>vc116 界面元素统一线框皮：全透明填充 + 圆角方形描边（纸白，透明度入参）——
-    /// 控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。</summary>
-    public static GradientDrawable OutlineBox(Context ctx, float cornerDp, int strokeAlpha)
+    /// 控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。
+    /// 瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
+    public static Android.Graphics.Drawables.Drawable OutlineBox(Context ctx, float cornerDp, int strokeAlpha)
     {
         var d = new GradientDrawable(GradientDrawable.Orientation.LeftRight, new int[] { 0, 0 });
         d.SetColor(Color.Transparent);
         d.SetCornerRadius(UiScale.Dp(cornerDp)); // vc134 统一换算令：与胶囊皮同口径，补齐字号档
         d.SetStroke(Math.Max(1, UiScale.Px(1)), Color.Argb(strokeAlpha, PaperR, PaperG, PaperB));
-        return d;
+        return Porcelainify(d, UiScale.Dp(cornerDp), gloss: false);
     }
 
     /// <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
-    /// #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
-    public static GradientDrawable HintBackground(Context ctx)
+    /// #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。
+    /// 瓷釉令（2026-12-02）：外圈暗包边+顶部釉面高光，水墨底透明度原样保留。</summary>
+    public static Android.Graphics.Drawables.Drawable HintBackground(Context ctx)
     {
         var d = new GradientDrawable(GradientDrawable.Orientation.LeftRight, new int[] { 0, 0 });
         d.SetColor(InfoColor(ctx));
         d.SetStroke(Math.Max(1, UiScale.Px(1)), Color.Argb(FocusStrokeAlpha, PaperR, PaperG, PaperB));
         d.SetCornerRadius(UiScale.Dp(3)); // vc134 统一换算令：原 8 裸像素≈3dp，改走统一口径随档缩放，观感不变
-        return d;
+        return Porcelainify(d, UiScale.Dp(3));
     }
 
     /// <summary>自适应亮牌底色：暗屏时加深一档。</summary>

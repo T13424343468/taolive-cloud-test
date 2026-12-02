@@ -150,6 +150,32 @@
         <member name="F:TaoLive.Phone.InkTranslucency.TextSecondary">
             <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
         </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeR">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeG">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeB">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeAlpha">
+            <summary>暗包边透明度。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeGlossAlpha">
+            <summary>釉面高光峰值透明度（极轻，只给有底元素；全透明皮不加，避免画面蒙白雾）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.Porcelainify(Android.Graphics.Drawables.Drawable,System.Single,System.Boolean)">
+            <summary>瓷釉皮：暗包边一圈 + 极轻釉面高光，叠在内层皮外；内层底色与透明度原样保留。
+            圆角半径按像素给（与内层皮同口径）；gloss=false 用于全透明皮（无底无体积，只包边）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.Porcelainify(Android.Graphics.Drawables.Drawable,System.Single[],System.Boolean)">
+            <summary>瓷釉皮（贴底面板专用）：底部两角自长圆角的同构暗包边——圆角数组逐角 +1px，
+            与 PanelBgWithBottomCorner 同构；gloss=false 用于全透明皮。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.GlossLayer(System.Single,System.Single[])">
+            <summary>釉面高光层：顶部极轻白渐变→透明（静态渐变，非实时模糊）。</summary>
+        </member>
         <member name="M:TaoLive.Phone.InkTranslucency.IsLowBrightness(Android.Content.Context)">
             <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
         </member>
@@ -161,7 +187,8 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PanelBgWithBottomCorner(Android.Content.Context,System.Int32)">
             <summary>vc119 丝滑过渡令：贴底面板背景——同 PanelColor 底色，底部两角自长圆角（半径=系统圆角），
-            弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。</summary>
+            弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。
+            瓷釉令（2026-12-02）：外包暗包边一圈+顶部釉面高光，底色透明度原样保留。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PanelSolidColor(Android.Content.Context)">
             <summary>近实色水墨面板底（手机版整改令 2026-11-27）：抽屉/设置面板在手机亮画面（台标）上
@@ -176,7 +203,8 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PillBackground(Android.Content.Context)">
             <summary>vc116 提示胶囊皮（界面元素统一皮口径）：全透明填充 + 胶囊描边（纸白 FocusStrokeAlpha），
-            去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。</summary>
+            去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。
+            瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PillBackground(Android.Content.Context,System.Single)">
             <summary>提示胶囊皮（vc132 老板令「圆角弧度不用那么大」）：指定圆角半径（dp）的胶囊描边——
@@ -186,11 +214,13 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.OutlineBox(Android.Content.Context,System.Single,System.Int32)">
             <summary>vc116 界面元素统一线框皮：全透明填充 + 圆角方形描边（纸白，透明度入参）——
-            控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。</summary>
+            控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。
+            瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.HintBackground(Android.Content.Context)">
             <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
-            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
+            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。
+            瓷釉令（2026-12-02）：外圈暗包边+顶部釉面高光，水墨底透明度原样保留。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.LoadingColor(Android.Content.Context)">
             <summary>自适应亮牌底色：暗屏时加深一档。</summary>

@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class PlayHistoryRepository(Db db) : IPlayHistoryRepository
 {
     public async Task<PlayHistoryEntity?> GetLatestAsync(CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT record_id,channel_id,played_at,position_seconds FROM play_history ORDER BY played_at DESC, record_id DESC LIMIT 1";
@@ -16,7 +16,7 @@ public sealed class PlayHistoryRepository(Db db) : IPlayHistoryRepository
         }, ct);
 
     public async Task<PlayHistoryEntity?> GetLatestByChannelAsync(long channelId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT record_id,channel_id,played_at,position_seconds FROM play_history WHERE channel_id=@id ORDER BY played_at DESC, record_id DESC LIMIT 1";

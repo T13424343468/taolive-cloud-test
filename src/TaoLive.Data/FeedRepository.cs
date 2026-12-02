@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class FeedRepository(Db db) : IFeedRepository
 {
     public async Task<FeedEntity?> GetByIdAsync(long feedId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT feed_id,name,url,kind,format,sync_interval_hours,last_sync_at,last_sync_status,fail_count,enabled FROM feeds WHERE feed_id=@id";
@@ -17,7 +17,7 @@ public sealed class FeedRepository(Db db) : IFeedRepository
         }, ct);
 
     public async Task<FeedEntity?> FindByUrlAsync(string url, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT feed_id,name,url,kind,format,sync_interval_hours,last_sync_at,last_sync_status,fail_count,enabled FROM feeds WHERE url=@u LIMIT 1";
@@ -27,7 +27,7 @@ public sealed class FeedRepository(Db db) : IFeedRepository
         }, ct);
 
     public async Task<IReadOnlyList<FeedEntity>> GetAllAsync(CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT feed_id,name,url,kind,format,sync_interval_hours,last_sync_at,last_sync_status,fail_count,enabled FROM feeds ORDER BY feed_id";
@@ -35,7 +35,7 @@ public sealed class FeedRepository(Db db) : IFeedRepository
         }, ct);
 
     public async Task<IReadOnlyList<FeedEntity>> GetDueAsync(DateTime now, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             // 到期 = 启用 && (从未成功刷新 || last_sync_at + interval <= now)

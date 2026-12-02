@@ -40,6 +40,16 @@ public sealed class Db : IAsyncDisposable
         return conn;
     }
 
+    /// <summary>读操作唯一入口（秒开即用 2026-12-02 令·读写分家）：走 WAL 读连接，不占写闸——
+    /// 纯读不排队、读不挡写；此前全仓纯读也排 _writeLock 写信号量，读写在同一道闸上互相堵。
+    /// 仓储纯读方法一律走本口，写闸只留真写。</summary>
+    public async Task<T> ReadAsync<T>(Func<SqliteConnection, T> action, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var conn = OpenRead();
+        return action(conn);
+    }
+
     /// <summary>写操作唯一入口：信号量串行化所有写，短退避重试，磁盘满转 StorageLimited。</summary>
     public async Task<T> WriteAsync<T>(Func<SqliteConnection, T> action, CancellationToken ct)
     {

@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class FavoriteRepository(Db db) : IFavoriteRepository
 {
     public async Task<IReadOnlyList<FavoriteEntity>> GetAllAsync(CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,added_at FROM favorites ORDER BY added_at DESC";
@@ -18,7 +18,7 @@ public sealed class FavoriteRepository(Db db) : IFavoriteRepository
         }, ct);
 
     public async Task<bool> ExistsAsync(long channelId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT COUNT(*) FROM favorites WHERE channel_id=@id";

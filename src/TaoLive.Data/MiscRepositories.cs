@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class SettingRepository(Db db) : ISettingRepository
 {
     public async Task<string?> GetAsync(string key, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT value FROM settings WHERE key=@k";
@@ -29,7 +29,7 @@ ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_
         }, ct);
 
     public async Task<IReadOnlyList<SettingEntity>> GetAllAsync(CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT key,value,updated_at FROM settings";
@@ -49,7 +49,7 @@ ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_
 public sealed class UserPrefRepository(Db db) : IUserPrefRepository
 {
     public async Task<string?> GetAsync(string prefKey, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT pref_value FROM user_prefs WHERE pref_key=@k";
@@ -75,7 +75,7 @@ ON CONFLICT(pref_key) DO UPDATE SET pref_value=excluded.pref_value,updated_at=ex
 public sealed class ResourceRepository(Db db) : IResourceRepository
 {
     public async Task<ResourceEntity?> GetByKeyAsync(string resKey, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT res_key,res_path,res_kind FROM resources WHERE res_key=@k";
@@ -97,7 +97,7 @@ ON CONFLICT(res_key) DO UPDATE SET res_path=excluded.res_path,res_kind=excluded.
         }, ct);
 
     public async Task<IReadOnlyList<ResourceEntity>> GetAllAsync(CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT res_key,res_path,res_kind FROM resources";
@@ -119,7 +119,7 @@ ON CONFLICT(res_key) DO UPDATE SET res_path=excluded.res_path,res_kind=excluded.
 public sealed class SourceProbeQueueRepository(Db db) : ISourceProbeQueueRepository
 {
     public async Task<IReadOnlyList<SourceProbeQueueEntity>> GetDueAsync(DateTime now, int limit, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT source_id,due_at,priority,fail_streak FROM source_probe_queue WHERE due_at <= @now ORDER BY priority DESC, due_at LIMIT @n";

@@ -9,7 +9,7 @@ public sealed class SourceRepository(Db db) : ISourceRepository
     private const string Col = "source_id,url,source_type,headers,origin_feed_id,status,quality_score,blacklisted,last_check_at,created_at,ticket_kind";
 
     public async Task<SourceEntity?> GetByIdAsync(long sourceId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $"SELECT {Col} FROM sources WHERE source_id=@id";
@@ -19,7 +19,7 @@ public sealed class SourceRepository(Db db) : ISourceRepository
         }, ct);
 
     public async Task<SourceEntity?> FindByUrlAsync(string url, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $"SELECT {Col} FROM sources WHERE url=@u LIMIT 1";
@@ -29,7 +29,7 @@ public sealed class SourceRepository(Db db) : ISourceRepository
         }, ct);
 
     public async Task<IReadOnlyList<SourceEntity>> GetByChannelAsync(long channelId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind
@@ -40,7 +40,7 @@ WHERE cs.channel_id=@ch ORDER BY cs.priority,s.quality_score DESC";
         }, ct);
 
     public async Task<IReadOnlyList<SourceEntity>> GetDueForProbeAsync(DateTime dueBefore, int limit, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind
@@ -53,7 +53,7 @@ ORDER BY q.priority DESC, q.due_at LIMIT @l";
         }, ct);
 
     public async Task<IReadOnlyList<SourceEntity>> GetPageAsync(int offset, int limit, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $"SELECT {Col} FROM sources ORDER BY source_id LIMIT @l OFFSET @o";

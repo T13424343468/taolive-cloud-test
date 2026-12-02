@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class ChannelSourceRepository(Db db) : IChannelSourceRepository
 {
     public async Task<IReadOnlyList<ChannelSourceEntity>> GetByChannelAsync(long channelId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,source_id,priority FROM channel_sources WHERE channel_id=@ch ORDER BY priority";
@@ -16,7 +16,7 @@ public sealed class ChannelSourceRepository(Db db) : IChannelSourceRepository
         }, ct);
 
     public async Task<IReadOnlyList<ChannelSourceEntity>> GetBySourceAsync(long sourceId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,source_id,priority FROM channel_sources WHERE source_id=@s";

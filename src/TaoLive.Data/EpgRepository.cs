@@ -9,7 +9,7 @@ public sealed class EpgRepository(Db db) : IEpgRepository
     private const string Col = "epg_id,channel_id,start_time,end_time,title,description,updated_at";
 
     public async Task<IReadOnlyList<EpgEntity>> GetByChannelAsync(long channelId, DateTime from, DateTime to, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $"SELECT {Col} FROM epg_programs WHERE channel_id=@ch AND start_time >= @from AND start_time < @to ORDER BY start_time";
@@ -20,7 +20,7 @@ public sealed class EpgRepository(Db db) : IEpgRepository
         }, ct);
 
     public async Task<EpgEntity?> GetCurrentAsync(long channelId, DateTime now, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = $"SELECT {Col} FROM epg_programs WHERE channel_id=@ch AND start_time <= @now AND end_time > @now ORDER BY start_time LIMIT 1";

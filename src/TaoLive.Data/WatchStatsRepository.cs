@@ -7,7 +7,7 @@ namespace TaoLive.Data;
 public sealed class WatchStatsRepository(Db db) : IWatchStatsRepository
 {
     public async Task<WatchStatsEntity?> GetByChannelAsync(long channelId, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,watch_count,total_seconds,last_watched_at,habit_score,updated_at FROM watch_stats WHERE channel_id=@id";
@@ -17,7 +17,7 @@ public sealed class WatchStatsRepository(Db db) : IWatchStatsRepository
         }, ct);
 
     public async Task<IReadOnlyList<WatchStatsEntity>> GetTopHabitAsync(int topN, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,watch_count,total_seconds,last_watched_at,habit_score,updated_at FROM watch_stats ORDER BY habit_score DESC LIMIT @n";

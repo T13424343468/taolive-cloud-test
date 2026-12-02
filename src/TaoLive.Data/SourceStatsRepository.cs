@@ -24,7 +24,7 @@ VALUES(@s,@at,@ok,@lat,@reason,@net)";
         }, ct);
 
     public async Task<IReadOnlyList<SourceStatsEntity>> GetRecentAsync(long sourceId, int count, CancellationToken ct)
-        => await db.WriteAsync(c =>
+        => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT stat_id,source_id,check_at,success,latency_ms,fail_reason,net_class FROM source_stats WHERE source_id=@s ORDER BY check_at DESC, stat_id DESC LIMIT @n";

@@ -8,7 +8,7 @@ public sealed class ChannelRepository(Db db) : IChannelRepository
 {
     public async Task<ChannelEntity?> GetByIdAsync(long channelId, CancellationToken ct)
     {
-        return await db.WriteAsync(c =>
+        return await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels WHERE channel_id=@id";
@@ -20,7 +20,7 @@ public sealed class ChannelRepository(Db db) : IChannelRepository
 
     public async Task<IReadOnlyList<ChannelEntity>> GetByCategoryAsync(string category, CancellationToken ct)
     {
-        return await db.WriteAsync(c =>
+        return await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels WHERE category=@cat ORDER BY sort_order,channel_id";
@@ -31,7 +31,7 @@ public sealed class ChannelRepository(Db db) : IChannelRepository
 
     public async Task<ChannelEntity?> FindByNameAsync(string normalizedName, CancellationToken ct)
     {
-        return await db.WriteAsync(c =>
+        return await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels WHERE name=@n COLLATE NOCASE LIMIT 1";
@@ -43,7 +43,7 @@ public sealed class ChannelRepository(Db db) : IChannelRepository
 
     public async Task<IReadOnlyList<ChannelEntity>> GetPageAsync(int offset, int limit, CancellationToken ct)
     {
-        return await db.WriteAsync(c =>
+        return await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels WHERE enabled=1 ORDER BY sort_order,channel_id LIMIT @l OFFSET @o";

@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationId>com.taolive.phone</ApplicationId>
-    <ApplicationVersion>14</ApplicationVersion>
+    <ApplicationVersion>15</ApplicationVersion>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>

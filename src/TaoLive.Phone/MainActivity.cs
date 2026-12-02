@@ -2170,6 +2170,7 @@ public partial class MainActivity : Activity
     private FrameLayout? _persistentReadout;  // 常驻读数容器（占黑区，挂 _playerPage，层级在视频上/控制条下）
     private TextView? _persistentReadoutText; // 读数文本（竖屏单行横排；横屏逐字竖排）
     private LinearLayout? _readoutColumns;    // 横屏两列容器（vc154 老板令：缩小字体+两列显示，竖排太长太挤）
+    private LinearLayout? _readoutStack;      // vc15：外层竖排栈（圆点行+两列），圆点相对两列整体居中
     private TextView? _persistentReadoutText2; // 横屏第二列（竖屏隐藏；两列均分竖排行数）
     private View? _readoutDot;                // 横屏独立圆点（老板 12-02 令：摆两列正中间，色跟闸色；竖屏隐藏走行内字符点）
     private long? _lastReadoutAheadMs;        // 读数上一拍：读不出保持上一拍，不闪归零
@@ -2222,8 +2223,8 @@ public partial class MainActivity : Activity
         };
         _persistentReadoutText.SetTextColor(InkTranslucency.TextPrimary(this));
         InkTranslucency.ApplyReadabilityShadow(_persistentReadoutText);
-        // vc14 闪退修复：原此处直接把 _persistentReadoutText 挂进 _readoutColumns，vc13 又将其挂进 dotCol——
-        // 同一 View 双父容器，启动构建布局即抛 IllegalStateException 闪退（真机实锤）。现只由 dotCol 持有。
+        _readoutColumns.AddView(_persistentReadoutText, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _persistentReadoutText2 = new TextView(this)
         {
             Gravity = GravityFlags.Center,
@@ -2233,24 +2234,26 @@ public partial class MainActivity : Activity
         var col2Lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
         col2Lp.LeftMargin = UiScale.Px(4); // 两列间距收窄（老板 12-02 令：横屏黑区窄，10dp→4dp 保两列都进黑区）
-        // 老板 12-02 令「放在实时那一行的上面一行 居中」：圆点独立一行摆实时列（第一列）正上方、
-        // 与该列居中对齐；放大定档 10dp（7dp 真机实锤太小看不见），色跟闸色每拍同刷（SetReadoutText 横屏分支）。
+        // 老板 12-02 令「在两列的上面的中间」：圆点独立一行摆两列整体正上方、相对两列居中（vc15 纠偏，
+        // 原误对齐第一列）；色跟闸色每拍同刷（SetReadoutText 横屏分支）。
+        // vc15 尺寸对齐令（老板真机双截图实锤「大小一致吗」）：Px(10) 横屏只出 ~10 裸像素（PxScale 按
+        // 首启短边计、横竖屏同值），竖屏「●」字符 Caption 墨迹实测 ~34 真机像素——差 3.4 倍。
+        // 改 Dp(12) 物理 dp 直读（≈33px@2.75 密度），与竖屏绿点观感一致，随系统显示档跟缩。
         var dotBg = new Android.Graphics.Drawables.GradientDrawable();
         dotBg.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
         dotBg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
         _readoutDot = new View(this) { Background = dotBg, Visibility = ViewStates.Gone };
-        var dotCol = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        dotCol.SetGravity(GravityFlags.CenterHorizontal);
-        var dotLp = new LinearLayout.LayoutParams(UiScale.Px(10), UiScale.Px(10));
-        dotLp.BottomMargin = UiScale.Px(3);
-        dotCol.AddView(_readoutDot, dotLp);
-        dotCol.AddView(_persistentReadoutText, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
-        _readoutColumns.AddView(dotCol, new LinearLayout.LayoutParams(
+        // 外层竖排栈：圆点行（水平居中）+ 两列横排——圆点相对两列整体居中，不偏第一列
+        _readoutStack = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        _readoutStack.SetGravity(GravityFlags.CenterHorizontal);
+        var dotLp = new LinearLayout.LayoutParams(UiScale.Dp(12), UiScale.Dp(12));
+        dotLp.BottomMargin = UiScale.Dp(3);
+        _readoutStack.AddView(_readoutDot, dotLp);
+        _readoutStack.AddView(_readoutColumns, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _readoutColumns.AddView(_persistentReadoutText2, col2Lp);
         _persistentReadoutText2.Visibility = ViewStates.Gone; // 竖屏单列
-        _persistentReadout.AddView(_readoutColumns, new FrameLayout.LayoutParams(
+        _persistentReadout.AddView(_readoutStack, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
         { Gravity = GravityFlags.Center });
         _persistentReadout.Visibility = ViewStates.Gone;
@@ -2291,10 +2294,11 @@ public partial class MainActivity : Activity
             lp.LeftMargin = 0; lp.TopMargin = 0;
             _persistentReadout.SetPadding(safeLeft, 0, 0, 0);
             // 老板 12-02 令「往左一点」：两列改贴左安全边排（原水平居中会把整块往右推、第二列溢进画面区）
-            if (_readoutColumns is { } colsL && colsL.LayoutParameters is FrameLayout.LayoutParams colsLpL)
+            // vc15：Gravity 调整挪到外层栈（_readoutColumns 已嵌进 _readoutStack，其参数是 LinearLayout.LayoutParams）
+            if (_readoutStack is { } stackL && stackL.LayoutParameters is FrameLayout.LayoutParams stackLpL)
             {
-                colsLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
-                colsL.LayoutParameters = colsLpL;
+                stackLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
+                stackL.LayoutParameters = stackLpL;
             }
             // 字号定档缩小（vc154 老板令「字体没必要这么大」）：0.7×基准，两列后仍放不下再缩，下限 9dp 物理字号
             if (_persistentReadoutText is { } tv)
@@ -2323,11 +2327,11 @@ public partial class MainActivity : Activity
             lp.Gravity = GravityFlags.Top | GravityFlags.CenterHorizontal;
             lp.LeftMargin = 0; lp.TopMargin = 0;
             _persistentReadout.SetPadding(0, safeTop, 0, 0);
-            // 转回竖屏：两列恢复水平居中（横屏改贴左，转屏回位）
-            if (_readoutColumns is { } colsP && colsP.LayoutParameters is FrameLayout.LayoutParams colsLpP)
+            // 转回竖屏：两列恢复水平居中（横屏改贴左，转屏回位）；vc15 同步改外层栈
+            if (_readoutStack is { } stackP && stackP.LayoutParameters is FrameLayout.LayoutParams stackLpP)
             {
-                colsLpP.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
-                colsP.LayoutParameters = colsLpP;
+                stackLpP.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
+                stackP.LayoutParameters = stackLpP;
             }
             if (_persistentReadoutText is { } tv) tv.TextSize = baseSp; // 单行固定档
         }
@@ -2379,9 +2383,9 @@ public partial class MainActivity : Activity
         string vert = VerticalReadoutText(line);
         string[] rows = vert.Length == 0 ? Array.Empty<string>() : vert.Split('\n');
         int half = (rows.Length + 1) / 2;
-        // 老板 12-02 令「绿点应该在文字上方」+「放在实时那一行的上面一行 居中」：横屏圆点不再挂进文字
+        // 老板 12-02 令「绿点应该在文字上方」+「在两列的上面的中间」：横屏圆点不再挂进文字
         // （原「● 实」同行把首行撑宽近三倍、整列被撑宽、第二列被顶进画面区裁切——真机截图实锤），
-        // 改独立小圆点视图摆实时列正上方居中，列宽收回单字宽；圆点色跟当前闸色每拍同刷。
+        // 改独立圆点视图摆两列整体正上方居中（vc15 纠偏，原误对齐第一列）；圆点色跟当前闸色每拍同刷。
         _persistentReadoutText.Text = string.Join('\n', rows.Take(half));
         if (_readoutDot is { } dot)
         {

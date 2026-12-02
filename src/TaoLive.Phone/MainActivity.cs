@@ -4537,8 +4537,10 @@ public partial class MainActivity : Activity
             public TextView Pill = null!; // 路源标（老板 2026-11-27 20:2x 拍板「元素肯定都要」）：每台显示源路数
             public TextView Dot = null!;
             public LinearLayout SourceGrid = null!; // 源两列网格（老板令 12-02）：一行两个源格
-            public TextView SrcA = null!;  // 左格：源名 · 第X路（一行化）
-            public TextView SrcB = null!;  // 右格：可空（奇数路末行只有左格）
+            // 源格两行化（老板 2026-12-03 00:5x 令「原来的那种两行的样子」）：上行源名、下行「第X路」，
+            // 一行两个的网格排法不变；格子高度随两行内容自然加高（原单行太矮不好点）
+            public SourceCell SrcA = null!;  // 左格：上行源名、下行第X路
+            public SourceCell SrcB = null!;  // 右格：可空（奇数路末行只有左格）
             // 源格点击载荷（老板令 12-02 点格=选该源出画）：BindRow 只换账，Click 接线在 BuildRowHolder 一次性挂
             // （复用件 BindRow 里 Click += 会逐次叠handler，旧端点残留误播——载荷走 holder 字段不走 View.Tag，Tag 只收 Java 对象）
             public (Channel ch, SourceEndpoint ep)? SrcAPayload;
@@ -4627,47 +4629,58 @@ public partial class MainActivity : Activity
             InkTranslucency.ApplyReadabilityShadow(h.Dot);
             h.Line.AddView(h.Dot, new LinearLayout.LayoutParams(-2, -2) { Gravity = GravityFlags.CenterVertical }); // vc120：布局重力修正（原误挂视图重力仍顶对齐）
 
-            // 源两列网格（老板令 12-02：一行两个源，从左到右流式；格子内容一行化=源名+第X路）。
+            // 源两列网格（老板令 12-02：一行两个源，从左到右流式；2026-12-03 两行化=上行源名、下行第X路）。
             // 两格各占半宽，点格=选该源出画；在播源格描边高亮（同当前台描边口径）。
             h.SourceGrid = new LinearLayout(ctx) { Orientation = Orientation.Horizontal };
             h.SrcA = BuildSourceCell(ctx);
             h.SrcB = BuildSourceCell(ctx);
-            h.SourceGrid.AddView(h.SrcA, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = UiScale.Px(8) });
-            h.SourceGrid.AddView(h.SrcB, new LinearLayout.LayoutParams(0, -2, 1f) { LeftMargin = UiScale.Px(8) });
+            h.SourceGrid.AddView(h.SrcA.Root, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = UiScale.Px(8) });
+            h.SourceGrid.AddView(h.SrcB.Root, new LinearLayout.LayoutParams(0, -2, 1f) { LeftMargin = UiScale.Px(8) });
             h.SourceGrid.Visibility = ViewStates.Gone;
             h.Line.AddView(h.SourceGrid, new LinearLayout.LayoutParams(-1, -2));
             // 源格点击一次性挂（老板令 12-02 点格=选该源出画）：BindRow 只换 SrcA/SrcBPayload 账
-            h.SrcA.Click += (_, _) => { if (_playSource is { } play && h.SrcAPayload is { } p) play(p.ch, p.ep); };
-            h.SrcB.Click += (_, _) => { if (_playSource is { } play && h.SrcBPayload is { } p) play(p.ch, p.ep); };
+            h.SrcA.Root.Click += (_, _) => { if (_playSource is { } play && h.SrcAPayload is { } p) play(p.ch, p.ep); };
+            h.SrcB.Root.Click += (_, _) => { if (_playSource is { } play && h.SrcBPayload is { } p) play(p.ch, p.ep); };
             return h;
         }
 
-        /// <summary>源格视图（老板令 12-02 两列网格）：单行文本「源名 · 第X路」，点击=选该源出画。</summary>
-        private TextView BuildSourceCell(Context ctx)
+        /// <summary>源格视图（老板令 12-02 两列网格；2026-12-03 两行化）：上行源名、下行「第X路」，
+        /// 点击=选该源出画。样式照原来的两行样子（源名主视觉在上、路序次色在下）。</summary>
+        private SourceCell BuildSourceCell(Context ctx)
         {
-            var cell = new TextView(ctx) { Gravity = GravityFlags.CenterVertical };
-            cell.Ellipsize = TextUtils.TruncateAt.End; // 仅极端场景安全网；取名环节已限长（老板令：界面不截断不变形）
-            cell.SetSingleLine(true);
-            InkTranslucency.ApplyReadabilityShadow(cell);
-            cell.SetPadding(UiScale.Px(12), UiScale.Px(8), UiScale.Px(12), UiScale.Px(8));
+            var cell = new SourceCell { Root = new LinearLayout(ctx) { Orientation = Orientation.Vertical } };
+            cell.Name = new TextView(ctx);
+            cell.Name.Ellipsize = TextUtils.TruncateAt.End; // 仅极端场景安全网；取名环节已限长（老板令：界面不截断不变形）
+            cell.Name.SetSingleLine(true);
+            InkTranslucency.ApplyReadabilityShadow(cell.Name);
+            cell.Ord = new TextView(ctx);
+            cell.Ord.SetSingleLine(true);
+            InkTranslucency.ApplyReadabilityShadow(cell.Ord);
+            cell.Root.AddView(cell.Name, new LinearLayout.LayoutParams(-2, -2));
+            cell.Root.AddView(cell.Ord, new LinearLayout.LayoutParams(-2, -2));
+            cell.Root.SetPadding(UiScale.Px(12), UiScale.Px(8), UiScale.Px(12), UiScale.Px(8));
             return cell;
         }
 
-        /// <summary>源格绑定（老板令 12-02 两列网格）：一行化「源名 · 第X路」（删「共Y路」）；
-        /// 在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；空格 Invisible 占位保半宽。</summary>
-        private void BindSourceCell(TextView cell, SourceEndpoint? ep, int ordinal, string? curUrl)
+        /// <summary>源格绑定（老板令 12-02 两列网格；2026-12-03 两行化）：上行源名、下行「第X路」
+        /// （删「共Y路」）；在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；
+        /// 空格 Invisible 占位保半宽。</summary>
+        private void BindSourceCell(SourceCell cell, SourceEndpoint? ep, int ordinal, string? curUrl)
         {
             if (ep is null)
             {
-                cell.Visibility = ViewStates.Invisible; // 占位保半宽（右格空时左格仍居半宽）
-                cell.Background = null;
+                cell.Root.Visibility = ViewStates.Invisible; // 占位保半宽（右格空时左格仍居半宽）
+                cell.Root.Background = null;
                 return;
             }
-            cell.Visibility = ViewStates.Visible;
+            cell.Root.Visibility = ViewStates.Visible;
             bool epCur = curUrl is { } u && u == ep.Url;
-            cell.Text = $"{SourceLabels.Of(ep)} · 第 {ordinal} 路";
-            Style(cell, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption);
-            cell.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置，防上一行粗体残留
+            cell.Name.Text = SourceLabels.Of(ep);
+            Style(cell.Name, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption);
+            cell.Name.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置，防上一行粗体残留
+            cell.Ord.Text = $"第 {ordinal} 路";
+            Style(cell.Ord, epCur ? "#F0C563" : InkTranslucency.TextSecondary, UiScale.Caption);
+            cell.Ord.Typeface = Typeface.Default!; // 复用件显式回置
             if (epCur)
             {
                 var cellBg = new Android.Graphics.Drawables.GradientDrawable();
@@ -4675,12 +4688,20 @@ public partial class MainActivity : Activity
                 cellBg.SetColor(Color.Transparent);
                 cellBg.SetStroke(UiScale.Px(1), Color.ParseColor("#3D6E9E"));
                 cellBg.SetCornerRadius(UiScale.Px(12));
-                cell.Background = cellBg;
+                cell.Root.Background = cellBg;
             }
             else
             {
-                cell.Background = null;
+                cell.Root.Background = null;
             }
+        }
+
+        /// <summary>源格子件（2026-12-03 两行化）：Root=竖排容器，Name=上行源名，Ord=下行第X路。</summary>
+        private sealed class SourceCell
+        {
+            public LinearLayout Root = null!;
+            public TextView Name = null!;
+            public TextView Ord = null!;
         }
 
         private void BindRow(RowHolder h, Row row)

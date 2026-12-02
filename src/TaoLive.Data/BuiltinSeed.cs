@@ -224,4 +224,34 @@ public static class BuiltinSeed
             if (rows.Count < pageSize) break;
         }
     }
+
+    /// <summary>央1错挂清退（老板 2026-12-03 00:4x 真机截图令）：清退批已把湖南移动CDN/东南广电/
+    /// 吉林中转移出央1，但老板卸载重装后央1名下仍有这三路——根因=应用清单未关系统备份
+    /// （allowBackup 默认开），卸载重装时旧库被系统备份还原，预置库根本没机会落位。
+    /// 口径：只拆「这三源 × 央1」的错挂链接，源本身保留（湖南移动CDN挂花旦综合、吉林中转挂吉林卫视
+    /// 均为在册活源，铁令不删源）；存量还原库由此自愈，新装库本就不含错挂。</summary>
+    public static readonly string[] Cctv1MovedOutUrls =
+    [
+        "http://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8",                        // 湖南移动CDN（正挂花旦综合）
+        "http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0", // 吉林中转（正挂吉林卫视）
+        "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",                            // 东南广电（清退批已出清）
+    ];
+    public const string Cctv1ChannelName = "CCTV1综合";
+
+    public static async Task PurgeCctv1MovedOutLinksAsync(Db db, CancellationToken ct)
+    {
+        var channels = new ChannelRepository(db);
+        var sources = new SourceRepository(db);
+        var links = new ChannelSourceRepository(db);
+
+        var cctv1 = await channels.FindByNameAsync(NormalizeName(Cctv1ChannelName), ct).ConfigureAwait(false);
+        if (cctv1 is null) return;
+
+        foreach (var url in Cctv1MovedOutUrls)
+        {
+            var src = await sources.FindByUrlAsync(url, ct).ConfigureAwait(false);
+            if (src is null) continue;
+            await links.UnlinkAsync(cctv1.ChannelId, src.SourceId, ct).ConfigureAwait(false); // 只拆错挂，不删源
+        }
+    }
 }

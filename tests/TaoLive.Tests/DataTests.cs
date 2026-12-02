@@ -184,6 +184,33 @@ public class DataTests : IDisposable
         Assert.NotNull(await _hub.Sources.GetByIdAsync(src, CancellationToken.None));              // 源行不删（活源全留）
     }
 
+    [Fact]
+    public async Task SeedPurgeCctv1MovedOut_UnlinksOnlyFromCctv1_KeepsSourcesAndOtherChannels()
+    {
+        // 断言（老板 2026-12-03 00:4x 真机截图令）：系统备份还原旧库致清退批移出的三源又挂回央1——
+        // ①央1名下的错挂链接拆掉；②源行保留（湖南移动CDN正挂花旦综合、吉林中转正挂吉林卫视，铁令不删源）；
+        // ③其他频道（花旦综合/吉林卫视）的链接不动。
+        var cctv1Id = await NewChannelAsync(BuiltinSeed.Cctv1ChannelName);
+        var huadanId = await NewChannelAsync("花旦综合");
+        var jilinId = await NewChannelAsync("吉林卫视");
+        var vocUrl = BuiltinSeed.Cctv1MovedOutUrls[0];   // 湖南移动CDN
+        var jilinUrl = BuiltinSeed.Cctv1MovedOutUrls[1]; // 吉林中转
+        var vocSrc = await _hub.Sources.InsertAsync(new SourceEntity { Url = vocUrl, SourceType = SourceType.Hls }, CancellationToken.None);
+        var jilinSrc = await _hub.Sources.InsertAsync(new SourceEntity { Url = jilinUrl, SourceType = SourceType.Hls }, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(cctv1Id, vocSrc, 0, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(cctv1Id, jilinSrc, 1, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(huadanId, vocSrc, 0, CancellationToken.None);   // 正挂
+        await _hub.ChannelSources.LinkAsync(jilinId, jilinSrc, 0, CancellationToken.None);  // 正挂
+
+        await BuiltinSeed.PurgeCctv1MovedOutLinksAsync(_hub.Db, CancellationToken.None);
+
+        Assert.Empty(await _hub.Sources.GetByChannelAsync(cctv1Id, CancellationToken.None));        // 央1错挂全拆
+        Assert.NotEmpty(await _hub.Sources.GetByChannelAsync(huadanId, CancellationToken.None));    // 花旦综合正挂不动
+        Assert.NotEmpty(await _hub.Sources.GetByChannelAsync(jilinId, CancellationToken.None));     // 吉林卫视正挂不动
+        Assert.NotNull(await _hub.Sources.GetByIdAsync(vocSrc, CancellationToken.None));             // 源行不删
+        Assert.NotNull(await _hub.Sources.GetByIdAsync(jilinSrc, CancellationToken.None));           // 源行不删
+    }
+
     // ---------- ChannelRepository ----------
     [Fact]
     public async Task Channel_InsertFindUpdateDisable()

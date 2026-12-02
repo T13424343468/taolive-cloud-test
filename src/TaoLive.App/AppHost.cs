@@ -56,6 +56,9 @@ public static class AppHost
             await BuiltinSeed.PurgeBlockedAsync(Hub.Db, ct).ConfigureAwait(false);
             // 错挂备源清退（2026-12-02 vc17 归并回归实锤）：西语台官方流错挂阿语/法语台，只拆错挂不删源。
             await BuiltinSeed.PurgeMismatchedLanguageLinksAsync(Hub.Db, ct).ConfigureAwait(false);
+            // 央1错挂清退（老板 2026-12-03 00:4x 真机截图令）：系统备份还原旧库致清退批移出的
+            // 湖南移动CDN/东南广电/吉林中转又挂回央1——只拆错挂不删源，存量还原库自愈。
+            await BuiltinSeed.PurgeCctv1MovedOutLinksAsync(Hub.Db, ct).ConfigureAwait(false);
             await Hub.Settings.SetAsync(SeedFingerprintKey, fingerprint, ct).ConfigureAwait(false);
         }
 

@@ -67,6 +67,8 @@ public partial class MainActivity : Activity
     private bool _watchdogStopped;
     private long _lastVideoFrameAtMs;   // #75 音画同出兜底：最近一次视频帧单调时刻（0=尚未出过帧）
     private int _stallRebuildCount;     // #75：同源快速重建连续计数（有帧即清账，2 次封顶切线路）
+    private int _silentReviveCount;     // 断流终态静默续命计数（老板令 2026-12-03：出画后有水断流内部代点「立即重试」；Playing/换台清账，封顶对齐「断流重试次数」旋钮）
+    private static int SilentReviveCap => MainPlaybackManager.SelfHealMaxAttempts; // 与判据/提示同账：断流重试次数旋钮（出厂 6）
     private long? _failoverAtMs; // 换源黑屏埋点账（黑屏镜黄④）：换源起点 → Playing 出画恢复时长落运行台账
     // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」）：按源记账 + 智能档账本 ——
     private BitrateCapStore? _bitrateCaps;
@@ -703,6 +705,17 @@ public partial class MainActivity : Activity
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
                 _precheck.ReportSourceResult(failCh, false, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), playback: true);
+            // 断流终态静默续命（老板令 2026-12-03）：出过画且仍有缓存水的断流，不铺黑底不弹提示，
+            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账），画面保持
+            // 最后一帧直到新流就绪——真机实锤「出现信号中断后大多点一下就又能正常播」，点的那一下
+            // 由内部代劳。静默续命连败封顶仍败（救不回）或无水/未出过画（换台/起播起不来），按原样铺底+空态。
+            if (e.Session.StartupGateOpened && e.Session.BufferedStockMs > 0 && _silentReviveCount < SilentReviveCap)
+            {
+                _silentReviveCount++;
+                if (_manager.TryManualRetry(e.Session.CurrentChannel?.Id ?? string.Empty, out _))
+                    return; // 静默重连已发起：不铺遮罩不进空态，等状态机回 Playing（清账）或再败再判
+            }
+            _silentReviveCount = 0;
             // 失败终态驻留空态（方案书 v77，白屏镜红②）：重连耗尽转空态文案，不再用瞬时 Toast；
             // 键位引导按树内真实键位：OK 重试（退避账管节奏）· 菜单键选台（呼列表）。
             // 真机反馈批#11 修 2026-11-15：失败终态此前只撤遮罩露旧台冻结帧（TextureView 停帧后
@@ -724,9 +737,9 @@ public partial class MainActivity : Activity
             // 计数只在用户真实换台（SwitchToCurrent）与帧恢复（守卫内）归零。
             // 断流自救（FailoverCount>0）零提示（方案书「热切断流自救全程零提示」，四镜·黑屏镜 11-15 修）：
             // 不铺遮罩不弹 OSD，画面保持最后一帧直到新流就绪；换台过渡（FailoverCount=0）才走 SwitchRevealPolicy。
-            // 真机反馈批#2/#8 修 2026-11-15：铺遮罩=立即盖上不透明水墨深底（vc53 L588-605 口径），
-            // 不再藏画面——SurfaceView/TextureView 让出即露根布局暖白底，就是「换台白屏」本身。
-            if (e.Session.FailoverCount == 0 && SwitchRevealPolicy.ShouldVeilOnSwitch(_textureSurface is not null))
+            // 静默续命补刀（老板令 2026-12-03「有水就不要黑屏」）：已出过画（StartupGateOpened）的同源重连
+            // 走本过渡时也不铺——起播后未换过线就断流的台 FailoverCount=0，原判据会误铺遮罩黑屏。
+            if (e.Session.FailoverCount == 0 && !e.Session.StartupGateOpened && SwitchRevealPolicy.ShouldVeilOnSwitch(_textureSurface is not null))
             {
                 ShowSwitchVeil(); // 方案⑨胶囊静默化：换台过渡只铺遮罩，不再弹「正在连接」提示
             }
@@ -734,6 +747,7 @@ public partial class MainActivity : Activity
         else if (e.State == PlaybackState.Playing)
         {
             HideEmptyState();
+            _silentReviveCount = 0; // 静默续命成功（或正常播放）：清续命账，下次断流重新起算
             // 真机反馈批#16 修 2026-11-15：此前此处 HideLoading()——Playing=内核 Ready 但首帧未真渲染，
             // 提示先于画面消失（老板令：文字要亮到真出画）。改由 VeilFrameTick 真出画一并撤字撤底。
             // 真机反馈批#11 续修 2026-11-15：Playing=内核 Ready（音视频齐），但新流首帧尚未真渲染，
@@ -1204,6 +1218,7 @@ public partial class MainActivity : Activity
     {
         if (index < 0 || index >= _channels.Count) return;
         _currentIndex = index;
+        _silentReviveCount = 0; // 换台清静默续命账（新台重新起算，旧台续命账不带入）
         SwitchToCurrent(pinUrl);
         ShowPlayer();
     }

@@ -136,3 +136,6 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/obj/Debug/net10.0/TaoLive.Tests.pdb
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/obj/Debug/net10.0/TaoLive.Tests.genruntimeconfig.cache
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/obj/Debug/net10.0/ref/TaoLive.Tests.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Debug/net10.0/TaoLive.App.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Debug/net10.0/TaoLive.App.pdb

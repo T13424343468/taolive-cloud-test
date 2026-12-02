@@ -838,9 +838,9 @@ public partial class MainActivity : Activity
             // 计数只在用户真实换台（SwitchToCurrent）与帧恢复（守卫内）归零。
             // 断流自救（FailoverCount>0）零提示（方案书「热切断流自救全程零提示」，四镜·黑屏镜 11-15 修）：
             // 不铺遮罩不弹 OSD，画面保持最后一帧直到新流就绪；换台过渡（FailoverCount=0）才走 SwitchRevealPolicy。
-            // 真机反馈批#2/#8 修 2026-11-15：铺遮罩=立即盖上不透明水墨深底（vc53 L588-605 口径），
-            // 不再藏画面——SurfaceView/TextureView 让出即露根布局暖白底，就是「换台白屏」本身。
-            if (e.Session.FailoverCount == 0 && SwitchRevealPolicy.ShouldVeilOnSwitch(_textureSurface is not null))
+            // 静默续命补刀（老板令 2026-12-03「有水就不要黑屏」）：已出过画（StartupGateOpened）的同源重连
+            // 走本过渡时也不铺——起播后未换过线就断流的台 FailoverCount=0，原判据会误铺遮罩黑屏。
+            if (e.Session.FailoverCount == 0 && !e.Session.StartupGateOpened && SwitchRevealPolicy.ShouldVeilOnSwitch(_textureSurface is not null))
             {
                 ShowSwitchVeil();
                 // 方案⑨胶囊静默化：「正在连接」提示胶囊拆掉（内部状态不出声），遮罩照铺

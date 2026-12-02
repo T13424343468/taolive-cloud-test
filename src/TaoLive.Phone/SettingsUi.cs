@@ -218,7 +218,9 @@ public partial class MainActivity
         panel.AddView(head, new FrameLayout.LayoutParams(-1, -2));
 
         // 整页滚动容器：开关行 + 诊断卡片
-        var pageScroll = new ScrollView(this) { VerticalScrollBarEnabled = false };
+        // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式，滚动时出现），不再显式关闭
+        // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
+        var pageScroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
         var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
         pageScroll.AddView(page, new FrameLayout.LayoutParams(-1, -2));
         panel.AddView(pageScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -626,7 +628,9 @@ public partial class MainActivity
         }
     }
 
-    /// <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。</summary>
+    /// <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。
+    /// 2026-12-02 老板令「高度不够就自动出现滚动条」：纵向滚动条启用（默认淡出式），横向本就无横向内容保持关闭。
+    /// 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出——内容溢出期间拇指常驻可见，装得下则不出现。</summary>
     private sealed class MaxHeightScrollView : ScrollView
     {
         private readonly int _maxHeight;
@@ -634,7 +638,7 @@ public partial class MainActivity
         {
             _maxHeight = maxH;
             HorizontalScrollBarEnabled = false;
-            VerticalScrollBarEnabled = false;
+            ScrollbarFadingEnabled = false; // 溢出即常显，不淡出（老板令「不能有显示不出来」）
             Focusable = false;
         }
         protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -1055,7 +1059,7 @@ public partial class MainActivity
         titleView.SetTextColor(InkTranslucency.TextPrimary(this));
         InkTranslucency.ApplyReadabilityShadow(titleView);
         box.AddView(titleView, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = pad });
-        scroll = new ScrollView(this);
+        scroll = new ScrollView(this) { ScrollbarFadingEnabled = false }; // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出
         var bodyWrap = new LinearLayout(this) { Orientation = Orientation.Vertical };
         var bodyView = new TextView(this) { Text = body, TextSize = UiScale.Caption };
         bodyView.SetTextIsSelectable(false);
@@ -1216,7 +1220,9 @@ public partial class MainActivity
             }
             box.AddView(tabRow, new LinearLayout.LayoutParams(-1, -2));
 
-            _diagBodyScroll = new ScrollView(this) { VerticalScrollBarEnabled = false };
+            // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式），不再显式关闭
+            // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
+            _diagBodyScroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
             _diagBody = new TextView(this) { TextSize = UiScale.Caption };
             _diagBody.SetTextIsSelectable(false);
             _diagBody.Focusable = false; // 正文不抢焦点，焦点只在页签与按钮间转
@@ -1333,7 +1339,12 @@ public partial class MainActivity
         msgView.SetTextIsSelectable(false);
         msgView.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
         InkTranslucency.ApplyReadabilityShadow(msgView);
-        card.AddView(msgView, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = Dp(20) });
+        // 2026-12-02 老板令「全部落实：高度不够滚动条自动出现」：正文包进封顶滚动容器——
+        // 横屏矮高度/长文案时正文可滚可达、滚动条溢出期间常驻；封顶 45% 屏高，装得下则不出现。
+        int msgMaxH = (int)(Resources!.DisplayMetrics!.HeightPixels * 0.45f);
+        var msgScroll = new MaxHeightScrollView(this, msgMaxH);
+        msgScroll.AddView(msgView, new FrameLayout.LayoutParams(-1, -2));
+        card.AddView(msgScroll, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(20) });
 
         // 双按钮横排：取消=普通（左），确认/清空=改动性 accent 朱砂（右）
         var btnRow = new LinearLayout(this) { Orientation = Orientation.Horizontal };
@@ -1396,7 +1407,9 @@ public partial class MainActivity
             InkTranslucency.ApplyReadabilityShadow(body);
             // vc128 老板令（「关闭钮钉底」）：正文入滚动内容，关闭行钉面板底（下边距/圆角让位之上），
             // 内容在上方滚动，横竖屏同构——vc127 随正文走口径退场。
-            var scroll = new ScrollView(this) { VerticalScrollBarEnabled = false };
+            // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式），不再显式关闭
+            // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
+            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
             var statsWrap = new LinearLayout(this) { Orientation = Orientation.Vertical };
             statsWrap.AddView(body);
             scroll.AddView(statsWrap);
@@ -1596,7 +1609,7 @@ public partial class MainActivity
             InkTranslucency.ApplyReadabilityShadow(title);
             box.AddView(title, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = Dp(UiScale.RowGapDp) });
 
-            var scroll = new ScrollView(this);
+            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false }; // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出
             var body = new LinearLayout(this) { Orientation = Orientation.Vertical };
             body.SetPadding(0, 0, 0, Dp(12)); // vc151 兼容适配令（2026-11-29 四档实拍走查 v15）：滚动到底时末行距钉底按钮行仅 6dp 贴边（ACE5/1080P 实拍末行压视口下缘），补 12dp 呼吸净空
             scroll.AddView(body);
@@ -1770,11 +1783,18 @@ public partial class MainActivity
             InkTranslucency.ApplyReadabilityShadow(head);
             sheet.AddView(head, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(6) });
 
+            // 2026-12-02 老板令「进阶页下的选项页实锤没有滚动」：选项区包进封顶滚动容器——
+            // 横屏矮高度/档位多（最多 13 档）时选项可滚可达，滚动条按需出现；封顶 55% 屏高，
+            // 高度够不出现滚动、不够自动可滚（MaxHeightScrollView 口径）。
+            int sheetMaxH = (int)(Resources!.DisplayMetrics!.HeightPixels * 0.55f);
+            var optsScroll = new MaxHeightScrollView(this, sheetMaxH);
+            var optsCol = new LinearLayout(this) { Orientation = Orientation.Vertical };
+
             int curVal = cur();
             // vc120 老板令（2026-11-28 真机「选择项的横线被改没了」）：选项行横线补回——vc119「只保留横线」
             // 令在弹层执行成了全去掉，走样。按卡片同款横线口径（#3A444D 1dp 全宽）：组顶线+行间线+底横线收组
             View OptLine() => new View(this) { Background = new Android.Graphics.Drawables.ColorDrawable(Color.ParseColor("#3A444D")) };
-            sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) }); // 组顶横线
+            optsCol.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) }); // 组顶横线
             foreach (var step in steps)
             {
                 bool selected = step == curVal;
@@ -1805,9 +1825,13 @@ public partial class MainActivity
                     CloseAdvGearSheetOnly();
                     ShowAdvancedTuningPanel();
                 };
-                sheet.AddView(opt, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) }); // vc116⑯：选项行间距，治零间距贴死
-                sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) }); // 行间/收组横线（vc120 补回）
+                optsCol.AddView(opt, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) }); // vc116⑯：选项行间距，治零间距贴死
+                optsCol.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) }); // 行间/收组横线（vc120 补回）
             }
+
+            // 选项滚动区入弹层：标题钉顶，选项区封顶可滚（2026-12-02 老板令）
+            optsScroll.AddView(optsCol, new FrameLayout.LayoutParams(-1, -2));
+            sheet.AddView(optsScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) });
 
             overlay.AddView(sheet, new FrameLayout.LayoutParams(-1, -2)
             { Gravity = GravityFlags.Bottom, LeftMargin = Dp(12), RightMargin = Dp(12), BottomMargin = Dp(12) }); // vc116⑯：弹层与底页隔断

@@ -1935,6 +1935,12 @@ public partial class MainActivity : Activity
 
             View OptLine() => new View(this) { Background = new Android.Graphics.Drawables.ColorDrawable(Color.ParseColor("#3A444D")) };
             sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) });
+            // 2026-12-02 老板令「全部落实：高度不够滚动条自动出现」：选项区包进封顶滚动容器——
+            // 横屏矮高度时选项可滚可达、滚动条溢出期间常驻；封顶 55% 屏高（进阶调优档位弹层同口径），
+            // 高度够不出现滚动、不够自动可滚，绝不允许选项显示不出来或点不到。
+            int sheetMaxH = (int)(Resources!.DisplayMetrics!.HeightPixels * 0.55f);
+            var optsScroll = new MaxHeightScrollView(this, sheetMaxH);
+            var optsCol = new LinearLayout(this) { Orientation = Orientation.Vertical };
             // 选项：智能 + 五档；点当前档=反选回智能（老板令）
             var options = new List<(string Label, long? Cap, bool Selected)>();
             if (manual is null)
@@ -1968,9 +1974,13 @@ public partial class MainActivity : Activity
                     }
                     CloseQualitySheet();
                 };
-                sheet.AddView(opt, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) });
-                sheet.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) });
+                optsCol.AddView(opt, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) });
+                optsCol.AddView(OptLine(), new LinearLayout.LayoutParams(-1, Dp(1)) { TopMargin = Dp(6) });
             }
+
+            // 选项滚动区入弹层：标题钉顶，选项区封顶可滚（2026-12-02 老板令）
+            optsScroll.AddView(optsCol, new FrameLayout.LayoutParams(-1, -2));
+            sheet.AddView(optsScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(6) });
 
             overlay.AddView(sheet, new FrameLayout.LayoutParams(-1, -2)
             { Gravity = GravityFlags.Bottom, LeftMargin = Dp(12), RightMargin = Dp(12), BottomMargin = Dp(12) });

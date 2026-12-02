@@ -228,11 +228,14 @@ public partial class MainActivity : Activity
             AdvancedTuning.DefaultRetryMaxMs, // 重试封顶残留键已清（接线9）：固定出厂默认
             _prefs.GetInt("adv_prefetch_sec", AdvancedTuning.DefaultPrefetchWindowSec), // #67 库存档旋钮
             _prefs.GetInt("adv_live_lag_sec", AdvancedTuning.DefaultLiveLagSec), // 落后目标旋钮（老板令 2026-11-16）
-            _prefs.GetInt("adv_failover_cap", AdvancedTuning.DefaultFailoverCapPerMin)); // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            _prefs.GetInt("adv_failover_cap", AdvancedTuning.DefaultFailoverCapPerMin), // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            _prefs.GetInt("adv_starve_probe_s", AdvancedTuning.DefaultStarveProbeSec), // 统一发令处饥饿阈值（老板 2026-12-02 拍板加旋钮）
+            _prefs.GetInt("adv_starve_preheat_s", AdvancedTuning.DefaultStarvePreheatSec));
         AdvancedTuning.ApplyBuffer( // 缓冲三档读档（老板令 2026-12-01）：起播/播放中/上限接进内核
             _prefs.GetInt("adv_buf_start_ms", (int)AdvancedTuning.DefaultStartWatermarkMs),
             _prefs.GetInt("adv_buf_ongoing_ms", (int)AdvancedTuning.DefaultOngoingWatermarkMs),
             _prefs.GetInt("adv_buf_max_ms", (int)AdvancedTuning.DefaultMaxBufferMs));
+        PushTuningToRuntime(); // 旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：防快切闸/弱灌线/饥饿阈值
         CrashNet.Install(); // 未捕获异常先落日志再放行（崩溃日志页可查可清）
 
         // vc180 重建（vc161 基线）：TaoAura 换装期挂线整体剥离，启动路径纯 ExoPlayer 直出
@@ -426,7 +429,7 @@ public partial class MainActivity : Activity
         var prefetcher = new ChannelPrefetcher(
             async ch =>
             {
-                try { return await new ChannelWarmer(resolver).WarmChannelAsync(ch, throughLane: false) ? new ResolvedStream { Channel = ch } : null; } // 邻台预取外层已持车道执行权，预热内不再排队（嵌套等自己=死锁）
+                try { return await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(ch, throughLane: false) ? new ResolvedStream { Channel = ch } : null; } // 统一发令处：预热拉流进 Preheat 道（逐端点取号，不嵌套占槽）
                 catch { return null; }
             },
             async host => { try { await System.Net.Dns.GetHostAddressesAsync(host); } catch { /* 预解析失败不挡预取 */ } });
@@ -617,8 +620,7 @@ public partial class MainActivity : Activity
                 Interval = TimeSpan.FromHours(1),
                 OneShot = true,
                 Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Standard,
-                Work = async _ => { await RunGatedAsync("boot-warm-all",
-                    () => new ChannelWarmer(resolver).WarmAllAsync(DbChannelCatalog.Snapshot)).ConfigureAwait(false); },
+                Work = async _ => { await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmAllAsync(DbChannelCatalog.Snapshot).ConfigureAwait(false); }, // 统一发令处：预热拉流进 Preheat 道（逐端点取号，替代旧避让闸）
             });
             // 老板批 2026-11-16 第③条·避让（后半场）：备货延后 3 分钟再上路——备货取票与预检探活
             // 共用全局单车道，且调度器整轮串行（先跑的整轮占泵），开机即跑会把默认台/收藏台的
@@ -651,21 +653,23 @@ public partial class MainActivity : Activity
                         if (string.IsNullOrEmpty(lastId)) return;
                         var last = DbChannelCatalog.Snapshot.FirstOrDefault(c => string.Equals(c.Id, lastId, StringComparison.Ordinal));
                         if (last is null) return;
-                        // DNS 预解析（首条流域名，IP 字面量免解析；失败静默——取流链路自带系统解析兜底），过车道让路播放
+                        // DNS 预解析（首条流域名，IP 字面量免解析；失败静默——取流链路自带系统解析兜底）。
+                        // 统一发令处（老板 2026-12-02 拍板）：DNS 预解析也进 Preheat 道排队，播放优先
                         var stream = last.Sources.FirstOrDefault()?.Url ?? last.EntryUrl;
                         if (Uri.TryCreate(stream, UriKind.Absolute, out var u)
                             && u.HostNameType != UriHostNameType.IPv4 && u.HostNameType != UriHostNameType.IPv6
                             && u.Host.Length > 0)
                         {
-                            await BackgroundLane.RunAsync(async () =>
+                            IDisposable? dnsLease = await AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat).ConfigureAwait(false);
+                            try
                             {
-                                try { await System.Net.Dns.GetHostAddressesAsync(u.Host).ConfigureAwait(false); }
-                                catch { /* 预解析失败不挡预热 */ }
-                            }).ConfigureAwait(false);
+                                await System.Net.Dns.GetHostAddressesAsync(u.Host).ConfigureAwait(false);
+                            }
+                            catch { /* 预解析失败不挡预热 */ }
+                            finally { dnsLease?.Dispose(); }
                         }
-                        // 避让闸（老板 2026-12-02 令③）：预热过资源闸——播放期水位中线以上才可开始
-                        await RunGatedAsync("boot-warm-last",
-                            () => new ChannelWarmer(resolver).WarmChannelAsync(last)).ConfigureAwait(false); // 预取票（内部自过车道）
+                        // 统一发令处：预热拉流进 Preheat 道排队（逐端点取号，替代旧避让闸）
+                        await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(last).ConfigureAwait(false);
                     }
                     catch { /* 上次台预热失败不挡启动 */ }
                 },
@@ -769,6 +773,12 @@ public partial class MainActivity : Activity
         e.Session.WeakFillDetected -= _weakFillRelay;
         e.Session.WeakFillDetected += _weakFillRelay;
         if (e.Session != _manager.Current) return;
+        // 出音不出画根治（vc11，归因 2026-12-02）：换台入口异步建会话（400ms 防抖+串行闸），
+        // 壳层 ShowPlayer/OnTextureAvailable 两个挂面点都抢在会话存在之前挂空——新内核装载时
+        // _surfaceHandle=0，纯音频渲染零帧，遮罩永挂。补挂点收口到状态沿：当前会话每次迁移
+        // 都补挂一次（幂等，AttachSurfaceAsync 重复 SetVideoSurface 无害），会话一存在面就到位，
+        // 先于装载则装载直接带上，后于装载则对在播播放器补挂即出画。
+        AttachSurfaceIfShown();
         if (e.State == PlaybackState.Failed)
         {
             // 失败打点接真实事件：全线路不可达落运行日志
@@ -892,7 +902,7 @@ public partial class MainActivity : Activity
                     {
                         // 默认台焐热：老板令 2026-11-15「每次开机后台自动优先预热默认频道」——
                         // 移出预检开关条件，每次启动链路无条件焐热（全量预热/邻台预取仍随预检开关同起同停）
-                        var warm = new ChannelWarmer(_resolver).WarmChannelAsync(_channels[idx]);
+                        var warm = new ChannelWarmer(_resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(_channels[idx]); // 统一发令处：预热拉流进 Preheat 道
                         await Task.WhenAny(warm, Task.Delay(15_000)); // 预热超时照常进默认台
                     }
                     catch (Exception ex) { CrashNet.Record($"[Boot] 预热未完成照常进默认台：{ex.Message}"); }
@@ -3601,6 +3611,16 @@ public partial class MainActivity : Activity
         {
             _netGuard.OnFailure();
         }
+    }
+
+    /// <summary>统一发令处取号（老板 2026-12-02 拍板「预检收编/除当前播放外全部收编」）：后台出网动作按道排队——
+    /// 播放优先、严格道序、饥饿提升。组合根未就绪（无发令处）返回 null 直通（测试桩兼容）。
+    /// 弱网期四道挂起让路播放；弱网样本 10 分钟滑窗过期后 IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。
+    /// 断网守卫喂点（_netGuard）不进队列、不避让，保持直通。</summary>
+    private static async Task<IDisposable?> AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane lane)
+    {
+        if (TaoLive.App.AppHost.Scheduler is not { } sched) return null;
+        return await sched.AcquireAsync(lane, System.Threading.CancellationToken.None).ConfigureAwait(false);
     }
 
     /// <summary>换台去抖入口（W8 SwitchDebouncer 口径）：窗口内连按取末次按键，停稳才真切。</summary>

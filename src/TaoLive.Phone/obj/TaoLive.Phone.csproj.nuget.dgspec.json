@@ -1443,6 +1443,9 @@
               "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/TaoLive.Contracts.csproj": {
                 "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/TaoLive.Contracts.csproj"
               },
+              "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Data/TaoLive.Data.csproj": {
+                "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Data/TaoLive.Data.csproj"
+              },
               "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj": {
                 "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj"
               },
@@ -1451,6 +1454,12 @@
               },
               "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Players/TaoLive.Players.csproj": {
                 "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Players/TaoLive.Players.csproj"
+              },
+              "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Services/TaoLive.Services.csproj": {
+                "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Services/TaoLive.Services.csproj"
+              },
+              "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Session/TaoLive.Session.csproj": {
+                "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Session/TaoLive.Session.csproj"
               },
               "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Shim/TaoLive.Shim.csproj": {
                 "projectPath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Shim/TaoLive.Shim.csproj"

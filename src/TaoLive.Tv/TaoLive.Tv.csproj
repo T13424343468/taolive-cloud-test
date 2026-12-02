@@ -32,6 +32,7 @@
     <ProjectReference Include="../TaoLive.Shim/TaoLive.Shim.csproj" />
     <ProjectReference Include="../TaoLive.Players/TaoLive.Players.csproj" />
     <ProjectReference Include="../TaoLive.App/TaoLive.App.csproj" />
+    <ProjectReference Include="../TaoLive.Services/TaoLive.Services.csproj" />
     <ProjectReference Include="../TaoLive.Session/TaoLive.Session.csproj" />
     <ProjectReference Include="../TaoLive.Data/TaoLive.Data.csproj" />
     <ProjectReference Include="../TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj" />

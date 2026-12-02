@@ -238,22 +238,32 @@ public class TicketResolver
     public void FlushCacheNow() => _desk.FlushCacheNow();
 }
 
-/// <summary>预热器（界面契约保留）：直连端点轻探焐热；Web 端点待 L3 供给侧。</summary>
+/// <summary>预热器（界面契约保留）：直连端点轻探焐热；Web 端点待 L3 供给侧。
+/// 统一发令处（老板 2026-12-02 拍板「除当前播放外全部收编」）：预热拉流按道排队——播放优先、
+/// 严格道序；逐端点取号（不整表占槽，探活/取票可插队）。弱网期挂起，样本 10 分钟滑窗过期自动恢复。
+/// laneAcquire 为 null 时直通（测试桩兼容）。</summary>
 public class ChannelWarmer
 {
     public int MinGapOverrideMs { get; set; }
     public static Action<string>? Reporter { get; set; }
     public SourceBackoffLedger Backoff { get; } = new();
     private readonly TicketResolver _resolver;
+    private readonly Func<CancellationToken, Task<IDisposable?>>? _laneAcquire;
 
-    public ChannelWarmer(TicketResolver resolver) => _resolver = resolver;
+    public ChannelWarmer(TicketResolver resolver, Func<CancellationToken, Task<IDisposable?>>? laneAcquire = null)
+    { _resolver = resolver; _laneAcquire = laneAcquire; }
 
     public async Task<bool> WarmChannelAsync(Channel ch, CancellationToken ct = default, bool throughLane = true)
     {
         foreach (var ep in ch.Sources)
         {
             if (ep.Ticket != SourceTicketKind.Direct) continue;
-            if (await Session.StreamProbe.PullAsync(ep.Url, ch.UserAgent, ct).ConfigureAwait(false)) return true;
+            IDisposable? lease = _laneAcquire is null ? null : await _laneAcquire(ct).ConfigureAwait(false);
+            try
+            {
+                if (await Session.StreamProbe.PullAsync(ep.Url, ch.UserAgent, ct).ConfigureAwait(false)) return true;
+            }
+            finally { lease?.Dispose(); }
         }
         return false;
     }

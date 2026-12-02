@@ -79,6 +79,23 @@
             再交给系统默认处理器照常弹错，不吞异常。
             </summary>
         </member>
+        <member name="T:TaoLive.Phone.DeviceCaps">
+            <summary>
+            设备能力表（vc6 老板令 2026-12-01「能拿的全拿，首装拿一次直接持久化」）：
+            - 首装首启采集一次落盘（taolive_prefs: caps_* 键组），以后每次启动只读这一次盘灌进本静态类，
+              整个打开-关闭生命周期用内存这份，随处可用不再读设备；
+            - 网络档位是活字段：启动刷一次、运行中可 RefreshNetwork 重刷（其余字段设备出厂即定，读一次管终身）；
+            - 铺屏裁剪以 ScreenShortSide/ScreenLongSide 为底账（不赌布局现场读数，治真机「画面视图停在
+              撑满父容器」的病根：启动早期就有确定的屏幕数据）；
+            - 存档走逐字段偏好键（不走 JSON 反射序列化：裁剪环境下反射元数据不可靠）。
+            </summary>
+        </member>
+        <member name="M:TaoLive.Phone.DeviceCaps.EnsureLoaded(Android.Content.Context)">
+            <summary>启动装载（整个生命周期只此一次盘读）：存档在→灌静态类；不在→现采一次落盘再灌。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.DeviceCaps.RefreshNetwork(Android.Content.Context)">
+            <summary>网络档位运行中刷新（唯一活字段；其余能力读一次管终身）。</summary>
+        </member>
         <member name="T:TaoLive.Phone.DiagLog">
             <summary>
             自诊断摘要与导出（2.0 自建，口径照 vc53）：五类现成数据只读展示 +
@@ -245,12 +262,12 @@
         <member name="M:TaoLive.Phone.MainActivity.WatchSeal">
             <summary>封账：把当前观看段记进账本（非正段不入账，账本自拒脏数据）。</summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.HandleSessionStateChanged(TaoLive.Session.SessionStateEventArgs)">
+        <member name="M:TaoLive.Phone.MainActivity.HandleSessionStateChanged(TaoLive.App.SessionStateEventArgs)">
             <summary>
             failover 转接器摘旧挂新防双收，事件体读本壳界面状态（遮罩/空态/健康账回写）。
             </summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.VeilFrameTick(TaoLive.Players.ExoPlayerPlayer)">
+        <member name="M:TaoLive.Phone.MainActivity.VeilFrameTick(TaoLive.Contracts.IPlayerKernel)">
             <summary>帧节拍遮罩撤除（真机反馈批#11 续修；#15 起内核跨壳存活，帧节拍经 Shell 打到当前壳）：
             只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
             真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
@@ -262,8 +279,8 @@
             </summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DefaultChannelIndex">
-            <summary>默认台来源（老板令 2026-11-15 #17）：开机进收藏第一个（按频道表顺序取最先收藏的台）；
-            无收藏=全表第一个。断点台口径废止。</summary>
+            <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
+            无常看账（新装/账空）回落收藏第一个（老板令 2026-11-15 #17）；再无=全表第一个。断点台口径废止。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DefaultChannelIndex(System.Collections.Generic.HashSet{System.String})">
             <summary>带收藏集合入参：供泵线程快照口径复用（主线程读者用工作集重载即可）。</summary>
@@ -299,11 +316,6 @@
             不刷信息条，只回播放页收抽屉）。会话已挂/在连该台才免动；失败/空闲档放行走 PlayAt 重起播（=手动重试）。
             重连/重试等内部路径仍走 PlayAt（同台重起播口径不变，静默重连不受此闸）。</summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.ProbeChannelAsync(TaoLive.Model.Channel)">
-            <summary>预检真拉流（vc142 老板令「健康点真拉流」）：只测取票口=假绿根因（票通≠流通）。
-            Web 源取票成功后真拉一次流（拉清单+拉一片分片，StreamProbe），拉不动判死落下一源；
-            直连源同口径真拉（清单→分片/直连流首块验通+广告壳判死）。探测结果回灌断网监测（方案书 v82）。</summary>
-        </member>
         <member name="M:TaoLive.Phone.MainActivity.HostOf(TaoLive.Model.SourceEndpoint)">
             <summary>台账端点主机（埋点补充 2026-11-15）：URL 原文太长不进台账，只记主机；解析失败记原串截尾。</summary>
         </member>
@@ -313,18 +325,6 @@
         <member name="M:TaoLive.Phone.MainActivity.HandleNetRecovered">
             <summary>断网恢复沿（方案书 v82）：网络恢复自动重连失败终态的当前台，静默自愈不打断用户操作；
             退避账窗内不抢跑（既有重试节奏不动），回主线程泵再动会话。</summary>
-        </member>
-        <member name="M:TaoLive.Phone.MainActivity.StartPrecheckLoop">
-            <summary>常驻循环预检（vc53 口径）：保态复测列表不闪烁；轮间歇 20 秒；单轮失败下一轮再来。
-            vc82 收编③：自跑 while 循环退役，登记进统一调度器（慢探档、20 秒一轮、轮次串行）——
-            探活仍逐台自过全局单车道（ChannelPrecheck 内部口径不变），取消账（CTS）保留：停预检即在途轮收场。</summary>
-        </member>
-        <member name="M:TaoLive.Phone.MainActivity.PrecheckQueue">
-            <summary>预检轮次序（老板批 2026-11-16 第③条：体检顺序重排）——默认台与收藏台排最前、其余原序垫后：
-            装上后第一批绿点先落在用户马上要看的台上，不再陪全表慢慢排队。同台变体由 RunAsync 按首现位置归组，
-            健康账按 SourceId:EpgKey 记账，归并重复变体不重复计账。
-            收藏走快照 _favoritesView（vc84 首轮交叉审查修）：本方法跑在调度泵线程，
-            HashSet 工作集只许主线程摸——这里只读快照，不碰工作集。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.FallbackHealthHintOf(TaoLive.Model.SourceEndpoint)">
             <summary>备援候选健康提示（收口批①轻排序只读账，不写账）：
@@ -360,8 +360,10 @@
             压住面板标题——任一浮层在位即隐形让位，全收后若仍在失败态再按原口径亮相。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ApplyVideoAspect">
-            <summary>画面等比拉满（2026-11-27 真机反馈第5条）：竖屏满宽（高 16:9 上下黑边）、横屏满高（宽 16:9 外溢裁切）。
-            直播流主流 16:9，非 16:9 源按 16:9 框适配（真机验收后按需接内核视频尺寸回调）。</summary>
+            <summary>画面等比适配（vc183 口径对齐，老板 2026-12-02 令「看 183 源码对比清楚」）：竖屏满宽
+            （高按比例，上下留边）、横屏满高（宽按比例外溢裁切）。底账用播放页实测尺寸（LayoutChange
+            落地即重算，vc183 同款治「启动早期无确定屏幕数据」）；真实比例优先（内核探得流宽高按真实比例），
+            未知回落 16:9。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.OnConfigurationChanged(Android.Content.Res.Configuration)">
             <summary>转屏不重启（v16 口径）：尺寸/方向变化时重排画面等比 + 重建控制条（竖横布局不同）。
@@ -372,6 +374,28 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.OnTextureDestroyed">
             <summary>SurfaceTexture 销毁：摘会话面并释放自建 Surface；返回 true 纹理随销毁释放。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.MainActivity.BitrateCaps">
+            <summary>按源记账存取（懒建）：同一份偏好落盘，键=源 URL 摘要，不落明文长 URL。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ApplyKernelBitrateCap(System.Nullable{System.Int64},System.String)">
+            <summary>内核套码率上限：当前会话内核在播才套（热备攒流不掺）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ApplyBitrateCapForSource(System.String)">
+            <summary>换源查账套上限（内核装载按当前源查账）：手动档与智能档同走逐片爬升（老板 2026-12-02 令
+            「手动/智能都算，第 1 片最低档」）——手动档封顶设定档、坏兆头只冻结爬升；智能档封顶顶档、兆头降档。
+            智能账按源留存——回台续账（冷静期不白降），档位归零重爬。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PumpBitrateCap">
+            <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
+            事前兆头=水位快跌/间歇断水（水位读数）与抖动疑点（帧判记账）；事后兜底=内核报错（WireVideoFault 沿）；
+            逐片爬升主沿=取片脉冲过智能闸（WireSegmentPulse），本泵 TickStable 只作脉冲缺失兜底（5 分钟一档）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ShowQualitySheet">
+            <summary>画质档位弹层（操作栏入口，老板 2026-12-02 令）：智能+五档，点当前档反选回智能。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.CloseQualitySheet">
+            <summary>画质弹层纯关闭（幂等，重复调无害）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.PumpAudioOnlyGuard">
             <summary>#75 音画同出兜底（2026-11-15 老板令，泵 3 秒节拍内调；vc66 重写治「画一直黑几秒后全线路不可达」）：
@@ -386,6 +410,10 @@
               修掉「守卫把攒流期黑屏当零帧断供抢跑重建」的口径脱节；
             ⑤从未出帧（_lastVideoFrameAtMs==0）不再无限静默——开画放行后起算首帧宽限窗（同 zeroWindowMs），
               满窗才递进（原口径起播极早期直接 return=零帧盲区，真死源无人递进）；换台/Buffering 过渡/挂面三处清账。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.GateDotLine(System.String)">
+            <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后（竖屏横排口径）。
+            横屏竖排不用此法——圆点改独立小圆点视图摆两列正中间（老板 12-02 令「放在两行中间」）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.BufferedMsNow">
             <summary>当前画面水位读数单点（vc146 刀④起为车道/统计参考读数）：无会话按 0 计；读数不可靠（重接/换票/准备期）返回 null，各显示点自行保持上一拍。
@@ -450,6 +478,9 @@
         </member>
         <member name="F:TaoLive.Phone.MainActivity.WaterStableLineMs">
             <summary>水位稳判据（老板放行口径 2026-11-17 定稿）：连续 15 秒 &gt; 15 秒线——线与窗都是 15 秒，一把尺。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.MainActivity.PlaybackGate">
+            <summary>新底层资源闸（组合根进程级只建一次；InitAsync 后台点火，未就绪按 null 让旧口径走）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.UpdateWaterStable">
             <summary>水位稳驱动（vc86 放行口径，秒泵每拍驱动）：会话不在播=开机/空闲/失败档放行（边界①）并清账；
@@ -535,6 +566,17 @@
             <summary>列表横滑手势（vc124 老板令）：横向位移自按下点累计过 60dp 且横向主导即触发一次切签；
             一次手势只切一档，纵向滚动（|dx|&lt;|dy|）全程让位，不碰列表滚动与行点击。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.ApplyDbChannelTable">
+            <summary>壳层频道表从库灌入换表（vc8 数据层进主链收尾）：库灌快照整体替换静态表——
+            收藏/断点台 ID 按台名归一保持原字符串（静态 ID 锚在 DbChannelCatalog），收藏集与断点档无需迁移；
+            当前播放台按名重定位（不在新表回列表首位）；换表后重跑订阅并入（落盘档案新收录频道照常表尾追加）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.RunGatedAsync(System.String,System.Func{System.Threading.Tasks.Task})">
+            <summary>后台动作过资源闸（老板 2026-12-02 令③「所有后台行为无条件避让当前播放」）：
+            闸放行才上路——无播放放行，播放期仅水位中线（目标一半）以上放行；弱网一律让路。
+            闸不放行即本轮弃做（预热/预取全幂等，错过等下轮/下次换台再补，不排队不等闸=不占车道）；
+            组合根未就绪（无闸可过）按直跑兜底，不挡启动。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.MergeSubscriptionChannels(System.Boolean)">
             <summary>订阅新收录频道并入频道列表（老板 2026-11-26 令「最好还能有新收录」）：
             目录外主流台（省级卫视/CCTV/CGTN，IsMainstreamNewChannel 口径，订阅库已限额）接在表尾，编号顺延不变号；
@@ -580,9 +622,21 @@
             令20 全局口径：所有贴底界面（控制条/列表页/设置面板/子页面）一开始就避让圆角区并留间距，
             不是哪个页面被裁了再单独补。转屏后 insets 变化由调用点重算。</summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.OnPrecheckHealthChanged(System.String,TaoLive.Session.ChannelHealth)">
-            <summary>健康点刷新节流（方案书收口批②：更新节流 5 秒）。只读账刷新展示，不写账。
-            真机反馈批#4 打点（2026-11-15）：状态沿逐条落运行日志（不节流），圆点转绿口径按日志对账。</summary>
+        <member name="M:TaoLive.Phone.MainActivity.OnHealthBoardChanged">
+            <summary>健康板账变刷新节流（方案书收口批②：更新节流 5 秒）。只读账刷新展示，不写账。
+            vc8 旧预检链退役接位：账变源=端上健康板 Changed（探活批次重灌/播放写穿触发），进程级订阅经 Shell 路由。
+            打点（2026-11-15 口径保留）：账变沿落运行日志（不节流），圆点转绿口径按日志对账。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.OnProbeNetworkSample(System.Boolean)">
+            <summary>探活网络采样喂点（vc8 旧预检链退役接位，方案书 v82 断网监测）：L3 探活回执经
+            ProbeScheduler.NetworkSample 进程级事件路由到当前壳——成功沿喂断网守卫，恢复沿自动重连失败终态台；
+            替代退役的壳层探活喂点（ProbeChannelAsync 内 _netGuard 喂点）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane)">
+            <summary>统一发令处取号（老板 2026-12-02 拍板「预检收编/除当前播放外全部收编」）：后台出网动作按道排队——
+            播放优先、严格道序、饥饿提升。组合根未就绪（无发令处）返回 null 直通（测试桩兼容）。
+            弱网期四道挂起让路播放；弱网样本 10 分钟滑窗过期后 IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。
+            断网守卫喂点（_netGuard）不进队列、不避让，保持直通。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DebouncedSwitch(System.Int32)">
             <summary>换台去抖入口（W8 SwitchDebouncer 口径）：窗口内连按取末次按键，停稳才真切。</summary>
@@ -687,7 +741,7 @@
             vc139 先攒后切（老板 2026-11-28 令）：票焐热后立刻让备源在缓存攒水，攒满 7 秒回调切线
             （会话层三重闸把住：只在起播攒流期、备源仍是下一条才切）——切换瞬间秒出画不黑屏。</summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.StartBackupPrefill(TaoLive.Model.Channel,System.String,TaoLive.Session.PlaybackSession,TaoLive.Model.SourceEndpoint)">
+        <member name="M:TaoLive.Phone.MainActivity.StartBackupPrefill(TaoLive.Model.Channel,System.String,TaoLive.App.SessionView,TaoLive.Model.SourceEndpoint)">
             <summary>包7 灌水版（老板 2026-11-30 拍板）：备源灌水器接线——焐热的备源票交给 BackupPrefill
             顺序拉清单逐片灌水，攒满开画门槛回调切主线程走 NotifyBackupWaterReady（会话层三重闸把住：
             只在攒流期切、备源仍是下一条、prepared 豁免限速闸但仍记账）。新预热发车先停旧灌水（换线重记）；
@@ -796,8 +850,9 @@
             <summary>长按自启行跳系统自启管理（照 vc53 三级降级口径，遥控器放行入口）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.TogglePrecheck">
-            <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化，
-            开=常驻循环预检+预热（共车道同起同停）随启停。</summary>
+            <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化。
+            vc8 旧预检链退役（老板令 2026-12-02）：常驻循环预检整体退役，本开关现只管预热备货
+            （开机全表备货/上次台预热随启停重登，邻台预取即时生效）；探活供血归 L3 调度器不随开关走。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.IsPlaybackBusy">
             <summary>播放/热备是否在跑（拉源避让判据：任一在跑即让道）。</summary>
@@ -877,8 +932,20 @@
             与崩溃日志页「有内容」看似矛盾（实为同一文件同一账，纯显示口径）；改 KB 向上取整，空账明示「暂无日志」。
             </summary>
         </member>
-        <member name="F:TaoLive.Phone.MainActivity.AdvGateSteps">
-            <summary>旋钮档位（vc111 v10 原型：点行弹底部档位选择，点选即生效）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
+        <member name="F:TaoLive.Phone.MainActivity.AdvLagSecSteps">
+            <summary>旋钮档位（vc111 v10 原型：点行弹底部档位选择，点选即生效）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。
+            vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.MsSecText(System.Int64)">
+            <summary>毫秒→秒文案：整秒不带小数，非整秒保留一位（1.2 秒口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.MaxBufText(System.Int64)">
+            <summary>缓冲上限文案：哨兵 0 显「不限制」，其余按秒。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PushTuningToRuntime">
+            <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
+            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+            统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ShowGearSheet(System.String,System.Int32[],System.Func{System.Int32,System.String},System.Action{System.Int32},System.Func{System.Int32})">
             <summary>
@@ -934,6 +1001,11 @@
         <member name="M:TaoLive.Phone.MainActivity.ToggleOrientationLock">
             <summary>方向锁：锁=钉当前方向（横=SensorLandscape 竖=SensorPortrait），解锁=FullUser 随传感器；
             写偏好跨启动记忆。vc116⑤：去提示弹条——锁态由图标三态自见，不再弹字。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.StartupForcePortrait">
+            <summary>启动一律竖屏（vc6 老板令 2026-12-01「无论是什么时候打开，都应该是竖屏」）：
+            启动即清继承档方向锁（含 1.0 同包名覆盖装继承的横屏锁档）并钉竖屏；会话内锁按钮仍可用
+            （仅当次会话有效，下次启动再清）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ToggleControlBar">
             <summary>控制条显收：单击画面切换，3 秒自动收；抽屉/面板开着不出。

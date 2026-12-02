@@ -1,0 +1,46 @@
+package mono;
+public class MonoPackageManager_Resources {
+	public static String[] Assemblies = new String[]{
+		/* We need to ensure that "TaoLive.Phone.dll" comes first in this list. */
+		"TaoLive.Phone.dll",
+		"Microsoft.Data.Sqlite.dll",
+		"Microsoft.Extensions.DependencyInjection.dll",
+		"Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+		"SQLitePCLRaw.batteries_v2.dll",
+		"SQLitePCLRaw.core.dll",
+		"SQLitePCLRaw.lib.e_sqlite3.android.dll",
+		"SQLitePCLRaw.provider.e_sqlite3.dll",
+		"Xamarin.AndroidX.Annotation.dll",
+		"Xamarin.AndroidX.Annotation.Experimental.dll",
+		"Xamarin.AndroidX.Annotation.Jvm.dll",
+		"Xamarin.AndroidX.Concurrent.Futures.dll",
+		"Xamarin.AndroidX.ExifInterface.dll",
+		"Xamarin.AndroidX.Media3.Common.dll",
+		"Xamarin.AndroidX.Media3.Container.dll",
+		"Xamarin.AndroidX.Media3.Database.dll",
+		"Xamarin.AndroidX.Media3.DataSource.dll",
+		"Xamarin.AndroidX.Media3.Decoder.dll",
+		"Xamarin.AndroidX.Media3.ExoPlayer.dll",
+		"Xamarin.AndroidX.Media3.ExoPlayer.Hls.dll",
+		"Xamarin.AndroidX.Media3.Extractor.dll",
+		"Xamarin.Google.ErrorProne.Annotations.dll",
+		"Xamarin.Google.Guava.dll",
+		"Xamarin.Google.Guava.FailureAccess.dll",
+		"Xamarin.Google.Guava.ListenableFuture.dll",
+		"Xamarin.Jetbrains.Annotations.dll",
+		"Xamarin.JSpecify.dll",
+		"Xamarin.Kotlin.StdLib.dll",
+		"TaoLive.App.dll",
+		"TaoLive.Contracts.dll",
+		"TaoLive.Data.dll",
+		"TaoLive.Kernel.Android.dll",
+		"TaoLive.Playback.dll",
+		"TaoLive.Players.dll",
+		"TaoLive.Services.dll",
+		"TaoLive.Session.dll",
+		"TaoLive.Shim.dll",
+		"_Microsoft.Android.Resource.Designer.dll",
+	};
+	public static String[] Dependencies = new String[]{
+	};
+}

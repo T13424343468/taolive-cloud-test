@@ -175,11 +175,14 @@ public partial class MainActivity : Activity
             AdvancedTuning.DefaultRetryMaxMs, // 重试封顶残留键已清（接线9）：固定出厂默认
             _prefs.GetInt("adv_prefetch_sec", AdvancedTuning.DefaultPrefetchWindowSec), // #67 库存档旋钮
             _prefs.GetInt("adv_live_lag_sec", AdvancedTuning.DefaultLiveLagSec), // 落后目标旋钮（老板令 2026-11-16）
-            _prefs.GetInt("adv_failover_cap", AdvancedTuning.DefaultFailoverCapPerMin)); // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            _prefs.GetInt("adv_failover_cap", AdvancedTuning.DefaultFailoverCapPerMin), // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            _prefs.GetInt("adv_starve_probe_s", AdvancedTuning.DefaultStarveProbeSec), // 统一发令处饥饿阈值（老板 2026-12-02 拍板加旋钮）
+            _prefs.GetInt("adv_starve_preheat_s", AdvancedTuning.DefaultStarvePreheatSec));
         AdvancedTuning.ApplyBuffer( // 缓冲三档读档（老板令 2026-12-01）：起播/播放中/上限接进内核
             _prefs.GetInt("adv_buf_start_ms", (int)AdvancedTuning.DefaultStartWatermarkMs),
             _prefs.GetInt("adv_buf_ongoing_ms", (int)AdvancedTuning.DefaultOngoingWatermarkMs),
             _prefs.GetInt("adv_buf_max_ms", (int)AdvancedTuning.DefaultMaxBufferMs));
+        PushTuningToRuntime(); // 旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：防快切闸/弱灌线/饥饿阈值
         CrashNet.Install(); // 未捕获异常先落日志再放行（崩溃日志页可查可清）
 
         // 真机反馈批#15：进程级壳引用先立（内核/会话回调经它路由到当前实例）
@@ -366,11 +369,12 @@ public partial class MainActivity : Activity
         }
 
         // 换台邻台预取（vc53 任务8）：取票落 ChannelWarmer 既有 5 分钟缓存（归一纪律，不建第二本账），
-        // DNS 预解析失败静默（取流链路自带兜底）；全程过 BackgroundLane 单车道 Standard 档让路播放
+        // DNS 预解析失败静默（取流链路自带兜底）；全程过 BackgroundLane 单车道 Standard 档让路播放。
+        // 统一发令处（老板 2026-12-02 拍板）：预热拉流进 Preheat 道排队（逐端点取号，不嵌套占槽）
         var prefetcher = new ChannelPrefetcher(
             async ch =>
             {
-                try { return await new ChannelWarmer(resolver).WarmChannelAsync(ch, throughLane: false) ? new ResolvedStream { Channel = ch } : null; } // 邻台预取外层已持车道执行权，预热内不再排队（嵌套等自己=死锁）
+                try { return await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(ch, throughLane: false) ? new ResolvedStream { Channel = ch } : null; }
                 catch { return null; }
             },
             async host => { try { await System.Net.Dns.GetHostAddressesAsync(host); } catch { /* 预解析失败不挡预取 */ } });
@@ -528,7 +532,7 @@ public partial class MainActivity : Activity
                 Interval = TimeSpan.FromHours(1),
                 OneShot = true,
                 Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Standard,
-                Work = async _ => { await new ChannelWarmer(resolver).WarmAllAsync(ChannelTable.Build()).ConfigureAwait(false); },
+                Work = async _ => { await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmAllAsync(ChannelTable.Build()).ConfigureAwait(false); }, // 统一发令处：预热拉流进 Preheat 道（逐端点取号）
             });
             // 老板批 2026-11-16 第③条·避让（后半场）：备货延后 3 分钟再上路——备货取票与预检探活
             // 共用全局单车道，且调度器整轮串行（先跑的整轮占泵），开机即跑会把默认台/收藏台的
@@ -561,19 +565,22 @@ public partial class MainActivity : Activity
                         if (string.IsNullOrEmpty(lastId)) return;
                         var last = ChannelTable.Build().FirstOrDefault(c => string.Equals(c.Id, lastId, StringComparison.Ordinal));
                         if (last is null) return;
-                        // DNS 预解析（首条流域名，IP 字面量免解析；失败静默——取流链路自带系统解析兜底），过车道让路播放
+                        // DNS 预解析（首条流域名，IP 字面量免解析；失败静默——取流链路自带系统解析兜底）。
+                        // 统一发令处（老板 2026-12-02 拍板）：DNS 预解析也进 Preheat 道排队，播放优先
                         var stream = last.Sources.FirstOrDefault()?.Url ?? last.EntryUrl;
                         if (Uri.TryCreate(stream, UriKind.Absolute, out var u)
                             && u.HostNameType != UriHostNameType.IPv4 && u.HostNameType != UriHostNameType.IPv6
                             && u.Host.Length > 0)
                         {
-                            await BackgroundLane.RunAsync(async () =>
+                            IDisposable? dnsLease = await AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat).ConfigureAwait(false);
+                            try
                             {
-                                try { await System.Net.Dns.GetHostAddressesAsync(u.Host).ConfigureAwait(false); }
-                                catch { /* 预解析失败不挡预热 */ }
-                            }).ConfigureAwait(false);
+                                await System.Net.Dns.GetHostAddressesAsync(u.Host).ConfigureAwait(false);
+                            }
+                            catch { /* 预解析失败不挡预热 */ }
+                            finally { dnsLease?.Dispose(); }
                         }
-                        await new ChannelWarmer(resolver).WarmChannelAsync(last).ConfigureAwait(false); // 预取票（内部自过车道）
+                        await new ChannelWarmer(resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(last).ConfigureAwait(false); // 统一发令处：预热拉流进 Preheat 道（逐端点取号）
                     }
                     catch { /* 上次台预热失败不挡启动 */ }
                 },
@@ -797,7 +804,7 @@ public partial class MainActivity : Activity
                         // 默认台焐热：老板令 2026-11-15「每次开机后台自动优先预热默认频道」——
                         // 移出预检开关条件，每次启动链路无条件焐热（全量预热/邻台预取仍随预检开关同起同停）；
                         // 方案⑨胶囊静默化：焐热期间不再弹「正在打开 X」信息条，出画即证。
-                        var warm = new ChannelWarmer(_resolver).WarmChannelAsync(_channels[idx]);
+                        var warm = new ChannelWarmer(_resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(_channels[idx]); // 统一发令处：预热拉流进 Preheat 道
                         await Task.WhenAny(warm, Task.Delay(15_000)); // 预热超时照常进默认台
                     }
                     catch (Exception ex) { CrashNet.Record($"[Boot] 预热未完成照常进默认台：{ex.Message}"); }
@@ -1171,6 +1178,16 @@ public partial class MainActivity : Activity
     /// <summary>预检轻探（vc53 口径）：Web 取票口换票成功即服务器可达（结果落 5 分钟缓存）；直连源只取头数据验证，不建视频传输。
     /// 探测结果回灌断网监测（方案书 v82，白屏镜红①）：成功=网络可达；全源失败=一次失败回灌；
     /// 恢复沿触发当前台静默自动重连。</summary>
+    /// <summary>统一发令处取号（老板 2026-12-02 拍板「预检收编」）：预检的取票、拉流动作按道排队——
+    /// 播放优先、严格道序、饥饿提升。组合根未就绪（无发令处）返回 null 直通（测试桩兼容）。
+    /// 弱网期四道挂起让路播放；弱网样本 10 分钟滑窗过期后 IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。
+    /// 断网守卫喂点（_netGuard）不进队列、不避让，保持直通。</summary>
+    private static async Task<IDisposable?> AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane lane)
+    {
+        if (TaoLive.App.AppHost.Scheduler is not { } sched) return null;
+        return await sched.AcquireAsync(lane, System.Threading.CancellationToken.None).ConfigureAwait(false);
+    }
+
     private async Task<bool> ProbeChannelAsync(Channel ch)
     {
         var ok = await ProbeChannelCoreAsync(ch).ConfigureAwait(false);
@@ -1202,10 +1219,20 @@ public partial class MainActivity : Activity
             {
                 if (ep.Ticket != SourceTicketKind.Direct)
                 {
-                    var url = await _resolver.ResolveAsync(ep, ch.Id, ch.Name).ConfigureAwait(false);
+                    // 统一发令处（老板 2026-12-02 拍板「预检收编」）：预检索票进 Ticket 道、真拉流进 Probe 道排队；
+                    // 播放优先、严格道序。弱网期四道挂起让路播放——弱网样本 10 分钟滑窗过期后
+                    // IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。守卫喂点在外层直通不进队列。
+                    IDisposable? ticketLease = await AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Ticket).ConfigureAwait(false);
+                    string? url;
+                    try { url = await _resolver.ResolveAsync(ep, ch.Id, ch.Name).ConfigureAwait(false); }
+                    finally { ticketLease?.Dispose(); }
                     if (!string.IsNullOrEmpty(url))
                     {
-                        if (await StreamProbe.PullAsync(url, Catalog.TicketResolver.ClientUserAgent).ConfigureAwait(false))
+                        IDisposable? pullLease = await AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Probe).ConfigureAwait(false);
+                        bool pulled;
+                        try { pulled = await StreamProbe.PullAsync(url, Catalog.TicketResolver.ClientUserAgent).ConfigureAwait(false); }
+                        finally { pullLease?.Dispose(); }
+                        if (pulled)
                         {
                             if (!ok)
                             {
@@ -1226,7 +1253,13 @@ public partial class MainActivity : Activity
                     if (ok) break; // 已有通路：直连无票可焐，不再多连（保温只对取票口端点）
                     using var req = new HttpRequestMessage(HttpMethod.Get, ep.Url);
                     req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 8191);
-                    using var res = await PrecheckHttp.SendAsync(req).ConfigureAwait(false);
+                    // 统一发令处：直连探活进 Probe 道排队（同上口径；弱网挂起自愈，守卫喂点直通）
+                    IDisposable? probeLease = await AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Probe).ConfigureAwait(false);
+                    HttpResponseMessage res;
+                    try { res = await PrecheckHttp.SendAsync(req).ConfigureAwait(false); }
+                    finally { probeLease?.Dispose(); }
+                    using (res)
+                    {
                     if ((int)res.StatusCode < 400)
                     {
                         // vc86 老板令·广告源剔除（央六慢连跳广告源实锤）：内容校验——读分片首字节，
@@ -1248,6 +1281,7 @@ public partial class MainActivity : Activity
                         }
                     }
                     CrashNet.Record($"[探活] {ch.Name} 直连探活 HTTP {(int)res.StatusCode}（{HostOf(ep)}）");
+                    } // using(res)：响应体用完即弃
                 }
             }
             catch (Exception ex)

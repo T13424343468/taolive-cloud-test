@@ -16,6 +16,7 @@ public sealed class FeedSyncService : IFeedSyncService
     private readonly IDatabaseInitializer _db;
     private readonly HttpClient _http;
     private readonly IResourceGate _gate;
+    private readonly OutboundScheduler? _scheduler;
     private readonly TimeProvider _clock;
 
     private static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(15);
@@ -29,7 +30,8 @@ public sealed class FeedSyncService : IFeedSyncService
         IDatabaseInitializer db,
         HttpClient http,
         IResourceGate gate,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null,
+        OutboundScheduler? scheduler = null)
     {
         _feeds = feeds;
         _channels = channels;
@@ -40,6 +42,7 @@ public sealed class FeedSyncService : IFeedSyncService
         _http = http;
         _gate = gate;
         _clock = clock ?? TimeProvider.System;
+        _scheduler = scheduler;
     }
 
     public async Task SyncFeedAsync(long feedId, CancellationToken ct)
@@ -50,9 +53,14 @@ public sealed class FeedSyncService : IFeedSyncService
 
         try
         {
-            // 播放高峰/弱网让路：拿不到闸就本轮跳过，下轮再刷（状态不动，不算失败）
-            if (!_gate.TryAcquire("feed_sync", out var lease))
+            // 统一发令处（老板 2026-12-02 拍板）：订阅进 Feed 道排队，播放优先、严格道序；
+            // 未装配发令处按旧闸走（测试桩兼容）：拿不到闸本轮跳过，下轮再刷（状态不动，不算失败）
+            IDisposable lease;
+            if (_scheduler is { } sched)
+                lease = await sched.AcquireAsync(OutboundScheduler.Lane.Feed, ct).ConfigureAwait(false);
+            else if (!_gate.TryAcquire("feed_sync", out var l))
                 return;
+            else lease = l;
             using (lease)
             {
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);

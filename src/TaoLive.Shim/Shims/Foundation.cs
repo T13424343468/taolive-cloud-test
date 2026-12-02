@@ -120,6 +120,9 @@ public static class AdvancedTuning
     public const long DefaultStartWatermarkMs = 1_200;
     public const long DefaultOngoingWatermarkMs = 30_000;
     public const long DefaultMaxBufferMs = 120_000;
+    // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：探活道 60 秒、预热/订阅道 120 秒
+    public const int DefaultStarveProbeSec = 60;
+    public const int DefaultStarvePreheatSec = 120;
     /// <summary>缓冲上限「不限制」档哨兵：0=不设上限（内核转 int.MaxValue + 内存软顶兜底）。</summary>
     public const long MaxBufferUnlimitedSentinelMs = 0;
 
@@ -134,6 +137,8 @@ public static class AdvancedTuning
     public static long StartWatermarkMs { get; private set; } = DefaultStartWatermarkMs;
     public static long OngoingWatermarkMs { get; private set; } = DefaultOngoingWatermarkMs;
     public static long MaxBufferMs { get; private set; } = DefaultMaxBufferMs;
+    public static int StarveProbeSec { get; private set; } = DefaultStarveProbeSec;
+    public static int StarvePreheatSec { get; private set; } = DefaultStarvePreheatSec;
 
     // 刀开关（vc160 刀②④ / vc160 刀④；默认开，诊断时可关回原口径）
     private static volatile bool _knifeZeroFrameGuard = true;
@@ -152,11 +157,17 @@ public static class AdvancedTuning
         => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, DefaultFailoverCapPerMin);
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin)
+        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, failoverCapPerMin,
+            DefaultStarveProbeSec, DefaultStarvePreheatSec);
+    public static void Apply(int failGate, long reprobeMs, int listCacheSec,
+        long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin,
+        int starveProbeSec, int starvePreheatSec)
     {
         SelfHealFailGate = failGate; SelfHealReprobeMs = reprobeMs; ListCacheSec = listCacheSec;
         RetryBaseMs = retryBaseMs; RetryMaxMs = retryMaxMs;
         PrefetchWindowSec = prefetchWindowSec; LiveLagSec = liveLagSec;
         FailoverCapPerMin = failoverCapPerMin;
+        StarveProbeSec = starveProbeSec; StarvePreheatSec = starvePreheatSec;
     }
     /// <summary>缓冲三档落值（端壳旋钮与启动读档共用）：顺序钳制 起播 ≤ 播放中 ≤ 上限——
     /// Media3 LoadControl 口径要求 min ≤ max 单调，乱序档位在此归位，端壳不必各自防。
@@ -169,7 +180,9 @@ public static class AdvancedTuning
     }
     public static void ResetToDefaults()
     {
-        Apply(DefaultFailGate, DefaultReprobeMs, DefaultListCacheSec, DefaultRetryBaseMs, DefaultRetryMaxMs);
+        Apply(DefaultFailGate, DefaultReprobeMs, DefaultListCacheSec, DefaultRetryBaseMs, DefaultRetryMaxMs,
+            DefaultPrefetchWindowSec, DefaultLiveLagSec, DefaultFailoverCapPerMin,
+            DefaultStarveProbeSec, DefaultStarvePreheatSec);
         ApplyBuffer(DefaultStartWatermarkMs, DefaultOngoingWatermarkMs, DefaultMaxBufferMs); // 缓冲三档随还原回出厂
     }
 }

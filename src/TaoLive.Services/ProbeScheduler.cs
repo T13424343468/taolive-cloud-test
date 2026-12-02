@@ -42,6 +42,7 @@ public sealed class ProbeScheduler : IProbeScheduler
     private readonly IResourceGate _gate;
     private readonly HttpClient _http;
     private readonly IProbeNetworkReporter? _reporter;
+    private readonly OutboundScheduler? _scheduler;
     private readonly TimeProvider _clock;
 
     /// <summary>探活结果回报（资源闸弱网检测的数据来源）。</summary>
@@ -57,7 +58,8 @@ public sealed class ProbeScheduler : IProbeScheduler
         IResourceGate gate,
         HttpClient http,
         IProbeNetworkReporter? reporter = null,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null,
+        OutboundScheduler? scheduler = null)
     {
         _sources = sources;
         _queue = queue;
@@ -66,6 +68,7 @@ public sealed class ProbeScheduler : IProbeScheduler
         _http = http;
         _reporter = reporter;
         _clock = clock ?? TimeProvider.System;
+        _scheduler = scheduler;
     }
 
     public async Task RunDueAsync(CancellationToken ct)
@@ -86,9 +89,13 @@ public sealed class ProbeScheduler : IProbeScheduler
                 }
                 if (OriginProbedTooSoon(source.Url))
                     continue;
-                // 播放优先：拿不到闸就整轮退出，队列原样保留（下轮再探）
-                if (!_gate.TryAcquire("probe", out var lease))
-                    return;
+                // 统一发令处（老板 2026-12-02 拍板）：探活进 Probe 道排队，播放优先、严格道序；
+                // 车道内顺序（库队列+优先级+同源间隔+抖动）原样保留。未装配发令处按旧闸走（测试桩兼容）。
+                IDisposable lease;
+                if (_scheduler is { } sched)
+                    lease = await sched.AcquireAsync(OutboundScheduler.Lane.Probe, ct).ConfigureAwait(false);
+                else if (!_gate.TryAcquire("probe", out var l)) return;
+                else lease = l;
                 using (lease)
                 {
                     MarkOriginProbed(source.Url);

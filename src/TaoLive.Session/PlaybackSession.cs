@@ -18,8 +18,13 @@ public sealed class PlaybackSession : IPlaybackSession
     public const int MaxRetryPerSource = 2;
     /// <summary>防快切闸滑窗（Shim 口径 60 秒）。</summary>
     public static readonly TimeSpan FailoverThrottleWindow = TimeSpan.FromSeconds(60);
-    /// <summary>防快切闸上限：滑窗内真实换线次数（老板定稿默认 6 不降档）。</summary>
-    public int FailoverCapPerMin { get; set; } = 6;
+    /// <summary>防快切闸上限端壳下发覆盖（老板 2026-12-02 令「没接线的全部接线」）：端壳读 adv_failover_cap 赋值；null=出厂 6。</summary>
+    public static int? FailoverCapOverride { get; set; }
+    /// <summary>预防换源灵敏度水线端壳下发覆盖（毫秒，弱灌线口径=min(7000, LiveLagSec×500)）：
+    /// 端壳读 adv_live_lag_sec 换算赋值；null=出厂 1000。</summary>
+    public static int? WeakFillFloorOverride { get; set; }
+    /// <summary>防快切闸上限：滑窗内真实换线次数（老板定稿默认 6 不降档；构造时接端壳下发档）。</summary>
+    public int FailoverCapPerMin { get; set; } = FailoverCapOverride ?? 6;
     /// <summary>弱灌检测水线（毫秒）：库存低于此线报弱灌（预防性换源输入，Shim MainSignalWaterFloorMs 口径）。</summary>
     public const int MainSignalWaterFloorMs = 1_000;
     /// <summary>坏票轮换封顶：本次播放最多换新票次数（vc165 口径，超封顶上抛自救）。</summary>
@@ -330,14 +335,16 @@ public sealed class PlaybackSession : IPlaybackSession
         catch { /* 短后台续播失败交自救泵 */ }
     }
 
-    /// <summary>弱灌检测（Shim CheckProactiveFailover 口径）：库存低于主动线且读数可靠→报弱灌。</summary>
+    /// <summary>弱灌检测（Shim CheckProactiveFailover 口径）：库存低于主动线且读数可靠→报弱灌。
+    /// 主动线接端壳下发档（老板 2026-12-02 令「没接线的全部接线」）：覆盖档 ?? 出厂 1000ms。</summary>
     internal async Task CheckProactiveFailoverAsync()
     {
         if (_stopped || _state != PlaybackState.Playing) return;
         try
         {
+            var floorMs = WeakFillFloorOverride ?? MainSignalWaterFloorMs;
             var stats = await _kernel.GetBufferStatsAsync(CancellationToken.None).ConfigureAwait(false);
-            if (stats.BufferedDurationMs > 0 && stats.BufferedDurationMs < MainSignalWaterFloorMs && _currentSource is not null)
+            if (stats.BufferedDurationMs > 0 && stats.BufferedDurationMs < floorMs && _currentSource is not null)
                 WeakFillDetected?.Invoke(this, _currentSource);
         }
         catch { /* 读数失败不报弱灌 */ }

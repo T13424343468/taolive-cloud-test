@@ -18,6 +18,10 @@ public static class AppHost
     public static IServiceProvider Services { get; private set; } = null!;
     public static bool Initialized { get; private set; }
 
+    /// <summary>统一发令处（老板 2026-12-02 拍板）：后台四车道全局并发 1。
+    /// 端壳读档后经此下发饥饿阈值旋钮（StarveProbeMs/StarvePreheatMs）。</summary>
+    public static OutboundScheduler? Scheduler { get; private set; }
+
     /// <summary>初始化：建库 → 灌内置台单 → 装配服务图。幂等（重复调用直接返回）。</summary>
     public static async Task InitAsync(Func<IPlayerKernel> kernelFactory, string dbDir,
         string? resourceRoot = null, CancellationToken ct = default)
@@ -59,11 +63,15 @@ public static class AppHost
         services.AddSingleton(TimeProvider.System);
         var http = new HttpClient();
         var gate = new ResourceGate();
+        // 统一发令处（老板 2026-12-02 拍板）：后台取票＞探活＞预热＞订阅，全局并发 1，播放无条件优先
+        var scheduler = new OutboundScheduler(gate);
+        Scheduler = scheduler;
+        services.AddSingleton(scheduler);
         services.AddSingleton(http);
         services.AddSingleton<IResourceGate>(gate);
         services.AddSingleton<IFeedSyncService>(_ => new FeedSyncService(
             Hub.Feeds, Hub.Channels, Hub.Sources, Hub.ChannelSources, Hub.Epg,
-            Hub.Initializer, http, gate));
+            Hub.Initializer, http, gate, scheduler: scheduler));
         services.AddSingleton<IWatchStatsService>(new WatchStatsService(Hub.WatchStats));
         services.AddSingleton<IResourceService>(_ => new ResourceService(
             resourceRoot ?? Path.Combine(dbDir, "resources"),
@@ -71,7 +79,7 @@ public static class AppHost
         services.AddSingleton<ISettingsService>(new SettingsService(Hub.Settings));
         services.AddSingleton<IEpgService>(new EpgService(Hub.Epg));
         services.AddSingleton<IProbeScheduler>(_ => new ProbeScheduler(
-            Hub.Sources, Hub.ProbeQueue, Hub.SourceStats, gate, http));
+            Hub.Sources, Hub.ProbeQueue, Hub.SourceStats, gate, http, scheduler: scheduler));
 
         // L4 门面 + L2 会话
         services.AddSingleton<IChannelService>(sp => new ChannelService(
@@ -99,7 +107,7 @@ public static class AppHost
         });
 
         // 习惯预热（4.3，老板 2026-12-02 令接线）：预热动作=按台预取源清单（读库落源池），
-        // 不建播放会话；播放高峰让路由 PreheatService 内资源闸保证
+        // 不建播放会话；播放高峰让路由统一发令处 Preheat 道保证
         services.AddSingleton<IPreheatService>(sp => new PreheatService(
             sp.GetRequiredService<IWatchStatsService>(), gate,
             async (ids, ct) =>
@@ -107,7 +115,7 @@ public static class AppHost
                 var sources = sp.GetRequiredService<ISourceService>();
                 foreach (var id in ids)
                     await sources.GetSourcesAsync(id, ct).ConfigureAwait(false);
-            }));
+            }, scheduler));
 
         Services = services.BuildServiceProvider();
         Initialized = true;

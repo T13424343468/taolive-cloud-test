@@ -32,7 +32,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x09e2b9f743db21a8, ; 12: lib_System.Reflection.Metadata.dll.so => 72
 	i64 u0x0abb3e2b271edc45, ; 13: System.Threading.Channels.dll => 89
 	i64 u0x0c59ad9fbbd43abe, ; 14: Mono.Android => 101
-	i64 u0x0c9c1f839d5d028c, ; 15: lib_TaoLive.Data.dll.so => 21
+	i64 u0x0c9c1f839d5d028c, ; 15: lib_TaoLive.Data.dll.so => 17
 	i64 u0x0e14e73a54dda68e, ; 16: lib_System.Net.NameResolution.dll.so => 55
 	i64 u0x0f5e7abaa7cf470a, ; 17: System.Net.HttpListener => 54
 	i64 u0x10f6cfcbcf801616, ; 18: System.IO.Compression.Brotli => 44
@@ -55,8 +55,8 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x1ecef297d80cfa8d, ; 35: TaoLive.Contracts.dll => 16
 	i64 u0x1f1ed22c1085f044, ; 36: lib_System.Diagnostics.FileVersionInfo.dll.so => 37
 	i64 u0x209375905fcc1bad, ; 37: lib_System.IO.Compression.Brotli.dll.so => 44
-	i64 u0x20c972047f4dc9ab, ; 38: lib_TaoLive.Playback.dll.so => 18
-	i64 u0x20dcfa8ec26a651b, ; 39: TaoLive.Session => 23
+	i64 u0x20c972047f4dc9ab, ; 38: lib_TaoLive.Playback.dll.so => 19
+	i64 u0x20dcfa8ec26a651b, ; 39: TaoLive.Session => 22
 	i64 u0x20fab3cf2dfbc8df, ; 40: lib_System.Diagnostics.Process.dll.so => 38
 	i64 u0x2174319c0d835bc9, ; 41: System.Runtime => 81
 	i64 u0x21cc7e445dcd5469, ; 42: System.Reflection.Emit.ILGeneration => 70
@@ -68,8 +68,8 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x2759af78ab94d39b, ; 48: System.Net.WebSockets => 64
 	i64 u0x27b410442fad6cf1, ; 49: Java.Interop.dll => 99
 	i64 u0x2801845a2c71fbfb, ; 50: System.Net.Primitives.dll => 57
-	i64 u0x2986ac7534873411, ; 51: lib_TaoLive.Services.dll.so => 22
-	i64 u0x29e06b513a1e737d, ; 52: TaoLive.Kernel.Android => 17
+	i64 u0x2986ac7534873411, ; 51: lib_TaoLive.Services.dll.so => 21
+	i64 u0x29e06b513a1e737d, ; 52: TaoLive.Kernel.Android => 18
 	i64 u0x2a3b095612184159, ; 53: lib_System.Net.NetworkInformation.dll.so => 56
 	i64 u0x2a6507a5ffabdf28, ; 54: System.Diagnostics.TraceSource.dll => 39
 	i64 u0x2af298f63581d886, ; 55: System.Text.RegularExpressions.dll => 88
@@ -78,7 +78,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x2cd723e9fe623c7c, ; 58: lib_System.Private.Xml.Linq.dll.so => 68
 	i64 u0x2d169d318a968379, ; 59: System.Threading.dll => 92
 	i64 u0x2db915caf23548d2, ; 60: System.Text.Json.dll => 87
-	i64 u0x2eaf5248b185df90, ; 61: TaoLive.Players.dll => 19
+	i64 u0x2eaf5248b185df90, ; 61: TaoLive.Players.dll => 20
 	i64 u0x2f02f94df3200fe5, ; 62: System.Diagnostics.Process => 38
 	i64 u0x2f2e98e1c89b1aff, ; 63: System.Xml.ReaderWriter => 94
 	i64 u0x2f5911d9ba814e4e, ; 64: System.Diagnostics.Tracing => 40
@@ -87,11 +87,11 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x32aa989ff07a84ff, ; 67: lib_System.Xml.ReaderWriter.dll.so => 94
 	i64 u0x33829542f112d59b, ; 68: System.Collections.Immutable => 27
 	i64 u0x341abc357fbb4ebf, ; 69: lib_System.Net.Sockets.dll.so => 61
-	i64 u0x34d308d1da867a2a, ; 70: TaoLive.Playback.dll => 18
+	i64 u0x34d308d1da867a2a, ; 70: TaoLive.Playback.dll => 19
 	i64 u0x355c649948d55d97, ; 71: lib_System.Runtime.Intrinsics.dll.so => 77
 	i64 u0x36b2b50fdf589ae2, ; 72: System.Reflection.Emit.Lightweight => 71
 	i64 u0x36cada77dc79928b, ; 73: System.IO.MemoryMappedFiles => 47
-	i64 u0x3720e9fa04234c1c, ; 74: lib_TaoLive.Session.dll.so => 23
+	i64 u0x3720e9fa04234c1c, ; 74: lib_TaoLive.Session.dll.so => 22
 	i64 u0x374ef46b06791af6, ; 75: System.Reflection.Primitives.dll => 73
 	i64 u0x380134e03b1e160a, ; 76: System.Collections.Immutable.dll => 27
 	i64 u0x38869c811d74050e, ; 77: System.Net.NameResolution.dll => 55
@@ -151,7 +151,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x60f62d786afcf130, ; 131: System.Memory => 52
 	i64 u0x61d88f399afb2f45, ; 132: lib_System.Runtime.Loader.dll.so => 78
 	i64 u0x622eef6f9e59068d, ; 133: System.Private.CoreLib => 98
-	i64 u0x62f1b5e15e9c4a5b, ; 134: lib_TaoLive.Kernel.Android.dll.so => 17
+	i64 u0x62f1b5e15e9c4a5b, ; 134: lib_TaoLive.Kernel.Android.dll.so => 18
 	i64 u0x63982c87366f9be8, ; 135: Xamarin.Google.Guava => 13
 	i64 u0x63f1f6883c1e23c2, ; 136: lib_System.Collections.Immutable.dll.so => 27
 	i64 u0x65ece51227bfa724, ; 137: lib_System.Runtime.Numerics.dll.so => 79
@@ -168,7 +168,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x71ad672adbe48f35, ; 148: System.ComponentModel.Primitives.dll => 31
 	i64 u0x73e4ce94e2eb6ffc, ; 149: lib_System.Memory.dll.so => 52
 	i64 u0x748690d8fe6172f0, ; 150: Xamarin.AndroidX.Media3.Extractor.dll => 12
-	i64 u0x76831244462fd558, ; 151: lib_TaoLive.Shim.dll.so => 20
+	i64 u0x76831244462fd558, ; 151: lib_TaoLive.Shim.dll.so => 23
 	i64 u0x76ca07b878f44da0, ; 152: System.Runtime.Numerics.dll => 79
 	i64 u0x79c01e1d7113d760, ; 153: lib_Xamarin.AndroidX.Media3.Decoder.dll.so => 10
 	i64 u0x7b150145c0a9058c, ; 154: Microsoft.Data.Sqlite => 1
@@ -196,7 +196,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0x8b541d476eb3774c, ; 176: System.Security.Principal.Windows => 84
 	i64 u0x8b8d01333a96d0b5, ; 177: System.Diagnostics.Process.dll => 38
 	i64 u0x8cdfdb4ce85fb925, ; 178: lib_System.Security.Principal.Windows.dll.so => 84
-	i64 u0x8d539e5d5f2b3a2b, ; 179: TaoLive.Players => 19
+	i64 u0x8d539e5d5f2b3a2b, ; 179: TaoLive.Players => 20
 	i64 u0x8d7b8ab4b3310ead, ; 180: System.Threading => 92
 	i64 u0x8da188285aadfe8e, ; 181: System.Collections.Concurrent => 26
 	i64 u0x8ef9414937d93a0a, ; 182: SQLitePCLRaw.core.dll => 5
@@ -252,7 +252,7 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0xc0f5a221a9383aea, ; 232: System.Runtime.Intrinsics => 77
 	i64 u0xc111030af54d7191, ; 233: System.Resources.Writer => 74
 	i64 u0xc12b8b3afa48329c, ; 234: lib_System.Linq.dll.so => 51
-	i64 u0xc15d39a6bd09afeb, ; 235: lib_TaoLive.Players.dll.so => 19
+	i64 u0xc15d39a6bd09afeb, ; 235: lib_TaoLive.Players.dll.so => 20
 	i64 u0xc50fded0ded1418c, ; 236: lib_System.ComponentModel.TypeConverter.dll.so => 32
 	i64 u0xc519125d6bc8fb11, ; 237: lib_System.Net.Requests.dll.so => 59
 	i64 u0xc5325b2fcb37446f, ; 238: lib_System.Private.Xml.dll.so => 69
@@ -263,19 +263,19 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0xcbd4fdd9cef4a294, ; 243: lib__Microsoft.Android.Resource.Designer.dll.so => 0
 	i64 u0xcc2876b32ef2794c, ; 244: lib_System.Text.RegularExpressions.dll.so => 88
 	i64 u0xcd10a42808629144, ; 245: System.Net.Requests => 59
-	i64 u0xcdf079c8285750b8, ; 246: TaoLive.Session.dll => 23
+	i64 u0xcdf079c8285750b8, ; 246: TaoLive.Session.dll => 22
 	i64 u0xcf23d8093f3ceadf, ; 247: System.Diagnostics.DiagnosticSource.dll => 36
 	i64 u0xcf385a43e3bc1f6f, ; 248: TaoLive.Contracts => 16
 	i64 u0xcf8fc898f98b0d34, ; 249: System.Private.Xml.Linq => 68
 	i64 u0xd04b5f59ed596e31, ; 250: System.Reflection.Metadata.dll => 72
-	i64 u0xd1159086b60a99c9, ; 251: TaoLive.Services.dll => 22
+	i64 u0xd1159086b60a99c9, ; 251: TaoLive.Services.dll => 21
 	i64 u0xd198e7ce1b6a8344, ; 252: System.Net.Quic.dll => 58
 	i64 u0xd3144156a3727ebe, ; 253: Xamarin.Google.Guava.ListenableFuture => 14
 	i64 u0xd333d0af9e423810, ; 254: System.Runtime.InteropServices => 76
 	i64 u0xd3651b6fc3125825, ; 255: System.Private.Uri.dll => 67
 	i64 u0xd4645626dffec99d, ; 256: lib_Microsoft.Extensions.DependencyInjection.Abstractions.dll.so => 3
-	i64 u0xd4cdb56de51c6487, ; 257: TaoLive.Shim.dll => 20
-	i64 u0xd4f13b214c326acd, ; 258: TaoLive.Data.dll => 21
+	i64 u0xd4cdb56de51c6487, ; 257: TaoLive.Shim.dll => 23
+	i64 u0xd4f13b214c326acd, ; 258: TaoLive.Data.dll => 17
 	i64 u0xd50de8559a1a56e8, ; 259: TaoLive.App => 15
 	i64 u0xda1dfa4c534a9251, ; 260: Microsoft.Extensions.DependencyInjection => 2
 	i64 u0xdad05a11827959a3, ; 261: System.Collections.NonGeneric.dll => 28
@@ -300,9 +300,9 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0xedc632067fb20ff3, ; 280: System.Memory.dll => 52
 	i64 u0xee81f5b3f1c4f83b, ; 281: System.Threading.ThreadPool => 91
 	i64 u0xef602c523fe2e87a, ; 282: lib_Xamarin.Google.Guava.ListenableFuture.dll.so => 14
-	i64 u0xefc00d2cb52757a7, ; 283: TaoLive.Data => 21
-	i64 u0xf031832907e30d74, ; 284: TaoLive.Kernel.Android.dll => 17
-	i64 u0xf090b9c1be201ff4, ; 285: TaoLive.Playback => 18
+	i64 u0xefc00d2cb52757a7, ; 283: TaoLive.Data => 17
+	i64 u0xf031832907e30d74, ; 284: TaoLive.Kernel.Android.dll => 18
+	i64 u0xf090b9c1be201ff4, ; 285: TaoLive.Playback => 19
 	i64 u0xf09e47b6ae914f6e, ; 286: System.Net.NameResolution => 55
 	i64 u0xf0de2537ee19c6ca, ; 287: lib_System.Net.WebHeaderCollection.dll.so => 62
 	i64 u0xf1c4b4005493d871, ; 288: System.Formats.Asn1.dll => 43
@@ -312,10 +312,10 @@ target triple = "aarch64-unknown-linux-android21"
 	i64 u0xf5fc7602fe27b333, ; 292: System.Net.WebHeaderCollection => 62
 	i64 u0xf7e2cac4c45067b3, ; 293: lib_System.Numerics.Vectors.dll.so => 65
 	i64 u0xf8b77539b362d3ba, ; 294: lib_System.Reflection.Primitives.dll.so => 73
-	i64 u0xfa315943c3f5bdbf, ; 295: TaoLive.Shim => 20
+	i64 u0xfa315943c3f5bdbf, ; 295: TaoLive.Shim => 23
 	i64 u0xfa3f278f288b0e84, ; 296: lib_System.Net.Security.dll.so => 60
 	i64 u0xfa645d91e9fc4cba, ; 297: System.Threading.Thread => 90
-	i64 u0xface39e57f486e34, ; 298: TaoLive.Services => 22
+	i64 u0xface39e57f486e34, ; 298: TaoLive.Services => 21
 	i64 u0xfb022853d73b7fa5, ; 299: lib_SQLitePCLRaw.batteries_v2.dll.so => 4
 	i64 u0xfbf0a31c9fc34bc4, ; 300: lib_System.Net.Http.dll.so => 53
 	i64 u0xfc6b7527cc280b3f, ; 301: lib_System.Runtime.Serialization.Formatters.dll.so => 80
@@ -327,111 +327,111 @@ target triple = "aarch64-unknown-linux-android21"
 
 @assembly_image_cache_indices = dso_local local_unnamed_addr constant [306 x i32] [
 	i32 100, i32 46, i32 7, i32 57, i32 1, i32 30, i32 1, i32 93,
-	i32 28, i32 73, i32 28, i32 83, i32 72, i32 89, i32 101, i32 21,
+	i32 28, i32 73, i32 28, i32 83, i32 72, i32 89, i32 101, i32 17,
 	i32 55, i32 54, i32 44, i32 64, i32 71, i32 11, i32 99, i32 3,
 	i32 64, i32 25, i32 74, i32 49, i32 97, i32 12, i32 86, i32 82,
-	i32 26, i32 96, i32 100, i32 16, i32 37, i32 44, i32 18, i32 23,
+	i32 26, i32 96, i32 100, i32 16, i32 37, i32 44, i32 19, i32 22,
 	i32 38, i32 81, i32 70, i32 12, i32 49, i32 90, i32 34, i32 4,
-	i32 64, i32 99, i32 57, i32 22, i32 17, i32 56, i32 39, i32 88,
-	i32 43, i32 71, i32 68, i32 92, i32 87, i32 19, i32 38, i32 94,
-	i32 40, i32 0, i32 41, i32 94, i32 27, i32 61, i32 18, i32 77,
-	i32 71, i32 47, i32 23, i32 73, i32 27, i32 55, i32 11, i32 85,
+	i32 64, i32 99, i32 57, i32 21, i32 18, i32 56, i32 39, i32 88,
+	i32 43, i32 71, i32 68, i32 92, i32 87, i32 20, i32 38, i32 94,
+	i32 40, i32 0, i32 41, i32 94, i32 27, i32 61, i32 19, i32 77,
+	i32 71, i32 47, i32 22, i32 73, i32 27, i32 55, i32 11, i32 85,
 	i32 8, i32 14, i32 91, i32 93, i32 4, i32 11, i32 10, i32 97,
 	i32 101, i32 39, i32 93, i32 47, i32 66, i32 87, i32 56, i32 50,
 	i32 69, i32 78, i32 15, i32 100, i32 89, i32 6, i32 63, i32 42,
 	i32 57, i32 35, i32 56, i32 75, i32 82, i32 81, i32 10, i32 29,
 	i32 67, i32 5, i32 98, i32 36, i32 2, i32 92, i32 33, i32 13,
 	i32 37, i32 62, i32 76, i32 29, i32 86, i32 31, i32 54, i32 94,
-	i32 35, i32 6, i32 2, i32 52, i32 78, i32 98, i32 17, i32 13,
+	i32 35, i32 6, i32 2, i32 52, i32 78, i32 98, i32 18, i32 13,
 	i32 27, i32 79, i32 34, i32 58, i32 16, i32 41, i32 43, i32 6,
-	i32 76, i32 63, i32 63, i32 24, i32 31, i32 52, i32 12, i32 20,
+	i32 76, i32 63, i32 63, i32 24, i32 31, i32 52, i32 12, i32 23,
 	i32 79, i32 10, i32 1, i32 32, i32 65, i32 30, i32 40, i32 82,
 	i32 66, i32 33, i32 58, i32 72, i32 7, i32 96, i32 42, i32 49,
 	i32 90, i32 44, i32 97, i32 31, i32 46, i32 75, i32 9, i32 36,
-	i32 84, i32 38, i32 84, i32 19, i32 92, i32 26, i32 5, i32 5,
+	i32 84, i32 38, i32 84, i32 20, i32 92, i32 26, i32 5, i32 5,
 	i32 39, i32 0, i32 45, i32 87, i32 51, i32 46, i32 45, i32 33,
 	i32 8, i32 26, i32 50, i32 83, i32 74, i32 48, i32 35, i32 80,
 	i32 24, i32 65, i32 83, i32 25, i32 69, i32 53, i32 3, i32 50,
 	i32 79, i32 84, i32 95, i32 89, i32 32, i32 60, i32 99, i32 66,
 	i32 40, i32 88, i32 48, i32 37, i32 91, i32 41, i32 98, i32 95,
 	i32 30, i32 61, i32 80, i32 7, i32 53, i32 54, i32 77, i32 34,
-	i32 77, i32 74, i32 51, i32 19, i32 32, i32 59, i32 69, i32 67,
-	i32 9, i32 85, i32 29, i32 0, i32 88, i32 59, i32 23, i32 36,
-	i32 16, i32 68, i32 72, i32 22, i32 58, i32 14, i32 76, i32 67,
-	i32 3, i32 20, i32 21, i32 15, i32 2, i32 28, i32 70, i32 51,
+	i32 77, i32 74, i32 51, i32 20, i32 32, i32 59, i32 69, i32 67,
+	i32 9, i32 85, i32 29, i32 0, i32 88, i32 59, i32 22, i32 36,
+	i32 16, i32 68, i32 72, i32 21, i32 58, i32 14, i32 76, i32 67,
+	i32 3, i32 23, i32 17, i32 15, i32 2, i32 28, i32 70, i32 51,
 	i32 81, i32 86, i32 95, i32 48, i32 78, i32 68, i32 60, i32 59,
 	i32 25, i32 101, i32 8, i32 24, i32 42, i32 13, i32 15, i32 61,
-	i32 52, i32 91, i32 14, i32 21, i32 17, i32 18, i32 55, i32 62,
-	i32 43, i32 96, i32 70, i32 45, i32 62, i32 65, i32 73, i32 20,
-	i32 60, i32 90, i32 22, i32 4, i32 53, i32 80, i32 47, i32 75,
+	i32 52, i32 91, i32 14, i32 17, i32 18, i32 19, i32 55, i32 62,
+	i32 43, i32 96, i32 70, i32 45, i32 62, i32 65, i32 73, i32 23,
+	i32 60, i32 90, i32 21, i32 4, i32 53, i32 80, i32 47, i32 75,
 	i32 85, i32 9
 ], align 4
 
-@marshal_methods_number_of_classes = dso_local local_unnamed_addr constant i32 36, align 4
+@marshal_methods_number_of_classes = dso_local local_unnamed_addr constant i32 38, align 4
 
-@marshal_methods_class_cache = dso_local local_unnamed_addr global [36 x %struct.MarshalMethodsManagedClass] [
+@marshal_methods_class_cache = dso_local local_unnamed_addr global [38 x %struct.MarshalMethodsManagedClass] [
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000ba, ; class name: Javax.Net.Ssl.IX509TrustManagerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000bc, ; class name: Javax.Net.Ssl.IX509TrustManagerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 0
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000b4, ; class name: Javax.Net.Ssl.ISSLSessionInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000b6, ; class name: Javax.Net.Ssl.ISSLSessionInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 1
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000b0, ; class name: Javax.Net.Ssl.IHostnameVerifierInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000b2, ; class name: Javax.Net.Ssl.IHostnameVerifierInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 2
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000d1, ; class name: Android.Widget.AdapterView/IOnItemClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000d5, ; class name: Android.Widget.AdapterView/IOnItemClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 3
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000d5, ; class name: Android.Widget.AdapterView/IOnItemLongClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000d9, ; class name: Android.Widget.AdapterView/IOnItemLongClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 4
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200010d, ; class name: Android.Text.ITextWatcherInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000112, ; class name: Android.Text.ITextWatcherInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 5
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200015d, ; class name: Android.Views.View/IOnClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000169, ; class name: Android.Views.View/IOnClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 6
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000160, ; class name: Android.Views.View/IOnFocusChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200016c, ; class name: Android.Views.View/IOnFocusChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 7
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000164, ; class name: Android.Views.View/IOnLayoutChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000170, ; class name: Android.Views.View/IOnLayoutChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 8
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000168, ; class name: Android.Views.View/IOnLongClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000174, ; class name: Android.Views.View/IOnLongClickListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 9
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000167, ; class name: Android.Views.View/IOnLongClickListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000173, ; class name: Android.Views.View/IOnLongClickListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 10
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200016d, ; class name: Android.Views.View/IOnTouchListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000179, ; class name: Android.Views.View/IOnTouchListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 11
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002a7, ; class name: Java.IO.InputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020002c3, ; class name: Java.IO.InputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 12
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002f4, ; class name: Java.Lang.Object, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000312, ; class name: Java.Lang.Object, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 13
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002ad, ; class name: Java.IO.OutputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020002c9, ; class name: Java.IO.OutputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 14
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200030d, ; class name: Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200032b, ; class name: Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 15
 	%struct.MarshalMethodsManagedClass {
@@ -443,81 +443,89 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; MonoClass* klass
 	}, ; 17
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000147, ; class name: Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000c7, ; class name: AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListenerInvoker, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
 		ptr null; MonoClass* klass
 	}, ; 18
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000145, ; class name: Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000c3, ; class name: AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
 		ptr null; MonoClass* klass
 	}, ; 19
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000143, ; class name: Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000150, ; class name: Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 20
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200013f, ; class name: Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200014e, ; class name: Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 21
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000141, ; class name: Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200014c, ; class name: Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 22
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000242, ; class name: Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000148, ; class name: Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 23
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002fd, ; class name: Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200014a, ; class name: Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 24
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000271, ; class name: Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200025e, ; class name: Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 25
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000263, ; class name: Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200031b, ; class name: Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 26
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020001c0, ; class name: Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200028d, ; class name: Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 27
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200018c, ; class name: Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200027f, ; class name: Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 28
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200015b, ; class name: Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020001d7, ; class name: Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 29
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000119, ; class name: Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200019b, ; class name: Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 30
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020000e0, ; class name: Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000167, ; class name: Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 31
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000233, ; class name: Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000122, ; class name: Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 32
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000158, ; class name: Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020000e4, ; class name: Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 33
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020001c1, ; class name: Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200024f, ; class name: Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 34
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000326, ; class name: Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000164, ; class name: Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
-	} ; 35
+	}, ; 35
+	%struct.MarshalMethodsManagedClass {
+		i32 u0x020001d8, ; class name: Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		ptr null; MonoClass* klass
+	}, ; 36
+	%struct.MarshalMethodsManagedClass {
+		i32 u0x02000344, ; class name: Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		ptr null; MonoClass* klass
+	} ; 37
 ], align 8
 
 ; Names of classes in which marshal methods reside
-@mm_class_names = dso_local local_unnamed_addr constant [36 x ptr] [
+@mm_class_names = dso_local local_unnamed_addr constant [38 x ptr] [
 	ptr @.mm.0, ; 0 ('Javax.Net.Ssl.IX509TrustManagerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.1, ; 1 ('Javax.Net.Ssl.ISSLSessionInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.2, ; 2 ('Javax.Net.Ssl.IHostnameVerifierInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
@@ -536,221 +544,223 @@ target triple = "aarch64-unknown-linux-android21"
 	ptr @.mm.15, ; 15 ('Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.16, ; 16 ('AndroidX.Media3.DataSource.ITransferListenerInvoker, Xamarin.AndroidX.Media3.DataSource, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null')
 	ptr @.mm.17, ; 17 ('AndroidX.Media3.Common.IPlayerListener, Xamarin.AndroidX.Media3.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null')
-	ptr @.mm.18, ; 18 ('Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.19, ; 19 ('Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.20, ; 20 ('Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.21, ; 21 ('Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.22, ; 22 ('Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.23, ; 23 ('Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.24, ; 24 ('Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.25, ; 25 ('Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.26, ; 26 ('Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.27, ; 27 ('Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.28, ; 28 ('Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.29, ; 29 ('Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.30, ; 30 ('Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.31, ; 31 ('Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.32, ; 32 ('Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.33, ; 33 ('Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.34, ; 34 ('Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.35 ; 35 ('Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.18, ; 18 ('AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListenerInvoker, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null')
+	ptr @.mm.19, ; 19 ('AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null')
+	ptr @.mm.20, ; 20 ('Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.21, ; 21 ('Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.22, ; 22 ('Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.23, ; 23 ('Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.24, ; 24 ('Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.25, ; 25 ('Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.26, ; 26 ('Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.27, ; 27 ('Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.28, ; 28 ('Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.29, ; 29 ('Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.30, ; 30 ('Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.31, ; 31 ('Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.32, ; 32 ('Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.33, ; 33 ('Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.34, ; 34 ('Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.35, ; 35 ('Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.36, ; 36 ('Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.37 ; 37 ('Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 ], align 8
 
-@mm_method_names = dso_local local_unnamed_addr constant [135 x %struct.MarshalMethodName] [
+@mm_method_names = dso_local local_unnamed_addr constant [214 x %struct.MarshalMethodName] [
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002e1, ; name: n_CheckClientTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060002e5, ; name: n_CheckClientTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.0_name; char* name
 	}, ; 0
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002e2, ; name: n_CheckServerTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060002e6, ; name: n_CheckServerTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.1_name; char* name
 	}, ; 1
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002e3, ; name: n_GetAcceptedIssuers_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002e7, ; name: n_GetAcceptedIssuers_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.2_name; char* name
 	}, ; 2
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000293, ; name: n_GetApplicationBufferSize_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506000297, ; name: n_GetApplicationBufferSize_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.3_name; char* name
 	}, ; 3
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000294, ; name: n_GetCipherSuite_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506000298, ; name: n_GetCipherSuite_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.4_name; char* name
 	}, ; 4
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000295, ; name: n_GetCreationTime_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506000299, ; name: n_GetCreationTime_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.5_name; char* name
 	}, ; 5
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000296, ; name: n_IsValid_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029a, ; name: n_IsValid_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.6_name; char* name
 	}, ; 6
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000297, ; name: n_GetLastAccessedTime_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029b, ; name: n_GetLastAccessedTime_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.7_name; char* name
 	}, ; 7
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000298, ; name: n_GetLocalPrincipal_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029c, ; name: n_GetLocalPrincipal_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.8_name; char* name
 	}, ; 8
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000299, ; name: n_GetPacketBufferSize_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029d, ; name: n_GetPacketBufferSize_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.9_name; char* name
 	}, ; 9
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029a, ; name: n_GetPeerHost_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029e, ; name: n_GetPeerHost_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.10_name; char* name
 	}, ; 10
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029b, ; name: n_GetPeerPort_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600029f, ; name: n_GetPeerPort_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.11_name; char* name
 	}, ; 11
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029c, ; name: n_GetPeerPrincipal_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a0, ; name: n_GetPeerPrincipal_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.12_name; char* name
 	}, ; 12
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029d, ; name: n_GetProtocol_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a1, ; name: n_GetProtocol_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.13_name; char* name
 	}, ; 13
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029e, ; name: n_GetSessionContext_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a2, ; name: n_GetSessionContext_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.14_name; char* name
 	}, ; 14
 	%struct.MarshalMethodName {
-		i64 u0x000000650600029f, ; name: n_GetId_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a3, ; name: n_GetId_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.15_name; char* name
 	}, ; 15
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a0, ; name: n_GetLocalCertificates_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a4, ; name: n_GetLocalCertificates_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.16_name; char* name
 	}, ; 16
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a1, ; name: n_GetPeerCertificateChain_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a5, ; name: n_GetPeerCertificateChain_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.17_name; char* name
 	}, ; 17
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a2, ; name: n_GetPeerCertificates_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a6, ; name: n_GetPeerCertificates_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.18_name; char* name
 	}, ; 18
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a3, ; name: n_GetValue_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060002a7, ; name: n_GetValue_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.19_name; char* name
 	}, ; 19
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a4, ; name: n_GetValueNames_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a8, ; name: n_GetValueNames_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.20_name; char* name
 	}, ; 20
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a5, ; name: n_Invalidate_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060002a9, ; name: n_Invalidate_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.21_name; char* name
 	}, ; 21
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a6, ; name: n_PutValue_Ljava_lang_String_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060002aa, ; name: n_PutValue_Ljava_lang_String_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.22_name; char* name
 	}, ; 22
 	%struct.MarshalMethodName {
-		i64 u0x00000065060002a7, ; name: n_RemoveValue_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060002ab, ; name: n_RemoveValue_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.23_name; char* name
 	}, ; 23
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000243, ; name: n_Verify_Ljava_lang_String_Ljavax_net_ssl_SSLSession__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000247, ; name: n_Verify_Ljava_lang_String_Ljavax_net_ssl_SSLSession__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.24_name; char* name
 	}, ; 24
 	%struct.MarshalMethodName {
-		i64 u0x00000065060003c5, ; name: n_OnItemClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
+		i64 u0x00000065060003d9, ; name: n_OnItemClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
 		ptr @.MarshalMethodName.25_name; char* name
 	}, ; 25
 	%struct.MarshalMethodName {
-		i64 u0x00000065060003d9, ; name: n_OnItemLongClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
+		i64 u0x00000065060003ed, ; name: n_OnItemLongClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
 		ptr @.MarshalMethodName.26_name; char* name
 	}, ; 26
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000697, ; name: n_AfterTextChanged_Landroid_text_Editable__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060006ad, ; name: n_AfterTextChanged_Landroid_text_Editable__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.27_name; char* name
 	}, ; 27
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000698, ; name: n_BeforeTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
+		i64 u0x00000065060006ae, ; name: n_BeforeTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.28_name; char* name
 	}, ; 28
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000699, ; name: n_OnTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
+		i64 u0x00000065060006af, ; name: n_OnTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.29_name; char* name
 	}, ; 29
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a73, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000af6, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.30_name; char* name
 	}, ; 30
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a85, ; name: n_OnFocusChange_Landroid_view_View_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		i64 u0x0000006506000b08, ; name: n_OnFocusChange_Landroid_view_View_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
 		ptr @.MarshalMethodName.31_name; char* name
 	}, ; 31
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a99, ; name: n_OnLayoutChange_Landroid_view_View_IIIIIIII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Int32,Int32,Int32,Int32,Int32)
+		i64 u0x0000006506000b1c, ; name: n_OnLayoutChange_Landroid_view_View_IIIIIIII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Int32,Int32,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.32_name; char* name
 	}, ; 32
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000ab0, ; name: n_OnLongClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b33, ; name: n_OnLongClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.33_name; char* name
 	}, ; 33
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000aa5, ; name: n_OnLongClickUseDefaultHapticFeedback_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b28, ; name: n_OnLongClickUseDefaultHapticFeedback_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.34_name; char* name
 	}, ; 34
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000ac7, ; name: n_OnTouch_Landroid_view_View_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b4a, ; name: n_OnTouch_Landroid_view_View_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.35_name; char* name
 	}, ; 35
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018f9, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001a42, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.36_name; char* name
 	}, ; 36
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018fa, ; name: n_Read_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001a43, ; name: n_Read_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.37_name; char* name
 	}, ; 37
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018fb, ; name: n_Read_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001a44, ; name: n_Read_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.38_name; char* name
 	}, ; 38
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018fc, ; name: n_Read_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506001a45, ; name: n_Read_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.39_name; char* name
 	}, ; 39
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001e1e, ; name: n_Equals_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001f77, ; name: n_Equals_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.40_name; char* name
 	}, ; 40
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001e1f, ; name: n_GetHashCode_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001f78, ; name: n_GetHashCode_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.41_name; char* name
 	}, ; 41
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001e20, ; name: n_ToString_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001f79, ; name: n_ToString_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.42_name; char* name
 	}, ; 42
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001928, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001a71, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.36_name; char* name
 	}, ; 43
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001929, ; name: n_Flush_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001a72, ; name: n_Flush_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.43_name; char* name
 	}, ; 44
 	%struct.MarshalMethodName {
-		i64 u0x000000650600192a, ; name: n_Write_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001a73, ; name: n_Write_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.44_name; char* name
 	}, ; 45
 	%struct.MarshalMethodName {
-		i64 u0x000000650600192b, ; name: n_Write_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506001a74, ; name: n_Write_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.45_name; char* name
 	}, ; 46
 	%struct.MarshalMethodName {
-		i64 u0x000000650600192c, ; name: n_Write_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x0000006506001a75, ; name: n_Write_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.46_name; char* name
 	}, ; 47
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001f0c, ; name: n_Run_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506002065, ; name: n_Run_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.47_name; char* name
 	}, ; 48
 	%struct.MarshalMethodName {
@@ -914,244 +924,560 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr @.MarshalMethodName.87_name; char* name
 	}, ; 88
 	%struct.MarshalMethodName {
-		i64 u0x00000065060008f8, ; name: n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000aea, ; name: n_OnVideoFrameAboutToBeRendered_JJLandroidx_media3_common_Format_Landroid_media_MediaFormat__mm_wrapper(IntPtr,IntPtr,Int64,Int64,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.88_name; char* name
 	}, ; 89
 	%struct.MarshalMethodName {
-		i64 u0x00000065060008ec, ; name: n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000000b06000a7a, ; name: n_OnAudioAttributesChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_AudioAttributes__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.89_name; char* name
 	}, ; 90
 	%struct.MarshalMethodName {
-		i64 u0x00000065060008e0, ; name: n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000000b06000a7b, ; name: n_OnAudioCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.90_name; char* name
 	}, ; 91
 	%struct.MarshalMethodName {
-		i64 u0x00000065060008c8, ; name: n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		i64 u0x0000000b06000a7c, ; name: n_OnAudioDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)
 		ptr @.MarshalMethodName.91_name; char* name
 	}, ; 92
 	%struct.MarshalMethodName {
-		i64 u0x00000065060008d4, ; name: n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a7d, ; name: n_OnAudioDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64,Int64)
 		ptr @.MarshalMethodName.92_name; char* name
 	}, ; 93
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001547, ; name: n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a7e, ; name: n_OnAudioDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.93_name; char* name
 	}, ; 94
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001e70, ; name: n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a7f, ; name: n_OnAudioDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.94_name; char* name
 	}, ; 95
 	%struct.MarshalMethodName {
-		i64 u0x000000650600172f, ; name: n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a80, ; name: n_OnAudioEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.95_name; char* name
 	}, ; 96
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001730, ; name: n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000000b06000a81, ; name: n_OnAudioInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.96_name; char* name
 	}, ; 97
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016ac, ; name: n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a82, ; name: n_OnAudioPositionAdvancing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)
 		ptr @.MarshalMethodName.97_name; char* name
 	}, ; 98
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016ad, ; name: n_OnResume_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000000b06000a83, ; name: n_OnAudioSessionIdChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.98_name; char* name
 	}, ; 99
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016ae, ; name: n_OnPause_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000000b06000a84, ; name: n_OnAudioSinkError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.99_name; char* name
 	}, ; 100
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016af, ; name: n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x0000000b06000a85, ; name: n_OnAudioTrackInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.100_name; char* name
 	}, ; 101
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b0, ; name: n_OnDestroy_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000000b06000a86, ; name: n_OnAudioTrackReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.101_name; char* name
 	}, ; 102
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b1, ; name: n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)
+		i64 u0x0000000b06000a87, ; name: n_OnAudioUnderrun_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64,Int64)
 		ptr @.MarshalMethodName.102_name; char* name
 	}, ; 103
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b2, ; name: n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a88, ; name: n_OnAvailableCommandsChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_Commands__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.103_name; char* name
 	}, ; 104
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b3, ; name: n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000000b06000a89, ; name: n_OnBandwidthEstimate_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64,Int64)
 		ptr @.MarshalMethodName.104_name; char* name
 	}, ; 105
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b4, ; name: n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x0000000b06000a8a, ; name: n_OnCues_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_text_CueGroup__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.105_name; char* name
 	}, ; 106
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b5, ; name: n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x0000000b06000a8b, ; name: n_OnCuesDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_util_List__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.106_name; char* name
 	}, ; 107
 	%struct.MarshalMethodName {
-		i64 u0x00000065060016b6, ; name: n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x0000000b06000a8c, ; name: n_OnDeviceInfoChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_DeviceInfo__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.107_name; char* name
 	}, ; 108
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000f56, ; name: n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000000b06000a8d, ; name: n_OnDeviceVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IZ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,SByte)
 		ptr @.MarshalMethodName.108_name; char* name
 	}, ; 109
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000f57, ; name: n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a8e, ; name: n_OnDownstreamFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.109_name; char* name
 	}, ; 110
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000f58, ; name: n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000000b06000a8f, ; name: n_OnDrmKeysLoaded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.110_name; char* name
 	}, ; 111
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000f59, ; name: n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a90, ; name: n_OnDrmKeysLoaded2_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_drm_KeyRequestInfo__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.111_name; char* name
 	}, ; 112
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b8b, ; name: n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a91, ; name: n_OnDrmKeysRemoved_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.112_name; char* name
 	}, ; 113
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b8c, ; name: n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
+		i64 u0x0000000b06000a92, ; name: n_OnDrmKeysRestored_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.113_name; char* name
 	}, ; 114
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b8d, ; name: n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a93, ; name: n_OnDrmSessionAcquiredDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.114_name; char* name
 	}, ; 115
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a66, ; name: n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a94, ; name: n_OnDrmSessionAcquired_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.115_name; char* name
 	}, ; 116
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a67, ; name: n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000000b06000a95, ; name: n_OnDrmSessionManagerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.116_name; char* name
 	}, ; 117
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000729, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.30_name; char* name
+		i64 u0x0000000b06000a96, ; name: n_OnDrmSessionReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.117_name; char* name
 	}, ; 118
 	%struct.MarshalMethodName {
-		i64 u0x000000650600072a, ; name: n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.117_name; char* name
+		i64 u0x0000000b06000a97, ; name: n_OnDroppedSeeksWhileScrubbing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.118_name; char* name
 	}, ; 119
 	%struct.MarshalMethodName {
-		i64 u0x000000650600046e, ; name: n_GetCount_mm_wrapper(IntPtr,IntPtr)
-		ptr @.MarshalMethodName.118_name; char* name
+		i64 u0x0000000b06000a98, ; name: n_OnDroppedVideoFrames_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64)
+		ptr @.MarshalMethodName.119_name; char* name
 	}, ; 120
 	%struct.MarshalMethodName {
-		i64 u0x000000650600046f, ; name: n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)
-		ptr @.MarshalMethodName.119_name; char* name
+		i64 u0x0000000b06000a99, ; name: n_OnEvents_Landroidx_media3_common_Player_Landroidx_media3_exoplayer_analytics_AnalyticsListener_Events__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.120_name; char* name
 	}, ; 121
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000470, ; name: n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)
-		ptr @.MarshalMethodName.120_name; char* name
+		i64 u0x0000000b06000a9a, ; name: n_OnIsLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.121_name; char* name
 	}, ; 122
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000471, ; name: n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.121_name; char* name
+		i64 u0x0000000b06000a9b, ; name: n_OnIsPlayingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.122_name; char* name
 	}, ; 123
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001457, ; name: n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.122_name; char* name
+		i64 u0x0000000b06000a9c, ; name: n_OnLoadCanceled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.123_name; char* name
 	}, ; 124
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001458, ; name: n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)
-		ptr @.MarshalMethodName.123_name; char* name
+		i64 u0x0000000b06000a9d, ; name: n_OnLoadCompleted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.124_name; char* name
 	}, ; 125
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001459, ; name: n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.124_name; char* name
+		i64 u0x0000000b06000a9e, ; name: n_OnLoadError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_Ljava_io_IOException_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.125_name; char* name
 	}, ; 126
 	%struct.MarshalMethodName {
-		i64 u0x000000650600145a, ; name: n_GetOpacity_mm_wrapper(IntPtr,IntPtr)
-		ptr @.MarshalMethodName.125_name; char* name
+		i64 u0x0000000b06000a9f, ; name: n_OnLoadStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.126_name; char* name
 	}, ; 127
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a4e, ; name: n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)
-		ptr @.MarshalMethodName.126_name; char* name
+		i64 u0x0000000b06000aa0, ; name: n_OnLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.127_name; char* name
 	}, ; 128
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000fdb, ; name: n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)
-		ptr @.MarshalMethodName.127_name; char* name
+		i64 u0x0000000b06000aa1, ; name: n_OnMaxSeekToPreviousPositionChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)
+		ptr @.MarshalMethodName.128_name; char* name
 	}, ; 129
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000a4f, ; name: n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.128_name; char* name
+		i64 u0x0000000b06000aa2, ; name: n_OnMediaItemTransition_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaItem_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.129_name; char* name
 	}, ; 130
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b8e, ; name: n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.129_name; char* name
+		i64 u0x0000000b06000aa3, ; name: n_OnMediaMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.130_name; char* name
 	}, ; 131
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b8f, ; name: n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
-		ptr @.MarshalMethodName.130_name; char* name
+		i64 u0x0000000b06000aa4, ; name: n_OnMetadata_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Metadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.131_name; char* name
 	}, ; 132
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001fc0, ; name: n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
-		ptr @.MarshalMethodName.131_name; char* name
+		i64 u0x0000000b06000aa5, ; name: n_OnPlayWhenReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte,Int32)
+		ptr @.MarshalMethodName.132_name; char* name
 	}, ; 133
 	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aa6, ; name: n_OnPlaybackParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackParameters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.133_name; char* name
+	}, ; 134
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aa7, ; name: n_OnPlaybackStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.134_name; char* name
+	}, ; 135
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aa8, ; name: n_OnPlaybackSuppressionReasonChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.135_name; char* name
+	}, ; 136
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aa9, ; name: n_OnPlayerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.136_name; char* name
+	}, ; 137
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aaa, ; name: n_OnPlayerErrorChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.137_name; char* name
+	}, ; 138
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aab, ; name: n_OnPlayerReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.138_name; char* name
+	}, ; 139
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aac, ; name: n_OnPlayerStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte,Int32)
+		ptr @.MarshalMethodName.139_name; char* name
+	}, ; 140
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aad, ; name: n_OnPlaylistMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.140_name; char* name
+	}, ; 141
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aae, ; name: n_OnPositionDiscontinuity_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_PositionInfo_Landroidx_media3_common_Player_PositionInfo_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.141_name; char* name
+	}, ; 142
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aaf, ; name: n_OnPositionDiscontinuityDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.142_name; char* name
+	}, ; 143
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab0, ; name: n_OnRenderedFirstFrame_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Object_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)
+		ptr @.MarshalMethodName.143_name; char* name
+	}, ; 144
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab1, ; name: n_OnRendererReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIZ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,SByte)
+		ptr @.MarshalMethodName.144_name; char* name
+	}, ; 145
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab2, ; name: n_OnRepeatModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.145_name; char* name
+	}, ; 146
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab3, ; name: n_OnSeekBackIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)
+		ptr @.MarshalMethodName.146_name; char* name
+	}, ; 147
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab4, ; name: n_OnSeekForwardIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)
+		ptr @.MarshalMethodName.147_name; char* name
+	}, ; 148
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab5, ; name: n_OnSeekStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.148_name; char* name
+	}, ; 149
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab6, ; name: n_OnShuffleModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.149_name; char* name
+	}, ; 150
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab7, ; name: n_OnSkipSilenceEnabledChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.150_name; char* name
+	}, ; 151
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab8, ; name: n_OnSurfaceSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.151_name; char* name
+	}, ; 152
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ab9, ; name: n_OnTimelineChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.152_name; char* name
+	}, ; 153
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000aba, ; name: n_OnTrackSelectionParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_TrackSelectionParameters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.153_name; char* name
+	}, ; 154
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000abb, ; name: n_OnTracksChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Tracks__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.154_name; char* name
+	}, ; 155
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000abc, ; name: n_OnUpstreamDiscarded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.155_name; char* name
+	}, ; 156
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000abd, ; name: n_OnVideoCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.156_name; char* name
+	}, ; 157
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000abe, ; name: n_OnVideoDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)
+		ptr @.MarshalMethodName.157_name; char* name
+	}, ; 158
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000abf, ; name: n_OnVideoDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64,Int64)
+		ptr @.MarshalMethodName.158_name; char* name
+	}, ; 159
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac0, ; name: n_OnVideoDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.159_name; char* name
+	}, ; 160
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac1, ; name: n_OnVideoDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.160_name; char* name
+	}, ; 161
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac2, ; name: n_OnVideoEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.161_name; char* name
+	}, ; 162
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac3, ; name: n_OnVideoFrameProcessingOffset_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_JI_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64,Int32)
+		ptr @.MarshalMethodName.162_name; char* name
+	}, ; 163
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac4, ; name: n_OnVideoInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.163_name; char* name
+	}, ; 164
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac5, ; name: n_OnVideoSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_VideoSize__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.164_name; char* name
+	}, ; 165
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac6, ; name: n_OnVideoSizeChangedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIIF_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Single)
+		ptr @.MarshalMethodName.165_name; char* name
+	}, ; 166
+	%struct.MarshalMethodName {
+		i64 u0x0000000b06000ac7, ; name: n_OnVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_F_mm_wrapper(IntPtr,IntPtr,IntPtr,Single)
+		ptr @.MarshalMethodName.166_name; char* name
+	}, ; 167
+	%struct.MarshalMethodName {
+		i64 u0x000000650600096c, ; name: n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.167_name; char* name
+	}, ; 168
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000960, ; name: n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.168_name; char* name
+	}, ; 169
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000954, ; name: n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.169_name; char* name
+	}, ; 170
+	%struct.MarshalMethodName {
+		i64 u0x000000650600093c, ; name: n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.170_name; char* name
+	}, ; 171
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000948, ; name: n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.171_name; char* name
+	}, ; 172
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001689, ; name: n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.172_name; char* name
+	}, ; 173
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001fc9, ; name: n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.173_name; char* name
+	}, ; 174
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001878, ; name: n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.174_name; char* name
+	}, ; 175
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001879, ; name: n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.175_name; char* name
+	}, ; 176
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017f5, ; name: n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.176_name; char* name
+	}, ; 177
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017f6, ; name: n_OnResume_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.177_name; char* name
+	}, ; 178
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017f7, ; name: n_OnPause_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.178_name; char* name
+	}, ; 179
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017f8, ; name: n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.179_name; char* name
+	}, ; 180
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017f9, ; name: n_OnDestroy_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.180_name; char* name
+	}, ; 181
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017fa, ; name: n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)
+		ptr @.MarshalMethodName.181_name; char* name
+	}, ; 182
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017fb, ; name: n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.182_name; char* name
+	}, ; 183
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017fc, ; name: n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.183_name; char* name
+	}, ; 184
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017fd, ; name: n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		ptr @.MarshalMethodName.184_name; char* name
+	}, ; 185
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017fe, ; name: n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		ptr @.MarshalMethodName.185_name; char* name
+	}, ; 186
+	%struct.MarshalMethodName {
+		i64 u0x00000065060017ff, ; name: n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		ptr @.MarshalMethodName.186_name; char* name
+	}, ; 187
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001061, ; name: n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.187_name; char* name
+	}, ; 188
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001062, ; name: n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.188_name; char* name
+	}, ; 189
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001063, ; name: n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.189_name; char* name
+	}, ; 190
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001064, ; name: n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.190_name; char* name
+	}, ; 191
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000c2a, ; name: n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.191_name; char* name
+	}, ; 192
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000c2b, ; name: n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
+		ptr @.MarshalMethodName.192_name; char* name
+	}, ; 193
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000c2c, ; name: n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.193_name; char* name
+	}, ; 194
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000ae9, ; name: n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.194_name; char* name
+	}, ; 195
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000aea, ; name: n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.195_name; char* name
+	}, ; 196
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000798, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.30_name; char* name
+	}, ; 197
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000799, ; name: n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.196_name; char* name
+	}, ; 198
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000482, ; name: n_GetCount_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.197_name; char* name
+	}, ; 199
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000483, ; name: n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.198_name; char* name
+	}, ; 200
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000484, ; name: n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.199_name; char* name
+	}, ; 201
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000485, ; name: n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.200_name; char* name
+	}, ; 202
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001596, ; name: n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.201_name; char* name
+	}, ; 203
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001597, ; name: n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		ptr @.MarshalMethodName.202_name; char* name
+	}, ; 204
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001598, ; name: n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.203_name; char* name
+	}, ; 205
+	%struct.MarshalMethodName {
+		i64 u0x0000006506001599, ; name: n_GetOpacity_mm_wrapper(IntPtr,IntPtr)
+		ptr @.MarshalMethodName.204_name; char* name
+	}, ; 206
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000ad1, ; name: n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)
+		ptr @.MarshalMethodName.205_name; char* name
+	}, ; 207
+	%struct.MarshalMethodName {
+		i64 u0x00000065060010e9, ; name: n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)
+		ptr @.MarshalMethodName.206_name; char* name
+	}, ; 208
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000ad2, ; name: n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.207_name; char* name
+	}, ; 209
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000c2d, ; name: n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.208_name; char* name
+	}, ; 210
+	%struct.MarshalMethodName {
+		i64 u0x0000006506000c2e, ; name: n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
+		ptr @.MarshalMethodName.209_name; char* name
+	}, ; 211
+	%struct.MarshalMethodName {
+		i64 u0x0000006506002119, ; name: n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
+		ptr @.MarshalMethodName.210_name; char* name
+	}, ; 212
+	%struct.MarshalMethodName {
 		i64 u0x0000000000000000, ; name: 
-		ptr @.MarshalMethodName.132_name; char* name
-	} ; 134
+		ptr @.MarshalMethodName.211_name; char* name
+	} ; 213
 ], align 8
 
 ; get_function_pointer (uint32_t mono_image_index, uint32_t class_index, uint32_t method_token, void*& target_ptr)
 @get_function_pointer = internal dso_local unnamed_addr global ptr null, align 8
 
 ; Marshal methods backing fields, pointers to native functions
-@native_cb_checkClientTrusted_0_0_60002e1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_checkServerTrusted_0_0_60002e2 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getAcceptedIssuers_0_0_60002e3 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getApplicationBufferSize_0_1_6000293 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getCipherSuite_0_1_6000294 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getCreationTime_0_1_6000295 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_isValid_0_1_6000296 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getLastAccessedTime_0_1_6000297 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getLocalPrincipal_0_1_6000298 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPacketBufferSize_0_1_6000299 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPeerHost_0_1_600029a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPeerPort_0_1_600029b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPeerPrincipal_0_1_600029c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getProtocol_0_1_600029d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getSessionContext_0_1_600029e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getId_0_1_600029f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getLocalCertificates_0_1_60002a0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPeerCertificateChain_0_1_60002a1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getPeerCertificates_0_1_60002a2 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getValue_0_1_60002a3 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getValueNames_0_1_60002a4 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_invalidate_0_1_60002a5 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_putValue_0_1_60002a6 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_removeValue_0_1_60002a7 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_verify_0_2_6000243 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onItemClick_0_3_60003c5 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onItemLongClick_0_4_60003d9 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_afterTextChanged_0_5_6000697 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_beforeTextChanged_0_5_6000698 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTextChanged_0_5_6000699 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onClick_0_6_6000a73 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onFocusChange_0_7_6000a85 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLayoutChange_0_8_6000a99 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongClick_0_9_6000ab0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000aa5 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTouch_0_11_6000ac7 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_close_0_12_60018f9 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_60018fa = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_60018fb = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_60018fc = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_equals_0_13_6001e1e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_hashCode_0_13_6001e1f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_toString_0_13_6001e20 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_close_0_14_6001928 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_flush_0_14_6001929 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_600192a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_600192b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_600192c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_run_0_15_6001f0c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_checkClientTrusted_0_0_60002e5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_checkServerTrusted_0_0_60002e6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getAcceptedIssuers_0_0_60002e7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getApplicationBufferSize_0_1_6000297 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getCipherSuite_0_1_6000298 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getCreationTime_0_1_6000299 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_isValid_0_1_600029a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getLastAccessedTime_0_1_600029b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getLocalPrincipal_0_1_600029c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPacketBufferSize_0_1_600029d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPeerHost_0_1_600029e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPeerPort_0_1_600029f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPeerPrincipal_0_1_60002a0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getProtocol_0_1_60002a1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getSessionContext_0_1_60002a2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getId_0_1_60002a3 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getLocalCertificates_0_1_60002a4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPeerCertificateChain_0_1_60002a5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getPeerCertificates_0_1_60002a6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getValue_0_1_60002a7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getValueNames_0_1_60002a8 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_invalidate_0_1_60002a9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_putValue_0_1_60002aa = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_removeValue_0_1_60002ab = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_verify_0_2_6000247 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onItemClick_0_3_60003d9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onItemLongClick_0_4_60003ed = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_afterTextChanged_0_5_60006ad = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_beforeTextChanged_0_5_60006ae = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTextChanged_0_5_60006af = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onClick_0_6_6000af6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onFocusChange_0_7_6000b08 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLayoutChange_0_8_6000b1c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongClick_0_9_6000b33 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b28 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTouch_0_11_6000b4a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_close_0_12_6001a42 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001a43 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001a44 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001a45 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_equals_0_13_6001f77 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_hashCode_0_13_6001f78 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_toString_0_13_6001f79 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_close_0_14_6001a71 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_flush_0_14_6001a72 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001a73 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001a74 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001a75 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_run_0_15_6002065 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onBytesTransferred_1_16_600011c = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onTransferEnd_1_16_600011d = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onTransferInitializing_1_16_600011e = internal dso_local unnamed_addr global ptr null, align 8
@@ -1192,51 +1518,130 @@ target triple = "aarch64-unknown-linux-android21"
 @native_cb_onTracksChanged_2_17_6000317 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onVideoSizeChanged_2_17_6000318 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onVolumeChanged_2_17_6000319 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onPrepared_0_18_60008f8 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onInfo_0_19_60008ec = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onError_0_20_60008e0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBufferingUpdate_0_21_60008c8 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onCompletion_0_22_60008d4 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onReceive_0_23_6001547 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_uncaughtException_0_24_6001e70 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBind_0_25_600172f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onStartCommand_0_25_6001730 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onCreate_0_26_60016ac = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onResume_0_26_60016ad = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onPause_0_26_60016ae = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTrimMemory_0_26_60016af = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDestroy_0_26_60016b0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onWindowFocusChanged_0_26_60016b1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onConfigurationChanged_0_26_60016b2 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBackPressed_0_26_60016b3 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyDown_0_26_60016b4 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyUp_0_26_60016b5 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyLongPress_0_26_60016b6 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureAvailable_0_27_6000f56 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureDestroyed_0_27_6000f57 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureSizeChanged_0_27_6000f58 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureUpdated_0_27_6000f59 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDown_0_28_6000b8b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onScroll_0_28_6000b8c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongPress_0_28_6000b8d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onViewAttachedToWindow_0_29_6000a66 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onViewDetachedFromWindow_0_29_6000a67 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onClick_0_30_6000729 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_updateDrawState_0_30_600072a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getCount_0_31_600046e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getItem_0_31_600046f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getItemId_0_31_6000470 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getView_0_31_6000471 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_draw_0_32_6001457 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_setAlpha_0_32_6001458 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_setColorFilter_0_32_6001459 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getOpacity_0_32_600145a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onMeasure_0_33_6000a4e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLayout_0_34_6000fdb = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDraw_0_33_6000a4f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSingleTapConfirmed_0_28_6000b8e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onFling_0_28_6000b8f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_activate_0_35_6001fc0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoFrameAboutToBeRendered_3_18_6000aea = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioAttributesChanged_3_19_6000a7a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioCodecError_3_19_6000a7b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioDecoderInitialized_3_19_6000a7c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioDecoderInitialized_3_19_6000a7d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioDecoderReleased_3_19_6000a7e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioDisabled_3_19_6000a7f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioEnabled_3_19_6000a80 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioInputFormatChanged_3_19_6000a81 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioPositionAdvancing_3_19_6000a82 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioSessionIdChanged_3_19_6000a83 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioSinkError_3_19_6000a84 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioTrackInitialized_3_19_6000a85 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioTrackReleased_3_19_6000a86 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAudioUnderrun_3_19_6000a87 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAvailableCommandsChanged_3_19_6000a88 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBandwidthEstimate_3_19_6000a89 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCues_3_19_6000a8a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCues_3_19_6000a8b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDeviceInfoChanged_3_19_6000a8c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDeviceVolumeChanged_3_19_6000a8d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDownstreamFormatChanged_3_19_6000a8e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmKeysLoaded_3_19_6000a8f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmKeysLoaded_3_19_6000a90 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmKeysRemoved_3_19_6000a91 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmKeysRestored_3_19_6000a92 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmSessionAcquired_3_19_6000a93 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmSessionAcquired_3_19_6000a94 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmSessionManagerError_3_19_6000a95 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDrmSessionReleased_3_19_6000a96 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDroppedSeeksWhileScrubbing_3_19_6000a97 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDroppedVideoFrames_3_19_6000a98 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onEvents_3_19_6000a99 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onIsLoadingChanged_3_19_6000a9a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onIsPlayingChanged_3_19_6000a9b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLoadCanceled_3_19_6000a9c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLoadCompleted_3_19_6000a9d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLoadError_3_19_6000a9e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLoadStarted_3_19_6000a9f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLoadingChanged_3_19_6000aa0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMaxSeekToPreviousPositionChanged_3_19_6000aa1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMediaItemTransition_3_19_6000aa2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMediaMetadataChanged_3_19_6000aa3 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMetadata_3_19_6000aa4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlayWhenReadyChanged_3_19_6000aa5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlaybackParametersChanged_3_19_6000aa6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlaybackStateChanged_3_19_6000aa7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlaybackSuppressionReasonChanged_3_19_6000aa8 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlayerError_3_19_6000aa9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlayerErrorChanged_3_19_6000aaa = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlayerReleased_3_19_6000aab = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlayerStateChanged_3_19_6000aac = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPlaylistMetadataChanged_3_19_6000aad = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPositionDiscontinuity_3_19_6000aae = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPositionDiscontinuity_3_19_6000aaf = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onRenderedFirstFrame_3_19_6000ab0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onRendererReadyChanged_3_19_6000ab1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onRepeatModeChanged_3_19_6000ab2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSeekBackIncrementChanged_3_19_6000ab3 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSeekForwardIncrementChanged_3_19_6000ab4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSeekStarted_3_19_6000ab5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onShuffleModeChanged_3_19_6000ab6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSkipSilenceEnabledChanged_3_19_6000ab7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceSizeChanged_3_19_6000ab8 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTimelineChanged_3_19_6000ab9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTrackSelectionParametersChanged_3_19_6000aba = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTracksChanged_3_19_6000abb = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onUpstreamDiscarded_3_19_6000abc = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoCodecError_3_19_6000abd = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoDecoderInitialized_3_19_6000abe = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoDecoderInitialized_3_19_6000abf = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoDecoderReleased_3_19_6000ac0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoDisabled_3_19_6000ac1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoEnabled_3_19_6000ac2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoFrameProcessingOffset_3_19_6000ac3 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoInputFormatChanged_3_19_6000ac4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoSizeChanged_3_19_6000ac5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVideoSizeChanged_3_19_6000ac6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onVolumeChanged_3_19_6000ac7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPrepared_0_20_600096c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onInfo_0_21_6000960 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onError_0_22_6000954 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBufferingUpdate_0_23_600093c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCompletion_0_24_6000948 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onReceive_0_25_6001689 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_uncaughtException_0_26_6001fc9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBind_0_27_6001878 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onStartCommand_0_27_6001879 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCreate_0_28_60017f5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onResume_0_28_60017f6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPause_0_28_60017f7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTrimMemory_0_28_60017f8 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDestroy_0_28_60017f9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onWindowFocusChanged_0_28_60017fa = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onConfigurationChanged_0_28_60017fb = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBackPressed_0_28_60017fc = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyDown_0_28_60017fd = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyUp_0_28_60017fe = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyLongPress_0_28_60017ff = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureAvailable_0_29_6001061 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureDestroyed_0_29_6001062 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureSizeChanged_0_29_6001063 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureUpdated_0_29_6001064 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDown_0_30_6000c2a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onScroll_0_30_6000c2b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongPress_0_30_6000c2c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onViewAttachedToWindow_0_31_6000ae9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onViewDetachedFromWindow_0_31_6000aea = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onClick_0_32_6000798 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_updateDrawState_0_32_6000799 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getCount_0_33_6000482 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getItem_0_33_6000483 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getItemId_0_33_6000484 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getView_0_33_6000485 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_draw_0_34_6001596 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_setAlpha_0_34_6001597 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_setColorFilter_0_34_6001598 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getOpacity_0_34_6001599 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMeasure_0_35_6000ad1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLayout_0_36_60010e9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDraw_0_35_6000ad2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSingleTapConfirmed_0_30_6000c2d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onFling_0_30_6000c2e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_activate_0_37_6002119 = internal dso_local unnamed_addr global ptr null, align 8
 
 ; Functions
 
@@ -1247,7 +1652,7 @@ define void @xamarin_app_init(ptr nocapture noundef readnone %env, ptr noundef %
 	br i1 %fnIsNull, label %1, label %2
 
 1: ; preds = %0
-	%putsResult = call noundef i32 @puts(ptr @.mm.36)
+	%putsResult = call noundef i32 @puts(ptr @.mm.38)
 	call void @abort()
 	unreachable 
 
@@ -1264,14 +1669,14 @@ define void @xamarin_app_init(ptr nocapture noundef readnone %env, ptr noundef %
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_n_1checkClientTrusted(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_checkClientTrusted_0_0_60002e1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_checkClientTrusted_0_0_60002e5, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664033, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_checkClientTrusted_0_0_60002e1)
-	%cb2 = load ptr, ptr @native_cb_checkClientTrusted_0_0_60002e1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664037, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_checkClientTrusted_0_0_60002e5)
+	%cb2 = load ptr, ptr @native_cb_checkClientTrusted_0_0_60002e5, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -1290,14 +1695,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_n_1checkServerTrusted(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_checkServerTrusted_0_0_60002e2, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_checkServerTrusted_0_0_60002e6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664034, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_checkServerTrusted_0_0_60002e2)
-	%cb2 = load ptr, ptr @native_cb_checkServerTrusted_0_0_60002e2, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664038, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_checkServerTrusted_0_0_60002e6)
+	%cb2 = load ptr, ptr @native_cb_checkServerTrusted_0_0_60002e6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -1316,14 +1721,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_n_1getAcceptedIssuers(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getAcceptedIssuers_0_0_60002e3, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getAcceptedIssuers_0_0_60002e7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664035, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getAcceptedIssuers_0_0_60002e3)
-	%cb2 = load ptr, ptr @native_cb_getAcceptedIssuers_0_0_60002e3, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 0, i32 noundef 100664039, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getAcceptedIssuers_0_0_60002e7)
+	%cb2 = load ptr, ptr @native_cb_getAcceptedIssuers_0_0_60002e7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1342,14 +1747,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getApplicationBufferSize(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getApplicationBufferSize_0_1_6000293, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getApplicationBufferSize_0_1_6000297, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663955, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getApplicationBufferSize_0_1_6000293)
-	%cb2 = load ptr, ptr @native_cb_getApplicationBufferSize_0_1_6000293, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663959, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getApplicationBufferSize_0_1_6000297)
+	%cb2 = load ptr, ptr @native_cb_getApplicationBufferSize_0_1_6000297, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1368,14 +1773,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getCipherSuite(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getCipherSuite_0_1_6000294, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getCipherSuite_0_1_6000298, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663956, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCipherSuite_0_1_6000294)
-	%cb2 = load ptr, ptr @native_cb_getCipherSuite_0_1_6000294, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663960, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCipherSuite_0_1_6000298)
+	%cb2 = load ptr, ptr @native_cb_getCipherSuite_0_1_6000298, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1394,14 +1799,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i64 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getCreationTime(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getCreationTime_0_1_6000295, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getCreationTime_0_1_6000299, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663957, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCreationTime_0_1_6000295)
-	%cb2 = load ptr, ptr @native_cb_getCreationTime_0_1_6000295, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663961, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCreationTime_0_1_6000299)
+	%cb2 = load ptr, ptr @native_cb_getCreationTime_0_1_6000299, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1420,14 +1825,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1isValid(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_isValid_0_1_6000296, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_isValid_0_1_600029a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663958, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_isValid_0_1_6000296)
-	%cb2 = load ptr, ptr @native_cb_isValid_0_1_6000296, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663962, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_isValid_0_1_600029a)
+	%cb2 = load ptr, ptr @native_cb_isValid_0_1_600029a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1446,14 +1851,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i64 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getLastAccessedTime(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getLastAccessedTime_0_1_6000297, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getLastAccessedTime_0_1_600029b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663959, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLastAccessedTime_0_1_6000297)
-	%cb2 = load ptr, ptr @native_cb_getLastAccessedTime_0_1_6000297, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663963, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLastAccessedTime_0_1_600029b)
+	%cb2 = load ptr, ptr @native_cb_getLastAccessedTime_0_1_600029b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1472,14 +1877,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getLocalPrincipal(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getLocalPrincipal_0_1_6000298, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getLocalPrincipal_0_1_600029c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663960, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLocalPrincipal_0_1_6000298)
-	%cb2 = load ptr, ptr @native_cb_getLocalPrincipal_0_1_6000298, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663964, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLocalPrincipal_0_1_600029c)
+	%cb2 = load ptr, ptr @native_cb_getLocalPrincipal_0_1_600029c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1498,14 +1903,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPacketBufferSize(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPacketBufferSize_0_1_6000299, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPacketBufferSize_0_1_600029d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663961, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPacketBufferSize_0_1_6000299)
-	%cb2 = load ptr, ptr @native_cb_getPacketBufferSize_0_1_6000299, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663965, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPacketBufferSize_0_1_600029d)
+	%cb2 = load ptr, ptr @native_cb_getPacketBufferSize_0_1_600029d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1524,14 +1929,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPeerHost(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPeerHost_0_1_600029a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPeerHost_0_1_600029e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663962, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerHost_0_1_600029a)
-	%cb2 = load ptr, ptr @native_cb_getPeerHost_0_1_600029a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663966, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerHost_0_1_600029e)
+	%cb2 = load ptr, ptr @native_cb_getPeerHost_0_1_600029e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1550,14 +1955,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPeerPort(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPeerPort_0_1_600029b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPeerPort_0_1_600029f, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663963, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerPort_0_1_600029b)
-	%cb2 = load ptr, ptr @native_cb_getPeerPort_0_1_600029b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663967, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerPort_0_1_600029f)
+	%cb2 = load ptr, ptr @native_cb_getPeerPort_0_1_600029f, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1576,14 +1981,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPeerPrincipal(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPeerPrincipal_0_1_600029c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPeerPrincipal_0_1_60002a0, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663964, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerPrincipal_0_1_600029c)
-	%cb2 = load ptr, ptr @native_cb_getPeerPrincipal_0_1_600029c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663968, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerPrincipal_0_1_60002a0)
+	%cb2 = load ptr, ptr @native_cb_getPeerPrincipal_0_1_60002a0, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1602,14 +2007,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getProtocol(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getProtocol_0_1_600029d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getProtocol_0_1_60002a1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663965, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getProtocol_0_1_600029d)
-	%cb2 = load ptr, ptr @native_cb_getProtocol_0_1_600029d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663969, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getProtocol_0_1_60002a1)
+	%cb2 = load ptr, ptr @native_cb_getProtocol_0_1_60002a1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1628,14 +2033,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getSessionContext(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getSessionContext_0_1_600029e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getSessionContext_0_1_60002a2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663966, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getSessionContext_0_1_600029e)
-	%cb2 = load ptr, ptr @native_cb_getSessionContext_0_1_600029e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663970, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getSessionContext_0_1_60002a2)
+	%cb2 = load ptr, ptr @native_cb_getSessionContext_0_1_60002a2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1654,14 +2059,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getId(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getId_0_1_600029f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getId_0_1_60002a3, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663967, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getId_0_1_600029f)
-	%cb2 = load ptr, ptr @native_cb_getId_0_1_600029f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663971, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getId_0_1_60002a3)
+	%cb2 = load ptr, ptr @native_cb_getId_0_1_60002a3, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1680,14 +2085,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getLocalCertificates(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getLocalCertificates_0_1_60002a0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getLocalCertificates_0_1_60002a4, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663968, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLocalCertificates_0_1_60002a0)
-	%cb2 = load ptr, ptr @native_cb_getLocalCertificates_0_1_60002a0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663972, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getLocalCertificates_0_1_60002a4)
+	%cb2 = load ptr, ptr @native_cb_getLocalCertificates_0_1_60002a4, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1706,14 +2111,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPeerCertificateChain(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPeerCertificateChain_0_1_60002a1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPeerCertificateChain_0_1_60002a5, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663969, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerCertificateChain_0_1_60002a1)
-	%cb2 = load ptr, ptr @native_cb_getPeerCertificateChain_0_1_60002a1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663973, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerCertificateChain_0_1_60002a5)
+	%cb2 = load ptr, ptr @native_cb_getPeerCertificateChain_0_1_60002a5, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1732,14 +2137,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getPeerCertificates(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getPeerCertificates_0_1_60002a2, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getPeerCertificates_0_1_60002a6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663970, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerCertificates_0_1_60002a2)
-	%cb2 = load ptr, ptr @native_cb_getPeerCertificates_0_1_60002a2, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663974, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getPeerCertificates_0_1_60002a6)
+	%cb2 = load ptr, ptr @native_cb_getPeerCertificates_0_1_60002a6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1758,14 +2163,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getValue(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getValue_0_1_60002a3, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getValue_0_1_60002a7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663971, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getValue_0_1_60002a3)
-	%cb2 = load ptr, ptr @native_cb_getValue_0_1_60002a3, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663975, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getValue_0_1_60002a7)
+	%cb2 = load ptr, ptr @native_cb_getValue_0_1_60002a7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -1784,14 +2189,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1getValueNames(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getValueNames_0_1_60002a4, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getValueNames_0_1_60002a8, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663972, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getValueNames_0_1_60002a4)
-	%cb2 = load ptr, ptr @native_cb_getValueNames_0_1_60002a4, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663976, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getValueNames_0_1_60002a8)
+	%cb2 = load ptr, ptr @native_cb_getValueNames_0_1_60002a8, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1810,14 +2215,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1invalidate(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_invalidate_0_1_60002a5, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_invalidate_0_1_60002a9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663973, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_invalidate_0_1_60002a5)
-	%cb2 = load ptr, ptr @native_cb_invalidate_0_1_60002a5, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663977, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_invalidate_0_1_60002a9)
+	%cb2 = load ptr, ptr @native_cb_invalidate_0_1_60002a9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -1836,14 +2241,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1putValue(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_putValue_0_1_60002a6, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_putValue_0_1_60002aa, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663974, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_putValue_0_1_60002a6)
-	%cb2 = load ptr, ptr @native_cb_putValue_0_1_60002a6, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663978, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_putValue_0_1_60002aa)
+	%cb2 = load ptr, ptr @native_cb_putValue_0_1_60002aa, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -1862,14 +2267,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_xamarin_android_net_ServerCertificateCustomValidator_1TrustManager_1FakeSSLSession_n_1removeValue(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_removeValue_0_1_60002a7, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_removeValue_0_1_60002ab, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663975, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_removeValue_0_1_60002a7)
-	%cb2 = load ptr, ptr @native_cb_removeValue_0_1_60002a7, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 1, i32 noundef 100663979, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_removeValue_0_1_60002ab)
+	%cb2 = load ptr, ptr @native_cb_removeValue_0_1_60002ab, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -1888,14 +2293,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_xamarin_android_net_ServerCertificateCustomValidator_1AlwaysAcceptingHostnameVerifier_n_1verify(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_verify_0_2_6000243, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_verify_0_2_6000247, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 2, i32 noundef 100663875, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_verify_0_2_6000243)
-	%cb2 = load ptr, ptr @native_cb_verify_0_2_6000243, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 2, i32 noundef 100663879, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_verify_0_2_6000247)
+	%cb2 = load ptr, ptr @native_cb_verify_0_2_6000247, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -1914,14 +2319,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_widget_AdapterView_1OnItemClickListenerImplementor_n_1onItemClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2, i64 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onItemClick_0_3_60003c5, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onItemClick_0_3_60003d9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 3, i32 noundef 100664261, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemClick_0_3_60003c5)
-	%cb2 = load ptr, ptr @native_cb_onItemClick_0_3_60003c5, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 3, i32 noundef 100664281, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemClick_0_3_60003d9)
+	%cb2 = load ptr, ptr @native_cb_onItemClick_0_3_60003d9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -1940,14 +2345,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_widget_AdapterView_1OnItemLongClickListenerImplementor_n_1onItemLongClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2, i64 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003d9, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003ed, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 4, i32 noundef 100664281, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemLongClick_0_4_60003d9)
-	%cb2 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003d9, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 4, i32 noundef 100664301, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemLongClick_0_4_60003ed)
+	%cb2 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003ed, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -1966,14 +2371,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1afterTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_afterTextChanged_0_5_6000697, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006ad, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100664983, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_afterTextChanged_0_5_6000697)
-	%cb2 = load ptr, ptr @native_cb_afterTextChanged_0_5_6000697, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665005, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_afterTextChanged_0_5_60006ad)
+	%cb2 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006ad, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -1992,14 +2397,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1beforeTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_beforeTextChanged_0_5_6000698, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006ae, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100664984, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_beforeTextChanged_0_5_6000698)
-	%cb2 = load ptr, ptr @native_cb_beforeTextChanged_0_5_6000698, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665006, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_beforeTextChanged_0_5_60006ae)
+	%cb2 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006ae, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2018,14 +2423,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1onTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTextChanged_0_5_6000699, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTextChanged_0_5_60006af, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100664985, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTextChanged_0_5_6000699)
-	%cb2 = load ptr, ptr @native_cb_onTextChanged_0_5_6000699, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665007, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTextChanged_0_5_60006af)
+	%cb2 = load ptr, ptr @native_cb_onTextChanged_0_5_60006af, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2044,14 +2449,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnClickListenerImplementor_n_1onClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onClick_0_6_6000a73, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onClick_0_6_6000af6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 6, i32 noundef 100665971, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_6_6000a73)
-	%cb2 = load ptr, ptr @native_cb_onClick_0_6_6000a73, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 6, i32 noundef 100666102, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_6_6000af6)
+	%cb2 = load ptr, ptr @native_cb_onClick_0_6_6000af6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2070,14 +2475,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnFocusChangeListenerImplementor_n_1onFocusChange(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onFocusChange_0_7_6000a85, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b08, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 7, i32 noundef 100665989, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFocusChange_0_7_6000a85)
-	%cb2 = load ptr, ptr @native_cb_onFocusChange_0_7_6000a85, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 7, i32 noundef 100666120, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFocusChange_0_7_6000b08)
+	%cb2 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b08, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2096,14 +2501,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnLayoutChangeListenerImplementor_n_1onLayoutChange(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, i32 noundef %4, i32 noundef %5, i32 noundef %6, i32 noundef %7, i32 noundef %8) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000a99, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b1c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %9
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 8, i32 noundef 100666009, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayoutChange_0_8_6000a99)
-	%cb2 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000a99, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 8, i32 noundef 100666140, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayoutChange_0_8_6000b1c)
+	%cb2 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b1c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %9
@@ -2122,14 +2527,14 @@ callbackLoaded: ; preds = %loadCallback, %9
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnLongClickListenerImplementor_n_1onLongClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongClick_0_9_6000ab0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongClick_0_9_6000b33, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 9, i32 noundef 100666032, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClick_0_9_6000ab0)
-	%cb2 = load ptr, ptr @native_cb_onLongClick_0_9_6000ab0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 9, i32 noundef 100666163, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClick_0_9_6000b33)
+	%cb2 = load ptr, ptr @native_cb_onLongClick_0_9_6000b33, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2148,14 +2553,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnLongClickListenerImplementor_n_1onLongClickUseDefaultHapticFeedback(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000aa5, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b28, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 10, i32 noundef 100666021, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000aa5)
-	%cb2 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000aa5, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 10, i32 noundef 100666152, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b28)
+	%cb2 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b28, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2174,14 +2579,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnTouchListenerImplementor_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666055, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000ac7)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666186, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b4a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2200,14 +2605,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragTouchListener_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666055, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000ac7)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666186, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b4a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2226,14 +2631,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeTouchListener_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666055, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000ac7)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000ac7, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666186, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b4a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b4a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2252,14 +2657,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_InputStreamAdapter_n_1close(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_close_0_12_60018f9, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_close_0_12_6001a42, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100669689, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_12_60018f9)
-	%cb2 = load ptr, ptr @native_cb_close_0_12_60018f9, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670018, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_12_6001a42)
+	%cb2 = load ptr, ptr @native_cb_close_0_12_6001a42, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2278,14 +2683,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_60018fa, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001a43, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100669690, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_60018fa)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_60018fa, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670019, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001a43)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001a43, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2304,14 +2709,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read___3B(ptr noundef %env, ptr noundef %klass, ptr noundef %bytes) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_60018fb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001a44, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100669691, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_60018fb)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_60018fb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670020, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001a44)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001a44, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2330,14 +2735,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read___3BII(ptr noundef %env, ptr noundef %klass, ptr noundef %bytes, i32 noundef %offset, i32 noundef %length) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_60018fc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001a45, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100669692, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_60018fc)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_60018fc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670021, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001a45)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001a45, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2356,14 +2761,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_runtime_JavaObject_n_1equals(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_equals_0_13_6001e1e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_equals_0_13_6001f77, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671006, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_equals_0_13_6001e1e)
-	%cb2 = load ptr, ptr @native_cb_equals_0_13_6001e1e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671351, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_equals_0_13_6001f77)
+	%cb2 = load ptr, ptr @native_cb_equals_0_13_6001f77, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2382,14 +2787,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_JavaObject_n_1hashCode(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_hashCode_0_13_6001e1f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_hashCode_0_13_6001f78, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671007, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_hashCode_0_13_6001e1f)
-	%cb2 = load ptr, ptr @native_cb_hashCode_0_13_6001e1f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671352, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_hashCode_0_13_6001f78)
+	%cb2 = load ptr, ptr @native_cb_hashCode_0_13_6001f78, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2408,14 +2813,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_mono_android_runtime_JavaObject_n_1toString(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_toString_0_13_6001e20, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_toString_0_13_6001f79, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671008, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_toString_0_13_6001e20)
-	%cb2 = load ptr, ptr @native_cb_toString_0_13_6001e20, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671353, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_toString_0_13_6001f79)
+	%cb2 = load ptr, ptr @native_cb_toString_0_13_6001f79, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2434,14 +2839,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1close(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_close_0_14_6001928, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_close_0_14_6001a71, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100669736, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_14_6001928)
-	%cb2 = load ptr, ptr @native_cb_close_0_14_6001928, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_14_6001a71)
+	%cb2 = load ptr, ptr @native_cb_close_0_14_6001a71, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2460,14 +2865,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1flush(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_flush_0_14_6001929, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_flush_0_14_6001a72, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100669737, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_flush_0_14_6001929)
-	%cb2 = load ptr, ptr @native_cb_flush_0_14_6001929, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_flush_0_14_6001a72)
+	%cb2 = load ptr, ptr @native_cb_flush_0_14_6001a72, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2486,14 +2891,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write___3B(ptr noundef %env, ptr noundef %klass, ptr noundef %buffer) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_600192a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001a73, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100669738, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_600192a)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_600192a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670067, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001a73)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001a73, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2512,14 +2917,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write___3BII(ptr noundef %env, ptr noundef %klass, ptr noundef %buffer, i32 noundef %offset, i32 noundef %length) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_600192b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001a74, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100669739, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_600192b)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_600192b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670068, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001a74)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001a74, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2538,14 +2943,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write__I(ptr noundef %env, ptr noundef %klass, i32 noundef %oneByte) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_600192c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001a75, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100669740, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_600192c)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_600192c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670069, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001a75)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001a75, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2564,14 +2969,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_java_lang_Runnable_n_1run__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_run_0_15_6001f0c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_run_0_15_6002065, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671244, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6001f0c)
-	%cb2 = load ptr, ptr @native_cb_run_0_15_6001f0c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671589, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6002065)
+	%cb2 = load ptr, ptr @native_cb_run_0_15_6002065, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2590,14 +2995,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_java_lang_RunnableImplementor_n_1run__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_run_0_15_6001f0c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_run_0_15_6002065, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671244, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6001f0c)
-	%cb2 = load ptr, ptr @native_cb_run_0_15_6001f0c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671589, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6002065)
+	%cb2 = load ptr, ptr @native_cb_run_0_15_6002065, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3648,6 +4053,2060 @@ callbackLoaded: ; preds = %loadCallback, %1
 	ret void
 }
 
+; Method: System.Void AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListenerInvoker::n_OnVideoFrameAboutToBeRendered_JJLandroidx_media3_common_Format_Landroid_media_MediaFormat__mm_wrapper(System.IntPtr,System.IntPtr,System.Int64,System.Int64,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListener::OnVideoFrameAboutToBeRendered(System.Int64,System.Int64,AndroidX.Media3.Common.Format,Android.Media.MediaFormat)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListener::OnVideoFrameAboutToBeRendered(System.Int64,System.Int64,AndroidX.Media3.Common.Format,Android.Media.MediaFormat)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1FrameTickForwarder_n_1onVideoFrameAboutToBeRendered(ptr noundef %env, ptr noundef %klass, i64 noundef %0, i64 noundef %1, ptr noundef %2, ptr noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoFrameAboutToBeRendered_3_18_6000aea, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 18, i32 noundef 100666090, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoFrameAboutToBeRendered_3_18_6000aea)
+	%cb2 = load ptr, ptr @native_cb_onVideoFrameAboutToBeRendered_3_18_6000aea, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, i64 noundef %0, i64 noundef %1, ptr noundef %2, ptr noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioAttributesChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_AudioAttributes__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioAttributesChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.AudioAttributes)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioAttributesChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.AudioAttributes)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioAttributesChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioAttributesChanged_3_19_6000a7a, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665978, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioAttributesChanged_3_19_6000a7a)
+	%cb2 = load ptr, ptr @native_cb_onAudioAttributesChanged_3_19_6000a7a, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioCodecError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioCodecError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioCodecError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioCodecError_3_19_6000a7b, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665979, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioCodecError_3_19_6000a7b)
+	%cb2 = load ptr, ptr @native_cb_onAudioCodecError_3_19_6000a7b, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderInitializedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderInitializedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioDecoderInitialized__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Ljava_lang_String_2J(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioDecoderInitialized_3_19_6000a7c, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665980, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioDecoderInitialized_3_19_6000a7c)
+	%cb2 = load ptr, ptr @native_cb_onAudioDecoderInitialized_3_19_6000a7c, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int64,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioDecoderInitialized__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Ljava_lang_String_2JJ(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2, i64 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioDecoderInitialized_3_19_6000a7d, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665981, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioDecoderInitialized_3_19_6000a7d)
+	%cb2 = load ptr, ptr @native_cb_onAudioDecoderInitialized_3_19_6000a7d, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2, i64 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDecoderReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioDecoderReleased(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioDecoderReleased_3_19_6000a7e, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665982, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioDecoderReleased_3_19_6000a7e)
+	%cb2 = load ptr, ptr @native_cb_onAudioDecoderReleased_3_19_6000a7e, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDisabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioDisabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioDisabled(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioDisabled_3_19_6000a7f, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665983, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioDisabled_3_19_6000a7f)
+	%cb2 = load ptr, ptr @native_cb_onAudioDisabled_3_19_6000a7f, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioEnabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioEnabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioEnabled(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioEnabled_3_19_6000a80, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665984, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioEnabled_3_19_6000a80)
+	%cb2 = load ptr, ptr @native_cb_onAudioEnabled_3_19_6000a80, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioInputFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Format,AndroidX.Media3.ExoPlayer.DecoderReuseEvaluation)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioInputFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Format,AndroidX.Media3.ExoPlayer.DecoderReuseEvaluation)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioInputFormatChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioInputFormatChanged_3_19_6000a81, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665985, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioInputFormatChanged_3_19_6000a81)
+	%cb2 = load ptr, ptr @native_cb_onAudioInputFormatChanged_3_19_6000a81, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioPositionAdvancing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioPositionAdvancing(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioPositionAdvancing(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioPositionAdvancing(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioPositionAdvancing_3_19_6000a82, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665986, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioPositionAdvancing_3_19_6000a82)
+	%cb2 = load ptr, ptr @native_cb_onAudioPositionAdvancing_3_19_6000a82, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioSessionIdChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioSessionIdChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioSessionIdChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioSessionIdChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioSessionIdChanged_3_19_6000a83, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665987, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioSessionIdChanged_3_19_6000a83)
+	%cb2 = load ptr, ptr @native_cb_onAudioSessionIdChanged_3_19_6000a83, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioSinkError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioSinkError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioSinkError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioSinkError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioSinkError_3_19_6000a84, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665988, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioSinkError_3_19_6000a84)
+	%cb2 = load ptr, ptr @native_cb_onAudioSinkError_3_19_6000a84, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioTrackInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioTrackInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Audio.AudioSinkAudioTrackConfig)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioTrackInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Audio.AudioSinkAudioTrackConfig)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioTrackInitialized(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioTrackInitialized_3_19_6000a85, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665989, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioTrackInitialized_3_19_6000a85)
+	%cb2 = load ptr, ptr @native_cb_onAudioTrackInitialized_3_19_6000a85, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioTrackReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioTrackReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Audio.AudioSinkAudioTrackConfig)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioTrackReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Audio.AudioSinkAudioTrackConfig)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioTrackReleased(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioTrackReleased_3_19_6000a86, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665990, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioTrackReleased_3_19_6000a86)
+	%cb2 = load ptr, ptr @native_cb_onAudioTrackReleased_3_19_6000a86, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAudioUnderrun_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int64,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioUnderrun(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAudioUnderrun(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAudioUnderrun(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2, i64 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAudioUnderrun_3_19_6000a87, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665991, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAudioUnderrun_3_19_6000a87)
+	%cb2 = load ptr, ptr @native_cb_onAudioUnderrun_3_19_6000a87, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2, i64 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnAvailableCommandsChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_Commands__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAvailableCommandsChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlayerCommands)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnAvailableCommandsChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlayerCommands)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onAvailableCommandsChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onAvailableCommandsChanged_3_19_6000a88, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665992, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAvailableCommandsChanged_3_19_6000a88)
+	%cb2 = load ptr, ptr @native_cb_onAvailableCommandsChanged_3_19_6000a88, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnBandwidthEstimate_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int64,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnBandwidthEstimate(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnBandwidthEstimate(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onBandwidthEstimate(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2, i64 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onBandwidthEstimate_3_19_6000a89, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665993, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBandwidthEstimate_3_19_6000a89)
+	%cb2 = load ptr, ptr @native_cb_onBandwidthEstimate_3_19_6000a89, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2, i64 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnCues_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_text_CueGroup__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnCues(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Text.CueGroup)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnCues(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Text.CueGroup)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onCues__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Landroidx_media3_common_text_CueGroup_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onCues_3_19_6000a8a, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665994, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCues_3_19_6000a8a)
+	%cb2 = load ptr, ptr @native_cb_onCues_3_19_6000a8a, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnCuesDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_util_List__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnCuesDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Collections.Generic.IList`1<AndroidX.Media3.Common.Text.Cue>)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnCuesDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Collections.Generic.IList`1<AndroidX.Media3.Common.Text.Cue>)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onCues__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Ljava_util_List_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onCues_3_19_6000a8b, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665995, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCues_3_19_6000a8b)
+	%cb2 = load ptr, ptr @native_cb_onCues_3_19_6000a8b, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDeviceInfoChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_DeviceInfo__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDeviceInfoChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.DeviceInfo)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDeviceInfoChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.DeviceInfo)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDeviceInfoChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDeviceInfoChanged_3_19_6000a8c, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665996, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDeviceInfoChanged_3_19_6000a8c)
+	%cb2 = load ptr, ptr @native_cb_onDeviceInfoChanged_3_19_6000a8c, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDeviceVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IZ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDeviceVolumeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDeviceVolumeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDeviceVolumeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i1 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDeviceVolumeChanged_3_19_6000a8d, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665997, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDeviceVolumeChanged_3_19_6000a8d)
+	%cb2 = load ptr, ptr @native_cb_onDeviceVolumeChanged_3_19_6000a8d, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i1 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDownstreamFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDownstreamFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDownstreamFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDownstreamFormatChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDownstreamFormatChanged_3_19_6000a8e, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665998, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDownstreamFormatChanged_3_19_6000a8e)
+	%cb2 = load ptr, ptr @native_cb_onDownstreamFormatChanged_3_19_6000a8e, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmKeysLoaded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysLoaded(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysLoaded(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmKeysLoaded__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmKeysLoaded_3_19_6000a8f, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100665999, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmKeysLoaded_3_19_6000a8f)
+	%cb2 = load ptr, ptr @native_cb_onDrmKeysLoaded_3_19_6000a8f, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmKeysLoaded2_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_drm_KeyRequestInfo__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysLoaded2(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Drm.KeyRequestInfo)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysLoaded2(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Drm.KeyRequestInfo)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmKeysLoaded__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Landroidx_media3_exoplayer_drm_KeyRequestInfo_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmKeysLoaded_3_19_6000a90, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666000, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmKeysLoaded_3_19_6000a90)
+	%cb2 = load ptr, ptr @native_cb_onDrmKeysLoaded_3_19_6000a90, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmKeysRemoved_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysRemoved(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysRemoved(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmKeysRemoved(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmKeysRemoved_3_19_6000a91, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666001, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmKeysRemoved_3_19_6000a91)
+	%cb2 = load ptr, ptr @native_cb_onDrmKeysRemoved_3_19_6000a91, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmKeysRestored_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysRestored(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmKeysRestored(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmKeysRestored(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmKeysRestored_3_19_6000a92, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666002, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmKeysRestored_3_19_6000a92)
+	%cb2 = load ptr, ptr @native_cb_onDrmKeysRestored_3_19_6000a92, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmSessionAcquiredDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionAcquiredDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionAcquiredDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmSessionAcquired__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmSessionAcquired_3_19_6000a93, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666003, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmSessionAcquired_3_19_6000a93)
+	%cb2 = load ptr, ptr @native_cb_onDrmSessionAcquired_3_19_6000a93, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmSessionAcquired_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionAcquired(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionAcquired(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmSessionAcquired__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2I(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmSessionAcquired_3_19_6000a94, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666004, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmSessionAcquired_3_19_6000a94)
+	%cb2 = load ptr, ptr @native_cb_onDrmSessionAcquired_3_19_6000a94, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmSessionManagerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionManagerError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionManagerError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmSessionManagerError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmSessionManagerError_3_19_6000a95, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666005, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmSessionManagerError_3_19_6000a95)
+	%cb2 = load ptr, ptr @native_cb_onDrmSessionManagerError_3_19_6000a95, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDrmSessionReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDrmSessionReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDrmSessionReleased(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDrmSessionReleased_3_19_6000a96, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666006, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDrmSessionReleased_3_19_6000a96)
+	%cb2 = load ptr, ptr @native_cb_onDrmSessionReleased_3_19_6000a96, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDroppedSeeksWhileScrubbing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDroppedSeeksWhileScrubbing(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDroppedSeeksWhileScrubbing(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDroppedSeeksWhileScrubbing(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDroppedSeeksWhileScrubbing_3_19_6000a97, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666007, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDroppedSeeksWhileScrubbing_3_19_6000a97)
+	%cb2 = load ptr, ptr @native_cb_onDroppedSeeksWhileScrubbing_3_19_6000a97, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnDroppedVideoFrames_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDroppedVideoFrames(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnDroppedVideoFrames(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onDroppedVideoFrames(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onDroppedVideoFrames_3_19_6000a98, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666008, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDroppedVideoFrames_3_19_6000a98)
+	%cb2 = load ptr, ptr @native_cb_onDroppedVideoFrames_3_19_6000a98, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i64 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnEvents_Landroidx_media3_common_Player_Landroidx_media3_exoplayer_analytics_AnalyticsListener_Events__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnEvents(AndroidX.Media3.Common.IPlayer,AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEvents)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnEvents(AndroidX.Media3.Common.IPlayer,AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEvents)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onEvents(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onEvents_3_19_6000a99, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666009, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onEvents_3_19_6000a99)
+	%cb2 = load ptr, ptr @native_cb_onEvents_3_19_6000a99, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnIsLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnIsLoadingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnIsLoadingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onIsLoadingChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onIsLoadingChanged_3_19_6000a9a, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666010, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onIsLoadingChanged_3_19_6000a9a)
+	%cb2 = load ptr, ptr @native_cb_onIsLoadingChanged_3_19_6000a9a, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnIsPlayingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnIsPlayingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnIsPlayingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onIsPlayingChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onIsPlayingChanged_3_19_6000a9b, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666011, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onIsPlayingChanged_3_19_6000a9b)
+	%cb2 = load ptr, ptr @native_cb_onIsPlayingChanged_3_19_6000a9b, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnLoadCanceled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadCanceled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadCanceled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onLoadCanceled(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onLoadCanceled_3_19_6000a9c, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666012, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLoadCanceled_3_19_6000a9c)
+	%cb2 = load ptr, ptr @native_cb_onLoadCanceled_3_19_6000a9c, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnLoadCompleted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadCompleted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadCompleted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onLoadCompleted(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onLoadCompleted_3_19_6000a9d, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666013, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLoadCompleted_3_19_6000a9d)
+	%cb2 = load ptr, ptr @native_cb_onLoadCompleted_3_19_6000a9d, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnLoadError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_Ljava_io_IOException_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData,Java.IO.IOException,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData,Java.IO.IOException,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onLoadError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, i1 noundef %4) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onLoadError_3_19_6000a9e, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %5
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666014, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLoadError_3_19_6000a9e)
+	%cb2 = load ptr, ptr @native_cb_onLoadError_3_19_6000a9e, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %5
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %5]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, i1 noundef %4)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnLoadStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadStarted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadStarted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.LoadEventInfo,AndroidX.Media3.ExoPlayer.Source.MediaLoadData,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onLoadStarted(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, i32 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onLoadStarted_3_19_6000a9f, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666015, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLoadStarted_3_19_6000a9f)
+	%cb2 = load ptr, ptr @native_cb_onLoadStarted_3_19_6000a9f, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, i32 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnLoadingChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onLoadingChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onLoadingChanged_3_19_6000aa0, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666016, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLoadingChanged_3_19_6000aa0)
+	%cb2 = load ptr, ptr @native_cb_onLoadingChanged_3_19_6000aa0, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnMaxSeekToPreviousPositionChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMaxSeekToPreviousPositionChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMaxSeekToPreviousPositionChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onMaxSeekToPreviousPositionChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onMaxSeekToPreviousPositionChanged_3_19_6000aa1, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666017, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMaxSeekToPreviousPositionChanged_3_19_6000aa1)
+	%cb2 = load ptr, ptr @native_cb_onMaxSeekToPreviousPositionChanged_3_19_6000aa1, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnMediaItemTransition_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaItem_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMediaItemTransition(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaItem,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMediaItemTransition(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaItem,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onMediaItemTransition(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onMediaItemTransition_3_19_6000aa2, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666018, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMediaItemTransition_3_19_6000aa2)
+	%cb2 = load ptr, ptr @native_cb_onMediaItemTransition_3_19_6000aa2, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnMediaMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMediaMetadataChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaMetadata)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMediaMetadataChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaMetadata)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onMediaMetadataChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onMediaMetadataChanged_3_19_6000aa3, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666019, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMediaMetadataChanged_3_19_6000aa3)
+	%cb2 = load ptr, ptr @native_cb_onMediaMetadataChanged_3_19_6000aa3, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnMetadata_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Metadata__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMetadata(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Metadata)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnMetadata(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Metadata)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onMetadata(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onMetadata_3_19_6000aa4, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666020, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMetadata_3_19_6000aa4)
+	%cb2 = load ptr, ptr @native_cb_onMetadata_3_19_6000aa4, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlayWhenReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayWhenReadyChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayWhenReadyChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlayWhenReadyChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1, i32 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlayWhenReadyChanged_3_19_6000aa5, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666021, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlayWhenReadyChanged_3_19_6000aa5)
+	%cb2 = load ptr, ptr @native_cb_onPlayWhenReadyChanged_3_19_6000aa5, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1, i32 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlaybackParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackParameters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackParametersChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackParameters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackParametersChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackParameters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlaybackParametersChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlaybackParametersChanged_3_19_6000aa6, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666022, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlaybackParametersChanged_3_19_6000aa6)
+	%cb2 = load ptr, ptr @native_cb_onPlaybackParametersChanged_3_19_6000aa6, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlaybackStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackStateChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackStateChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlaybackStateChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlaybackStateChanged_3_19_6000aa7, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666023, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlaybackStateChanged_3_19_6000aa7)
+	%cb2 = load ptr, ptr @native_cb_onPlaybackStateChanged_3_19_6000aa7, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlaybackSuppressionReasonChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackSuppressionReasonChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaybackSuppressionReasonChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlaybackSuppressionReasonChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlaybackSuppressionReasonChanged_3_19_6000aa8, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666024, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlaybackSuppressionReasonChanged_3_19_6000aa8)
+	%cb2 = load ptr, ptr @native_cb_onPlaybackSuppressionReasonChanged_3_19_6000aa8, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlayerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackException)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackException)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlayerError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlayerError_3_19_6000aa9, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666025, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlayerError_3_19_6000aa9)
+	%cb2 = load ptr, ptr @native_cb_onPlayerError_3_19_6000aa9, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlayerErrorChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerErrorChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackException)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerErrorChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlaybackException)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlayerErrorChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlayerErrorChanged_3_19_6000aaa, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666026, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlayerErrorChanged_3_19_6000aaa)
+	%cb2 = load ptr, ptr @native_cb_onPlayerErrorChanged_3_19_6000aaa, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlayerReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlayerReleased(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlayerReleased_3_19_6000aab, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666027, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlayerReleased_3_19_6000aab)
+	%cb2 = load ptr, ptr @native_cb_onPlayerReleased_3_19_6000aab, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlayerStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerStateChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlayerStateChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlayerStateChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1, i32 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlayerStateChanged_3_19_6000aac, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666028, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlayerStateChanged_3_19_6000aac)
+	%cb2 = load ptr, ptr @native_cb_onPlayerStateChanged_3_19_6000aac, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1, i32 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPlaylistMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaylistMetadataChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaMetadata)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPlaylistMetadataChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.MediaMetadata)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPlaylistMetadataChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPlaylistMetadataChanged_3_19_6000aad, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666029, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPlaylistMetadataChanged_3_19_6000aad)
+	%cb2 = load ptr, ptr @native_cb_onPlaylistMetadataChanged_3_19_6000aad, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPositionDiscontinuity_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_PositionInfo_Landroidx_media3_common_Player_PositionInfo_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPositionDiscontinuity(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlayerPositionInfo,AndroidX.Media3.Common.PlayerPositionInfo,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPositionDiscontinuity(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.PlayerPositionInfo,AndroidX.Media3.Common.PlayerPositionInfo,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPositionDiscontinuity__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Landroidx_media3_common_Player_00024PositionInfo_2Landroidx_media3_common_Player_00024PositionInfo_2I(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, i32 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPositionDiscontinuity_3_19_6000aae, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666030, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPositionDiscontinuity_3_19_6000aae)
+	%cb2 = load ptr, ptr @native_cb_onPositionDiscontinuity_3_19_6000aae, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2, i32 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnPositionDiscontinuityDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPositionDiscontinuityDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnPositionDiscontinuityDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onPositionDiscontinuity__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2I(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onPositionDiscontinuity_3_19_6000aaf, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666031, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPositionDiscontinuity_3_19_6000aaf)
+	%cb2 = load ptr, ptr @native_cb_onPositionDiscontinuity_3_19_6000aaf, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnRenderedFirstFrame_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Object_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRenderedFirstFrame(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Object,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRenderedFirstFrame(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Object,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onRenderedFirstFrame(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onRenderedFirstFrame_3_19_6000ab0, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666032, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onRenderedFirstFrame_3_19_6000ab0)
+	%cb2 = load ptr, ptr @native_cb_onRenderedFirstFrame_3_19_6000ab0, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnRendererReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIZ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int32,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRendererReadyChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRendererReadyChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onRendererReadyChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i1 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onRendererReadyChanged_3_19_6000ab1, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666033, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onRendererReadyChanged_3_19_6000ab1)
+	%cb2 = load ptr, ptr @native_cb_onRendererReadyChanged_3_19_6000ab1, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i1 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnRepeatModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRepeatModeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnRepeatModeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onRepeatModeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onRepeatModeChanged_3_19_6000ab2, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666034, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onRepeatModeChanged_3_19_6000ab2)
+	%cb2 = load ptr, ptr @native_cb_onRepeatModeChanged_3_19_6000ab2, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnSeekBackIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekBackIncrementChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekBackIncrementChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onSeekBackIncrementChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onSeekBackIncrementChanged_3_19_6000ab3, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666035, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSeekBackIncrementChanged_3_19_6000ab3)
+	%cb2 = load ptr, ptr @native_cb_onSeekBackIncrementChanged_3_19_6000ab3, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnSeekForwardIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekForwardIncrementChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekForwardIncrementChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onSeekForwardIncrementChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onSeekForwardIncrementChanged_3_19_6000ab4, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666036, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSeekForwardIncrementChanged_3_19_6000ab4)
+	%cb2 = load ptr, ptr @native_cb_onSeekForwardIncrementChanged_3_19_6000ab4, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnSeekStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekStarted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSeekStarted(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onSeekStarted(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onSeekStarted_3_19_6000ab5, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %1
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666037, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSeekStarted_3_19_6000ab5)
+	%cb2 = load ptr, ptr @native_cb_onSeekStarted_3_19_6000ab5, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %1
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %1]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnShuffleModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnShuffleModeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnShuffleModeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onShuffleModeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onShuffleModeChanged_3_19_6000ab6, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666038, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onShuffleModeChanged_3_19_6000ab6)
+	%cb2 = load ptr, ptr @native_cb_onShuffleModeChanged_3_19_6000ab6, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnSkipSilenceEnabledChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.SByte)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSkipSilenceEnabledChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSkipSilenceEnabledChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Boolean)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onSkipSilenceEnabledChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onSkipSilenceEnabledChanged_3_19_6000ab7, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666039, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSkipSilenceEnabledChanged_3_19_6000ab7)
+	%cb2 = load ptr, ptr @native_cb_onSkipSilenceEnabledChanged_3_19_6000ab7, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnSurfaceSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_II_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSurfaceSizeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnSurfaceSizeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onSurfaceSizeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onSurfaceSizeChanged_3_19_6000ab8, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666040, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceSizeChanged_3_19_6000ab8)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceSizeChanged_3_19_6000ab8, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnTimelineChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTimelineChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTimelineChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onTimelineChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onTimelineChanged_3_19_6000ab9, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666041, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTimelineChanged_3_19_6000ab9)
+	%cb2 = load ptr, ptr @native_cb_onTimelineChanged_3_19_6000ab9, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnTrackSelectionParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_TrackSelectionParameters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTrackSelectionParametersChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.TrackSelectionParameters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTrackSelectionParametersChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.TrackSelectionParameters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onTrackSelectionParametersChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onTrackSelectionParametersChanged_3_19_6000aba, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666042, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTrackSelectionParametersChanged_3_19_6000aba)
+	%cb2 = load ptr, ptr @native_cb_onTrackSelectionParametersChanged_3_19_6000aba, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnTracksChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Tracks__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTracksChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Tracks)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnTracksChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Tracks)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onTracksChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onTracksChanged_3_19_6000abb, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666043, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTracksChanged_3_19_6000abb)
+	%cb2 = load ptr, ptr @native_cb_onTracksChanged_3_19_6000abb, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnUpstreamDiscarded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnUpstreamDiscarded(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnUpstreamDiscarded(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.Source.MediaLoadData)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onUpstreamDiscarded(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onUpstreamDiscarded_3_19_6000abc, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666044, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onUpstreamDiscarded_3_19_6000abc)
+	%cb2 = load ptr, ptr @native_cb_onUpstreamDiscarded_3_19_6000abc, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoCodecError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoCodecError(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,Java.Lang.Exception)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoCodecError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoCodecError_3_19_6000abd, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666045, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoCodecError_3_19_6000abd)
+	%cb2 = load ptr, ptr @native_cb_onVideoCodecError_3_19_6000abd, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderInitializedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderInitializedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoDecoderInitialized__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Ljava_lang_String_2J(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoDecoderInitialized_3_19_6000abe, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666046, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoDecoderInitialized_3_19_6000abe)
+	%cb2 = load ptr, ptr @native_cb_onVideoDecoderInitialized_3_19_6000abe, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.Int64,System.Int64)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64,System.Int64)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderInitialized(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String,System.Int64,System.Int64)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoDecoderInitialized__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Ljava_lang_String_2JJ(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2, i64 noundef %3) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoDecoderInitialized_3_19_6000abf, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %4
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666047, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoDecoderInitialized_3_19_6000abf)
+	%cb2 = load ptr, ptr @native_cb_onVideoDecoderInitialized_3_19_6000abf, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %4
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %4]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i64 noundef %2, i64 noundef %3)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDecoderReleased(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.String)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoDecoderReleased(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoDecoderReleased_3_19_6000ac0, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666048, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoDecoderReleased_3_19_6000ac0)
+	%cb2 = load ptr, ptr @native_cb_onVideoDecoderReleased_3_19_6000ac0, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDisabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoDisabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoDisabled(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoDisabled_3_19_6000ac1, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666049, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoDisabled_3_19_6000ac1)
+	%cb2 = load ptr, ptr @native_cb_onVideoDisabled_3_19_6000ac1, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoEnabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoEnabled(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.ExoPlayer.DecoderCounters)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoEnabled(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoEnabled_3_19_6000ac2, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666050, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoEnabled_3_19_6000ac2)
+	%cb2 = load ptr, ptr @native_cb_onVideoEnabled_3_19_6000ac2, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoFrameProcessingOffset_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_JI_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int64,System.Int32)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoFrameProcessingOffset(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64,System.Int32)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoFrameProcessingOffset(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int64,System.Int32)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoFrameProcessingOffset(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1, i32 noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoFrameProcessingOffset_3_19_6000ac3, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666051, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoFrameProcessingOffset_3_19_6000ac3)
+	%cb2 = load ptr, ptr @native_cb_onVideoFrameProcessingOffset_3_19_6000ac3, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i64 noundef %1, i32 noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoInputFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Format,AndroidX.Media3.ExoPlayer.DecoderReuseEvaluation)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoInputFormatChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.Format,AndroidX.Media3.ExoPlayer.DecoderReuseEvaluation)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoInputFormatChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoInputFormatChanged_3_19_6000ac4, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %3
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666052, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoInputFormatChanged_3_19_6000ac4)
+	%cb2 = load ptr, ptr @native_cb_onVideoInputFormatChanged_3_19_6000ac4, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %3
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %3]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, ptr noundef %2)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_VideoSize__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.IntPtr)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoSizeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.VideoSize)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoSizeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,AndroidX.Media3.Common.VideoSize)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoSizeChanged__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2Landroidx_media3_common_VideoSize_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoSizeChanged_3_19_6000ac5, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666053, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoSizeChanged_3_19_6000ac5)
+	%cb2 = load ptr, ptr @native_cb_onVideoSizeChanged_3_19_6000ac5, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVideoSizeChangedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIIF_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Int32,System.Int32,System.Int32,System.Single)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoSizeChangedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32,System.Int32,System.Single)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVideoSizeChangedDeprecated(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Int32,System.Int32,System.Int32,System.Single)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVideoSizeChanged__Landroidx_media3_exoplayer_analytics_AnalyticsListener_00024EventTime_2IIIF(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, float noundef %4) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVideoSizeChanged_3_19_6000ac6, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %5
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666054, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVideoSizeChanged_3_19_6000ac6)
+	%cb2 = load ptr, ptr @native_cb_onVideoSizeChanged_3_19_6000ac6, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %5
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %5]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, float noundef %4)
+	ret void
+}
+
+; Method: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::n_OnVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_F_mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr,System.Single)
+; Assembly: Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+; Registered: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVolumeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Single)
+; Implemented: System.Void AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener::OnVolumeChanged(AndroidX.Media3.ExoPlayer.Analytics.AnalyticsListenerEventTime,System.Single)
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64928605a5ef146bd8_ExoPlayerKernel_1SegmentLoadForwarder_n_1onVolumeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, float noundef %1) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onVolumeChanged_3_19_6000ac7, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %2
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 11, i32 noundef 19, i32 noundef 100666055, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onVolumeChanged_3_19_6000ac7)
+	%cb2 = load ptr, ptr @native_cb_onVolumeChanged_3_19_6000ac7, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %2
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %2]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass, ptr noundef %0, float noundef %1)
+	ret void
+}
+
 ; Method: System.Void Android.Media.MediaPlayer/IOnPreparedListenerInvoker::n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
 ; Assembly: Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 ; Registered: System.Void Android.Media.MediaPlayer/IOnPreparedListener::OnPrepared(Android.Media.MediaPlayer)
@@ -3656,14 +6115,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1PreparedListener_n_1onPrepared(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onPrepared_0_18_60008f8, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onPrepared_0_20_600096c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 18, i32 noundef 100665592, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPrepared_0_18_60008f8)
-	%cb2 = load ptr, ptr @native_cb_onPrepared_0_18_60008f8, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 20, i32 noundef 100665708, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPrepared_0_20_600096c)
+	%cb2 = load ptr, ptr @native_cb_onPrepared_0_20_600096c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -3682,14 +6141,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1InfoListener_n_1onInfo(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onInfo_0_19_60008ec, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onInfo_0_21_6000960, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 19, i32 noundef 100665580, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onInfo_0_19_60008ec)
-	%cb2 = load ptr, ptr @native_cb_onInfo_0_19_60008ec, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 21, i32 noundef 100665696, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onInfo_0_21_6000960)
+	%cb2 = load ptr, ptr @native_cb_onInfo_0_21_6000960, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -3708,14 +6167,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1ErrorListener_n_1onError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onError_0_20_60008e0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onError_0_22_6000954, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 20, i32 noundef 100665568, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onError_0_20_60008e0)
-	%cb2 = load ptr, ptr @native_cb_onError_0_20_60008e0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 22, i32 noundef 100665684, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onError_0_22_6000954)
+	%cb2 = load ptr, ptr @native_cb_onError_0_22_6000954, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -3734,14 +6193,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1BufferingListener_n_1onBufferingUpdate(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBufferingUpdate_0_21_60008c8, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_600093c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 21, i32 noundef 100665544, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBufferingUpdate_0_21_60008c8)
-	%cb2 = load ptr, ptr @native_cb_onBufferingUpdate_0_21_60008c8, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 23, i32 noundef 100665660, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBufferingUpdate_0_23_600093c)
+	%cb2 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_600093c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -3760,14 +6219,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1CompletionListener_n_1onCompletion(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onCompletion_0_22_60008d4, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onCompletion_0_24_6000948, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 22, i32 noundef 100665556, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCompletion_0_22_60008d4)
-	%cb2 = load ptr, ptr @native_cb_onCompletion_0_22_60008d4, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 24, i32 noundef 100665672, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCompletion_0_24_6000948)
+	%cb2 = load ptr, ptr @native_cb_onCompletion_0_24_6000948, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -3786,14 +6245,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_com_taolive_phone_BootReceiver_n_1onReceive(ptr noundef %env, ptr noundef %klass, ptr noundef %context, ptr noundef %intent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onReceive_0_23_6001547, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onReceive_0_25_6001689, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 23, i32 noundef 100668743, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_23_6001547)
-	%cb2 = load ptr, ptr @native_cb_onReceive_0_23_6001547, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_25_6001689)
+	%cb2 = load ptr, ptr @native_cb_onReceive_0_25_6001689, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3812,14 +6271,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_UncaughtCrashPeer_n_1uncaughtException(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_uncaughtException_0_24_6001e70, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_uncaughtException_0_26_6001fc9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 24, i32 noundef 100671088, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_uncaughtException_0_24_6001e70)
-	%cb2 = load ptr, ptr @native_cb_uncaughtException_0_24_6001e70, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100671433, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_uncaughtException_0_26_6001fc9)
+	%cb2 = load ptr, ptr @native_cb_uncaughtException_0_26_6001fc9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -3838,14 +6297,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_com_taolive_phone_KeepAliveService_n_1onBind(ptr noundef %env, ptr noundef %klass, ptr noundef %intent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBind_0_25_600172f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBind_0_27_6001878, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669231, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBind_0_25_600172f)
-	%cb2 = load ptr, ptr @native_cb_onBind_0_25_600172f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100669560, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBind_0_27_6001878)
+	%cb2 = load ptr, ptr @native_cb_onBind_0_27_6001878, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3864,14 +6323,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_com_taolive_phone_KeepAliveService_n_1onStartCommand(ptr noundef %env, ptr noundef %klass, ptr noundef %intent, i32 noundef %flags, i32 noundef %startId) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onStartCommand_0_25_6001730, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onStartCommand_0_27_6001879, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669232, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStartCommand_0_25_6001730)
-	%cb2 = load ptr, ptr @native_cb_onStartCommand_0_25_6001730, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100669561, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStartCommand_0_27_6001879)
+	%cb2 = load ptr, ptr @native_cb_onStartCommand_0_27_6001879, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3890,14 +6349,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onCreate(ptr noundef %env, ptr noundef %klass, ptr noundef %savedInstanceState) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onCreate_0_26_60016ac, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onCreate_0_28_60017f5, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669100, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCreate_0_26_60016ac)
-	%cb2 = load ptr, ptr @native_cb_onCreate_0_26_60016ac, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669429, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCreate_0_28_60017f5)
+	%cb2 = load ptr, ptr @native_cb_onCreate_0_28_60017f5, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3916,14 +6375,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onResume(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onResume_0_26_60016ad, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onResume_0_28_60017f6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669101, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onResume_0_26_60016ad)
-	%cb2 = load ptr, ptr @native_cb_onResume_0_26_60016ad, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669430, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onResume_0_28_60017f6)
+	%cb2 = load ptr, ptr @native_cb_onResume_0_28_60017f6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3942,14 +6401,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onPause(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onPause_0_26_60016ae, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onPause_0_28_60017f7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669102, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPause_0_26_60016ae)
-	%cb2 = load ptr, ptr @native_cb_onPause_0_26_60016ae, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669431, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPause_0_28_60017f7)
+	%cb2 = load ptr, ptr @native_cb_onPause_0_28_60017f7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3968,14 +6427,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onTrimMemory(ptr noundef %env, ptr noundef %klass, i32 noundef %trimLevel) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTrimMemory_0_26_60016af, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTrimMemory_0_28_60017f8, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669103, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTrimMemory_0_26_60016af)
-	%cb2 = load ptr, ptr @native_cb_onTrimMemory_0_26_60016af, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669432, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTrimMemory_0_28_60017f8)
+	%cb2 = load ptr, ptr @native_cb_onTrimMemory_0_28_60017f8, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3994,14 +6453,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onDestroy(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDestroy_0_26_60016b0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDestroy_0_28_60017f9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669104, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDestroy_0_26_60016b0)
-	%cb2 = load ptr, ptr @native_cb_onDestroy_0_26_60016b0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669433, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDestroy_0_28_60017f9)
+	%cb2 = load ptr, ptr @native_cb_onDestroy_0_28_60017f9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4020,14 +6479,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onWindowFocusChanged(ptr noundef %env, ptr noundef %klass, i1 noundef %hasFocus) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onWindowFocusChanged_0_26_60016b1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onWindowFocusChanged_0_28_60017fa, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669105, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onWindowFocusChanged_0_26_60016b1)
-	%cb2 = load ptr, ptr @native_cb_onWindowFocusChanged_0_26_60016b1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669434, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onWindowFocusChanged_0_28_60017fa)
+	%cb2 = load ptr, ptr @native_cb_onWindowFocusChanged_0_28_60017fa, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4046,14 +6505,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onConfigurationChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %newConfig) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onConfigurationChanged_0_26_60016b2, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onConfigurationChanged_0_28_60017fb, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669106, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onConfigurationChanged_0_26_60016b2)
-	%cb2 = load ptr, ptr @native_cb_onConfigurationChanged_0_26_60016b2, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669435, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onConfigurationChanged_0_28_60017fb)
+	%cb2 = load ptr, ptr @native_cb_onConfigurationChanged_0_28_60017fb, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4072,14 +6531,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onBackPressed(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBackPressed_0_26_60016b3, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBackPressed_0_28_60017fc, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBackPressed_0_26_60016b3)
-	%cb2 = load ptr, ptr @native_cb_onBackPressed_0_26_60016b3, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669436, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBackPressed_0_28_60017fc)
+	%cb2 = load ptr, ptr @native_cb_onBackPressed_0_28_60017fc, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4098,14 +6557,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyDown(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyDown_0_26_60016b4, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyDown_0_28_60017fd, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyDown_0_26_60016b4)
-	%cb2 = load ptr, ptr @native_cb_onKeyDown_0_26_60016b4, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669437, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyDown_0_28_60017fd)
+	%cb2 = load ptr, ptr @native_cb_onKeyDown_0_28_60017fd, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4124,14 +6583,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyUp(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyUp_0_26_60016b5, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyUp_0_28_60017fe, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669109, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyUp_0_26_60016b5)
-	%cb2 = load ptr, ptr @native_cb_onKeyUp_0_26_60016b5, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669438, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyUp_0_28_60017fe)
+	%cb2 = load ptr, ptr @native_cb_onKeyUp_0_28_60017fe, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4150,14 +6609,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyLongPress(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyLongPress_0_26_60016b6, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyLongPress_0_28_60017ff, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100669110, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyLongPress_0_26_60016b6)
-	%cb2 = load ptr, ptr @native_cb_onKeyLongPress_0_26_60016b6, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669439, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyLongPress_0_28_60017ff)
+	%cb2 = load ptr, ptr @native_cb_onKeyLongPress_0_28_60017ff, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4176,14 +6635,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureAvailable(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_27_6000f56, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_29_6001061, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100667222, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureAvailable_0_27_6000f56)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_27_6000f56, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100667489, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureAvailable_0_29_6001061)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_29_6001061, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -4202,14 +6661,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureDestroyed(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_27_6000f57, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_29_6001062, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100667223, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureDestroyed_0_27_6000f57)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_27_6000f57, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100667490, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureDestroyed_0_29_6001062)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_29_6001062, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -4228,14 +6687,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureSizeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_27_6000f58, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_29_6001063, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100667224, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureSizeChanged_0_27_6000f58)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_27_6000f58, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100667491, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureSizeChanged_0_29_6001063)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_29_6001063, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -4254,14 +6713,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureUpdated(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_27_6000f59, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_29_6001064, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100667225, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureUpdated_0_27_6000f59)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_27_6000f59, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100667492, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureUpdated_0_29_6001064)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_29_6001064, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -4280,14 +6739,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666251, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_28_6000b8b)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666410, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_30_6000c2a)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4306,14 +6765,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeGesture_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666251, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_28_6000b8b)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666410, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_30_6000c2a)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4332,14 +6791,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666251, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_28_6000b8b)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_28_6000b8b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666410, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_30_6000c2a)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_30_6000c2a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4358,14 +6817,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666252, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_28_6000b8c)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666411, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_30_6000c2b)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4384,14 +6843,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeGesture_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666252, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_28_6000b8c)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666411, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_30_6000c2b)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4410,14 +6869,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666252, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_28_6000b8c)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_28_6000b8c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666411, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_30_6000c2b)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_30_6000c2b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4436,14 +6895,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onLongPress__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongPress_0_28_6000b8d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongPress_0_30_6000c2c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666253, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_28_6000b8d)
-	%cb2 = load ptr, ptr @native_cb_onLongPress_0_28_6000b8d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666412, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_30_6000c2c)
+	%cb2 = load ptr, ptr @native_cb_onLongPress_0_30_6000c2c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4462,14 +6921,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onLongPress__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongPress_0_28_6000b8d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongPress_0_30_6000c2c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666253, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_28_6000b8d)
-	%cb2 = load ptr, ptr @native_cb_onLongPress_0_28_6000b8d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666412, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_30_6000c2c)
+	%cb2 = load ptr, ptr @native_cb_onLongPress_0_30_6000c2c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4488,14 +6947,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1ListTopInsetReinset_n_1onViewAttachedToWindow(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_29_6000a66, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_31_6000ae9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100665958, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewAttachedToWindow_0_29_6000a66)
-	%cb2 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_29_6000a66, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666089, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewAttachedToWindow_0_31_6000ae9)
+	%cb2 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_31_6000ae9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -4514,14 +6973,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1ListTopInsetReinset_n_1onViewDetachedFromWindow(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_29_6000a67, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_31_6000aea, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100665959, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewDetachedFromWindow_0_29_6000a67)
-	%cb2 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_29_6000a67, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666090, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewDetachedFromWindow_0_31_6000aea)
+	%cb2 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_31_6000aea, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -4540,14 +6999,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1EmptyLinkSpan_n_1onClick(ptr noundef %env, ptr noundef %klass, ptr noundef %widget) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onClick_0_30_6000729, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onClick_0_32_6000798, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100665129, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_30_6000729)
-	%cb2 = load ptr, ptr @native_cb_onClick_0_30_6000729, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100665240, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_32_6000798)
+	%cb2 = load ptr, ptr @native_cb_onClick_0_32_6000798, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4566,14 +7025,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1EmptyLinkSpan_n_1updateDrawState(ptr noundef %env, ptr noundef %klass, ptr noundef %paint) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_updateDrawState_0_30_600072a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_updateDrawState_0_32_6000799, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100665130, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_updateDrawState_0_30_600072a)
-	%cb2 = load ptr, ptr @native_cb_updateDrawState_0_30_600072a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100665241, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_updateDrawState_0_32_6000799)
+	%cb2 = load ptr, ptr @native_cb_updateDrawState_0_32_6000799, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4592,14 +7051,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getCount(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getCount_0_31_600046e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getCount_0_33_6000482, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100664430, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCount_0_31_600046e)
-	%cb2 = load ptr, ptr @native_cb_getCount_0_31_600046e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100664450, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCount_0_33_6000482)
+	%cb2 = load ptr, ptr @native_cb_getCount_0_33_6000482, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4618,14 +7077,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getItem(ptr noundef %env, ptr noundef %klass, i32 noundef %position) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getItem_0_31_600046f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getItem_0_33_6000483, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100664431, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItem_0_31_600046f)
-	%cb2 = load ptr, ptr @native_cb_getItem_0_31_600046f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100664451, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItem_0_33_6000483)
+	%cb2 = load ptr, ptr @native_cb_getItem_0_33_6000483, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4644,14 +7103,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i64 @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getItemId(ptr noundef %env, ptr noundef %klass, i32 noundef %position) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getItemId_0_31_6000470, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getItemId_0_33_6000484, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100664432, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItemId_0_31_6000470)
-	%cb2 = load ptr, ptr @native_cb_getItemId_0_31_6000470, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100664452, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItemId_0_33_6000484)
+	%cb2 = load ptr, ptr @native_cb_getItemId_0_33_6000484, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4670,14 +7129,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getView(ptr noundef %env, ptr noundef %klass, i32 noundef %position, ptr noundef %convertView, ptr noundef %parent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getView_0_31_6000471, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getView_0_33_6000485, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100664433, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getView_0_31_6000471)
-	%cb2 = load ptr, ptr @native_cb_getView_0_31_6000471, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100664453, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getView_0_33_6000485)
+	%cb2 = load ptr, ptr @native_cb_getView_0_33_6000485, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4696,14 +7155,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1draw(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_draw_0_32_6001457, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_draw_0_34_6001596, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100668503, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_draw_0_32_6001457)
-	%cb2 = load ptr, ptr @native_cb_draw_0_32_6001457, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100668822, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_draw_0_34_6001596)
+	%cb2 = load ptr, ptr @native_cb_draw_0_34_6001596, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4722,14 +7181,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1setAlpha(ptr noundef %env, ptr noundef %klass, i32 noundef %alpha) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_setAlpha_0_32_6001458, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_setAlpha_0_34_6001597, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100668504, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setAlpha_0_32_6001458)
-	%cb2 = load ptr, ptr @native_cb_setAlpha_0_32_6001458, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100668823, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setAlpha_0_34_6001597)
+	%cb2 = load ptr, ptr @native_cb_setAlpha_0_34_6001597, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4748,14 +7207,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1setColorFilter(ptr noundef %env, ptr noundef %klass, ptr noundef %colorFilter) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_setColorFilter_0_32_6001459, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_setColorFilter_0_34_6001598, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100668505, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setColorFilter_0_32_6001459)
-	%cb2 = load ptr, ptr @native_cb_setColorFilter_0_32_6001459, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100668824, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setColorFilter_0_34_6001598)
+	%cb2 = load ptr, ptr @native_cb_setColorFilter_0_34_6001598, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4774,14 +7233,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1getOpacity(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getOpacity_0_32_600145a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getOpacity_0_34_6001599, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100668506, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getOpacity_0_32_600145a)
-	%cb2 = load ptr, ptr @native_cb_getOpacity_0_32_600145a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100668825, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getOpacity_0_34_6001599)
+	%cb2 = load ptr, ptr @native_cb_getOpacity_0_34_6001599, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4800,14 +7259,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FlowLayout_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665934, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_33_6000a4e)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_35_6000ad1)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4826,14 +7285,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1MaxHeightScrollView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665934, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_33_6000a4e)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_35_6000ad1)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4852,14 +7311,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1BarIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665934, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_33_6000a4e)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_35_6000ad1)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4878,14 +7337,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FullscreenIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665934, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_33_6000a4e)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_35_6000ad1)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4904,14 +7363,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1LockIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665934, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_33_6000a4e)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_33_6000a4e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666065, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_35_6000ad1)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_35_6000ad1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4930,14 +7389,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FlowLayout_n_1onLayout(ptr noundef %env, ptr noundef %klass, i1 noundef %changed, i32 noundef %l, i32 noundef %t, i32 noundef %r, i32 noundef %b) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLayout_0_34_6000fdb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLayout_0_36_60010e9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100667355, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayout_0_34_6000fdb)
-	%cb2 = load ptr, ptr @native_cb_onLayout_0_34_6000fdb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100667625, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayout_0_36_60010e9)
+	%cb2 = load ptr, ptr @native_cb_onLayout_0_36_60010e9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4956,14 +7415,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1SwitchView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665935, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_33_6000a4f)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_35_6000ad2)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -4982,14 +7441,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1HudIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665935, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_33_6000a4f)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_35_6000ad2)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5008,14 +7467,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1BarIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665935, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_33_6000a4f)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_35_6000ad2)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5034,14 +7493,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FullscreenIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665935, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_33_6000a4f)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_35_6000ad2)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5060,14 +7519,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1LockIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665935, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_33_6000a4f)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_33_6000a4f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666066, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_35_6000ad2)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_35_6000ad2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5086,14 +7545,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onSingleTapConfirmed(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_28_6000b8e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_30_6000c2d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666254, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSingleTapConfirmed_0_28_6000b8e)
-	%cb2 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_28_6000b8e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666413, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSingleTapConfirmed_0_30_6000c2d)
+	%cb2 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_30_6000c2d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5112,14 +7571,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onFling(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %velocityX, float noundef %velocityY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onFling_0_28_6000b8f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onFling_0_30_6000c2e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100666255, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFling_0_28_6000b8f)
-	%cb2 = load ptr, ptr @native_cb_onFling_0_28_6000b8f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100666414, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFling_0_30_6000c2e)
+	%cb2 = load ptr, ptr @native_cb_onFling_0_30_6000c2e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5138,14 +7597,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_TypeManager_n_1activate(ptr noundef %env, ptr noundef %klass, ptr noundef %jnienv, ptr noundef %jclass, ptr noundef %typename_ptr, ptr noundef %signature_ptr) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_activate_0_35_6001fc0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_activate_0_37_6002119, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100671424, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_activate_0_35_6001fc0)
-	%cb2 = load ptr, ptr @native_cb_activate_0_35_6001fc0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100671769, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_activate_0_37_6002119)
+	%cb2 = load ptr, ptr @native_cb_activate_0_37_6002119, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -5175,25 +7634,27 @@ callbackLoaded: ; preds = %loadCallback, %0
 @.mm.15 = private unnamed_addr constant [108 x i8] c"Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
 @.mm.16 = private unnamed_addr constant [143 x i8] c"AndroidX.Media3.DataSource.ITransferListenerInvoker, Xamarin.AndroidX.Media3.DataSource, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null\00", align 1
 @.mm.17 = private unnamed_addr constant [126 x i8] c"AndroidX.Media3.Common.IPlayerListener, Xamarin.AndroidX.Media3.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null\00", align 1
-@.mm.18 = private unnamed_addr constant [134 x i8] c"Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.19 = private unnamed_addr constant [130 x i8] c"Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.20 = private unnamed_addr constant [131 x i8] c"Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.21 = private unnamed_addr constant [141 x i8] c"Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.22 = private unnamed_addr constant [136 x i8] c"Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.23 = private unnamed_addr constant [115 x i8] c"Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.24 = private unnamed_addr constant [131 x i8] c"Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.25 = private unnamed_addr constant [101 x i8] c"Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.26 = private unnamed_addr constant [102 x i8] c"Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.27 = private unnamed_addr constant [138 x i8] c"Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.28 = private unnamed_addr constant [135 x i8] c"Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.29 = private unnamed_addr constant [136 x i8] c"Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.30 = private unnamed_addr constant [114 x i8] c"Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.31 = private unnamed_addr constant [108 x i8] c"Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.32 = private unnamed_addr constant [117 x i8] c"Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.33 = private unnamed_addr constant [100 x i8] c"Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.34 = private unnamed_addr constant [105 x i8] c"Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.35 = private unnamed_addr constant [122 x i8] c"Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.36 = private unnamed_addr constant [40 x i8] c"get_function_pointer MUST be specified\0A\00", align 1
+@.mm.18 = private unnamed_addr constant [157 x i8] c"AndroidX.Media3.ExoPlayer.Video.IVideoFrameMetadataListenerInvoker, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null\00", align 1
+@.mm.19 = private unnamed_addr constant [145 x i8] c"AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsListener, Xamarin.AndroidX.Media3.ExoPlayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null\00", align 1
+@.mm.20 = private unnamed_addr constant [134 x i8] c"Android.Media.MediaPlayer/IOnPreparedListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.21 = private unnamed_addr constant [130 x i8] c"Android.Media.MediaPlayer/IOnInfoListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.22 = private unnamed_addr constant [131 x i8] c"Android.Media.MediaPlayer/IOnErrorListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.23 = private unnamed_addr constant [141 x i8] c"Android.Media.MediaPlayer/IOnBufferingUpdateListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.24 = private unnamed_addr constant [136 x i8] c"Android.Media.MediaPlayer/IOnCompletionListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.25 = private unnamed_addr constant [115 x i8] c"Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.26 = private unnamed_addr constant [131 x i8] c"Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.27 = private unnamed_addr constant [101 x i8] c"Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.28 = private unnamed_addr constant [102 x i8] c"Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.29 = private unnamed_addr constant [138 x i8] c"Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.30 = private unnamed_addr constant [135 x i8] c"Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.31 = private unnamed_addr constant [136 x i8] c"Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.32 = private unnamed_addr constant [114 x i8] c"Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.33 = private unnamed_addr constant [108 x i8] c"Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.34 = private unnamed_addr constant [117 x i8] c"Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.35 = private unnamed_addr constant [100 x i8] c"Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.36 = private unnamed_addr constant [105 x i8] c"Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.37 = private unnamed_addr constant [122 x i8] c"Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.38 = private unnamed_addr constant [40 x i8] c"get_function_pointer MUST be specified\0A\00", align 1
 
 ;MarshalMethodName
 @.MarshalMethodName.0_name = private unnamed_addr constant [121 x i8] c"n_CheckClientTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
@@ -5284,51 +7745,130 @@ callbackLoaded: ; preds = %loadCallback, %0
 @.MarshalMethodName.85_name = private unnamed_addr constant [83 x i8] c"n_OnTracksChanged_Landroidx_media3_common_Tracks__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
 @.MarshalMethodName.86_name = private unnamed_addr constant [89 x i8] c"n_OnVideoSizeChanged_Landroidx_media3_common_VideoSize__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
 @.MarshalMethodName.87_name = private unnamed_addr constant [53 x i8] c"n_OnVolumeChanged_F_mm_wrapper(IntPtr,IntPtr,Single)\00", align 1
-@.MarshalMethodName.88_name = private unnamed_addr constant [74 x i8] c"n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.89_name = private unnamed_addr constant [84 x i8] c"n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.90_name = private unnamed_addr constant [85 x i8] c"n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.91_name = private unnamed_addr constant [88 x i8] c"n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.92_name = private unnamed_addr constant [76 x i8] c"n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.93_name = private unnamed_addr constant [102 x i8] c"n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.94_name = private unnamed_addr constant [100 x i8] c"n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.95_name = private unnamed_addr constant [67 x i8] c"n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.96_name = private unnamed_addr constant [89 x i8] c"n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.97_name = private unnamed_addr constant [64 x i8] c"n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.98_name = private unnamed_addr constant [37 x i8] c"n_OnResume_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.99_name = private unnamed_addr constant [36 x i8] c"n_OnPause_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.100_name = private unnamed_addr constant [49 x i8] c"n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.101_name = private unnamed_addr constant [38 x i8] c"n_OnDestroy_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.102_name = private unnamed_addr constant [57 x i8] c"n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)\00", align 1
-@.MarshalMethodName.103_name = private unnamed_addr constant [94 x i8] c"n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.104_name = private unnamed_addr constant [42 x i8] c"n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.105_name = private unnamed_addr constant [76 x i8] c"n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
-@.MarshalMethodName.106_name = private unnamed_addr constant [74 x i8] c"n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
-@.MarshalMethodName.107_name = private unnamed_addr constant [81 x i8] c"n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
-@.MarshalMethodName.108_name = private unnamed_addr constant [109 x i8] c"n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.109_name = private unnamed_addr constant [95 x i8] c"n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.110_name = private unnamed_addr constant [111 x i8] c"n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.111_name = private unnamed_addr constant [93 x i8] c"n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.112_name = private unnamed_addr constant [69 x i8] c"n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.113_name = private unnamed_addr constant [120 x i8] c"n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
-@.MarshalMethodName.114_name = private unnamed_addr constant [74 x i8] c"n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.115_name = private unnamed_addr constant [78 x i8] c"n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.116_name = private unnamed_addr constant [80 x i8] c"n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.117_name = private unnamed_addr constant [76 x i8] c"n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.118_name = private unnamed_addr constant [37 x i8] c"n_GetCount_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.119_name = private unnamed_addr constant [44 x i8] c"n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.120_name = private unnamed_addr constant [46 x i8] c"n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.121_name = private unnamed_addr constant [101 x i8] c"n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.122_name = private unnamed_addr constant [66 x i8] c"n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.123_name = private unnamed_addr constant [45 x i8] c"n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.124_name = private unnamed_addr constant [81 x i8] c"n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.125_name = private unnamed_addr constant [39 x i8] c"n_GetOpacity_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.126_name = private unnamed_addr constant [53 x i8] c"n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.127_name = private unnamed_addr constant [73 x i8] c"n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)\00", align 1
-@.MarshalMethodName.128_name = private unnamed_addr constant [68 x i8] c"n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.129_name = private unnamed_addr constant [83 x i8] c"n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.130_name = private unnamed_addr constant [119 x i8] c"n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
-@.MarshalMethodName.131_name = private unnamed_addr constant [57 x i8] c"n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.132_name = private unnamed_addr constant [1 x i8] c"\00", align 1
+@.MarshalMethodName.88_name = private unnamed_addr constant [145 x i8] c"n_OnVideoFrameAboutToBeRendered_JJLandroidx_media3_common_Format_Landroid_media_MediaFormat__mm_wrapper(IntPtr,IntPtr,Int64,Int64,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.89_name = private unnamed_addr constant [173 x i8] c"n_OnAudioAttributesChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_AudioAttributes__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.90_name = private unnamed_addr constant [147 x i8] c"n_OnAudioCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.91_name = private unnamed_addr constant [169 x i8] c"n_OnAudioDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.92_name = private unnamed_addr constant [166 x i8] c"n_OnAudioDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64,Int64)\00", align 1
+@.MarshalMethodName.93_name = private unnamed_addr constant [149 x i8] c"n_OnAudioDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.94_name = private unnamed_addr constant [167 x i8] c"n_OnAudioDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.95_name = private unnamed_addr constant [166 x i8] c"n_OnAudioEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.96_name = private unnamed_addr constant [222 x i8] c"n_OnAudioInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.97_name = private unnamed_addr constant [133 x i8] c"n_OnAudioPositionAdvancing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.98_name = private unnamed_addr constant [132 x i8] c"n_OnAudioSessionIdChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.99_name = private unnamed_addr constant [146 x i8] c"n_OnAudioSinkError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.100_name = private unnamed_addr constant [192 x i8] c"n_OnAudioTrackInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.101_name = private unnamed_addr constant [189 x i8] c"n_OnAudioTrackReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_audio_AudioSink_AudioTrackConfig__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.102_name = private unnamed_addr constant [138 x i8] c"n_OnAudioUnderrun_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64,Int64)\00", align 1
+@.MarshalMethodName.103_name = private unnamed_addr constant [175 x i8] c"n_OnAvailableCommandsChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_Commands__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.104_name = private unnamed_addr constant [142 x i8] c"n_OnBandwidthEstimate_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64,Int64)\00", align 1
+@.MarshalMethodName.105_name = private unnamed_addr constant [153 x i8] c"n_OnCues_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_text_CueGroup__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.106_name = private unnamed_addr constant [141 x i8] c"n_OnCuesDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_util_List__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.107_name = private unnamed_addr constant [163 x i8] c"n_OnDeviceInfoChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_DeviceInfo__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.108_name = private unnamed_addr constant [137 x i8] c"n_OnDeviceVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IZ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,SByte)\00", align 1
+@.MarshalMethodName.109_name = private unnamed_addr constant [182 x i8] c"n_OnDownstreamFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.110_name = private unnamed_addr constant [117 x i8] c"n_OnDrmKeysLoaded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.111_name = private unnamed_addr constant [171 x i8] c"n_OnDrmKeysLoaded2_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_drm_KeyRequestInfo__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.112_name = private unnamed_addr constant [118 x i8] c"n_OnDrmKeysRemoved_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.113_name = private unnamed_addr constant [119 x i8] c"n_OnDrmKeysRestored_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.114_name = private unnamed_addr constant [132 x i8] c"n_OnDrmSessionAcquiredDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.115_name = private unnamed_addr constant [129 x i8] c"n_OnDrmSessionAcquired_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.116_name = private unnamed_addr constant [154 x i8] c"n_OnDrmSessionManagerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.117_name = private unnamed_addr constant [122 x i8] c"n_OnDrmSessionReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.118_name = private unnamed_addr constant [137 x i8] c"n_OnDroppedSeeksWhileScrubbing_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.119_name = private unnamed_addr constant [136 x i8] c"n_OnDroppedVideoFrames_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int64)\00", align 1
+@.MarshalMethodName.120_name = private unnamed_addr constant [145 x i8] c"n_OnEvents_Landroidx_media3_common_Player_Landroidx_media3_exoplayer_analytics_AnalyticsListener_Events__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.121_name = private unnamed_addr constant [127 x i8] c"n_OnIsLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.122_name = private unnamed_addr constant [127 x i8] c"n_OnIsPlayingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.123_name = private unnamed_addr constant [226 x i8] c"n_OnLoadCanceled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.124_name = private unnamed_addr constant [227 x i8] c"n_OnLoadCompleted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.125_name = private unnamed_addr constant [258 x i8] c"n_OnLoadError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_Ljava_io_IOException_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.126_name = private unnamed_addr constant [232 x i8] c"n_OnLoadStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_LoadEventInfo_Landroidx_media3_exoplayer_source_MediaLoadData_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.127_name = private unnamed_addr constant [125 x i8] c"n_OnLoadingChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.128_name = private unnamed_addr constant [143 x i8] c"n_OnMaxSeekToPreviousPositionChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.129_name = private unnamed_addr constant [171 x i8] c"n_OnMediaItemTransition_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaItem_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.130_name = private unnamed_addr constant [169 x i8] c"n_OnMediaMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.131_name = private unnamed_addr constant [152 x i8] c"n_OnMetadata_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Metadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.132_name = private unnamed_addr constant [138 x i8] c"n_OnPlayWhenReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte,Int32)\00", align 1
+@.MarshalMethodName.133_name = private unnamed_addr constant [179 x i8] c"n_OnPlaybackParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackParameters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.134_name = private unnamed_addr constant [131 x i8] c"n_OnPlaybackStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.135_name = private unnamed_addr constant [143 x i8] c"n_OnPlaybackSuppressionReasonChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.136_name = private unnamed_addr constant [164 x i8] c"n_OnPlayerError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.137_name = private unnamed_addr constant [171 x i8] c"n_OnPlayerErrorChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_PlaybackException__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.138_name = private unnamed_addr constant [118 x i8] c"n_OnPlayerReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.139_name = private unnamed_addr constant [136 x i8] c"n_OnPlayerStateChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_ZI_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte,Int32)\00", align 1
+@.MarshalMethodName.140_name = private unnamed_addr constant [172 x i8] c"n_OnPlaylistMetadataChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_MediaMetadata__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.141_name = private unnamed_addr constant [234 x i8] c"n_OnPositionDiscontinuity_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Player_PositionInfo_Landroidx_media3_common_Player_PositionInfo_I_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.142_name = private unnamed_addr constant [142 x i8] c"n_OnPositionDiscontinuityDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.143_name = private unnamed_addr constant [154 x i8] c"n_OnRenderedFirstFrame_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Object_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.144_name = private unnamed_addr constant [145 x i8] c"n_OnRendererReadyChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIZ_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,SByte)\00", align 1
+@.MarshalMethodName.145_name = private unnamed_addr constant [128 x i8] c"n_OnRepeatModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.146_name = private unnamed_addr constant [135 x i8] c"n_OnSeekBackIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.147_name = private unnamed_addr constant [138 x i8] c"n_OnSeekForwardIncrementChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_J_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.148_name = private unnamed_addr constant [115 x i8] c"n_OnSeekStarted_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.149_name = private unnamed_addr constant [129 x i8] c"n_OnShuffleModeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.150_name = private unnamed_addr constant [136 x i8] c"n_OnSkipSilenceEnabledChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.151_name = private unnamed_addr constant [136 x i8] c"n_OnSurfaceSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.152_name = private unnamed_addr constant [126 x i8] c"n_OnTimelineChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.153_name = private unnamed_addr constant [191 x i8] c"n_OnTrackSelectionParametersChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_TrackSelectionParameters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.154_name = private unnamed_addr constant [155 x i8] c"n_OnTracksChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Tracks__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.155_name = private unnamed_addr constant [176 x i8] c"n_OnUpstreamDiscarded_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_source_MediaLoadData__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.156_name = private unnamed_addr constant [147 x i8] c"n_OnVideoCodecError_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_Exception__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.157_name = private unnamed_addr constant [169 x i8] c"n_OnVideoDecoderInitializedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_J_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64)\00", align 1
+@.MarshalMethodName.158_name = private unnamed_addr constant [166 x i8] c"n_OnVideoDecoderInitialized_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String_JJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int64,Int64)\00", align 1
+@.MarshalMethodName.159_name = private unnamed_addr constant [149 x i8] c"n_OnVideoDecoderReleased_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.160_name = private unnamed_addr constant [167 x i8] c"n_OnVideoDisabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.161_name = private unnamed_addr constant [166 x i8] c"n_OnVideoEnabled_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_exoplayer_DecoderCounters__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.162_name = private unnamed_addr constant [144 x i8] c"n_OnVideoFrameProcessingOffset_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_JI_mm_wrapper(IntPtr,IntPtr,IntPtr,Int64,Int32)\00", align 1
+@.MarshalMethodName.163_name = private unnamed_addr constant [222 x i8] c"n_OnVideoInputFormatChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_Format_Landroidx_media3_exoplayer_DecoderReuseEvaluation__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.164_name = private unnamed_addr constant [161 x i8] c"n_OnVideoSizeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_Landroidx_media3_common_VideoSize__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.165_name = private unnamed_addr constant [159 x i8] c"n_OnVideoSizeChangedDeprecated_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_IIIF_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Single)\00", align 1
+@.MarshalMethodName.166_name = private unnamed_addr constant [125 x i8] c"n_OnVolumeChanged_Landroidx_media3_exoplayer_analytics_AnalyticsListener_EventTime_F_mm_wrapper(IntPtr,IntPtr,IntPtr,Single)\00", align 1
+@.MarshalMethodName.167_name = private unnamed_addr constant [74 x i8] c"n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.168_name = private unnamed_addr constant [84 x i8] c"n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.169_name = private unnamed_addr constant [85 x i8] c"n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.170_name = private unnamed_addr constant [88 x i8] c"n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.171_name = private unnamed_addr constant [76 x i8] c"n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.172_name = private unnamed_addr constant [102 x i8] c"n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.173_name = private unnamed_addr constant [100 x i8] c"n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.174_name = private unnamed_addr constant [67 x i8] c"n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.175_name = private unnamed_addr constant [89 x i8] c"n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.176_name = private unnamed_addr constant [64 x i8] c"n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.177_name = private unnamed_addr constant [37 x i8] c"n_OnResume_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.178_name = private unnamed_addr constant [36 x i8] c"n_OnPause_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.179_name = private unnamed_addr constant [49 x i8] c"n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.180_name = private unnamed_addr constant [38 x i8] c"n_OnDestroy_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.181_name = private unnamed_addr constant [57 x i8] c"n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)\00", align 1
+@.MarshalMethodName.182_name = private unnamed_addr constant [94 x i8] c"n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.183_name = private unnamed_addr constant [42 x i8] c"n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.184_name = private unnamed_addr constant [76 x i8] c"n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
+@.MarshalMethodName.185_name = private unnamed_addr constant [74 x i8] c"n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
+@.MarshalMethodName.186_name = private unnamed_addr constant [81 x i8] c"n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)\00", align 1
+@.MarshalMethodName.187_name = private unnamed_addr constant [109 x i8] c"n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.188_name = private unnamed_addr constant [95 x i8] c"n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.189_name = private unnamed_addr constant [111 x i8] c"n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.190_name = private unnamed_addr constant [93 x i8] c"n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.191_name = private unnamed_addr constant [69 x i8] c"n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.192_name = private unnamed_addr constant [120 x i8] c"n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
+@.MarshalMethodName.193_name = private unnamed_addr constant [74 x i8] c"n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.194_name = private unnamed_addr constant [78 x i8] c"n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.195_name = private unnamed_addr constant [80 x i8] c"n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.196_name = private unnamed_addr constant [76 x i8] c"n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.197_name = private unnamed_addr constant [37 x i8] c"n_GetCount_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.198_name = private unnamed_addr constant [44 x i8] c"n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.199_name = private unnamed_addr constant [46 x i8] c"n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.200_name = private unnamed_addr constant [101 x i8] c"n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.201_name = private unnamed_addr constant [66 x i8] c"n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.202_name = private unnamed_addr constant [45 x i8] c"n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.203_name = private unnamed_addr constant [81 x i8] c"n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.204_name = private unnamed_addr constant [39 x i8] c"n_GetOpacity_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.205_name = private unnamed_addr constant [53 x i8] c"n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.206_name = private unnamed_addr constant [73 x i8] c"n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)\00", align 1
+@.MarshalMethodName.207_name = private unnamed_addr constant [68 x i8] c"n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.208_name = private unnamed_addr constant [83 x i8] c"n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.209_name = private unnamed_addr constant [119 x i8] c"n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
+@.MarshalMethodName.210_name = private unnamed_addr constant [57 x i8] c"n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.211_name = private unnamed_addr constant [1 x i8] c"\00", align 1
 
 ; External functions
 

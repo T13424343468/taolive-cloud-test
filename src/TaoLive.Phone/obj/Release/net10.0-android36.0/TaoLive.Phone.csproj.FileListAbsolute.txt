@@ -245,3 +245,5 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/stamp/_GenerateJavaStubs.stamp
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/stamp/_GeneratePackageManagerJava.stamp
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/stamp/_ResolveLibraryProjectImports.stamp
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/android/src/crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder.java
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/android/src/crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder.java

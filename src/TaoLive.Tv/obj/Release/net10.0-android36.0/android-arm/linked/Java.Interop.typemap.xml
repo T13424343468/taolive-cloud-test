@@ -1,5 +1,5 @@
-<api type="release" assembly-name="Java.Interop" mvid="676f013fcb934467b3f06388d8d393e7">
-  <module assembly-name="Java.Interop" mvid="676f013fcb934467b3f06388d8d393e7" mvid-bytes="PwFvZ5PLZ0Sz8GOI2NOT5w==">
+<api type="release" assembly-name="Java.Interop" mvid="a334509b5c79489d8056b823ebd3ef9e">
+  <module assembly-name="Java.Interop" mvid="a334509b5c79489d8056b823ebd3ef9e" mvid-bytes="m1A0o3lcnUiAVrgj69Pvng==">
     <duplicates>
       <entry java-name="[Ljava/lang/Object;" managed-type-name="Java.Interop.JavaPrimitiveArray`1" token="33554442" skip-in-java-to-managed="True" />
       <entry java-name="[Ljava/lang/Object;" managed-type-name="Java.Interop.JavaObjectArray`1" token="33554445" skip-in-java-to-managed="True" />

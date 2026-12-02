@@ -200,12 +200,12 @@
         <member name="M:TaoLive.Tv.MainActivity.WatchSeal">
             <summary>封账：把当前观看段记进账本（非正段不入账，账本自拒脏数据）。</summary>
         </member>
-        <member name="M:TaoLive.Tv.MainActivity.HandleSessionStateChanged(TaoLive.Session.SessionStateEventArgs)">
+        <member name="M:TaoLive.Tv.MainActivity.HandleSessionStateChanged(TaoLive.App.SessionStateEventArgs)">
             <summary>
             failover 转接器摘旧挂新防双收，事件体读本壳界面状态（遮罩/空态/健康账回写）。
             </summary>
         </member>
-        <member name="M:TaoLive.Tv.MainActivity.VeilFrameTick(TaoLive.Players.ExoPlayerPlayer)">
+        <member name="M:TaoLive.Tv.MainActivity.VeilFrameTick(TaoLive.Contracts.IPlayerKernel)">
             <summary>帧节拍遮罩撤除（真机反馈批#11 续修；#15 起内核跨壳存活，帧节拍经 Shell 打到当前壳）：
             只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
             真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
@@ -217,8 +217,8 @@
             </summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.DefaultChannelIndex">
-            <summary>默认台来源（老板令 2026-11-15 #17）：开机进收藏第一个（按频道表顺序取最先收藏的台）；
-            无收藏=全表第一个。断点台口径废止。</summary>
+            <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
+            无常看账（新装/账空）回落收藏第一个（老板令 2026-11-15 #17）；再无=全表第一个。断点台口径废止。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.DefaultChannelIndex(System.Collections.Generic.HashSet{System.String})">
             <summary>带收藏集合入参：供泵线程快照口径复用（主线程读者用工作集重载即可）。</summary>
@@ -248,10 +248,14 @@
             不重起播、不亮牌、不刷信息条，只回播放页收列表）。会话已挂/在连该台才免动；
             失败/空闲档放行走 PlayAt 重起播（=手动重试）。重连/重试等内部路径仍走 PlayAt（同台重起播口径不变）。</summary>
         </member>
-        <member name="M:TaoLive.Tv.MainActivity.ProbeChannelAsync(TaoLive.Model.Channel)">
+        <member name="M:TaoLive.Tv.MainActivity.AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane)">
             <summary>预检轻探（vc53 口径）：Web 取票口换票成功即服务器可达（结果落 5 分钟缓存）；直连源只取头数据验证，不建视频传输。
             探测结果回灌断网监测（方案书 v82，白屏镜红①）：成功=网络可达；全源失败=一次失败回灌；
             恢复沿触发当前台静默自动重连。</summary>
+            <summary>统一发令处取号（老板 2026-12-02 拍板「预检收编」）：预检的取票、拉流动作按道排队——
+            播放优先、严格道序、饥饿提升。组合根未就绪（无发令处）返回 null 直通（测试桩兼容）。
+            弱网期四道挂起让路播放；弱网样本 10 分钟滑窗过期后 IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。
+            断网守卫喂点（_netGuard）不进队列、不避让，保持直通。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.HostOf(TaoLive.Model.SourceEndpoint)">
             <summary>台账端点主机（埋点补充 2026-11-15）：URL 原文太长不进台账，只记主机；解析失败记原串截尾。</summary>
@@ -276,6 +280,10 @@
             <summary>备援候选健康提示（收口批①轻排序只读账，不写账）：
             候选 URL 对上台目录内来源变体（同址匹配），取健康账结论——活源带核验时间（账新者在前，越旧权重越低）；
             无账/未探返回 null（保持注册表纪律序）。只动同台内排序，不改台间顺序（v28 条款）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ApplyVideoAspect">
+            <summary>画面等比缩放铺满（老板 2026-12-02 令接线）：内核探得真实宽高按真实比例 cover（盖满裁切），
+            未知回落 16:9。电视屏主流 16:9，非 16:9 源不再拉伸变形。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.ShowLoading(TaoLive.Model.Channel)">
             <summary>亮牌（雷二·延迟亮）：换台后 0.8 秒内没出首帧才亮，明确反馈「没死机」；
@@ -319,6 +327,9 @@
             ③计数只认用户换台与帧恢复归零（Buffering 过渡清账缺陷已修），2 次重建→切线路→线路走完强制进换源队列，
               备源耗尽即全线路不可达终态（空态文案接管），全程递进不原地打转。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.GateDotLine(System.String)">
+            <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.BufferedMsNow">
             <summary>当前画面水位读数单点：无会话按 0 计；读数不可靠（重接/换票/准备期）返回 null，各显示点自行保持上一拍。</summary>
         </member>
@@ -350,6 +361,9 @@
         <member name="F:TaoLive.Tv.MainActivity.WaterStableLineMs">
             <summary>水位稳判据（老板放行口径 2026-11-17 定稿）：连续 15 秒 &gt; 15 秒线——线与窗都是 15 秒，一把尺。</summary>
         </member>
+        <member name="P:TaoLive.Tv.MainActivity.PlaybackGate">
+            <summary>新底层资源闸（组合根进程级只建一次；InitAsync 后台点火，未就绪按 null 让旧口径走）。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.UpdateWaterStable">
             <summary>水位稳驱动（vc86 放行口径，秒泵每拍驱动）：会话不在播=开机/空闲/失败档放行（边界①）并清账；
             在播但读数不可靠=判稳窗冻结（边界④：不推进不清零）；读数连续 15 秒&gt;15 秒线才判稳，掉线即清账。
@@ -360,6 +374,22 @@
             从 3 秒自救泵摘出，1 秒一拍跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
             vc86：同一拍驱动水位稳闸（放行口径），UI 与车道读同一把尺。
             停泵跟自救泵同一旗（OnDestroy 后不泄漏）。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.MainActivity.BitrateCaps">
+            <summary>按源记账存取（懒建）：同一份偏好落盘，键=源 URL 摘要，不落明文长 URL。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ApplyKernelBitrateCap(System.Nullable{System.Int64},System.String)">
+            <summary>内核套码率上限：当前会话内核在播才套（热备攒流不掺）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ApplyBitrateCapForSource(System.String)">
+            <summary>换源查账套上限（内核装载按当前源查账）：手动档与智能档同走逐片爬升（老板 2026-12-02 令
+            「手动/智能都算，第 1 片最低档」）——手动档封顶设定档、坏兆头只冻结爬升；智能档封顶顶档、兆头降档。
+            智能账按源留存——回台续账（冷静期不白降），档位归零重爬。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PumpBitrateCap">
+            <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
+            事前兆头=水位快跌/间歇断水与抖动疑点（帧脉记账沿）；事后兜底=内核报错（WireVideoFault 沿）；
+            逐片爬升主沿=取片脉冲过智能闸（WireSegmentPulse），本泵 TickStable 只作脉冲缺失兜底（5 分钟一档）。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.ConfirmExit">
             <summary>退出确认弹窗（v1.0.9 用户拍板；vc22 水墨浮层样式整套搬运）：窗底透明+半透明水墨面板，
@@ -521,6 +551,13 @@
             <summary>大→中→小循环，档位记忆；界面重建即时生效——真机反馈批#15 原地换皮：会话跨 Recreate 存活，
             正在看的台不断流不重连。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.QualityLabel">
+            <summary>当前源画质档读数：手动档显档名，无记账（智能档）显智能。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.CycleQuality">
+            <summary>智能→流畅→标清→高清→超清→蓝光→智能循环（蓝光后再点回智能，点按循环天然覆盖反选）。
+            落账后强制泵内下一拍重查账套上限，面板行即时重读。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.ReadLogTail(System.String,System.Int32)">
             <summary>按尾偏移读日志尾部（fix53 口径），主线程 IO 有界。</summary>
         </member>
@@ -563,8 +600,20 @@
             与崩溃日志页「有内容」看似矛盾（实为同一文件同一账，纯显示口径）；改 KB 向上取整，空账明示「暂无日志」。
             </summary>
         </member>
-        <member name="F:TaoLive.Tv.MainActivity.AdvGateSteps">
-            <summary>旋钮档位（确认键循环）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
+        <member name="F:TaoLive.Tv.MainActivity.AdvLagSecSteps">
+            <summary>旋钮档位（确认键循环）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。
+            vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.MsSecText(System.Int64)">
+            <summary>毫秒→秒文案：整秒不带小数，非整秒保留一位（1.2 秒口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.MaxBufText(System.Int64)">
+            <summary>缓冲上限文案：哨兵 0 显「不限制」，其余按秒。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PushTuningToRuntime">
+            <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
+            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+            统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.CloseAdvancedOverlayOnly">
             <summary>#64 窗口唯一令：进阶调优面板纯关闭（不回设置页），供统一闸复用。</summary>

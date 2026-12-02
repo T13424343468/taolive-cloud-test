@@ -49,6 +49,12 @@ android.runtime.JavaProxyThrowable;android.runtime.JavaProxyThrowable
 Android.Runtime.OutputStreamAdapter, Mono.Android;mono.android.runtime.OutputStreamAdapter
 Android.Runtime.OutputStreamAdapter;mono.android.runtime.OutputStreamAdapter
 mono.android.runtime.OutputStreamAdapter;mono.android.runtime.OutputStreamAdapter
+Android.Text.ISpannable, Mono.Android;android.text.Spannable
+Android.Text.ISpannable;android.text.Spannable
+android.text.Spannable;android.text.Spannable
+Android.Text.ISpanned, Mono.Android;android.text.Spanned
+Android.Text.ISpanned;android.text.Spanned
+android.text.Spanned;android.text.Spanned
 Android.Util.IAttributeSet, Mono.Android;android.util.AttributeSet
 Android.Util.IAttributeSet;android.util.AttributeSet
 android.util.AttributeSet;android.util.AttributeSet
@@ -73,6 +79,12 @@ android.view.View$OnFocusChangeListener;android.view.View$OnFocusChangeListener
 Android.Views.View+IOnFocusChangeListenerImplementor, Mono.Android;mono.android.view.View_OnFocusChangeListenerImplementor
 Android.Views.View.IOnFocusChangeListenerImplementor;mono.android.view.View_OnFocusChangeListenerImplementor
 mono.android.view.View_OnFocusChangeListenerImplementor;mono.android.view.View_OnFocusChangeListenerImplementor
+Android.Views.View+IOnLayoutChangeListener, Mono.Android;android.view.View$OnLayoutChangeListener
+Android.Views.View.IOnLayoutChangeListener;android.view.View$OnLayoutChangeListener
+android.view.View$OnLayoutChangeListener;android.view.View$OnLayoutChangeListener
+Android.Views.View+IOnLayoutChangeListenerImplementor, Mono.Android;mono.android.view.View_OnLayoutChangeListenerImplementor
+Android.Views.View.IOnLayoutChangeListenerImplementor;mono.android.view.View_OnLayoutChangeListenerImplementor
+mono.android.view.View_OnLayoutChangeListenerImplementor;mono.android.view.View_OnLayoutChangeListenerImplementor
 Android.Views.View+IOnLongClickListener, Mono.Android;android.view.View$OnLongClickListener
 Android.Views.View.IOnLongClickListener;android.view.View$OnLongClickListener
 android.view.View$OnLongClickListener;android.view.View$OnLongClickListener
@@ -472,6 +484,12 @@ javax.net.ssl.X509TrustManager;javax.net.ssl.X509TrustManager
 TaoLive.Kernel.Android.ExoPlayerKernel+Forwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
 TaoLive.Kernel.Android.ExoPlayerKernel.Forwarder;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
 taolive.kernel.android.ExoPlayerKernel_Forwarder;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
+TaoLive.Kernel.Android.ExoPlayerKernel+FrameTickForwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel.FrameTickForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+taolive.kernel.android.ExoPlayerKernel_FrameTickForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel+SegmentLoadForwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel.SegmentLoadForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
+taolive.kernel.android.ExoPlayerKernel_SegmentLoadForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
 TaoLive.Kernel.Android.MediaPlayerKernel+BufferingListener, TaoLive.Kernel.Android;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener
 TaoLive.Kernel.Android.MediaPlayerKernel.BufferingListener;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener
 taolive.kernel.android.MediaPlayerKernel_BufferingListener;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener

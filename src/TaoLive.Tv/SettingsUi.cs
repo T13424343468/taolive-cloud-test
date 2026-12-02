@@ -73,8 +73,16 @@ public partial class MainActivity
         {
             try
             {
-                await _resolver.ResolveAsync(endpoint, ch.Id, ch.Name).ConfigureAwait(false);
-                CrashNet.Record($"[预热] {ch.Name} 备线票焐热完成（灌速探针）");
+                // 统一发令处（老板 2026-12-02 拍板）：后台焐票取票进 Ticket 道（最高后台道），
+                // 播放优先、严格道序；播放链取票（TicketGateAdapter）直通不经此
+                IDisposable? lease = null;
+                if (AppHost.Scheduler is { } sched)
+                    lease = await sched.AcquireAsync(TaoLive.Services.OutboundScheduler.Lane.Ticket, CancellationToken.None).ConfigureAwait(false);
+                using (lease)
+                {
+                    await _resolver.ResolveAsync(endpoint, ch.Id, ch.Name).ConfigureAwait(false);
+                    CrashNet.Record($"[预热] {ch.Name} 备线票焐热完成（灌速探针）");
+                }
             }
             catch (Exception ex)
             {
@@ -913,7 +921,7 @@ public partial class MainActivity
             var mi = new ActivityManager.MemoryInfo();
             am?.GetMemoryInfo(mi);
             // 开画闸三色（老板 2026-12-02 定稿）：快照纯文本以文字态呈现（绿=首帧已出/灰=攒流中/红=异常）
-            kernelLine = $"内核：ExoPlayer（Media3）· 开画闸：{_gateDot switch { GateDotState.Opened => "绿（首帧已出）", GateDotState.Faulted => "红（异常）", _ => "灰（攒流中）" }} · 缓冲水位 {BufferPolicy.MaxWatermarkSeconds(mi.TotalMem)} 秒 · 总内存 {mi.TotalMem / (1024L * 1024L * 1024L)}GB";
+            kernelLine = $"内核：ExoPlayer（Media3）· 开画闸：{_gateDot switch { GateDotState.Opened => "绿（首帧已出）", GateDotState.Faulted => "红（异常）", _ => "灰（攒流中）" }} · 缓冲上限 {MaxBufText(AdvancedTuning.MaxBufferMs)} · 总内存 {mi.TotalMem / (1024L * 1024L * 1024L)}GB";
         }
         catch (Exception ex) { kernelLine = "内核：读取失败 " + ex.Message; }
 
@@ -945,13 +953,12 @@ public partial class MainActivity
 
     // —— 进阶调优面板：旋钮全量可调 + 每项讲清作用 + 一键还原 ——
 
-    /// <summary>旋钮档位（确认键循环）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
-    private static readonly int[] AdvGateSteps = { 1, 2, 3, 5, 8, 12 };
-    private static readonly int[] AdvReprobeMinSteps = { 1, 2, 5, 10, 15 };
-    private static readonly int[] AdvWindowSecSteps = { 30, 45, 60 }; // #67 库存档三档位（老板令 2026-11-15）
+    /// <summary>旋钮档位（确认键循环）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。
+    /// vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
     private static readonly int[] AdvLagSecSteps = { 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 }; // 落后目标 5 秒一档（老板令 2026-11-16）
-    private static readonly int[] AdvRetrySecSteps = { 30, 60, 120, 300, 600 }; // 起步；封顶 16 分钟（AdvancedTuning.DefaultRetryMaxMs 口径）
     private static readonly int[] AdvFailoverCapSteps = { 1, 2, 3, 4, 5, 6, 8, 10 }; // 防快切闸：下限 1 次/分钟全局钳死（蓝图 v2.5），上限 10
+    private static readonly int[] AdvStarveProbeSteps = { 30, 60, 120, 300 }; // 统一发令处探活道饥饿阈值（老板 2026-12-02 拍板加旋钮）
+    private static readonly int[] AdvStarvePreheatSteps = { 60, 120, 300, 600 }; // 预热/订阅道饥饿阈值
     // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s+不限制；毫秒存档，界面按秒展示）
     private static readonly int[] AdvBufStartSteps = { 600, 800, 1000, 1200, 1500, 2000, 3000 };
     private static readonly int[] AdvBufOngoingSteps = { 8000, 15000, 30000, 45000, 60000 };
@@ -962,6 +969,20 @@ public partial class MainActivity
 
     /// <summary>缓冲上限文案：哨兵 0 显「不限制」，其余按秒。</summary>
     private static string MaxBufText(long ms) => ms == 0 ? "不限制" : $"{MsSecText(ms)} 秒";
+
+    /// <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
+    /// 防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+    /// 统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
+    internal static void PushTuningToRuntime()
+    {
+        PlaybackSession.FailoverCapOverride = AdvancedTuning.FailoverCapPerMin;
+        PlaybackSession.WeakFillFloorOverride = Math.Min(7000, AdvancedTuning.LiveLagSec * 500);
+        if (AppHost.Scheduler is { } sched)
+        {
+            sched.StarveProbeMs = AdvancedTuning.StarveProbeSec * 1000;
+            sched.StarvePreheatMs = AdvancedTuning.StarvePreheatSec * 1000;
+        }
+    }
 
     private static int NextStep(int[] steps, int current)
     {
@@ -1046,41 +1067,34 @@ public partial class MainActivity
                 Refresh();
             }
 
-            // 10 个旋钮（每项下挂一行人话作用说明）：写入 AdvancedTuning 即时生效（播放链读门面）；
-            // 缓冲三档例外——LoadControl 不可热改，改档后新开的台生效（内核下次装载重建读新值）
-            AddKnob("网络解析出毛病时，撑几次失败才启动自救判别——调低自救快但易误伤，调高稳但自救慢",
-                AdvGateSteps,
-                () => $"自愈门槛：连败 {AdvancedTuning.SelfHealFailGate} 次（默认 3）",
-                v => AdvancedTuning.Apply(v, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs),
-                () => AdvancedTuning.SelfHealFailGate);
-            AddKnob("自救起来之后，隔多久偷偷试一次能否回直连——调低回得快但探测勤，调高省流量回得慢",
-                AdvReprobeMinSteps,
-                () => $"自愈回探：{AdvancedTuning.SelfHealReprobeMs / 60_000} 分钟（默认 5）",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, v * 60_000L, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs),
-                () => (int)(AdvancedTuning.SelfHealReprobeMs / 60_000));
-            AddKnob("被源服务器拒绝后退多远再试——跟风控博弈的分寸：调急了容易挨打，调钝了台恢复慢（封顶 16 分钟）",
-                AdvRetrySecSteps,
-                () => $"重试节奏：起步 {AdvancedTuning.RetryBaseMs / 1000} 秒（默认 120）",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, v * 1000L, AdvancedTuning.RetryMaxMs),
-                () => (int)(AdvancedTuning.RetryBaseMs / 1000));
-            AddKnob("切片预取的库存时长：出画后后台往深里攒多久的切片——攒深卡不住但直播延迟感重，攒浅跟得紧但抗抖差；改档后新开的台生效（默认 60）",
-                AdvWindowSecSteps,
-                () => $"预取库存：{AdvancedTuning.PrefetchWindowSec} 秒",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, v),
-                () => AdvancedTuning.PrefetchWindowSec);
+            // 旋钮账（vc12 死旋钮清理令「死的就去掉」）：自愈门槛/自愈回探/重试节奏/预取库存四行拆除——
+            // 均无现役消费点（详见 vc12 交付单），属性保留仅作 Shim 编译依赖；现役旋钮如下。
+            // 预防换源灵敏度/防快切闸改档后 PushTuningToRuntime 下发 L3（老板 2026-12-02 令「没接线的全部接线」）。
             // 旋钮⑥口径差修复（方案④，自决=改 UI 说明文案不动内核）：本旋钮实际只喂预防性换源
-            // 触发线（ProactiveInventoryFloor=min(7s, 档位÷2)），起播定位由内核按源窗口自动取最深、
+            // 触发线（弱灌线=min(7s, 档位×0.5s)），起播定位由内核按源窗口自动取最深、
             // 不随此档——原「播放落后」行名与说明误导口径，改「预防性换源灵敏度」如实告知。
-            AddKnob("预防性换源灵敏度：库存跌破触发线连续两拍即提前换备线——档位越小换得越勤越抗卡，越大越稳换得越少；起播定位由内核按源窗口自动取最深，不随此档（默认 60）",
+            AddKnob("预防性换源灵敏度：库存跌破触发线连续两拍即提前换备线——档位越小换得越勤越抗卡，越大越稳换得越少；起播定位由内核按源窗口自动取最深，不随此档（默认 6）",
                 AdvLagSecSteps,
                 () => $"预防换源灵敏度：{AdvancedTuning.LiveLagSec}",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, v),
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, v, AdvancedTuning.FailoverCapPerMin); PushTuningToRuntime(); },
                 () => AdvancedTuning.LiveLagSec);
-            AddKnob("一分钟内自动换源的次数上限——到顶冻结转慢恢复，防连环快切烧线：调低更稳但坏线恢复慢，调高坏线切得快；下限保底 1 次/分钟调不灭（默认 3）",
+            AddKnob("一分钟内自动换源的次数上限——到顶冻结转慢恢复，防连环快切烧线：调低更稳但坏线恢复慢，调高坏线切得快；下限保底 1 次/分钟调不灭（默认 6）",
                 AdvFailoverCapSteps,
                 () => $"防快切闸：{AdvancedTuning.FailoverCapPerMin} 次/分钟",
-                v => AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, v),
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, v); PushTuningToRuntime(); },
                 () => AdvancedTuning.FailoverCapPerMin);
+            // 统一发令处饥饿阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：
+            // 后台四车道（取票＞探活＞预热＞订阅）排队超过阈值即提到最高后台道插队，防高道常满饿死低道
+            AddKnob("后台探活排队多久算饿：探活在统一队列排队超过此时长就提到队头插队——调低探活更跟手，调高更让路给取票（默认 60 秒）",
+                AdvStarveProbeSteps,
+                () => $"探活插队阈值：{AdvancedTuning.StarveProbeSec} 秒",
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, v, AdvancedTuning.StarvePreheatSec); PushTuningToRuntime(); },
+                () => AdvancedTuning.StarveProbeSec);
+            AddKnob("后台预热/订阅排队多久算饿：排队超过此时长就提到队头插队——调低预热订阅更跟手，调高更让路给取票探活（默认 120 秒）",
+                AdvStarvePreheatSteps,
+                () => $"预热订阅插队阈值：{AdvancedTuning.StarvePreheatSec} 秒",
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, v); PushTuningToRuntime(); },
+                () => AdvancedTuning.StarvePreheatSec);
             // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 1.2s/30s/120s，上限档含不限制
             AddKnob("出画门槛：缓冲攒到多少才出画面——调低出画快但容易开了又卡，调高起播更稳但等得久；改档后新开的台生效（默认 1.2 秒）",
                 AdvBufStartSteps,
@@ -1162,12 +1176,10 @@ public partial class MainActivity
     private void SaveAdvancedTuning() // 旋钮写偏好（跨启动记忆；Apply 即生效）
     {
         _prefs.Edit()
-            ?.PutInt("adv_fail_gate", AdvancedTuning.SelfHealFailGate)
-            ?.PutInt("adv_reprobe_min", (int)(AdvancedTuning.SelfHealReprobeMs / 60_000))
-            ?.PutInt("adv_retry_base_sec", (int)(AdvancedTuning.RetryBaseMs / 1000))
-            ?.PutInt("adv_prefetch_sec", AdvancedTuning.PrefetchWindowSec) // #67 库存档旋钮
             ?.PutInt("adv_live_lag_sec", AdvancedTuning.LiveLagSec) // 落后目标旋钮（老板令 2026-11-16）
             ?.PutInt("adv_failover_cap", AdvancedTuning.FailoverCapPerMin) // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
+            ?.PutInt("adv_starve_probe_s", AdvancedTuning.StarveProbeSec) // 统一发令处饥饿阈值（老板 2026-12-02 拍板加旋钮）
+            ?.PutInt("adv_starve_preheat_s", AdvancedTuning.StarvePreheatSec)
             ?.PutInt("adv_buf_start_ms", (int)AdvancedTuning.StartWatermarkMs) // 缓冲三档（老板令 2026-12-01）
             ?.PutInt("adv_buf_ongoing_ms", (int)AdvancedTuning.OngoingWatermarkMs)
             ?.PutInt("adv_buf_max_ms", (int)AdvancedTuning.MaxBufferMs)

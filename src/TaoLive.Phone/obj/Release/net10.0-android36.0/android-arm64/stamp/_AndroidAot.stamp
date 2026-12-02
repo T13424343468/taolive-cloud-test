@@ -1,13 +1,13 @@
 obj/Release/net10.0-android36.0/android-arm64/aot/_Microsoft.Android.Resource.Designer.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.App.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Contracts.dll.so
+obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Data.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Kernel.Android.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Playback.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Players.dll.so
-obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Shim.dll.so
-obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Data.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Services.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Session.dll.so
+obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Shim.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/TaoLive.Phone.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/Microsoft.Data.Sqlite.dll.so
 obj/Release/net10.0-android36.0/android-arm64/aot/Microsoft.Extensions.DependencyInjection.dll.so

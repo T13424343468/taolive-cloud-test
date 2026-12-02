@@ -115,12 +115,18 @@ android.view.MenuItem$OnMenuItemClickListener;android.view.MenuItem$OnMenuItemCl
 Android.Views.ISubMenu, Mono.Android;android.view.SubMenu
 Android.Views.ISubMenu;android.view.SubMenu
 android.view.SubMenu;android.view.SubMenu
+Android.Views.ISurfaceControlInputReceiver, Mono.Android;android.view.SurfaceControlInputReceiver
+Android.Views.ISurfaceControlInputReceiver;android.view.SurfaceControlInputReceiver
+android.view.SurfaceControlInputReceiver;android.view.SurfaceControlInputReceiver
 Android.Views.ISurfaceHolder, Mono.Android;android.view.SurfaceHolder
 Android.Views.ISurfaceHolder;android.view.SurfaceHolder
 android.view.SurfaceHolder;android.view.SurfaceHolder
 Android.Views.ISurfaceHolderCallback, Mono.Android;android.view.SurfaceHolder$Callback
 Android.Views.ISurfaceHolderCallback;android.view.SurfaceHolder$Callback
 android.view.SurfaceHolder$Callback;android.view.SurfaceHolder$Callback
+Android.Views.IViewManager, Mono.Android;android.view.ViewManager
+Android.Views.IViewManager;android.view.ViewManager
+android.view.ViewManager;android.view.ViewManager
 Android.Views.IViewParent, Mono.Android;android.view.ViewParent
 Android.Views.IViewParent;android.view.ViewParent
 android.view.ViewParent;android.view.ViewParent
@@ -136,6 +142,9 @@ android.view.WindowInsetsController;android.view.WindowInsetsController
 Android.Views.IWindowInsetsController+IOnControllableInsetsChangedListener, Mono.Android;android.view.WindowInsetsController$OnControllableInsetsChangedListener
 Android.Views.IWindowInsetsController.IOnControllableInsetsChangedListener;android.view.WindowInsetsController$OnControllableInsetsChangedListener
 android.view.WindowInsetsController$OnControllableInsetsChangedListener;android.view.WindowInsetsController$OnControllableInsetsChangedListener
+Android.Views.IWindowManager, Mono.Android;android.view.WindowManager
+Android.Views.IWindowManager;android.view.WindowManager
+android.view.WindowManager;android.view.WindowManager
 Android.Views.TextureView+ISurfaceTextureListener, Mono.Android;android.view.TextureView$SurfaceTextureListener
 Android.Views.TextureView.ISurfaceTextureListener;android.view.TextureView$SurfaceTextureListener
 android.view.TextureView$SurfaceTextureListener;android.view.TextureView$SurfaceTextureListener
@@ -505,6 +514,9 @@ java.util.function.Consumer;java.util.function.Consumer
 Java.Util.Functions.IFunction, Mono.Android;java.util.function.Function
 Java.Util.Functions.IFunction;java.util.function.Function
 java.util.function.Function;java.util.function.Function
+Java.Util.Functions.IIntConsumer, Mono.Android;java.util.function.IntConsumer
+Java.Util.Functions.IIntConsumer;java.util.function.IntConsumer
+java.util.function.IntConsumer;java.util.function.IntConsumer
 Java.Util.Functions.IIntFunction, Mono.Android;java.util.function.IntFunction
 Java.Util.Functions.IIntFunction;java.util.function.IntFunction
 java.util.function.IntFunction;java.util.function.IntFunction
@@ -580,6 +592,12 @@ javax.net.ssl.X509TrustManager;javax.net.ssl.X509TrustManager
 TaoLive.Kernel.Android.ExoPlayerKernel+Forwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
 TaoLive.Kernel.Android.ExoPlayerKernel.Forwarder;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
 taolive.kernel.android.ExoPlayerKernel_Forwarder;crc64928605a5ef146bd8.ExoPlayerKernel_Forwarder
+TaoLive.Kernel.Android.ExoPlayerKernel+FrameTickForwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel.FrameTickForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+taolive.kernel.android.ExoPlayerKernel_FrameTickForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_FrameTickForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel+SegmentLoadForwarder, TaoLive.Kernel.Android;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
+TaoLive.Kernel.Android.ExoPlayerKernel.SegmentLoadForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
+taolive.kernel.android.ExoPlayerKernel_SegmentLoadForwarder;crc64928605a5ef146bd8.ExoPlayerKernel_SegmentLoadForwarder
 TaoLive.Kernel.Android.MediaPlayerKernel+BufferingListener, TaoLive.Kernel.Android;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener
 TaoLive.Kernel.Android.MediaPlayerKernel.BufferingListener;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener
 taolive.kernel.android.MediaPlayerKernel_BufferingListener;crc64928605a5ef146bd8.MediaPlayerKernel_BufferingListener

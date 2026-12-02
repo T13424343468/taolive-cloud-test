@@ -117,9 +117,9 @@ target triple = "aarch64-unknown-linux-android21"
 	i32 32, ; uint32_t number_of_dso_cache_entries
 	i32 918, ; uint32_t number_of_aot_cache_entries
 	i32 110, ; uint32_t number_of_shared_libraries
-	i32 u0x02000143, ; uint32_t android_runtime_jnienv_class_token
-	i32 u0x06000a07, ; uint32_t jnienv_initialize_method_token
-	i32 u0x06000a06, ; uint32_t jnienv_registerjninatives_method_token
+	i32 u0x02000159, ; uint32_t android_runtime_jnienv_class_token
+	i32 u0x06000ade, ; uint32_t jnienv_initialize_method_token
+	i32 u0x06000add, ; uint32_t jnienv_registerjninatives_method_token
 	i32 0, ; uint32_t jni_remapping_replacement_type_count
 	i32 0, ; uint32_t jni_remapping_replacement_method_index_entry_count
 	i32 u0x00000000, ; uint32_t mono_components_mask
@@ -438,7 +438,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 4
 	%struct.DSOCacheEntry {
@@ -526,7 +526,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 15
 	%struct.DSOCacheEntry {
@@ -662,7 +662,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 32
 	%struct.DSOCacheEntry {
@@ -686,7 +686,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 35
 	%struct.DSOCacheEntry {
@@ -734,7 +734,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 41
 	%struct.DSOCacheEntry {
@@ -814,7 +814,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 51
 	%struct.DSOCacheEntry {
@@ -1142,7 +1142,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 92
 	%struct.DSOCacheEntry {
@@ -1334,7 +1334,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 116
 	%struct.DSOCacheEntry {
@@ -1342,7 +1342,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 117
 	%struct.DSOCacheEntry {
@@ -1470,7 +1470,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 133
 	%struct.DSOCacheEntry {
@@ -1478,7 +1478,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 134
 	%struct.DSOCacheEntry {
@@ -1526,7 +1526,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 140
 	%struct.DSOCacheEntry {
@@ -1590,7 +1590,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 148
 	%struct.DSOCacheEntry {
@@ -1678,7 +1678,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 159
 	%struct.DSOCacheEntry {
@@ -1718,7 +1718,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 164
 	%struct.DSOCacheEntry {
@@ -1766,7 +1766,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 170
 	%struct.DSOCacheEntry {
@@ -1862,7 +1862,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 182
 	%struct.DSOCacheEntry {
@@ -1990,7 +1990,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 198
 	%struct.DSOCacheEntry {
@@ -2126,7 +2126,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 215
 	%struct.DSOCacheEntry {
@@ -2206,7 +2206,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 225
 	%struct.DSOCacheEntry {
@@ -2550,7 +2550,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 268
 	%struct.DSOCacheEntry {
@@ -2934,7 +2934,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 316
 	%struct.DSOCacheEntry {
@@ -3070,7 +3070,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 333
 	%struct.DSOCacheEntry {
@@ -3086,7 +3086,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 335
 	%struct.DSOCacheEntry {
@@ -3350,7 +3350,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 368
 	%struct.DSOCacheEntry {
@@ -3934,7 +3934,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 441
 	%struct.DSOCacheEntry {
@@ -3958,7 +3958,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 444
 	%struct.DSOCacheEntry {
@@ -4086,7 +4086,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 460
 	%struct.DSOCacheEntry {
@@ -4366,7 +4366,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 495
 	%struct.DSOCacheEntry {
@@ -4398,7 +4398,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 499
 	%struct.DSOCacheEntry {
@@ -4414,7 +4414,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 501
 	%struct.DSOCacheEntry {
@@ -4438,7 +4438,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 504
 	%struct.DSOCacheEntry {
@@ -4718,7 +4718,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 539
 	%struct.DSOCacheEntry {
@@ -4774,7 +4774,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 546
 	%struct.DSOCacheEntry {
@@ -4878,7 +4878,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 559
 	%struct.DSOCacheEntry {
@@ -4926,7 +4926,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 565
 	%struct.DSOCacheEntry {
@@ -5094,7 +5094,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 586
 	%struct.DSOCacheEntry {
@@ -5198,7 +5198,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 599
 	%struct.DSOCacheEntry {
@@ -5262,7 +5262,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 607
 	%struct.DSOCacheEntry {
@@ -5390,7 +5390,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 623
 	%struct.DSOCacheEntry {
@@ -5486,7 +5486,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 635
 	%struct.DSOCacheEntry {
@@ -5878,7 +5878,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 684
 	%struct.DSOCacheEntry {
@@ -5886,7 +5886,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x982039b852ea15d2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
+		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Kernel.Android.dll.so
 		ptr null; void* handle
 	}, ; 685
 	%struct.DSOCacheEntry {
@@ -5918,7 +5918,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 689
 	%struct.DSOCacheEntry {
@@ -5974,7 +5974,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 696
 	%struct.DSOCacheEntry {
@@ -6222,7 +6222,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 727
 	%struct.DSOCacheEntry {
@@ -6286,7 +6286,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 735
 	%struct.DSOCacheEntry {
@@ -6558,7 +6558,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 769
 	%struct.DSOCacheEntry {
@@ -6606,7 +6606,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 775
 	%struct.DSOCacheEntry {
@@ -6630,7 +6630,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 778
 	%struct.DSOCacheEntry {
@@ -6902,7 +6902,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 812
 	%struct.DSOCacheEntry {
@@ -6958,7 +6958,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 819
 	%struct.DSOCacheEntry {
@@ -7038,7 +7038,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 829
 	%struct.DSOCacheEntry {
@@ -7094,7 +7094,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbe793c971578ce0b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Session.dll.so
+		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Session.dll.so
 		ptr null; void* handle
 	}, ; 836
 	%struct.DSOCacheEntry {
@@ -7262,7 +7262,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xafa248bb2eaa1483, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Data.dll.so
+		ptr @.DSOCacheEntry.11_name, ; name: libaot-TaoLive.Data.dll.so
 		ptr null; void* handle
 	}, ; 857
 	%struct.DSOCacheEntry {
@@ -7310,7 +7310,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 863
 	%struct.DSOCacheEntry {
@@ -7334,7 +7334,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 866
 	%struct.DSOCacheEntry {
@@ -7366,7 +7366,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 870
 	%struct.DSOCacheEntry {
@@ -7422,7 +7422,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xf4def423e9f40f32, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.12_name, ; name: libaot-TaoLive.Playback.dll.so
+		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Playback.dll.so
 		ptr null; void* handle
 	}, ; 877
 	%struct.DSOCacheEntry {
@@ -7526,7 +7526,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 890
 	%struct.DSOCacheEntry {
@@ -7574,7 +7574,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xbf8e3ec4235e25fd, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Shim.dll.so
+		ptr @.DSOCacheEntry.17_name, ; name: libaot-TaoLive.Shim.dll.so
 		ptr null; void* handle
 	}, ; 896
 	%struct.DSOCacheEntry {
@@ -7606,7 +7606,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0x21014895025ea28d, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.16_name, ; name: libaot-TaoLive.Services.dll.so
+		ptr @.DSOCacheEntry.15_name, ; name: libaot-TaoLive.Services.dll.so
 		ptr null; void* handle
 	}, ; 900
 	%struct.DSOCacheEntry {
@@ -7646,7 +7646,7 @@ target triple = "aarch64-unknown-linux-android21"
 		i64 u0xfc2f42eb4109f9d4, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		i1 false, ; bool is_jni_library
-		ptr @.DSOCacheEntry.13_name, ; name: libaot-TaoLive.Players.dll.so
+		ptr @.DSOCacheEntry.14_name, ; name: libaot-TaoLive.Players.dll.so
 		ptr null; void* handle
 	}, ; 905
 	%struct.DSOCacheEntry {
@@ -7785,13 +7785,13 @@ target triple = "aarch64-unknown-linux-android21"
 @.DSOCacheEntry.8_name = private unnamed_addr constant [51 x i8] c"libaot-_Microsoft.Android.Resource.Designer.dll.so\00", align 1
 @.DSOCacheEntry.9_name = private unnamed_addr constant [26 x i8] c"libaot-TaoLive.App.dll.so\00", align 1
 @.DSOCacheEntry.10_name = private unnamed_addr constant [32 x i8] c"libaot-TaoLive.Contracts.dll.so\00", align 1
-@.DSOCacheEntry.11_name = private unnamed_addr constant [37 x i8] c"libaot-TaoLive.Kernel.Android.dll.so\00", align 1
-@.DSOCacheEntry.12_name = private unnamed_addr constant [31 x i8] c"libaot-TaoLive.Playback.dll.so\00", align 1
-@.DSOCacheEntry.13_name = private unnamed_addr constant [30 x i8] c"libaot-TaoLive.Players.dll.so\00", align 1
-@.DSOCacheEntry.14_name = private unnamed_addr constant [27 x i8] c"libaot-TaoLive.Shim.dll.so\00", align 1
-@.DSOCacheEntry.15_name = private unnamed_addr constant [27 x i8] c"libaot-TaoLive.Data.dll.so\00", align 1
-@.DSOCacheEntry.16_name = private unnamed_addr constant [31 x i8] c"libaot-TaoLive.Services.dll.so\00", align 1
-@.DSOCacheEntry.17_name = private unnamed_addr constant [30 x i8] c"libaot-TaoLive.Session.dll.so\00", align 1
+@.DSOCacheEntry.11_name = private unnamed_addr constant [27 x i8] c"libaot-TaoLive.Data.dll.so\00", align 1
+@.DSOCacheEntry.12_name = private unnamed_addr constant [37 x i8] c"libaot-TaoLive.Kernel.Android.dll.so\00", align 1
+@.DSOCacheEntry.13_name = private unnamed_addr constant [31 x i8] c"libaot-TaoLive.Playback.dll.so\00", align 1
+@.DSOCacheEntry.14_name = private unnamed_addr constant [30 x i8] c"libaot-TaoLive.Players.dll.so\00", align 1
+@.DSOCacheEntry.15_name = private unnamed_addr constant [31 x i8] c"libaot-TaoLive.Services.dll.so\00", align 1
+@.DSOCacheEntry.16_name = private unnamed_addr constant [30 x i8] c"libaot-TaoLive.Session.dll.so\00", align 1
+@.DSOCacheEntry.17_name = private unnamed_addr constant [27 x i8] c"libaot-TaoLive.Shim.dll.so\00", align 1
 @.DSOCacheEntry.18_name = private unnamed_addr constant [25 x i8] c"libaot-TaoLive.Tv.dll.so\00", align 1
 @.DSOCacheEntry.19_name = private unnamed_addr constant [36 x i8] c"libaot-Microsoft.Data.Sqlite.dll.so\00", align 1
 @.DSOCacheEntry.20_name = private unnamed_addr constant [55 x i8] c"libaot-Microsoft.Extensions.DependencyInjection.dll.so\00", align 1

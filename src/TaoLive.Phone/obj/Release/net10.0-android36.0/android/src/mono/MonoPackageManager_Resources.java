@@ -20,13 +20,13 @@ public class MonoPackageManager_Resources {
 		"Xamarin.Google.Guava.ListenableFuture.dll",
 		"TaoLive.App.dll",
 		"TaoLive.Contracts.dll",
+		"TaoLive.Data.dll",
 		"TaoLive.Kernel.Android.dll",
 		"TaoLive.Playback.dll",
 		"TaoLive.Players.dll",
-		"TaoLive.Shim.dll",
-		"TaoLive.Data.dll",
 		"TaoLive.Services.dll",
 		"TaoLive.Session.dll",
+		"TaoLive.Shim.dll",
 	};
 	public static String[] Dependencies = new String[]{
 	};

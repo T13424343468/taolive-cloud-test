@@ -69,7 +69,13 @@ public sealed class MainPlaybackManager
             return;
         }
         var id = ChannelIdMap.ResolveId(channel.Name);
-        if (id is null) return;   // 库中无此台（订阅未同步完）：不误投旧台
+        if (id is null)
+        {
+            // vc3 真机修 2026-12-02：映射未加载（启动早期/InitAsync 未完成）不静默丢——挂起待 Ready 冲账；
+            // 映射已加载仍查无此台（订阅未同步完）：维持原口径不误投旧台
+            if (!ChannelIdMap.Loaded) _pendingSwitch = channel;
+            return;
+        }
         _ = Task.Run(async () =>
         {
             try { await l3.StartOrSwitchAsync(id.Value, CancellationToken.None).ConfigureAwait(false); }

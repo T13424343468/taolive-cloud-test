@@ -36,6 +36,9 @@ public partial class MainActivity
     private ScrollView? _diagScroll;
     private TextView? _diagExportBtn, _diagCloseBtn;
     private FrameLayout? _advOverlay;
+    private ScrollView? _advScroll;
+    /// <summary>进阶调优显式焦点序列（#61 同口径）：每行 −、+ 两位，末尾 还原、关闭——恒为两位一行，上下移一位跨两位。</summary>
+    private readonly List<TextView> _advCells = new();
     private FrameLayout? _licenseOverlay;
     private ScrollView? _licenseScroll;
     private TextView? _licenseCloseBtn;
@@ -984,17 +987,42 @@ public partial class MainActivity
         }
     }
 
+    /// <summary>档位比较秩（vc3 真机修 2026-12-02）：「不限制」哨兵 0 在档位表末位当最大档，
+    /// 数值比较会把 0 当最小值——加减守卫、跳档、灰显全错位（+ 恒无效、− 跳档、到不限制全卡死）。
+    /// 统一走秩比较：0=不限制按最大档参与，其余按数值。</summary>
+    private static int Rank(int v) => v == 0 ? int.MaxValue : v;
+
+    /// <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02）：原只在内核工厂创建时下发一次，
+    /// 内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
+    /// 内核落 _config，下次 LoadCore 重建（新开的台/换源）即生效；内核未就绪按工厂创建时下发走。</summary>
+    internal static void PushBufferToKernel()
+    {
+        try
+        {
+            // SetBufferConfigAsync 在端特有扩展契约（IPlayerKernelExtensions）上，不进主契约；
+            // Android 内核（ExoPlayerKernel）双实现齐备，判别转换后下发
+            if (_processKernel is TaoLive.Contracts.IPlayerKernelExtensions ext)
+                _ = ext.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
+                {
+                    StartPlaybackWatermarkMs = AdvancedTuning.StartWatermarkMs,
+                    OngoingWatermarkMs = AdvancedTuning.OngoingWatermarkMs,
+                    MaxBufferMs = AdvancedTuning.MaxBufferMs,
+                }, System.Threading.CancellationToken.None);
+        }
+        catch { /* 内核未就绪不挡改档存档 */ }
+    }
+
     private static int NextStep(int[] steps, int current)
     {
         for (int i = 0; i < steps.Length; i++)
-            if (steps[i] > current) return steps[i];
+            if (Rank(steps[i]) > Rank(current)) return steps[i];
         return steps[^1]; // 到最大档即停（边界限位，不回绕）
     }
 
     private static int PrevStep(int[] steps, int current)
     {
         for (int i = steps.Length - 1; i >= 0; i--)
-            if (steps[i] < current) return steps[i];
+            if (Rank(steps[i]) < Rank(current)) return steps[i];
         return steps[0]; // 到最小档即停
     }
 
@@ -1016,6 +1044,8 @@ public partial class MainActivity
             var body = new LinearLayout(this) { Orientation = Orientation.Vertical };
             scroll.AddView(body);
             box.AddView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+            _advScroll = scroll;
+            _advCells.Clear(); // 重建面板即重建焦点序列（窗口唯一令，旧面板已随关随清）
 
             var refreshers = new List<Action>();
 
@@ -1044,12 +1074,14 @@ public partial class MainActivity
                 value.SetPadding(Dp(12), 0, Dp(12), 0);
                 InkTranslucency.ApplyReadabilityShadow(value);
 
-                minus.Click += (_, _) => { if (cur() > steps[0]) { set(PrevStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
-                plus.Click += (_, _) => { if (cur() < steps[^1]) { set(NextStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
+                minus.Click += (_, _) => { if (Rank(cur()) > Rank(steps[0])) { set(PrevStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
+                plus.Click += (_, _) => { if (Rank(cur()) < Rank(steps[^1])) { set(NextStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
                 row.AddView(minus, new LinearLayout.LayoutParams(btn, btn));
                 row.AddView(value, new LinearLayout.LayoutParams(0, -2, 1f));
                 row.AddView(plus, new LinearLayout.LayoutParams(btn, btn));
                 body.AddView(row);
+                _advCells.Add(minus); // 显式焦点序列：每行 −、+ 两位（上下移一位跨两位的不变量）
+                _advCells.Add(plus);
 
                 var sub = new TextView(this) { Text = desc, TextSize = UiScale.Caption };
                 sub.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
@@ -1060,8 +1092,8 @@ public partial class MainActivity
                 void Refresh()
                 {
                     value.Text = valueText();
-                    minus.Alpha = cur() <= steps[0] ? 0.35f : 1f; // 边界灰显：到头即停
-                    plus.Alpha = cur() >= steps[^1] ? 0.35f : 1f;
+                    minus.Alpha = Rank(cur()) <= Rank(steps[0]) ? 0.35f : 1f; // 边界灰显：到头即停（秩比较，「不限制」当最大档）
+                    plus.Alpha = Rank(cur()) >= Rank(steps[^1]) ? 0.35f : 1f;
                 }
                 refreshers.Add(Refresh);
                 Refresh();
@@ -1099,17 +1131,17 @@ public partial class MainActivity
             AddKnob("出画门槛：缓冲攒到多少才出画面——调低出画快但容易开了又卡，调高起播更稳但等得久；改档后新开的台生效（默认 1.2 秒）",
                 AdvBufStartSteps,
                 () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",
-                v => AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs),
+                v => { AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.StartWatermarkMs);
             AddKnob("播放中水位：手里存量跌破这条线就继续往下攒——攒得深抗网络抖动但直播延迟感重，攒得浅跟得紧；改档后新开的台生效（默认 30 秒）",
                 AdvBufOngoingSteps,
                 () => $"播放中水位：{MsSecText(AdvancedTuning.OngoingWatermarkMs)} 秒",
-                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs),
+                v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.OngoingWatermarkMs);
             AddKnob("缓冲上限：手里最多囤多少存量，防内存无界——调低省内存但抗抖差，调高更耐卡，不限制交内核按内存软顶兜底；改档后新开的台生效（默认 120 秒）",
                 AdvBufMaxSteps,
                 () => $"缓冲上限：{MaxBufText(AdvancedTuning.MaxBufferMs)}",
-                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v),
+                v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.MaxBufferMs);
 
             var tip = new TextView(this)
@@ -1130,6 +1162,8 @@ public partial class MainActivity
             {
                 AdvancedTuning.ResetToDefaults();
                 SaveAdvancedTuning();
+                PushBufferToKernel(); // 还原默认含缓冲三档，一并即时下发内核
+                PushTuningToRuntime();
                 foreach (var rf in refreshers) rf(); // 原位刷新值与灰显，不整页重建（焦点不丢）
                 ShowToast("进阶调优：已全部还原出厂默认");
             };
@@ -1138,10 +1172,10 @@ public partial class MainActivity
             close.Click += (_, _) => CloseAdvancedPanel();
             reset.Id = View.GenerateViewId();
             close.Id = View.GenerateViewId();
-            reset.NextFocusRightId = close.Id;
-            close.NextFocusLeftId = reset.Id;
             StyleOverlayButton(reset, InkTranslucency.AccentFocusDrawable()); // 还原=朱砂（改动性按钮）
             StyleOverlayButton(close, InkTranslucency.FocusDrawable());
+            _advCells.Add(reset); // 底部按钮行收进焦点序列末组（仍在滚动区外，滚入逻辑自动跳过）
+            _advCells.Add(close);
             int btnH = Dp(60); // #70 口径归一后实值直出：52dp 装不下 22sp 文字+28dp 内边距，抬到 60dp 保字完整
             btns.AddView(reset, new LinearLayout.LayoutParams(0, btnH, 1f));
             btns.AddView(close, new LinearLayout.LayoutParams(0, btnH, 1f));
@@ -1164,6 +1198,32 @@ public partial class MainActivity
         OpenSettingsPanel();
     }
 
+    /// <summary>焦点落到指定焦点位并滚入可视区（#61 同口径：焦点必须看得见）。
+    /// 旋钮位的滚入锚点取所在行（Top 相对滚动正文）；底部按钮行在滚动区外，无需滚。</summary>
+    private void FocusAdvCell(int idx)
+    {
+        if (idx < 0 || idx >= _advCells.Count) return;
+        var cell = _advCells[idx];
+        cell.RequestFocus();
+        if (cell.Parent is LinearLayout row && ReferenceEquals(row.Parent, _advScroll?.GetChildAt(0)))
+            _advScroll?.Post(() => _advScroll.SmoothScrollTo(0, Math.Max(0, row.Top - row.Height)));
+    }
+
+    /// <summary>进阶调优显式焦点导航（#61 同口径：系统焦点搜索在自实现布局上不可靠，且焦点导航顺带滚动
+    /// 不可控——改为显式接管，焦点落位即滚入可视区，滚动确定性由本方法保证）：
+    /// 左右=焦点序列前/后一位（行内 −/+ 切换，行尾跨到下一行行首）；上下=跨一行（序列 stride 恒为 2）。
+    /// 封顶/到底停在原位不环绕；总是消费按键返回 true。</summary>
+    private bool AdvFocusMove(int dx, int dy)
+    {
+        if (_advCells.Count == 0) return true;
+        int idx = CurrentFocus is TextView focused ? _advCells.IndexOf(focused) : -1;
+        if (idx < 0) { FocusAdvCell(_advCells.Count - 1); return true; } // 焦点异常兜底：回「关闭」
+        int stride = dy * 2; // 不变量：每行恒两位（−、+），底部还原/关闭也是两位
+        int next = Math.Min(_advCells.Count - 1, Math.Max(0, idx + dx + stride));
+        if (next != idx) FocusAdvCell(next);
+        return true;
+    }
+
     /// <summary>#64 窗口唯一令：进阶调优面板纯关闭（不回设置页），供统一闸复用。</summary>
     private void CloseAdvancedOverlayOnly()
     {
@@ -1171,6 +1231,8 @@ public partial class MainActivity
         _root.RemoveView(_advOverlay);
         _advOverlay.Dispose();
         _advOverlay = null;
+        _advScroll = null;
+        _advCells.Clear();
     }
 
     private void SaveAdvancedTuning() // 旋钮写偏好（跨启动记忆；Apply 即生效）

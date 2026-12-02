@@ -233,6 +233,11 @@
             只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
             真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.InitAppHostSafe(System.Func{TaoLive.Contracts.IPlayerKernel},System.String)">
+            <summary>组合根点火可诊断包装（vc3 真机修 2026-12-02）：InitAsync 原为 fire-and-forget 裸调，
+            建库/灌种子/清退任何异常都被静默吞掉——Initialized 永假、L3 永不接线、换台静默丢失，
+            无日志无崩溃，界面永远「不连接」。包 try/catch 落崩溃日志，不吞异常事实。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.EnterByBootAsync">
             <summary>
             开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
@@ -501,6 +506,9 @@
         <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
             <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>
         </member>
+        <member name="F:TaoLive.Tv.MainActivity._advCells">
+            <summary>进阶调优显式焦点序列（#61 同口径）：每行 −、+ 两位，末尾 还原、关闭——恒为两位一行，上下移一位跨两位。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.Dp(System.Single)">
             <summary>密度换算（#15 尺寸令：所有页面所有元素跟档位走，间距不豁免；真机反馈批#70 口径归一：
             乘 UiScale.Scale 与字体侧同账——此前只乘 Factor 漏了 BaseSize/SpecBase×ScreenScale，
@@ -637,6 +645,26 @@
             <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
             防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
             统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.Rank(System.Int32)">
+            <summary>档位比较秩（vc3 真机修 2026-12-02）：「不限制」哨兵 0 在档位表末位当最大档，
+            数值比较会把 0 当最小值——加减守卫、跳档、灰显全错位（+ 恒无效、− 跳档、到不限制全卡死）。
+            统一走秩比较：0=不限制按最大档参与，其余按数值。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.PushBufferToKernel">
+            <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02）：原只在内核工厂创建时下发一次，
+            内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
+            内核落 _config，下次 LoadCore 重建（新开的台/换源）即生效；内核未就绪按工厂创建时下发走。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.FocusAdvCell(System.Int32)">
+            <summary>焦点落到指定焦点位并滚入可视区（#61 同口径：焦点必须看得见）。
+            旋钮位的滚入锚点取所在行（Top 相对滚动正文）；底部按钮行在滚动区外，无需滚。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.AdvFocusMove(System.Int32,System.Int32)">
+            <summary>进阶调优显式焦点导航（#61 同口径：系统焦点搜索在自实现布局上不可靠，且焦点导航顺带滚动
+            不可控——改为显式接管，焦点落位即滚入可视区，滚动确定性由本方法保证）：
+            左右=焦点序列前/后一位（行内 −/+ 切换，行尾跨到下一行行首）；上下=跨一行（序列 stride 恒为 2）。
+            封顶/到底停在原位不环绕；总是消费按键返回 true。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.CloseAdvancedOverlayOnly">
             <summary>#64 窗口唯一令：进阶调优面板纯关闭（不回设置页），供统一闸复用。</summary>

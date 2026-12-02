@@ -49,10 +49,6 @@
         {
           "url": "https://0472.org/hls/cgtna.m3u8",
           "type": "hls"
-        },
-        {
-          "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
-          "type": "hls"
         }
       ]
     },
@@ -104,10 +100,6 @@
       "sources": [
         {
           "url": "https://0472.org/hls/cgtnf.m3u8",
-          "type": "hls"
-        },
-        {
-          "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
           "type": "hls"
         }
       ]

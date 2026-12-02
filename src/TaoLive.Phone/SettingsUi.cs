@@ -1562,6 +1562,26 @@ public partial class MainActivity
         }
     }
 
+    /// <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02，与 TV 同口径）：原只在内核工厂创建时
+    /// 下发一次，内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
+    /// 内核落 _config，下次 LoadCore 重建（新开的台/换源）即生效；内核未就绪按工厂创建时下发走。</summary>
+    internal static void PushBufferToKernel()
+    {
+        try
+        {
+            // SetBufferConfigAsync 在端特有扩展契约（IPlayerKernelExtensions）上，不进主契约；
+            // Android 内核（ExoPlayerKernel）双实现齐备，判别转换后下发
+            if (_processKernel is TaoLive.Contracts.IPlayerKernelExtensions ext)
+                _ = ext.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
+                {
+                    StartPlaybackWatermarkMs = AdvancedTuning.StartWatermarkMs,
+                    OngoingWatermarkMs = AdvancedTuning.OngoingWatermarkMs,
+                    MaxBufferMs = AdvancedTuning.MaxBufferMs,
+                }, System.Threading.CancellationToken.None);
+        }
+        catch { /* 内核未就绪不挡改档存档 */ }
+    }
+
     private void ShowAdvancedTuningPanel()
     {
         EnforceSingleWindow(); // #64 窗口唯一令：开新先关旧
@@ -1651,19 +1671,19 @@ public partial class MainActivity
                 AdvBufStartSteps,
                 () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",
                 v => $"起播水位：{MsSecText(v)} 秒",
-                v => AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs),
+                v => { AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.StartWatermarkMs);
             AddTuningRow("播放中水位：手里存量跌破这条线就继续往下攒——攒得深抗网络抖动但直播延迟感重，攒得浅跟得紧；改档后新开的台生效（默认 30 秒）",
                 AdvBufOngoingSteps,
                 () => $"播放中水位：{MsSecText(AdvancedTuning.OngoingWatermarkMs)} 秒",
                 v => $"播放中水位：{MsSecText(v)} 秒",
-                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs),
+                v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.OngoingWatermarkMs);
             AddTuningRow("缓冲上限：手里最多囤多少存量，防内存无界——调低省内存但抗抖差，调高更耐卡，不限制交内核按内存软顶兜底；改档后新开的台生效（默认 120 秒）",
                 AdvBufMaxSteps,
                 () => $"缓冲上限：{MaxBufText(AdvancedTuning.MaxBufferMs)}",
                 v => $"缓冲上限：{MaxBufText(v)}",
-                v => AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v),
+                v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.MaxBufferMs);
 
             var tip = new TextView(this)
@@ -1684,6 +1704,8 @@ public partial class MainActivity
             {
                 AdvancedTuning.ResetToDefaults();
                 SaveAdvancedTuning();
+                PushBufferToKernel(); // 还原默认含缓冲三档，一并即时下发内核
+                PushTuningToRuntime();
                 foreach (var rf in refreshers) rf(); // 原位刷新值与灰显，不整页重建（焦点不丢）
                 ShowToast("进阶调优：已全部还原出厂默认");
             };

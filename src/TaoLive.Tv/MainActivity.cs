@@ -203,8 +203,11 @@ public partial class MainActivity : Activity
         {
         // 新底层组合根点火（加速令 2026-12-01）：建库+灌内置台单+装配 L0~L4 服务图，后台跑不挡起播；
         // 内核工厂给新底层 IPlayerKernel（Kernel.Android 实现）——vc8 主链切换：内核进程级单实例，
-        // 端壳埋点（帧节拍/故障/尺寸/取片/圆点/平稳）随工厂一次性挂上，会话层经 L3 驱动同一内核
-        _ = TaoLive.App.AppHost.InitAsync(
+        // 端壳埋点（帧节拍/故障/尺寸/取片/圆点/平稳）随工厂一次性挂上，会话层经 L3 驱动同一内核。
+        // vc3 真机修 2026-12-02：原 fire-and-forget 裸调，建库/灌种子/清退任何异常被静默吞——
+        // Initialized 永假、L3 永不接线、换台静默丢失，无日志无崩溃，界面永远「不连接」。
+        // 包可诊断兜底落崩溃日志（不吞异常事实，失败原因可查）
+        _ = InitAppHostSafe(
             () =>
             {
                 var kernel = new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!);
@@ -780,6 +783,15 @@ public partial class MainActivity : Activity
             RevealEtaMs = RevealEtaMs * 0.7 + elapsedMs * 0.3; // 指数均值自校准（首启基线 3 秒，逐次逼近真值）
         int seq = _veilSeq;
         _main.Post(() => { if (seq == _veilSeq) HideSwitchVeil(); });
+    }
+
+    /// <summary>组合根点火可诊断包装（vc3 真机修 2026-12-02）：InitAsync 原为 fire-and-forget 裸调，
+    /// 建库/灌种子/清退任何异常都被静默吞掉——Initialized 永假、L3 永不接线、换台静默丢失，
+    /// 无日志无崩溃，界面永远「不连接」。包 try/catch 落崩溃日志，不吞异常事实。</summary>
+    private static async Task InitAppHostSafe(Func<TaoLive.Contracts.IPlayerKernel> kernelFactory, string dbDir)
+    {
+        try { await TaoLive.App.AppHost.InitAsync(kernelFactory, dbDir).ConfigureAwait(false); }
+        catch (Exception ex) { CrashNet.Record($"[启动] 服务图点火失败：{ex}"); }
     }
 
 
@@ -1967,8 +1979,9 @@ public partial class MainActivity : Activity
             }
         }
 
-        // 进阶调优面板：返回/菜单=关闭；确认=点当前行；
-        // 方向键必须放行（return false）——系统焦点导航在 Activity 消费之后才走，这里吞掉光标就冻结（真机实锤 1.0.9）；
+        // 进阶调优面板：返回/菜单=关闭；确认=点当前位；
+        // 方向键显式接管（#61 同口径：系统焦点搜索在自实现布局上不可靠，且焦点顺带滚动不可控）——
+        // 左右=行内 −/+ 切换，上下=跨一行，焦点落位即滚入可视区（内容超一屏也能逐行走到底）。
         // 其余键不穿透，防误触底层键位。
         if (_advOverlay != null)
         {
@@ -1980,8 +1993,12 @@ public partial class MainActivity : Activity
                 case Keycode.DpadCenter or Keycode.Enter:
                     (CurrentFocus as TextView)?.PerformClick();
                     return true;
-                case Keycode.DpadUp or Keycode.DpadDown or Keycode.DpadLeft or Keycode.DpadRight:
-                    return false; // 交还系统走焦点导航（含面板内行间移动与光标行滚入可视区）
+                case Keycode.DpadLeft or Keycode.DpadRight:
+                    AdvFocusMove(keyCode == Keycode.DpadLeft ? -1 : 1, 0);
+                    return true;
+                case Keycode.DpadUp or Keycode.DpadDown:
+                    AdvFocusMove(0, keyCode == Keycode.DpadUp ? -1 : 1);
+                    return true;
                 default:
                     return true; // 其余不穿透
             }

@@ -14,7 +14,7 @@ namespace TaoLive.Win;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    public static MainWindow? Current { get; private set; }
+    public static MainWindow? Instance { get; private set; }
 
     // 内核由端壳持有（工厂注入组合根），便于音量/静音/交换链接线
     private readonly TaoLive.Kernel.Win.MediaFoundationKernel _kernel = new();
@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
     private ISourceService? _sources;
     private IFavoriteService? _favorites;
     private IUserEpgService? _epg;
+    private IUserSettingsService? _settings;
 
     private readonly ObservableCollection<string> _channelItems = new();
     private readonly ObservableCollection<string> _sourceItems = new();
@@ -46,9 +47,10 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Current = this;
+        Instance = this;
         ExtendsContentIntoTitleBar = true;
         Title = "TaoLive";
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "TaoLive.ico"));
 
         ChannelList.ItemsSource = _channelItems;
         SourceList.ItemsSource = _sourceItems;
@@ -78,13 +80,85 @@ public sealed partial class MainWindow : Window
         _sources = (ISourceService)sp.GetService(typeof(ISourceService))!;
         _favorites = (IFavoriteService)sp.GetService(typeof(IFavoriteService))!;
         _epg = (IUserEpgService)sp.GetService(typeof(IUserEpgService))!;
+        _settings = (IUserSettingsService)sp.GetService(typeof(IUserSettingsService))!;
 
         _playback.StateChanged += OnStateChanged;
         _playback.SourceSwitched += OnSourceSwitched;
         _playback.ErrorOccurred += OnPlaybackError;
 
         BuildCategoryTabs();
+        BuildSettingsDrawer();
         _ = LoadChannelsAsync(reset: true);
+        if (TaoLive.Win.App.AutoplayIndex > 0) _ = RunAutoplayAsync(TaoLive.Win.App.AutoplayIndex);
+    }
+
+    // ============ 设置抽屉（原型同构：档位即选即存，跨启动记忆） ============
+
+    private async void BuildSettingsDrawer()
+    {
+        BuildSeg(SegBufTier, new[] { "1.2s", "30s", "120s", "不限制" }, "buf_tier", "30s");
+        BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能");
+        BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6");
+        BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s");
+        BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s");
+        if (_settings is not null)
+        {
+            var v = await _settings.GetSettingAsync("autostart", CancellationToken.None);
+            SwAutostart.IsOn = v == "1";
+        }
+    }
+
+    private void BuildSeg(StackPanel host, string[] options, string key, string fallback)
+    {
+        host.Children.Clear();
+        foreach (var opt in options)
+        {
+            var b = new Button { Content = opt, Style = (Style)Application.Current.Resources["GhostButton"] };
+            b.Click += async (_, _) =>
+            {
+                foreach (var c in host.Children.OfType<Button>()) c.Opacity = 0.5;
+                b.Opacity = 1.0;
+                if (_settings is not null)
+                    await _settings.SetSettingAsync(key, opt, CancellationToken.None);
+            };
+            host.Children.Add(b);
+        }
+        _ = MarkSegAsync(host, key, fallback);
+    }
+
+    private async Task MarkSegAsync(StackPanel host, string key, string fallback)
+    {
+        var cur = fallback;
+        if (_settings is not null)
+        {
+            var v = await _settings.GetSettingAsync(key, CancellationToken.None);
+            if (!string.IsNullOrEmpty(v)) cur = v;
+        }
+        foreach (var c in host.Children.OfType<Button>())
+            c.Opacity = (c.Content as string) == cur ? 1.0 : 0.5;
+    }
+
+    private void OnAutostartToggled(ToggleSwitch sender, RoutedEventArgs args)
+    {
+        var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+        if (run is null) return;
+        if (sender.IsOn)
+        {
+            var exe = Environment.ProcessPath ?? string.Empty;
+            if (exe.Length > 0) run.SetValue("TaoLive", $""{exe}"");
+        }
+        else if (run.GetValue("TaoLive") is not null) run.DeleteValue("TaoLive");
+        _ = _settings?.SetSettingAsync("autostart", sender.IsOn ? "1" : "0", CancellationToken.None);
+    }
+
+    /// <summary>云测自动起播：等首屏频道灌完按序号起播，供云机真出画取证，不影响正常启动路径。</summary>
+    private async Task RunAutoplayAsync(int index)
+    {
+        for (var i = 0; i < 300 && _loaded.Count == 0; i++) await Task.Delay(100);
+        if (_loaded.Count == 0 || _playback is null) return;
+        var ch = _loaded[Math.Clamp(index - 1, 0, _loaded.Count - 1)];
+        await PlayAsync(ch);
     }
 
     // ============ 频道总览 ============
@@ -175,7 +249,7 @@ public sealed partial class MainWindow : Window
         _playRequestedAt = DateTime.UtcNow;
         KpiFirstFrame.Text = "…";
         NowPlayingText.Text = ch.Name;
-        await _playback.PlayAsync(ch.ChannelId);
+        await _playback.PlayAsync(ch.ChannelId, CancellationToken.None);
         await LoadChannelDetailAsync(ch.ChannelId);
     }
 
@@ -253,11 +327,11 @@ public sealed partial class MainWindow : Window
         NowPlayingText.Text = $"播放错误：{e.Code} {e.Message}";
     }
 
-    /// <summary>内核 MediaPlayer 就绪后交给 MediaPlayerElement（Win 交换链口径，重复赋值无害）。</summary>
+    /// <summary>内核 MediaPlayer 就绪后交给 MediaPlayerElement（Win 交换链口径，重复设置无害）。</summary>
     private void EnsureStagePlayer()
     {
         var p = _kernel.UnderlyingPlayer;
-        if (p is not null && !ReferenceEquals(Stage.MediaPlayer, p)) Stage.MediaPlayer = p;
+        if (p is not null && !ReferenceEquals(Stage.MediaPlayer, p)) Stage.SetMediaPlayer(p);
     }
 
     // ============ 控制条 ============
@@ -304,15 +378,11 @@ public sealed partial class MainWindow : Window
 
     private void OnToggleFullscreen(object sender, RoutedEventArgs e)
     {
-        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
-            p.SetIsFullScreen(!p.IsFullScreen);
-    }
-
-    private async void OnRefreshChannels(object sender, RoutedEventArgs e)
-    {
-        if (_channels is null) return;
-        await _channels.RefreshChannelsAsync(CancellationToken.None);
-        await LoadChannelsAsync(reset: true);
+        // 全屏/还原：按当前呈现器类型切换（FullScreen ↔ Overlapped）
+        var kind = AppWindow.Presenter.Kind == Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen
+            ? Microsoft.UI.Windowing.AppWindowPresenterKind.Overlapped
+            : Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen;
+        AppWindow.SetPresenter(kind);
     }
 
     // ============ 画中画（主播放元素重定位右下角 288px，同流续播） ============
@@ -397,11 +467,10 @@ public sealed partial class MainWindow : Window
 
     private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        // '/' 呼出总览；Shift+'/'（即 '?'）呼出快捷键面板
+        // '/' 呼出总览（'?' 快捷键面板走标题栏按钮，云机焦点链简化不判 Shift）
         if (e.Key == (Windows.System.VirtualKey)0xBF)
         {
-            if (e.KeyStatus.IsShiftKeyDown) OnShowShortcuts(sender, e);
-            else OnToggleOverview(sender, e);
+            OnToggleOverview(sender, e);
             e.Handled = true;
             return;
         }
@@ -469,8 +538,14 @@ public sealed partial class MainWindow : Window
     private void SwitchChannel(int delta)
     {
         if (_loaded.Count == 0) return;
-        var idx = _loaded.FindIndex(c => c.ChannelId == _currentChannelId);
-        idx = idx < 0 ? 0 : (idx + delta + _loaded.Count) % _loaded.Count;
+        var idx = 0;
+        for (var i = 0; i < _loaded.Count; i++)
+        {
+            if (_loaded[i].ChannelId != _currentChannelId) continue;
+            idx = i;
+            break;
+        }
+        idx = (idx + delta + _loaded.Count) % _loaded.Count;
         _ = PlayAsync(_loaded[idx]);
     }
 }

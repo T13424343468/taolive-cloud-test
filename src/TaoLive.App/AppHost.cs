@@ -42,6 +42,8 @@ public static class AppHost
         // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
         // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
         await BuiltinSeed.PurgeBlockedAsync(Hub.Db, ct).ConfigureAwait(false);
+        // 错挂备源清退（2026-12-02 vc17 归并回归实锤）：西语台官方流错挂阿语/法语台，只拆错挂不删源。
+        await BuiltinSeed.PurgeMismatchedLanguageLinksAsync(Hub.Db, ct).ConfigureAwait(false);
 
         var services = new ServiceCollection();
 

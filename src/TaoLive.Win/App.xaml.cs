@@ -12,10 +12,18 @@ public partial class App : Application
 {
     public static MainWindow? Main { get; private set; }
 
+    /// <summary>云测自动起播序号（--autoplay N，1 基），0 表示不自动播。</summary>
+    public static int AutoplayIndex { get; private set; }
+
     public App() => InitializeComponent();
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        var argv = Environment.GetCommandLineArgs();
+        var ai = Array.IndexOf(argv, "--autoplay");
+        if (ai >= 0 && ai + 1 < argv.Length && int.TryParse(argv[ai + 1], out var n) && n > 0)
+            AutoplayIndex = n;
+
         Main = new MainWindow();
         Main.Activate();
         _ = InitHostAsync();

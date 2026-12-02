@@ -84,8 +84,6 @@
                             <TextBlock Style="{StaticResource KpiLabel}" Text="画质" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Spacing="2">
-                            <TextBlock Style="{StaticResource KpiValue}" x:Name="KpiBuffer" Text="—" />
-                            <TextBlock Style="{StaticResource KpiLabel}" Text="缓冲水位" />
                         </StackPanel>
                     </Grid>
 
@@ -192,12 +190,38 @@
         <Border x:Name="SettingsDrawer" Width="360" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                 Margin="0,48,0,0" Style="{StaticResource DrawerBorder}" Visibility="Collapsed"
                 Loaded="OnGlassLoaded">
-            <StackPanel Padding="14,12" Spacing="12">
-                <TextBlock Text="设置" Style="{StaticResource KpiLabel}" />
-                <ToggleSwitch x:Name="SwAutoProbe" Header="后台自动探活" />
-                <ToggleSwitch x:Name="SwHwDecode" Header="硬件解码（HEVC 归因解码能力）" />
-                <Button Style="{StaticResource GhostButton}" Content="刷新频道数据" Click="OnRefreshChannels" />
-            </StackPanel>
+            <ScrollViewer Padding="14,12">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="设置" Style="{StaticResource KpiLabel}" />
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="播放" Style="{StaticResource KpiLabel}" />
+                        <TextBlock Text="缓冲档位" Style="{StaticResource KpiLabel}" />
+                        <StackPanel x:Name="SegBufTier" Orientation="Horizontal" Spacing="6" />
+                        <TextBlock Text="默认画质" Style="{StaticResource KpiLabel}" />
+                        <StackPanel x:Name="SegQuality" Orientation="Horizontal" Spacing="6" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="频道" Style="{StaticResource KpiLabel}" />
+                        <TextBlock Text="防快切闸（次/分钟，仅接线限流）" Style="{StaticResource KpiLabel}" />
+                        <StackPanel x:Name="SegCap" Orientation="Horizontal" Spacing="6" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="后台调度（统一队列）" Style="{StaticResource KpiLabel}" />
+                        <TextBlock Text="探活道饥饿阈值" Style="{StaticResource KpiLabel}" />
+                        <StackPanel x:Name="SegProbeHunger" Orientation="Horizontal" Spacing="6" />
+                        <TextBlock Text="预热/订阅道饥饿阈值" Style="{StaticResource KpiLabel}" />
+                        <StackPanel x:Name="SegPreheatHunger" Orientation="Horizontal" Spacing="6" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="通用" Style="{StaticResource KpiLabel}" />
+                        <ToggleSwitch x:Name="SwAutostart" Header="开机自启动" Toggled="OnAutostartToggled" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="关于" Style="{StaticResource KpiLabel}" />
+                        <TextBlock Text="TaoLive 新一代 · Win 端 1.0.0" FontSize="{StaticResource SizeCaption}" Foreground="{ThemeResource Ink2Brush}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <!-- ===== 画中画宿主（主播放元素重定位右下角 288px，同流续播） ===== -->

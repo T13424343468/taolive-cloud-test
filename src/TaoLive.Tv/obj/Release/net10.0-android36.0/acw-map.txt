@@ -58,12 +58,39 @@ android.text.Spanned;android.text.Spanned
 Android.Util.IAttributeSet, Mono.Android;android.util.AttributeSet
 Android.Util.IAttributeSet;android.util.AttributeSet
 android.util.AttributeSet;android.util.AttributeSet
+Android.Views.ActionMode+ICallback, Mono.Android;android.view.ActionMode$Callback
+Android.Views.ActionMode.ICallback;android.view.ActionMode$Callback
+android.view.ActionMode$Callback;android.view.ActionMode$Callback
+Android.Views.IContextMenu, Mono.Android;android.view.ContextMenu
+Android.Views.IContextMenu;android.view.ContextMenu
+android.view.ContextMenu;android.view.ContextMenu
+Android.Views.IContextMenuContextMenuInfo, Mono.Android;android.view.ContextMenu$ContextMenuInfo
+Android.Views.IContextMenuContextMenuInfo;android.view.ContextMenu$ContextMenuInfo
+android.view.ContextMenu$ContextMenuInfo;android.view.ContextMenu$ContextMenuInfo
+Android.Views.IMenu, Mono.Android;android.view.Menu
+Android.Views.IMenu;android.view.Menu
+android.view.Menu;android.view.Menu
+Android.Views.IMenuItem, Mono.Android;android.view.MenuItem
+Android.Views.IMenuItem;android.view.MenuItem
+android.view.MenuItem;android.view.MenuItem
+Android.Views.IMenuItemOnActionExpandListener, Mono.Android;android.view.MenuItem$OnActionExpandListener
+Android.Views.IMenuItemOnActionExpandListener;android.view.MenuItem$OnActionExpandListener
+android.view.MenuItem$OnActionExpandListener;android.view.MenuItem$OnActionExpandListener
+Android.Views.IMenuItemOnMenuItemClickListener, Mono.Android;android.view.MenuItem$OnMenuItemClickListener
+Android.Views.IMenuItemOnMenuItemClickListener;android.view.MenuItem$OnMenuItemClickListener
+android.view.MenuItem$OnMenuItemClickListener;android.view.MenuItem$OnMenuItemClickListener
+Android.Views.ISubMenu, Mono.Android;android.view.SubMenu
+Android.Views.ISubMenu;android.view.SubMenu
+android.view.SubMenu;android.view.SubMenu
 Android.Views.ISurfaceHolder, Mono.Android;android.view.SurfaceHolder
 Android.Views.ISurfaceHolder;android.view.SurfaceHolder
 android.view.SurfaceHolder;android.view.SurfaceHolder
 Android.Views.ISurfaceHolderCallback, Mono.Android;android.view.SurfaceHolder$Callback
 Android.Views.ISurfaceHolderCallback;android.view.SurfaceHolder$Callback
 android.view.SurfaceHolder$Callback;android.view.SurfaceHolder$Callback
+Android.Views.IViewParent, Mono.Android;android.view.ViewParent
+Android.Views.IViewParent;android.view.ViewParent
+android.view.ViewParent;android.view.ViewParent
 Android.Views.TextureView+ISurfaceTextureListener, Mono.Android;android.view.TextureView$SurfaceTextureListener
 Android.Views.TextureView.ISurfaceTextureListener;android.view.TextureView$SurfaceTextureListener
 android.view.TextureView$SurfaceTextureListener;android.view.TextureView$SurfaceTextureListener
@@ -103,6 +130,12 @@ android.widget.Adapter;android.widget.Adapter
 Android.Widget.IListAdapter, Mono.Android;android.widget.ListAdapter
 Android.Widget.IListAdapter;android.widget.ListAdapter
 android.widget.ListAdapter;android.widget.ListAdapter
+Android.Window.IOnBackInvokedCallback, Mono.Android;android.window.OnBackInvokedCallback
+Android.Window.IOnBackInvokedCallback;android.window.OnBackInvokedCallback
+android.window.OnBackInvokedCallback;android.window.OnBackInvokedCallback
+Android.Window.IOnBackInvokedDispatcher, Mono.Android;android.window.OnBackInvokedDispatcher
+Android.Window.IOnBackInvokedDispatcher;android.window.OnBackInvokedDispatcher
+android.window.OnBackInvokedDispatcher;android.window.OnBackInvokedDispatcher
 AndroidX.Media3.Common.IAdViewProvider, Xamarin.AndroidX.Media3.Common;androidx.media3.common.AdViewProvider
 AndroidX.Media3.Common.IAdViewProvider;androidx.media3.common.AdViewProvider
 androidx.media3.common.AdViewProvider;androidx.media3.common.AdViewProvider

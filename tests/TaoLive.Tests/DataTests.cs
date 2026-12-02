@@ -122,8 +122,29 @@ public class DataTests : IDisposable
         Assert.True(ch!.Enabled);                              // 频道一律不停用（归并整理，不覆盖）
     }
 
-    // ---------- ChannelRepository ----------
+    [Fact]
+    public async Task SeedPurgeMismatchedLanguage_UnlinksEspanolFromNonSpanish_KeepsSourceAndSpanishLink()
+    {
+        // 断言（2026-12-02 vc17 归并回归实锤）：西语台官方流错挂阿语/法语台——
+        // ①非西语台的错挂链接拆掉；②源行保留（西语台在用的活源，铁令不删源）；③西语台自己的链接不动。
+        var espanolUrl = $"http://{BuiltinSeed.CgtnEspanolHost}/hls/x.m3u8";
+        var spanishId = await NewChannelAsync(BuiltinSeed.CgtnEspanolChannel);
+        var arabicId = await NewChannelAsync("CGTN阿拉伯语");
+        var frenchId = await NewChannelAsync("CGTN法语");
+        var src = await _hub.Sources.InsertAsync(new SourceEntity { Url = espanolUrl, SourceType = SourceType.Hls }, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(spanishId, src, 0, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(arabicId, src, 1, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(frenchId, src, 2, CancellationToken.None);
 
+        await BuiltinSeed.PurgeMismatchedLanguageLinksAsync(_hub.Db, CancellationToken.None);
+
+        Assert.NotEmpty(await _hub.Sources.GetByChannelAsync(spanishId, CancellationToken.None));  // 西语台链接保留
+        Assert.Empty(await _hub.Sources.GetByChannelAsync(arabicId, CancellationToken.None));      // 阿语错挂已拆
+        Assert.Empty(await _hub.Sources.GetByChannelAsync(frenchId, CancellationToken.None));      // 法语错挂已拆
+        Assert.NotNull(await _hub.Sources.GetByIdAsync(src, CancellationToken.None));              // 源行不删（活源全留）
+    }
+
+    // ---------- ChannelRepository ----------
     [Fact]
     public async Task Channel_InsertFindUpdateDisable()
     {

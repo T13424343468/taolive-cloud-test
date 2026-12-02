@@ -1,6 +1,7 @@
 using Microsoft.Graphics.Canvas.Effects;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Shapes;
 
@@ -24,7 +25,6 @@ internal static class Glass
         var blur = new GaussianBlurEffect
         {
             BlurAmount = blurAmount,
-            BorderMode = EffectBorderMode.Clamp,
             Source = new CompositionEffectSourceParameter("backdrop"),
         };
         var factory = compositor.CreateEffectFactory(blur);

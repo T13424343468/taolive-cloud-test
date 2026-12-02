@@ -1,3 +1,4 @@
+using Windows.Media.Core;
 using Windows.Media.Playback;
 using TaoLive.Contracts;
 using TaoLive.Playback;
@@ -43,7 +44,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
             player.MediaOpened += OnMediaOpened;
             player.MediaFailed += OnMediaFailed;
-            var session = player.MediaPlaybackSession;
+            var session = player.PlaybackSession;
             session.BufferingStarted += OnBufferingStarted;
             session.BufferingEnded += OnBufferingEnded;
             session.PlaybackStateChanged += OnPlaybackStateChanged;
@@ -76,8 +77,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
                 if (_player is not null)
                 {
                     _player.Pause();
-                    _player.Source = null;
-                    _player.Reset(); // 直播流：复位到直播头，防续播旧画面
+                    _player.Source = null; // 直播流：清源即复位，防续播旧画面（MF 无独立 Reset 口）
                 }
             }
             catch { }
@@ -95,15 +95,15 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
         {
             try
             {
-                var session = _player?.MediaPlaybackSession;
+                var session = _player?.PlaybackSession;
                 if (session is not null)
                 {
-                    var ranges = session.BufferedRanges;
+                    var ranges = session.GetBufferedRanges();
                     if (ranges.Count > 0)
                     {
                         var pos = session.Position;
                         // 取覆盖当前位置的缓冲段末端与位置差（直播水位口径，同 L2 水位账）
-                        for (uint i = 0; i < ranges.Count; i++)
+                        for (var i = 0; i < ranges.Count; i++)
                         {
                             var r = ranges[i];
                             if (r.Start <= pos && pos <= r.End)
@@ -145,10 +145,12 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
     private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
     {
-        // HEVC 归因：MF 错误码不细分解码能力，按 ErrorMessage 关键字归账；其余归网络/源
-        var msg = args.Error?.ErrorMessage ?? "media failed";
-        var isDecoder = args.Error?.ErrorCode == MediaPlayerErrorCode.DecoderError
-                        || args.Error?.ErrorCode == MediaPlayerErrorCode.UnsupportedEncoding;
+        // HEVC 归因：MF 错误枚举各 SDK 版本命名不一，按枚举文本关键字分账
+        // （含 Decoder/Encoding 记解码能力，与网络故障分账不混报）；ErrorMessage 兜底文案。
+        var msg = string.IsNullOrWhiteSpace(args.ErrorMessage) ? "media failed" : args.ErrorMessage;
+        var errText = args.Error.ToString();
+        var isDecoder = errText.Contains("Decoder", StringComparison.OrdinalIgnoreCase)
+                        || errText.Contains("Encoding", StringComparison.OrdinalIgnoreCase);
         SetState(KernelState.Error);
         RaiseError(isDecoder ? ErrorCode.NetworkUnavailable : ErrorCode.AllSourcesFailed, msg, isDecoder);
     }
@@ -177,11 +179,11 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
     {
         try
         {
-            var session = _player?.MediaPlaybackSession;
+            var session = _player?.PlaybackSession;
             if (session is null) return 0;
-            var ranges = session.BufferedRanges;
+            var ranges = session.GetBufferedRanges();
             var pos = session.Position;
-            for (uint i = 0; i < ranges.Count; i++)
+            for (var i = 0; i < ranges.Count; i++)
             {
                 var r = ranges[i];
                 if (r.Start <= pos && pos <= r.End) return (long)(r.End - pos).TotalMilliseconds;
@@ -205,12 +207,11 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
             var p = _player;
             p.MediaOpened -= OnMediaOpened;
             p.MediaFailed -= OnMediaFailed;
-            var session = p.MediaPlaybackSession;
+            var session = p.PlaybackSession;
             session.BufferingStarted -= OnBufferingStarted;
             session.BufferingEnded -= OnBufferingEnded;
             session.PlaybackStateChanged -= OnPlaybackStateChanged;
             p.Source = null;
-            p.Reset();
             if (p is IDisposable d) d.Dispose();
         }
         catch { }

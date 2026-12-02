@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Session")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5cdf8b113421ff206021b2ff50cc6c72558b9ae")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+362ad92a88c092d8c5ef1c943eeff5d0cbc655c3")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Session")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Session")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

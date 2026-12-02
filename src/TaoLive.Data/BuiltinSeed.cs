@@ -147,4 +147,37 @@ public static class BuiltinSeed
             if (rows.Count < pageSize) break;
         }
     }
+
+    /// <summary>错挂备源清退（2026-12-02 vc17 归并回归实锤）：CGTN 西语台官方流
+    /// （espanol-liveali.cgtn.com）被旧底账带回，挂到阿语/法语台当备源——主源一断就播西语画面
+    /// （vc16 修过一次，归并时复发）。口径：只拆「该源 × 非西语台」的错挂链接，源本身保留
+    /// （西语台在用的活源，铁令不删源）；种子同步删两条错挂，存量升级库由此清退兜底。</summary>
+    public const string CgtnEspanolHost = "espanol-liveali.cgtn.com";
+    public const string CgtnEspanolChannel = "CGTN西班牙语";
+
+    public static async Task PurgeMismatchedLanguageLinksAsync(Db db, CancellationToken ct)
+    {
+        var channels = new ChannelRepository(db);
+        var sources = new SourceRepository(db);
+        var links = new ChannelSourceRepository(db);
+
+        const int pageSize = 200;
+        for (int offset = 0; ; offset += pageSize)
+        {
+            var rows = await sources.GetPageAsync(offset, pageSize, ct).ConfigureAwait(false);
+            if (rows.Count == 0) break;
+            foreach (var src in rows)
+            {
+                if (string.IsNullOrWhiteSpace(src.Url) ||
+                    !src.Url.Contains(CgtnEspanolHost, StringComparison.Ordinal)) continue;
+                foreach (var link in await links.GetBySourceAsync(src.SourceId, ct).ConfigureAwait(false))
+                {
+                    var ch = await channels.GetByIdAsync(link.ChannelId, ct).ConfigureAwait(false);
+                    if (ch is null || NormalizeName(ch.Name) == NormalizeName(CgtnEspanolChannel)) continue;
+                    await links.UnlinkAsync(link.ChannelId, src.SourceId, ct).ConfigureAwait(false); // 只拆错挂，不删源
+                }
+            }
+            if (rows.Count < pageSize) break;
+        }
+    }
 }

@@ -705,11 +705,13 @@ public partial class MainActivity : Activity
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
                 _precheck.ReportSourceResult(failCh, false, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), playback: true);
-            // 断流终态静默续命（老板令 2026-12-03）：出过画且仍有缓存水的断流，不铺黑底不弹提示，
-            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账），画面保持
-            // 最后一帧直到新流就绪——真机实锤「出现信号中断后大多点一下就又能正常播」，点的那一下
-            // 由内部代劳。静默续命连败封顶仍败（救不回）或无水/未出过画（换台/起播起不来），按原样铺底+空态。
-            if (e.Session.StartupGateOpened && e.Session.BufferedStockMs > 0 && _silentReviveCount < SilentReviveCap)
+            // 断流终态静默续命·全场景化（老板令 2026-12-03 02:0x「静默重连把起播和切台也做了——所有会出现提示的场景都改静默重连」）：
+            // 不再限「出过画+有水」——起播起不来、切台切不过去同样静默重试：不铺黑底不弹提示，
+            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账）。
+            // 已出过画=画面保持最后一帧；未出过画=维持 Loading/遮罩现状，不升级空态。
+            // （TV 常驻前台无后台冻结概念，手机端同位改动另挂 _isBackgrounded 闸防后台出声后门。）
+            // 静默续命连败达「断流重试次数」封顶（救不回），按原样铺底+空态。
+            if (_silentReviveCount < SilentReviveCap)
             {
                 _silentReviveCount++;
                 if (_manager.TryManualRetry(e.Session.CurrentChannel?.Id ?? string.Empty, out _))
@@ -890,14 +892,12 @@ public partial class MainActivity : Activity
     // 此前 OnResume/OnPause 完全无账，真机「按主页再回来黑了」查无第一手证据。
     protected override void OnResume()
     {
-        base.OnResume();
-        CrashNet.Record($"[生命周期] OnResume 回前台（{_manager?.Current?.CurrentChannel?.Name ?? "无会话"}）");
+        base.OnResume(); // 日志瘦身令 2026-12-03：生命周期流水打点删除
     }
 
     protected override void OnPause()
     {
-        base.OnPause();
-        CrashNet.Record($"[生命周期] OnPause 失去前台（{_manager?.Current?.CurrentChannel?.Name ?? "无会话"}）");
+        base.OnPause(); // 日志瘦身令 2026-12-03：生命周期流水打点删除
     }
 
     /// <summary>
@@ -1127,6 +1127,13 @@ public partial class MainActivity : Activity
             // 方案⑨胶囊静默化：死台点击不再弹「暂无信号」提示，静默不发起
             if (_precheck.MarkOf(channel) == ChannelHealth.Dead)
             {
+                return;
+            }
+            // 单源台按键直连（老板令 2026-12-03「列表页频道只有单源的情况下，单击直接连接而不是展开」）：
+            // 只有一个源的台没有可展开的选源价值，确认键直接起播，不展开源格。
+            if (channel.Sources.Count <= 1)
+            {
+                PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
                 return;
             }
             if (!adapter.IsExpanded(channel.Id))
@@ -2633,7 +2640,7 @@ public partial class MainActivity : Activity
     /// 真机反馈批#4 打点（2026-11-15）：状态沿逐条落运行日志（不节流），圆点转绿口径按日志对账。</summary>
     private void OnPrecheckHealthChanged(string epgKey, ChannelHealth state)
     {
-        CrashNet.Record($"[健康点] {epgKey} → {state}");
+        // 日志瘦身令 2026-12-03：账变沿打点删除——高频流水，圆点状态由探活批次日志对账
         if (_onPlayerPage) return; // 抽屉未开不见列表
         var now = System.Environment.TickCount64;
         if (now - _healthLastAtMs < 5000) return;

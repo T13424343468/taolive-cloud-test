@@ -805,11 +805,14 @@ public partial class MainActivity : Activity
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
                 _healthBoard.ReportPlayback(failCh.Name, false); // 播放实测写穿（仅内存读数；库账归探活调度器统一落）
-            // 断流终态静默续命（老板令 2026-12-03）：出过画且仍有缓存水的断流，不铺黑底不弹提示，
-            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账），画面保持
-            // 最后一帧直到新流就绪——真机实锤「出现信号中断后大多点一下就又能正常播」，点的那一下
-            // 由内部代劳。静默续命连败 3 次仍败（救不回）或无水/未出过画（换台/起播起不来），按原样铺底+空态。
-            if (e.Session.StartupGateOpened && e.Session.BufferedStockMs > 0 && _silentReviveCount < SilentReviveCap)
+            // 断流终态静默续命·全场景化（老板令 2026-12-03 02:0x「静默重连把起播和切台也做了——所有会出现提示的场景都改静默重连」）：
+            // 不再限「出过画+有水」——起播起不来、切台切不过去同样静默重试：不铺黑底不弹提示，
+            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账）。
+            // 已出过画=画面保持最后一帧；未出过画=维持 Loading/遮罩现状，不升级空态。
+            // 后台闸（vc117 口径沿用）：后台冻结期静默重连不发起——重连=重播内核=后台出声后门
+            // （切后台偶发音频残留实锤归因：后台断流被静默续命救活继续出声），回前台 OnResume 统一续播/重接。
+            // 静默续命连败达「断流重试次数」封顶（救不回），按原样铺底+空态。
+            if (!_isBackgrounded && _silentReviveCount < SilentReviveCap)
             {
                 _silentReviveCount++;
                 if (_manager.TryManualRetry(e.Session.CurrentChannel?.Id ?? string.Empty, out _))
@@ -991,7 +994,6 @@ public partial class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
-        CrashNet.Record($"[生命周期] OnResume 回前台（{_manager?.Current?.CurrentChannel?.Name ?? "无会话"}）");
         _isBackgrounded = false; // vc117：泵与静默重连同闸回前台撤
         _frameJudge.Suspended = false; // vc160 刀④：回前台帧判器复岗（账保留，纯音频挂起撤）
         UpdateWaterStable(); // vc148（老板拍板 2026-11-28）：后台稳闸账冻结在切后台那拍，回前台立即用真实读数重判——该闸断闸断、该放行放行，不吃旧账
@@ -1015,7 +1017,6 @@ public partial class MainActivity : Activity
     protected override void OnPause()
     {
         base.OnPause();
-        CrashNet.Record($"[生命周期] OnPause 失去前台（{_manager?.Current?.CurrentChannel?.Name ?? "无会话"}）");
         _isBackgrounded = true; // vc117：泵与静默重连同闸置位
         _frameJudge.Suspended = true; // vc160 刀④：后台纯音频模式帧判器挂起（账保留，回前台复岗）
         // 切后台音画即停（2026-11-27 真机反馈第8条）：静音冻结出声出画，内核照常灌水位，切回续播。
@@ -1023,7 +1024,7 @@ public partial class MainActivity : Activity
         var cur = _manager?.Current;
         if (cur is not null && (cur.State == PlaybackState.Playing || cur.State == PlaybackState.Buffering))
         {
-            try { cur.PausePlayback(); _pausedForBackground = true; _pausedAtMs = System.Environment.TickCount64; CrashNet.Record("[生命周期] 切后台暂停音画（内核照常缓冲，vc112 含攒流期）"); }
+            try { cur.PausePlayback(); _pausedForBackground = true; _pausedAtMs = System.Environment.TickCount64; }
             catch (Exception ex) { CrashNet.Record($"[生命周期] 切后台暂停失败：{ex.Message}"); }
         }
         StartKeepAlive(); // 老板令 #20：切后台保活（已在跑则幂等跳过）
@@ -1051,7 +1052,6 @@ public partial class MainActivity : Activity
             if (OperatingSystem.IsAndroidVersionAtLeast(26)) StartForegroundService(intent);
             else StartService(intent);
             _keepAliveOn = true;
-            CrashNet.Record("[生命周期] 后台保活服务起（前台服务持有进程，水位照灌）");
         }
         catch (Exception ex)
         {
@@ -1394,6 +1394,15 @@ public partial class MainActivity : Activity
             {
                 CancelPendingListTap();
                 if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead) return;
+                PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
+                return;
+            }
+            // 单源台单击直连（老板令 2026-12-03「列表页频道只有单源的情况下，单击直接连接而不是展开」）：
+            // 只有一个源的台没有可展开的选源价值，单击直接起播，不进双击窗口不展开。
+            if (channel.Sources.Count <= 1)
+            {
+                CancelPendingListTap();
+                if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead) return; // 死台不发播（v1.0.8 口径不变）
                 PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
                 return;
             }
@@ -2665,7 +2674,9 @@ public partial class MainActivity : Activity
         bool nowReady = stock is { } d && d >= 7_000;
         _lastStandbyBufferedMs = stock;
         if (standby is not { } s) return; // 热备撤位：账已更新，不打点
-        CrashNet.Record($"[热备水位] {s.CurrentChannel?.Name ?? "?"} 内核窗口 {(stock is { } d2 ? $"{d2 / 1000}s" : "未换代")}{(wasReady != nowReady ? (nowReady ? "，跨过热切就绪线" : "，跌出热切就绪线") : "")}");
+        // 日志瘦身令 2026-12-03：水位每次变化都写=泵内高频流水，只保留跨热切就绪线的关键沿
+        if (wasReady != nowReady)
+            CrashNet.Record($"[热备水位] {s.CurrentChannel?.Name ?? "?"} 内核窗口 {(stock is { } d2 ? $"{d2 / 1000}s" : "未换代")}{(nowReady ? "，跨过热切就绪线" : "，跌出热切就绪线")}");
     }
 
     /// <summary>帧判器泵内评估（vc160 刀④）：250ms 拍驱动，判停/卡顿走预防性介入通道。</summary>
@@ -3728,7 +3739,7 @@ public partial class MainActivity : Activity
     /// 打点（2026-11-15 口径保留）：账变沿落运行日志（不节流），圆点转绿口径按日志对账。</summary>
     private void OnHealthBoardChanged()
     {
-        CrashNet.Record("[健康点] 健康板账变（库账聚合/播放写穿）");
+        // 日志瘦身令 2026-12-03：账变沿打点删除——高频流水，圆点状态由探活批次与播放实测日志对账
         if (_onPlayerPage) return; // 抽屉未开不见列表
         var now = System.Environment.TickCount64;
         if (now - _healthLastAtMs < 5000) return;

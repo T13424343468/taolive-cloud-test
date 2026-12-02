@@ -232,7 +232,7 @@ public sealed class PlaybackSession : IPlaybackSession
             // 竞速未出画且候选耗尽：回退顺序装载路径（评分序第一线直连起播），不空转等死
             if (_currentSource is not null) return;   // 防重入：回退沿重复触发不重复装载
             try { await PlayCurrentSourceAsync(CancellationToken.None).ConfigureAwait(false); }
-            catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 收口已走 Error 态事件，端壳按状态提示：{_ex.Message}"); }
             return;
         }
         if (_state == PlaybackState.Error)
@@ -242,7 +242,7 @@ public sealed class PlaybackSession : IPlaybackSession
             catch { return; }
             if (_stopped || _state != PlaybackState.Error) return;
             try { await RebuildSameSourceAsync(CancellationToken.None).ConfigureAwait(false); }
-            catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 收口已走 Error 态事件，端壳按状态提示：{_ex.Message}"); }
         }
     }
 
@@ -323,7 +323,7 @@ public sealed class PlaybackSession : IPlaybackSession
                 var parsed = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(source.Headers);
                 if (parsed is not null) headers = new Dictionary<string, string>(parsed);
             }
-            catch { /* 头解析失败按空头走，UA 兜底照注入 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 头解析失败按空头走，UA 兜底照注入：{_ex.Message}"); }
         }
         headers ??= new Dictionary<string, string>();
         var hasUa = headers.Keys.Any(k => k.Equals("User-Agent", StringComparison.OrdinalIgnoreCase));
@@ -450,7 +450,7 @@ public sealed class PlaybackSession : IPlaybackSession
                     if (!_sources.Any(x => x.SourceId == s.SourceId))
                         _sources.Add(s);
             }
-            catch { /* 复核失败按原队列走收口 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 复核失败按原队列走收口：{_ex.Message}"); }
         }
         if (_sourceIndex + 1 < _sources.Count)
         {
@@ -514,7 +514,7 @@ public sealed class PlaybackSession : IPlaybackSession
     private void RaiseLineAdvanced(SourceInfo? from, SourceInfo to, int attempt, string reason)
     {
         try { LineAdvanced?.Invoke(this, new FailoverNoticeEventArgs(from, to, attempt, reason)); }
-        catch { /* 通知失败不拖垮换线 */ }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 通知失败不拖垮换线：{_ex.Message}"); }
     }
 
     /// <summary>后台恢复（Shim ResumeAfterBackground 口径归位，对账清单#7）：后台超阈重接直播边缘，短后台直接续播。</summary>
@@ -527,7 +527,7 @@ public sealed class PlaybackSession : IPlaybackSession
             return;
         }
         try { await _kernel.PlayAsync(ct).ConfigureAwait(false); }
-        catch { /* 短后台续播失败交自救泵 */ }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 短后台续播失败交自救泵：{_ex.Message}"); }
     }
 
     /// <summary>弱灌检测（Shim CheckProactiveFailover 口径）：库存低于主动线且读数可靠→报弱灌。
@@ -556,7 +556,7 @@ public sealed class PlaybackSession : IPlaybackSession
                     _ = RebuildSameSourceAsync(CancellationToken.None);
             }
         }
-        catch { /* 读数失败不报弱灌 */ }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 读数失败不报弱灌：{_ex.Message}"); }
     }
 
     private async Task FailAllSourcesAsync(string reason)
@@ -567,7 +567,7 @@ public sealed class PlaybackSession : IPlaybackSession
         SetState(PlaybackState.Error, reason);
         _gate?.SetPlaybackActive(false);   // 收口即停播：资源闸回无播放口径
         try { await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false); }
-        catch { /* 停止失败不阻断收口 */ }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 停止失败不阻断收口：{_ex.Message}"); }
     }
 
     private void OnFirstFrame(object? sender, FirstFrameEventArgs e)
@@ -623,7 +623,7 @@ public sealed class PlaybackSession : IPlaybackSession
                 _ = Task.Run(async () =>
                 {
                     try { await FailAllSourcesAsync("fatal_error_cap").ConfigureAwait(false); }
-                    catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+                    catch (Exception _ex) { SessionTrace.Emit($"[会话] 收口已走 Error 态事件，端壳按状态提示：{_ex.Message}"); }
                 });
                 return;
             }
@@ -636,7 +636,7 @@ public sealed class PlaybackSession : IPlaybackSession
                     if (!await SwitchToStandbyAsync(e.Message, CancellationToken.None).ConfigureAwait(false))
                         await ForceFailoverAsync(e.Message, CancellationToken.None).ConfigureAwait(false);
                 }
-                catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+                catch (Exception _ex) { SessionTrace.Emit($"[会话] 收口已走 Error 态事件，端壳按状态提示：{_ex.Message}"); }
             });
             return;
         }
@@ -650,7 +650,7 @@ public sealed class PlaybackSession : IPlaybackSession
         {
             if (Interlocked.CompareExchange(ref _failoverInFlight, 1, 0) != 0) return;
             try { await AdvanceToNextSourceAsync("startup_error", CancellationToken.None).ConfigureAwait(false); }
-            catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 收口已走 Error 态事件，端壳按状态提示：{_ex.Message}"); }
             finally { Interlocked.Exchange(ref _failoverInFlight, 0); }
         });
     }
@@ -711,11 +711,11 @@ public sealed class PlaybackSession : IPlaybackSession
         if (_state is PlaybackState.Playing or PlaybackState.Recovering && watched > 0)
         {
             try { await _watchStats.RecordAsync(ChannelId, watched, CancellationToken.None).ConfigureAwait(false); }
-            catch { /* 习惯统计失败不拖垮播放 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 习惯统计失败不拖垮播放：{_ex.Message}"); }
         }
         _gate?.SetPlaybackActive(false);   // 停播清水位：资源闸回无播放口径
         try { await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false); }
-        catch { /* 停止失败不阻断换台 */ }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 停止失败不阻断换台：{_ex.Message}"); }
         // 切台/停机弃装三路（方案档五.5）：幂等弃装全部攒水路与本地水服务，防快速连切实例累积
         var pool = _pool;
         _pool = null;
@@ -726,7 +726,7 @@ public sealed class PlaybackSession : IPlaybackSession
             pool.PoolExhausted -= OnPoolExhausted;
             pool.RouteDied -= OnPoolRouteDied;
             try { await pool.DisposeAsync().ConfigureAwait(false); }
-            catch { /* 弃装失败不阻断停机 */ }
+            catch (Exception _ex) { SessionTrace.Emit($"[会话] 弃装失败不阻断停机：{_ex.Message}"); }
         }
         SetState(PlaybackState.Idle, "stop");
     }

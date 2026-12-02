@@ -70,10 +70,16 @@
             <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。</summary>
         </member>
         <member name="M:TaoLive.Phone.CrashNet.WriteAndRotate(System.String)">
-            <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶），再追加本次内容。
+            <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶 + 只保留当天，过期自动清——老板令 2026-12-03），
+            再追加本次内容。
             vc73 审查清零 P2：轮转与追加同一把 _ioGate 互斥——RecordNow（进程即死兜底）与后台
             Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
             落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.CrashNet.PurgeStaleLocked(System.String)">
+            <summary>过期日志清理（老板令 2026-12-03「只保留当天的，过期自动清」）：日志文件最后写入
+            时刻不是当天即删（含 .1 备代）。调用方须持 _ioGate；清理失败不抛（兜 Console.Error），
+            不挡本次写入。每天首笔日志触发一次，之后当天内文件时间戳恒为当天零开销。</summary>
         </member>
         <member name="T:TaoLive.Phone.UncaughtCrashPeer">
             <summary>

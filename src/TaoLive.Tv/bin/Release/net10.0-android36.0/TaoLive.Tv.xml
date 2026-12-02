@@ -75,6 +75,11 @@
             Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
             落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
         </member>
+        <member name="M:TaoLive.Tv.CrashNet.PurgeStaleLocked(System.String)">
+            <summary>过期日志清理（老板令 2026-12-03「只保留当天的，过期自动清」）：日志文件最后写入
+            时刻不是当天即删（含 .1 备代）。调用方须持 _ioGate；清理失败不抛（兜 Console.Error），
+            不挡本次写入。每天首笔日志触发一次，之后当天内文件时间戳恒为当天零开销。</summary>
+        </member>
         <member name="T:TaoLive.Tv.UncaughtCrashPeer">
             <summary>
             Java 侧未捕获异常挂接：任何线程（含内核渲染线程）抛出的异常，先记日志，
@@ -682,7 +687,7 @@
         </member>
         <member name="M:TaoLive.Tv.MainActivity.PushTuningToRuntime">
             <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
-            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）、断流重试次数进 PlaybackSession 覆盖档；
             统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.Rank(System.Int32)">

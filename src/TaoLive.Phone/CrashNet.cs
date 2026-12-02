@@ -104,7 +104,8 @@ public static class CrashNet
         finally { Interlocked.Exchange(ref _flushing, 0); }
     }
 
-    /// <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶），再追加本次内容。
+    /// <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶 + 只保留当天，过期自动清——老板令 2026-12-03），
+    /// 再追加本次内容。
     /// vc73 审查清零 P2：轮转与追加同一把 _ioGate 互斥——RecordNow（进程即死兜底）与后台
     /// Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
     /// 落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
@@ -115,6 +116,7 @@ public static class CrashNet
         {
             lock (_ioGate)
             {
+                PurgeStaleLocked(path); // 过期清理：只保留当天（跨天首笔写入时顺手清，无额外线程）
                 if (File.Exists(path) && new FileInfo(path).Length >= 1024 * 1024)
                 {
                     var bak = path + ".1";
@@ -128,6 +130,27 @@ public static class CrashNet
         {
             // 轮转/追加失败：落 Console.Error 不空吞（三.2），崩溃兜底路径仍不能抛
             try { Console.Error.WriteLine($"[CrashNet] write failed: {ex.Message}"); } catch { }
+        }
+    }
+
+    /// <summary>过期日志清理（老板令 2026-12-03「只保留当天的，过期自动清」）：日志文件最后写入
+    /// 时刻不是当天即删（含 .1 备代）。调用方须持 _ioGate；清理失败不抛（兜 Console.Error），
+    /// 不挡本次写入。每天首笔日志触发一次，之后当天内文件时间戳恒为当天零开销。</summary>
+    static void PurgeStaleLocked(string path)
+    {
+        try
+        {
+            foreach (var f in new[] { path, path + ".1" })
+            {
+                if (!File.Exists(f)) continue;
+                var last = File.GetLastWriteTime(f);
+                if (last.Date == DateTime.Now.Date) continue;
+                File.Delete(f); // 过期：非当天即删（备代更旧，同样清）
+            }
+        }
+        catch (Exception ex)
+        {
+            try { Console.Error.WriteLine($"[CrashNet] purge failed: {ex.Message}"); } catch { }
         }
     }
 

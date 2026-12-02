@@ -48,12 +48,6 @@ public sealed class ImmediateMainThreadDispatcher : IMainThreadDispatcher
     public void Post(Action work) => work();
 }
 
-public static class SessionTrace
-{
-    public static Action<string>? Sink { get; set; }
-    public static void Emit(string message) { try { Sink?.Invoke(message); } catch { } }
-}
-
 public enum ChannelHealth
 {
     Unknown = 0,

@@ -220,7 +220,7 @@ public partial class MainActivity
         // 整页滚动容器：开关行 + 诊断卡片
         // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式，滚动时出现），不再显式关闭
         // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
-        var pageScroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
+        var pageScroll = new ScrollView(this) { ScrollbarFadingEnabled = false, ScrollBarStyle = ScrollbarStyles.InsideInset }; // 横屏排版令 2026-12-03：滚动条内嵌占位，不叠选项内容
         var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
         pageScroll.AddView(page, new FrameLayout.LayoutParams(-1, -2));
         panel.AddView(pageScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -639,6 +639,7 @@ public partial class MainActivity
             _maxHeight = maxH;
             HorizontalScrollBarEnabled = false;
             ScrollbarFadingEnabled = false; // 溢出即常显，不淡出（老板令「不能有显示不出来」）
+            ScrollBarStyle = ScrollbarStyles.InsideInset; // 横屏排版令 2026-12-03：滚动条内嵌占位，不叠选项内容
             Focusable = false;
         }
         protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -1059,7 +1060,7 @@ public partial class MainActivity
         titleView.SetTextColor(InkTranslucency.TextPrimary(this));
         InkTranslucency.ApplyReadabilityShadow(titleView);
         box.AddView(titleView, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = pad });
-        scroll = new ScrollView(this) { ScrollbarFadingEnabled = false }; // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出
+        scroll = new ScrollView(this) { ScrollbarFadingEnabled = false, ScrollBarStyle = ScrollbarStyles.InsideInset }; // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出；横屏排版令：内嵌占位不叠内容
         var bodyWrap = new LinearLayout(this) { Orientation = Orientation.Vertical };
         var bodyView = new TextView(this) { Text = body, TextSize = UiScale.Caption };
         bodyView.SetTextIsSelectable(false);
@@ -1222,7 +1223,7 @@ public partial class MainActivity
 
             // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式），不再显式关闭
             // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
-            _diagBodyScroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
+            _diagBodyScroll = new ScrollView(this) { ScrollbarFadingEnabled = false, ScrollBarStyle = ScrollbarStyles.InsideInset }; // 横屏排版令：内嵌占位不叠内容
             _diagBody = new TextView(this) { TextSize = UiScale.Caption };
             _diagBody.SetTextIsSelectable(false);
             _diagBody.Focusable = false; // 正文不抢焦点，焦点只在页签与按钮间转
@@ -1409,7 +1410,7 @@ public partial class MainActivity
             // 内容在上方滚动，横竖屏同构——vc127 随正文走口径退场。
             // 2026-12-02 老板令「高度不够就自动出现滚动条」：滚动条启用（默认淡出式），不再显式关闭
             // 2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出，溢出期间常驻可见
-            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false };
+            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false, ScrollBarStyle = ScrollbarStyles.InsideInset }; // 横屏排版令：内嵌占位不叠内容
             var statsWrap = new LinearLayout(this) { Orientation = Orientation.Vertical };
             statsWrap.AddView(body);
             scroll.AddView(statsWrap);
@@ -1611,7 +1612,7 @@ public partial class MainActivity
             InkTranslucency.ApplyReadabilityShadow(title);
             box.AddView(title, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = Dp(UiScale.RowGapDp) });
 
-            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false }; // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出
+            var scroll = new ScrollView(this) { ScrollbarFadingEnabled = false, ScrollBarStyle = ScrollbarStyles.InsideInset }; // 横屏排版令：内嵌占位不叠内容 // 2026-12-02 老板令：溢出期间滚动条常驻可见，不淡出
             var body = new LinearLayout(this) { Orientation = Orientation.Vertical };
             body.SetPadding(0, 0, 0, Dp(12)); // vc151 兼容适配令（2026-11-29 四档实拍走查 v15）：滚动到底时末行距钉底按钮行仅 6dp 贴边（ACE5/1080P 实拍末行压视口下缘），补 12dp 呼吸净空
             scroll.AddView(body);

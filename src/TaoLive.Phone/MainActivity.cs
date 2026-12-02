@@ -2222,8 +2222,8 @@ public partial class MainActivity : Activity
         };
         _persistentReadoutText.SetTextColor(InkTranslucency.TextPrimary(this));
         InkTranslucency.ApplyReadabilityShadow(_persistentReadoutText);
-        _readoutColumns.AddView(_persistentReadoutText, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+        // vc14 闪退修复：原此处直接把 _persistentReadoutText 挂进 _readoutColumns，vc13 又将其挂进 dotCol——
+        // 同一 View 双父容器，启动构建布局即抛 IllegalStateException 闪退（真机实锤）。现只由 dotCol 持有。
         _persistentReadoutText2 = new TextView(this)
         {
             Gravity = GravityFlags.Center,

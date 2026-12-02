@@ -1,5 +1,5 @@
-<api type="release" assembly-name="TaoLive.Phone" mvid="b819ba39473d482d8d02c861eeec0bf4">
-  <module assembly-name="TaoLive.Phone" mvid="b819ba39473d482d8d02c861eeec0bf4" mvid-bytes="OboZuD1HLUiNAshh7uwL9A==">
+<api type="release" assembly-name="TaoLive.Phone" mvid="bd9f6cab58014e9486a4c371f352b12d">
+  <module assembly-name="TaoLive.Phone" mvid="bd9f6cab58014e9486a4c371f352b12d" mvid-bytes="q2yfvQFYlE6GpMNx81KxLQ==">
     <types-scratch>
       <entry key="com/taolive/phone/BootReceiver" java-name="com/taolive/phone/BootReceiver" managed-type-name="TaoLive.Phone.BootReceiver" token="33554435" />
       <entry key="crc64b53a6f6c1e1300c1/UncaughtCrashPeer" java-name="crc64b53a6f6c1e1300c1/UncaughtCrashPeer" managed-type-name="TaoLive.Phone.UncaughtCrashPeer" token="33554438" />

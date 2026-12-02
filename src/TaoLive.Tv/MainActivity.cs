@@ -2232,6 +2232,9 @@ public partial class MainActivity : Activity
             {
                 var next = (session.CurrentLineIndex + 1) % session.LineCount;
                 session.SwitchLine(next); // 方案⑨胶囊静默化：切线不再弹提示，画面反馈自证
+                // 源名显示（老板令 12-02 19:2x「源取名」）：切线后信息条报新线源名，遥控器上看得见切到哪路
+                if (session.PeekQueueEndpoint(next) is { } ep)
+                    ShowToast($"{SourceLabels.Of(ep)}（第 {next + 1} 路）");
             }
             return true;
         }

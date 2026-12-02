@@ -39,8 +39,9 @@ public interface IPlayerKernelExtensions
 
 public interface ISessionManager
 {
-    /// <summary>换台/起播唯一入口；防抖合并（窗口期内只执行最后一次）；幂等（连按同一频道只执行一次）。</summary>
-    Task<IPlaybackSession> StartOrSwitchAsync(long channelId, CancellationToken ct);
+    /// <summary>换台/起播唯一入口；防抖合并（窗口期内只执行最后一次）；幂等（连按同一频道只执行一次）。
+    /// pinUrl 指定源起播（老板令 12-02 19:2x 手动选源）：点名源行起播用，空=评分自动选。</summary>
+    Task<IPlaybackSession> StartOrSwitchAsync(long channelId, CancellationToken ct, string? pinUrl = null);
     Task StopAsync(CancellationToken ct);
     IPlaybackSession? Current { get; }
     /// <summary>状态迁移通知（转 L4 事件）。主线程派发。</summary>

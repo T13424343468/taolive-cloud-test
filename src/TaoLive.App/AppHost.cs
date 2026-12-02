@@ -273,7 +273,10 @@ public static class AppHost
                 {
                     url = e.Url,
                     type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
-                    ticket_kind = TicketKindOf(e.Ticket),
+                    // 2026-12-02 出包级缺陷修（老板令「全部落地一次性出」）：原 ticket_kind 蛇形命名与
+                    // BuiltinSeed.SeedSource.TicketKind 大小写不敏感匹配不上（下划线不折叠），票种永远读不中，
+                    // vc10「票种随种子落库」修复从未生效——预置库 158 条源全部落成直连。改驼峰对齐反序列化。
+                    ticketKind = TicketKindOf(e.Ticket),
                 }).ToList(),
             }).ToList(),
         };

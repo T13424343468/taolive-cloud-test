@@ -17,6 +17,8 @@ public static class BuiltinSeed
         /// <summary>取票方式（vc10 修「秒断」根子①）：内置台单的 Web 取票口（央视频 cKey/浙江/贵州/…）
         /// 必须随种子落库——此前种子不带票种，库内 NULL 被当直连放行，API 地址直喂内核秒断全线路。</summary>
         public string? TicketKind { get; set; }
+        /// <summary>源名字（老板令 12-02 19:2x「源能不能取名字」）：官方源/湖南CDN 等，随种子落库。</summary>
+        public string? Label { get; set; }
     }
 
     private sealed class SeedChannel
@@ -80,11 +82,18 @@ public static class BuiltinSeed
                 if (src is not null)
                 {
                     sourceId = src.SourceId;
-                    // 存量源票种回补（vc10 修「秒断」根子①续）：升级装机存量库的内置 Web 取票源
-                    // 此前落库 ticket_kind 为空被当直连——种子带票种且库内为空才回补，不碰探活复核改判。
+                    // 存量源票种回补（vc10 修「秒断」根子①续；2026-12-02 出包级缺陷修续）：
+                    // 原「库内为空才回补」在升级路径永远不成立——旧库由 Fill 落的是 'direct' 字面量
+                    // （非 NULL 非空），坏种子写出的 direct 永远补不进票种，vc10 修复对存量库形同虚设。
+                    // 改为：种子带票种且库内为空或 direct 即回补。探活复核改判的 direct 是行为实锤
+                    // 且自愈（下轮探活按内容类型重新改判），坏种子的 direct 不自愈——回补优先级更高；
+                    // 已知取票方式（ysp_ckey 等）不被覆盖，探活改判结论不丢。
                     if (!string.IsNullOrWhiteSpace(ss.TicketKind)
-                        && string.IsNullOrWhiteSpace(src.TicketKind))
+                        && (string.IsNullOrWhiteSpace(src.TicketKind) || src.TicketKind == "direct"))
                         await sources.SetTicketKindAsync(sourceId, ss.TicketKind, ct);
+                    // 源名字回补（老板令 12-02 19:2x）：种子带名且库内未取名才回补，用户改过名不覆盖。
+                    if (!string.IsNullOrWhiteSpace(ss.Label) && string.IsNullOrWhiteSpace(src.Label))
+                        await sources.SetLabelAsync(sourceId, ss.Label, ct);
                 }
                 else
                 {
@@ -94,6 +103,7 @@ public static class BuiltinSeed
                         SourceType = ss.Type,
                         Status = SourceStatus.Unknown,
                         TicketKind = string.IsNullOrWhiteSpace(ss.TicketKind) ? "direct" : ss.TicketKind,
+                        Label = ss.Label,
                     }, ct);
                 }
                 await links.LinkAsync(channelId, sourceId, priority++, ct);
@@ -113,6 +123,11 @@ public static class BuiltinSeed
         "101.35.240.114",      // live.php 族：探源班+清源双坐实全 404 死源
         "txmov2.a.kwimgs.com", // 静态 MP4 冒充直播（广东卫视假源）
         "63.141.230.178",      // 购物台广告族：vc17 真机实锤（老板截图热线购物画面，央1中招）
+        // 2026-12-02 19:1x 主班亲测坐实（老板令「广告源还在出现 盘清楚」）：美国族 5 主机 28 源
+        // 全数实测失败——22 条列表通分片全 404、3 条「频道没有配置任何服务」、1 条「content is not
+        // available in your area」、2 条连接失败；与 63.141 同族同运营（Nocix/GTHost 预算机，
+        // 63.141 前科=实测通过照样播购物广告）。广告复发根因即此族：内容不可信+濒死，整族收编黑名单。
+        "74.91.26.218", "107.150.60.122", "198.204.228.26", "38.75.136.137", "204.12.221.218",
         // 全量核验坐实：整族返回网页非直播流（零一例外）
         "t.061899.xyz", "zby.130519.xyz", "112.27.235.94:8000", "php.jdshipin.com",
         "i.mjh.nz", "nn.7x9d.cn", "live4play.uk", "www.goodiptv.club",

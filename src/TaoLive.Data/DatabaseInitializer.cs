@@ -21,7 +21,11 @@ public sealed class DatabaseInitializer(Db db, string dbPath, string? seedFilePa
         }
 
         var healthy = await QuickCheckAsync(ct);
-        if (healthy) return false;
+        if (healthy)
+        {
+            await EnsureColumnsAsync(ct); // 旧库补列（CREATE IF NOT EXISTS 不加列）：label 等后加字段
+            return false;
+        }
 
         // 损坏：备份后重建（备份文件名带时间戳，不覆盖旧备份）。
         var backup = dbPath + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
@@ -68,6 +72,31 @@ public sealed class DatabaseInitializer(Db db, string dbPath, string? seedFilePa
             using var cmd = c.CreateCommand();
             cmd.CommandText = schema;
             cmd.ExecuteNonQuery();
+        }, ct);
+    }
+
+    /// <summary>旧库补列（老板令 12-02 19:2x 源取名批）：CREATE TABLE IF NOT EXISTS 对已存在的表不加新列，
+    /// 升级安装的旧库缺列会让仓储读写炸。按 pragma table_info 逐列核对，缺哪列补哪列（幂等）。</summary>
+    private async Task EnsureColumnsAsync(CancellationToken ct)
+    {
+        await db.WriteAsync(c =>
+        {
+            var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = c.CreateCommand())
+            {
+                cmd.CommandText = "PRAGMA table_info(sources)";
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) have.Add(r.GetString(1));
+            }
+            void AddColumn(string name, string ddl)
+            {
+                if (have.Contains(name)) return;
+                using var cmd = c.CreateCommand();
+                cmd.CommandText = $"ALTER TABLE sources ADD COLUMN {ddl}";
+                cmd.ExecuteNonQuery();
+            }
+            AddColumn("ticket_kind", "ticket_kind TEXT NOT NULL DEFAULT 'direct'");
+            AddColumn("label", "label TEXT");
         }, ct);
     }
 

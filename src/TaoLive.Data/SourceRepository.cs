@@ -6,7 +6,7 @@ namespace TaoLive.Data;
 /// <summary>SourceRepository：sources 表（URL 去重键，重定向最终地址不回写保持稳定）。</summary>
 public sealed class SourceRepository(Db db) : ISourceRepository
 {
-    private const string Col = "source_id,url,source_type,headers,origin_feed_id,status,quality_score,blacklisted,last_check_at,created_at,ticket_kind";
+    private const string Col = "source_id,url,source_type,headers,origin_feed_id,status,quality_score,blacklisted,last_check_at,created_at,ticket_kind,label";
 
     public async Task<SourceEntity?> GetByIdAsync(long sourceId, CancellationToken ct)
         => await db.ReadAsync(c =>
@@ -32,7 +32,7 @@ public sealed class SourceRepository(Db db) : ISourceRepository
         => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind
+            cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind,s.label
 FROM sources s JOIN channel_sources cs ON cs.source_id=s.source_id
 WHERE cs.channel_id=@ch ORDER BY cs.priority,s.quality_score DESC";
             cmd.Parameters.AddWithValue("@ch", channelId);
@@ -43,7 +43,7 @@ WHERE cs.channel_id=@ch ORDER BY cs.priority,s.quality_score DESC";
         => await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind
+            cmd.CommandText = $@"SELECT s.source_id,s.url,s.source_type,s.headers,s.origin_feed_id,s.status,s.quality_score,s.blacklisted,s.last_check_at,s.created_at,s.ticket_kind,s.label
 FROM sources s JOIN source_probe_queue q ON q.source_id=s.source_id
 WHERE q.due_at <= @due AND s.blacklisted=0
 ORDER BY q.priority DESC, q.due_at LIMIT @l";
@@ -66,8 +66,8 @@ ORDER BY q.priority DESC, q.due_at LIMIT @l";
         => await db.WriteAsync(c =>
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = @"INSERT INTO sources(url,source_type,headers,origin_feed_id,status,quality_score,blacklisted,last_check_at,created_at,ticket_kind)
-VALUES(@url,@type,@headers,@feed,@status,@score,@black,@check,@created,@kind); SELECT last_insert_rowid();";
+            cmd.CommandText = @"INSERT INTO sources(url,source_type,headers,origin_feed_id,status,quality_score,blacklisted,last_check_at,created_at,ticket_kind,label)
+VALUES(@url,@type,@headers,@feed,@status,@score,@black,@check,@created,@kind,@label); SELECT last_insert_rowid();";
             Fill(cmd, e);
             return (long)cmd.ExecuteScalar()!;
         }, ct);
@@ -105,6 +105,17 @@ VALUES(@url,@type,@headers,@feed,@status,@score,@black,@check,@created,@kind); S
             cmd.ExecuteNonQuery();
         }, ct);
 
+    /// <summary>源名字（老板令 12-02 19:2x「源能不能取名字」）：种子回补/界面改名落库。</summary>
+    public Task SetLabelAsync(long sourceId, string label, CancellationToken ct)
+        => db.WriteAsync(c =>
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "UPDATE sources SET label=@l WHERE source_id=@id";
+            cmd.Parameters.AddWithValue("@l", string.IsNullOrWhiteSpace(label) ? DBNull.Value : label);
+            cmd.Parameters.AddWithValue("@id", sourceId);
+            cmd.ExecuteNonQuery();
+        }, ct);
+
     public Task DeleteAsync(long sourceId, CancellationToken ct)
         => db.WriteAsync(c =>
         {
@@ -126,6 +137,7 @@ VALUES(@url,@type,@headers,@feed,@status,@score,@black,@check,@created,@kind); S
         cmd.Parameters.AddWithValue("@check", (object?)e.LastCheckAt ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@created", string.IsNullOrEmpty(e.CreatedAt) ? DbMapping.NowIso() : e.CreatedAt);
         cmd.Parameters.AddWithValue("@kind", string.IsNullOrWhiteSpace(e.TicketKind) ? "direct" : e.TicketKind);
+        cmd.Parameters.AddWithValue("@label", string.IsNullOrWhiteSpace(e.Label) ? DBNull.Value : e.Label);
     }
 
     internal static SourceEntity Map(SqliteDataReader r) => new()
@@ -141,6 +153,7 @@ VALUES(@url,@type,@headers,@feed,@status,@score,@black,@check,@created,@kind); S
         LastCheckAt = r.IsDBNull(8) ? null : r.GetString(8),
         CreatedAt = r.GetString(9),
         TicketKind = r.IsDBNull(10) ? "direct" : r.GetString(10),
+        Label = r.IsDBNull(11) ? null : r.GetString(11),
     };
 
     internal static IReadOnlyList<SourceEntity> ReadList(SqliteCommand cmd)

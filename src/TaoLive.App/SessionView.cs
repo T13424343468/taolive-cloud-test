@@ -27,6 +27,7 @@ public sealed class MainPlaybackManager
     private readonly L3Dispatcher? _dispatcher;            // 事件回主线程（端壳口径）
     private readonly Action<Channel>? _onSwitchingChannel; // 换台钩子（邻台预取等端壳行为）
     private Channel? _pendingSwitch;                       // L3 未就绪期间的挂起换台
+    private string? _pendingPinUrl;                        // 挂起换台的指定源（随冲账一起执行）
     private readonly Dictionary<IPlaybackSession, SessionView> _views = new();
     private readonly object _viewLock = new();
 
@@ -58,14 +59,16 @@ public sealed class MainPlaybackManager
         }
     }
 
-    /// <summary>换台/起播唯一入口（端壳口径同步签名）：L3 未就绪先挂起，就绪后由 Ready 冲账。</summary>
-    public void SwitchTo(Channel channel)
+    /// <summary>换台/起播唯一入口（端壳口径同步签名）：L3 未就绪先挂起，就绪后由 Ready 冲账。
+    /// pinUrl 指定源起播（老板令 12-02 19:2x 手动选源）：点名源行起播用，空=评分自动选。</summary>
+    public void SwitchTo(Channel channel, string? pinUrl = null)
     {
         _onSwitchingChannel?.Invoke(channel);
         var l3 = _l3();
         if (l3 is null)
         {
             _pendingSwitch = channel;
+            _pendingPinUrl = pinUrl;
             return;
         }
         var id = ChannelIdMap.ResolveId(channel.Name);
@@ -73,12 +76,12 @@ public sealed class MainPlaybackManager
         {
             // vc3 真机修 2026-12-02：映射未加载（启动早期/InitAsync 未完成）不静默丢——挂起待 Ready 冲账；
             // 映射已加载仍查无此台（订阅未同步完）：维持原口径不误投旧台
-            if (!ChannelIdMap.Loaded) _pendingSwitch = channel;
+            if (!ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
             return;
         }
         _ = Task.Run(async () =>
         {
-            try { await l3.StartOrSwitchAsync(id.Value, CancellationToken.None).ConfigureAwait(false); }
+            try { await l3.StartOrSwitchAsync(id.Value, CancellationToken.None, pinUrl).ConfigureAwait(false); }
             catch (TaoLiveException) { /* 收口已走 Error 态事件，端壳按状态提示 */ }
             catch (Exception) { /* 网络/内核异常交状态机与守卫泵 */ }
         });
@@ -148,7 +151,8 @@ public sealed class MainPlaybackManager
         if (_pendingSwitch is { } pending)
         {
             _pendingSwitch = null;
-            SwitchTo(pending);
+            SwitchTo(pending, _pendingPinUrl);
+            _pendingPinUrl = null;
         }
     }
 
@@ -309,12 +313,13 @@ public sealed class SessionView
         catch { /* 通知失败不拖垮守卫泵 */ }
     }
 
-    /// <summary>L3 源快照 → 界面端点模型（Url/Kind=web?Web:Cdn/Weight=质量分/Ticket=取票方式映射）。</summary>
+    /// <summary>L3 源快照 → 界面端点模型（Url/Kind=web?Web:Cdn/Weight=质量分/Ticket=取票方式映射/Label=源名字）。</summary>
     internal static SourceEndpoint ToEndpoint(SourceInfo s) => new(
         s.Url,
         string.Equals(s.SourceType, "web", StringComparison.OrdinalIgnoreCase) ? SourceKind.Web : SourceKind.Cdn,
         (int)s.QualityScore,
-        ParseTicketKind(s.TicketKind));
+        ParseTicketKind(s.TicketKind),
+        s.Label);
 
     /// <summary>ticket_kind 字符串 → 端点取票方式枚举（与 TicketGateAdapter 同口径，未登记按 direct）。</summary>
     internal static SourceTicketKind ParseTicketKind(string? kind) => kind?.ToLowerInvariant() switch
@@ -359,6 +364,17 @@ public sealed class SessionView
         => _ = Task.Run(async () =>
         {
             try { await _l3.SwitchLineAsync(endpointIndex, CancellationToken.None).ConfigureAwait(false); }
+            catch { /* 换线失败交状态机 */ }
+        });
+
+    /// <summary>按 URL 换线（老板令 12-02 19:2x 手动选源）：列表点选源行按地址定位，找不到不动。</summary>
+    public void SwitchToUrl(string url)
+        => _ = Task.Run(async () =>
+        {
+            try
+            {
+                if (_session is L3Session p) await p.SwitchToUrlAsync(url, CancellationToken.None).ConfigureAwait(false);
+            }
             catch { /* 换线失败交状态机 */ }
         });
 

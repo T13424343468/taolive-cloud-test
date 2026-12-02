@@ -45,6 +45,8 @@ public sealed class SourceEntity
     public string CreatedAt { get; set; } = "";
     /// <summary>取票方式（老板令 12-01 落源）：direct/ysp_ckey/cztv_page/gzstv_referer/kankan_sign/nmtv_table/gxtv_table/jstv_sign/pending_fix；收录时按主机族归类，探活按行为复核。</summary>
     public string TicketKind { get; set; } = "direct";
+    /// <summary>源名字（老板令 12-02 19:2x「源能不能取名字」）：官方源/湖南CDN 等人读标签；空=未取名（界面按主机族兜底推导显示）。</summary>
+    public string? Label { get; set; }
 }
 
 public sealed class ChannelSourceEntity

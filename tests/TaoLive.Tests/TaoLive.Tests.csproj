@@ -22,5 +22,9 @@
       <Aliases>l3session</Aliases>
     </ProjectReference>
     <ProjectReference Include="../../src/TaoLive.Shim/TaoLive.Shim.csproj" />
+    <!-- 源名兜底推导（展开选源批）经别名引入：与适配层同名命名空间并存期隔离 -->
+    <ProjectReference Include="../../src/TaoLive.App/TaoLive.App.csproj">
+      <Aliases>app</Aliases>
+    </ProjectReference>
   </ItemGroup>
 </Project>

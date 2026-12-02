@@ -77,6 +77,46 @@ public class DataTests : IDisposable
     }
 
     [Fact]
+    public async Task SeedBuiltin_TicketKind_CamelCaseFieldPersistsToDb()
+    {
+        // 回归断言（2026-12-02 出包级缺陷修）：种子 JSON 票种字段必须用驼峰 ticketKind——
+        // 原写入侧蛇形 ticket_kind 与 SeedSource.TicketKind 大小写不敏感匹配不上（下划线不折叠），
+        // 票种永远读不中、库内全落直连，vc10「票种随种子落库」修复从未生效。
+        // 本断言锁死读取侧契约：驼峰字段落库 ticket_kind；蛇形字段（历史缺陷形态）必须读不中=落直连，
+        // 配合预置库再生成时的票种计数核验，两侧任一回归都会被抓住。
+        var seed = """{"channels":[{"name":"CCTV-1","category":"央视","sources":[{"url":"http://a/1.m3u8","type":"web","ticketKind":"ysp_ckey"},{"url":"http://a/2.m3u8","type":"hls"}]}]}""";
+        await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+
+        var all = await _hub.Channels.GetPageAsync(0, 100, CancellationToken.None);
+        Assert.Single(all);
+        var srcs = await _hub.Sources.GetByChannelAsync(all[0].ChannelId, CancellationToken.None);
+        Assert.Equal(2, srcs.Count);
+        var web = srcs.Single(s => s.Url == "http://a/1.m3u8");
+        Assert.Equal("ysp_ckey", web.TicketKind);   // 驼峰票种必须落库，不得落直连
+        var direct = srcs.Single(s => s.Url == "http://a/2.m3u8");
+        Assert.Equal("direct", direct.TicketKind);  // 无票种字段=直连
+    }
+
+    [Fact]
+    public async Task SeedBuiltin_TicketKind_BackfillsLegacyDirectOnUpgrade()
+    {
+        // 回归断言（2026-12-02 出包级缺陷修·续）：升级路径存量库票种回补——旧库由 Fill 落
+        // 'direct' 字面量（非空），原「库内为空才回补」永远不成立，坏种子的 direct 永远补不进票种。
+        // 锁死口径：库内 direct（坏种子产物）必须被种子票种回补；已知取票方式（探活改判结论）不被覆盖。
+        await _hub.Sources.InsertAsync(new SourceEntity { Url = "http://legacy/1.m3u8", SourceType = "web", TicketKind = "direct" }, CancellationToken.None);
+        await _hub.Sources.InsertAsync(new SourceEntity { Url = "http://legacy/2.m3u8", SourceType = "web", TicketKind = "pending_fix" }, CancellationToken.None);
+        var seed = """{"channels":[{"name":"回补测试台","category":"央视","sources":[{"url":"http://legacy/1.m3u8","type":"web","ticketKind":"ysp_ckey"},{"url":"http://legacy/2.m3u8","type":"web","ticketKind":"ysp_ckey"}]}]}""";
+        await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+
+        var backfilled = await _hub.Sources.FindByUrlAsync("http://legacy/1.m3u8", CancellationToken.None);
+        var preserved = await _hub.Sources.FindByUrlAsync("http://legacy/2.m3u8", CancellationToken.None);
+        Assert.NotNull(backfilled);
+        Assert.NotNull(preserved);
+        Assert.Equal("ysp_ckey", backfilled.TicketKind);   // 坏种子 direct 必须回补
+        Assert.Equal("pending_fix", preserved.TicketKind); // 探活改判结论不丢
+    }
+
+    [Fact]
     public async Task SeedBuiltin_IsIdempotent_NoDuplicateChannels()
     {
         // 断言：同一份种子灌两次，频道不重复、源不重复。

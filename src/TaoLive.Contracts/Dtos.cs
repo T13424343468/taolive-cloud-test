@@ -21,7 +21,9 @@ public sealed record SourceInfo(
     double QualityScore,
     int Priority,
     /// <summary>取票方式（DB ticket_kind 同名口径：direct/ysp_ckey/…；空=direct）。vc8 主链切换：取票闸按此分流。</summary>
-    string? TicketKind = null);
+    string? TicketKind = null,
+    /// <summary>源名字（老板令 12-02 19:2x「源能不能取名字」）：官方源/湖南CDN 等；空=未取名（界面按主机族兜底）。</summary>
+    string? Label = null);
 
 public sealed record EpgProgram(
     long ChannelId,

@@ -116,10 +116,16 @@ public sealed class PlaybackSession : IPlaybackSession
         _kernel.BufferingChanged += OnBufferingChanged;
     }
 
-    internal async Task StartAsync(CancellationToken ct)
+    internal async Task StartAsync(CancellationToken ct, string? pinUrl = null)
     {
         SetState(PlaybackState.Loading, "start");
         await LoadSourceListAsync(ct).ConfigureAwait(false);
+        // 指定源起播（老板令 12-02 19:2x 手动选源）：点名 URL 在队列中则定位到该线，找不到按评分序兜底
+        if (!string.IsNullOrWhiteSpace(pinUrl))
+        {
+            var idx = _sources.FindIndex(s => string.Equals(s.Url, pinUrl, StringComparison.Ordinal));
+            if (idx >= 0) _sourceIndex = idx;
+        }
         await PlayCurrentSourceAsync(ct).ConfigureAwait(false);
     }
 
@@ -314,6 +320,14 @@ public sealed class PlaybackSession : IPlaybackSession
         RaiseLineAdvanced(from, _sources[lineIndex], _failoverCount, "手动换线");
         await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
         await PlayCurrentSourceAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>按 URL 换线（老板令 12-02 19:2x 手动选源）：列表点选源行按地址定位，找不到不动。</summary>
+    public async Task SwitchToUrlAsync(string url, CancellationToken ct)
+    {
+        var idx = _sources.FindIndex(s => string.Equals(s.Url, url, StringComparison.Ordinal));
+        if (idx < 0 || idx == _sourceIndex) return;
+        await SwitchLineAsync(idx, ct).ConfigureAwait(false);
     }
 
     private void RaiseLineAdvanced(SourceInfo? from, SourceInfo to, int attempt, string reason)

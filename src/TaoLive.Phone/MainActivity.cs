@@ -110,6 +110,8 @@ public partial class MainActivity : Activity
     private float _dragGrabDy;          // 起手时触点相对行顶的偏移（跟手不跳）
     private GestureDetector? _sortDragDetector;
     private float _lastListTouchY;      // 最近一次按下在列表内的纵坐标（长按拿起算抓取偏移用）
+    // 展开选源批（老板令 12-02 19:2x）：台行单击延迟展开的挂起账（双击窗口内被第二击取消）
+    private (string chId, long atMs, Java.Lang.Runnable action)? _pendingListTap;
     private bool _dragScrolling;        // 边缘自滚循环在跑
     private int _dragScrollDx;          // 边缘自滚步长（0=停）
     private readonly Handler _edgeScrollHandler = new(Looper.MainLooper!);
@@ -1357,25 +1359,42 @@ public partial class MainActivity : Activity
         _list.SetClipToPadding(false);
         // 全局透明化（v1.0.8 第15项）：焦点效果=低透明度细边框+极淡底色，不复用实色高亮
         _list.Selector = InkTranslucency.FocusDrawable();
-        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _healthBoard.MarkOf(ch.Name), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers);
+        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _healthBoard.MarkOf(ch.Name), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers, currentUrlOf: () => _manager.Current?.CurrentEndpoint?.Url);
         _list.ItemClick += (_, e) =>
         {
-            // 行→频道→列表索引（收藏组行也指向同一频道，编号直达语义不变）
-            var channel = ((ChannelListAdapter)_list.Adapter!).ChannelAt(e.Position);
-            if (channel is null) return;
-            // 连不上的台只能看不能切（v1.0.8，用户拍板）：确认键不发起播放
-            // 方案⑨胶囊静默化：死台点击不再弹「暂无信号」提示，静默不发起
-            if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead)
+            var row = ((ChannelListAdapter)_list.Adapter!).RowAt(e.Position);
+            if (row is null) return;
+            // 源子行（老板令 12-02 19:2x 展开选源）：点源=手动选源，源级手动兜底不设死活限
+            if (row.SourceEp is { } ep && row.Channel is { } srcCh)
             {
+                CancelPendingListTap();
+                PlayPinned(srcCh, ep);
                 return;
             }
-            PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
+            var channel = row.Channel;
+            if (channel is null) return;
+            // 台行（老板令 12-02 19:2x）：双击=选台，单击=展开/收起源列表；死台双击不发播、单击可展开
+            long now = System.Environment.TickCount64;
+            if (_pendingListTap is { } p && p.chId == channel.Id && now - p.atMs <= 400)
+            {
+                CancelPendingListTap(); // 双击第二击：取消单击展开，选台
+                if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead) return; // 死台不发播（v1.0.8 口径不变）
+                PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
+                return;
+            }
+            CancelPendingListTap();
+            var chId = channel.Id;
+            var action = new Java.Lang.Runnable(() => ((ChannelListAdapter)_list.Adapter!).ToggleExpand(chId));
+            _pendingListTap = (chId, now, action);
+            _main.PostDelayed(action, 320); // 单击延迟执行：双击窗口内被第二击取消
         };
         // vc146 收藏全套+拖动排序（老板 2026-11-28 令）：长按未收藏台=收藏；长按收藏台=拿起拖动
         // （原生拖图标手感：浮起跟手、压位挤行、松手落位）
         _list.ItemLongClick += (_, e) =>
         {
-            var channel = ((ChannelListAdapter)_list.Adapter!).ChannelAt(e.Position);
+            var row = ((ChannelListAdapter)_list.Adapter!).RowAt(e.Position);
+            if (row is null || row.SourceEp is not null) return; // 源子行不响应收藏/拖动（展开选源批）
+            var channel = row.Channel;
             if (channel is null) return;
             if (_favorites.Contains(channel.Id))
             {
@@ -1394,6 +1413,13 @@ public partial class MainActivity : Activity
         // 手机版触屏层（界面岗 2026-11-27）：手势+控制条+方向锁，遥控键位保留兼容
         BuildTouchLayer();
         StartupForcePortrait(); // vc6 老板令 2026-12-01「无论是什么时候打开，都应该是竖屏」：启动清锁钉竖屏（会话内锁按钮仍可用）
+    }
+
+    /// <summary>取消挂起的台行单击展开（展开选源批）：双击第二击或新点击前清账，防延迟展开误触发。</summary>
+    private void CancelPendingListTap()
+    {
+        if (_pendingListTap is { } p) _main.RemoveCallbacks(p.action);
+        _pendingListTap = null;
     }
 
     /// <summary>频道抽屉呼出（vc53 口径）：半透明面板盖画面，播放不中断（不摘输出面，画面在面板下继续）。</summary>
@@ -1479,12 +1505,29 @@ public partial class MainActivity : Activity
 
     // —— 播放接线 ————————————————————————————————————————————
 
-    private void PlayAt(int index)
+    private void PlayAt(int index, string? pinUrl = null)
     {
         if (index < 0 || index >= _channels.Count) return;
         _currentIndex = index;
-        SwitchToCurrent();
+        SwitchToCurrent(pinUrl);
         ShowPlayer();
+    }
+
+    /// <summary>点名源播放（老板令 12-02 19:2x 展开选源）：点源行=手动选源。
+    /// 同台在播→原地切到该线（不重起会话）；否则按台起播并钉住该线。</summary>
+    private void PlayPinned(Channel ch, SourceEndpoint ep)
+    {
+        if (_manager.Current is { } cur
+            && cur.CurrentChannel?.Id == ch.Id
+            && cur.State is PlaybackState.Playing or PlaybackState.Buffering)
+        {
+            cur.SwitchToUrl(ep.Url); // 同台在播：会话内切线，播放页即回
+            ShowPlayer();
+            return;
+        }
+        var idx = _channels.ToList().FindIndex(c => c.Id == ch.Id);
+        if (idx < 0) return;
+        PlayAt(idx, ep.Url);
     }
 
     /// <summary>用户发起的切台入口（vc146 老板令：切的就是当前台=不做任何处理——不重起播、不亮牌、
@@ -1556,7 +1599,7 @@ public partial class MainActivity : Activity
         return best == ChannelHealth.Unknown ? null : new FallbackQueueSource.FallbackHealthHint(best == ChannelHealth.Alive, bestAt);
     }
 
-    private void SwitchToCurrent()
+    private void SwitchToCurrent(string? pinUrl = null)
     {
         var ch = _channels[_currentIndex];
         WatchSeal(); // 观看时长记账（刀三）：换台即封上一段账（账本口径=真实观看时长）
@@ -1569,11 +1612,12 @@ public partial class MainActivity : Activity
         // 频道上下文由内核 Play 自取（每会话独享内核，双实例不共用上下文）
         if (_manager.Current is { } cur && cur.CurrentChannel?.Id == ch.Id)
         {
-            cur.RebuildSameSource("切回"); // 同频道原地重起播（切回口径）
+            if (pinUrl is null) cur.RebuildSameSource("切回"); // 同频道原地重起播（切回口径）
+            else cur.SwitchToUrl(pinUrl); // 点名源（展开选源批）：同台在播直接切线
         }
         else
         {
-            _manager.SwitchTo(ch);
+            _manager.SwitchTo(ch, pinUrl);
         }
         ShowLoading(ch);    // 亮牌（雷二·延迟亮）：0.8 秒没出首帧才亮，首帧落地即撤
         ShowToast(ch.Name); // 信息条：台名顶条闪现（vc53 口径；节目单走底部节目条）
@@ -4221,6 +4265,9 @@ public partial class MainActivity : Activity
         public bool IsNote;         // 空态行（次色平铺，不作分组标题渲染）
         public Channel? Channel;    // 频道行归属台
         public bool DeadOnly;       // 连不上置底组内台（只能看不能切）
+        public SourceEndpoint? SourceEp; // 源子行（老板令 12-02 19:2x 展开选源）：展开台下的单条源
+        public int SourceOrdinal;   // 源子行序号（1 起，显示「第几路」用）
+        public int SourceTotal;     // 该台源总路数（源子行显示用）
     }
 
     private sealed class ChannelListAdapter : BaseAdapter
@@ -4229,28 +4276,57 @@ public partial class MainActivity : Activity
         private IReadOnlyList<Channel> _channels;
         private readonly Func<Channel, ChannelHealth> _markOf; // ④健康点：只读账（预检 MarkOf 三态）
         private readonly Func<string?> _currentId;
+        private readonly Func<string?> _currentUrlOf; // 源子行高亮探针（展开选源批）：当前会话在播 URL，空=无会话
         private HashSet<string> _favorites;
         private ListTabs.Tab _tab;
         private string _filter = ""; // 筛选令（老板 2026-11-27 20:2x 拍板）：数字=频道号前缀、文字=台名包含
-        private List<Row> _rows;
+        private List<Row> _rows = new(); // 构造器经 RebuildRows 装配（编译器不跨方法追踪，先给非空初值）
         private IReadOnlyList<int> _favOrder; // 收藏顺序（vc53 排序口径：收藏页签按此顺序铺开）
         private Channel? _dragChannel; // vc146 拖动排序：被拖台的原行淡显留缺口，其余行让位
+        private readonly HashSet<string> _expanded = new(); // 展开台（老板令 12-02 19:2x 展开选源）：默认全隐藏
 
         /// <summary>拖动中的台（vc146 拖动排序）：其行淡显占位；null=无拖动。</summary>
         public Channel? DragChannel { get => _dragChannel; set { _dragChannel = value; NotifyDataSetChanged(); } }
 
         public ChannelListAdapter(Context ctx, IReadOnlyList<Channel> channels, HashSet<string> favorites,
             Func<Channel, ChannelHealth> markOf, Func<string?> currentId, ListTabs.Tab tab = ListTabs.Tab.All,
-            IReadOnlyList<int>? favoriteOrder = null)
+            IReadOnlyList<int>? favoriteOrder = null, Func<string?>? currentUrlOf = null)
         {
             _ctx = ctx;
             _channels = channels;
             _favorites = favorites;
             _markOf = markOf;
             _currentId = currentId;
+            _currentUrlOf = currentUrlOf ?? (() => null);
             _tab = tab;
             _favOrder = favoriteOrder ?? Array.Empty<int>();
-            _rows = BuildRows(channels, favorites, tab, markOf, _favOrder, _filter);
+            RebuildRows();
+        }
+
+        /// <summary>行装配（含展开源子行）：BuildRows 装台行后，展开台在台行下逐路铺源子行（默认全隐藏）。</summary>
+        private void RebuildRows()
+        {
+            _rows = BuildRows(_channels, _favorites, _tab, _markOf, _favOrder, _filter);
+            // 从尾向头插：源子行插在台行后，不影响未处理行的下标
+            for (int i = _rows.Count - 1; i >= 0; i--)
+            {
+                var ch = _rows[i].Channel;
+                if (ch is null || !_expanded.Contains(ch.Id)) continue;
+                var eps = ch.Sources;
+                for (int j = eps.Count - 1; j >= 0; j--)
+                    _rows.Insert(i + 1, new Row { Channel = ch, SourceEp = eps[j], SourceOrdinal = j + 1, SourceTotal = eps.Count });
+            }
+        }
+
+        /// <summary>指定位置的行（源子行判别用；越界返回 null）。</summary>
+        public Row? RowAt(int position) => position >= 0 && position < _rows.Count ? _rows[position] : null;
+
+        /// <summary>台行展开/收起（老板令 12-02 19:2x）：单击切换，展开态跨刷新保留。</summary>
+        public void ToggleExpand(string channelId)
+        {
+            if (!_expanded.Remove(channelId)) _expanded.Add(channelId);
+            RebuildRows();
+            NotifyDataSetChanged();
         }
 
         /// <summary>当前装配的行（宽度随内容重算用）。</summary>
@@ -4361,7 +4437,7 @@ public partial class MainActivity : Activity
             _favorites = favorites;
             _tab = tab ?? _tab;
             if (favoriteOrder != null) _favOrder = favoriteOrder;
-            _rows = BuildRows(_channels, favorites, _tab, _markOf, _favOrder, _filter);
+            RebuildRows(); // 展开选源批：走统一装配，展开台的源子行不因刷新丢失
             NotifyDataSetChanged();
         }
 
@@ -4370,7 +4446,7 @@ public partial class MainActivity : Activity
         {
             if (_filter == filter) return;
             _filter = filter;
-            _rows = BuildRows(_channels, _favorites, _tab, _markOf, _favOrder, _filter);
+            RebuildRows(); // 展开选源批：走统一装配
             NotifyDataSetChanged();
         }
 
@@ -4378,7 +4454,7 @@ public partial class MainActivity : Activity
         public void ReplaceChannels(IReadOnlyList<Channel> channels)
         {
             _channels = channels;
-            _rows = BuildRows(channels, _favorites, _tab, _markOf, _favOrder, _filter);
+            RebuildRows(); // 展开选源批：走统一装配
             NotifyDataSetChanged();
         }
 
@@ -4511,6 +4587,41 @@ public partial class MainActivity : Activity
                 h.Pill.Visibility = ViewStates.Gone;
                 h.Dot.Visibility = ViewStates.Gone;
                 h.Line.SetBackgroundColor(Color.Transparent);
+                return;
+            }
+
+            // 源子行（老板令 12-02 19:2x 展开选源）：└ 源名 + 「第 X 路 · 共 Y 路」；
+            // 当前会话在播源整行高亮（同当前台描边口径），其余源行平铺
+            if (row.SourceEp is { } ep)
+            {
+                h.Header.Visibility = ViewStates.Gone;
+                h.Logo.Visibility = ViewStates.Gone;
+                h.Placeholder.Visibility = ViewStates.Gone;
+                h.Spacer.Visibility = ViewStates.Gone;
+                h.Num.Visibility = ViewStates.Gone;
+                h.Star.Visibility = ViewStates.Gone;
+                h.Pill.Visibility = ViewStates.Gone;
+                h.Dot.Visibility = ViewStates.Gone;
+                h.Meta.Visibility = ViewStates.Visible;
+                bool epCur = _currentUrlOf() is { } curUrl && curUrl == ep.Url;
+                h.Name.Text = $"└ {SourceLabels.Of(ep)}";
+                Style(h.Name, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption); // 源名次级一档，不抢台名
+                h.Name.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!;
+                h.Sub.Text = $"第 {row.SourceOrdinal} 路 · 共 {row.SourceTotal} 路";
+                Style(h.Sub, epCur ? "#F0C563" : InkTranslucency.TextSecondary, UiScale.Caption);
+                if (epCur)
+                {
+                    var epBg = new Android.Graphics.Drawables.GradientDrawable();
+                    epBg.SetShape(Android.Graphics.Drawables.ShapeType.Rectangle);
+                    epBg.SetColor(Color.Transparent);
+                    epBg.SetStroke(UiScale.Px(1), Color.ParseColor("#3D6E9E"));
+                    epBg.SetCornerRadius(UiScale.Px(12));
+                    h.Line.Background = epBg;
+                }
+                else
+                {
+                    h.Line.SetBackgroundColor(Color.Transparent);
+                }
                 return;
             }
 

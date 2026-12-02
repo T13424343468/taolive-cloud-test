@@ -52,7 +52,8 @@ public static class DbChannelCatalog
                         u.HostNameType == UriHostNameType.IPv4 ? SourceKind.PureIp
                             : (src.TicketKind == "direct" ? SourceKind.Cdn : SourceKind.Web),
                         link.Priority + 1,
-                        TicketOf(src.TicketKind)));
+                        TicketOf(src.TicketKind),
+                        src.Label));
                 }
                 if (endpoints.Count == 0) continue;
                 var id = staticIds.TryGetValue(Key(e.Name), out var sid) ? sid : $"db_{e.ChannelId}";

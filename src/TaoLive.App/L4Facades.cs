@@ -110,7 +110,7 @@ public sealed class SourceService : ISourceService
         {
             var s = await _sources.GetByIdAsync(l.SourceId, ct).ConfigureAwait(false);
             if (s is null) continue;
-            result.Add(new SourceInfo(s.SourceId, s.Url, s.SourceType, s.Headers, s.Status, s.QualityScore, l.Priority, s.TicketKind));
+            result.Add(new SourceInfo(s.SourceId, s.Url, s.SourceType, s.Headers, s.Status, s.QualityScore, l.Priority, s.TicketKind, s.Label));
         }
         return result;
     }

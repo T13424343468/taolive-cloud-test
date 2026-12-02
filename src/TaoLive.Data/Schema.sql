@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS sources (
     blacklisted     INTEGER NOT NULL DEFAULT 0,
     last_check_at   TEXT,
     created_at      TEXT NOT NULL,
-    ticket_kind     TEXT NOT NULL DEFAULT 'direct'
+    ticket_kind     TEXT NOT NULL DEFAULT 'direct',
+    label           TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_sources_status ON sources(status);
 CREATE INDEX IF NOT EXISTS idx_sources_score ON sources(quality_score DESC);

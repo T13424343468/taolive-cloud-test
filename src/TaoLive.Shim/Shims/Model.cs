@@ -44,8 +44,9 @@ public enum SourceTicketKind
     PendingFix,
 }
 
-/// <summary>源端点：URL + 种类 + 权重 + 取票方式（数据契约，随台单素材固化）。</summary>
-public sealed record SourceEndpoint(string Url, SourceKind Kind, int Weight, SourceTicketKind Ticket = SourceTicketKind.Direct)
+/// <summary>源端点：URL + 种类 + 权重 + 取票方式 + 源名字（数据契约，随台单素材固化）。
+/// 源名字（老板令 12-02 19:2x）：官方源/湖南CDN 等人读标签；空=未取名（界面按主机族兜底推导）。</summary>
+public sealed record SourceEndpoint(string Url, SourceKind Kind, int Weight, SourceTicketKind Ticket = SourceTicketKind.Direct, string? Label = null)
 {
     public bool IsValid => !string.IsNullOrWhiteSpace(Url)
         && Uri.TryCreate(Url, UriKind.Absolute, out var uri)

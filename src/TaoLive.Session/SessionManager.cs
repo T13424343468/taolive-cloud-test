@@ -51,7 +51,7 @@ public sealed class SessionManager : ISessionManager, IDisposable
     /// 全流程（防抖等待+换台执行）持串行闸：并发换台不交叉进 SwitchCore，旧会话不泄漏。
     /// 窗口期内被后一次换台取代时，向前端返回最新会话（界面绑定的就是实际在播的那个）。
     /// </summary>
-    public async Task<IPlaybackSession> StartOrSwitchAsync(long channelId, CancellationToken ct)
+    public async Task<IPlaybackSession> StartOrSwitchAsync(long channelId, CancellationToken ct, string? pinUrl = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -61,7 +61,13 @@ public sealed class SessionManager : ISessionManager, IDisposable
             // 幂等：同一频道且已在播，直接返回当前会话（闸内复核，防并发换台窗口期错判）
             if (_current is { State: PlaybackState.Playing or PlaybackState.Loading } &&
                 _current.ChannelId == channelId)
+            {
+                // 指定源起播（老板令 12-02 19:2x 手动选源）：同台在播但点名了别的线，切过去
+                if (!string.IsNullOrWhiteSpace(pinUrl) && _current is PlaybackSession p
+                    && p.PeekSourceAt(p.CurrentLineIndex)?.Url != pinUrl)
+                    await p.SwitchToUrlAsync(pinUrl, ct).ConfigureAwait(false);
                 return _current;
+            }
 
             // 防抖：窗口期内只执行最后一次；后一次换台取消前一次的等待，
             // 被取代的前一次向前端返回最新会话（不向调用方抛取消）
@@ -84,7 +90,7 @@ public sealed class SessionManager : ISessionManager, IDisposable
             }
             finally { linked.Dispose(); }
 
-            await SwitchCoreAsync(channelId, ct).ConfigureAwait(false);
+            await SwitchCoreAsync(channelId, ct, pinUrl).ConfigureAwait(false);
             return _current!;
         }
         finally
@@ -93,7 +99,7 @@ public sealed class SessionManager : ISessionManager, IDisposable
         }
     }
 
-    private async Task SwitchCoreAsync(long channelId, CancellationToken ct)
+    private async Task SwitchCoreAsync(long channelId, CancellationToken ct, string? pinUrl = null)
     {
         // 旧会话先停后建，杜绝新旧两路同时出画
         if (_current is not null)
@@ -107,7 +113,7 @@ public sealed class SessionManager : ISessionManager, IDisposable
         session.StateChanged += (o, e) => SessionChanged?.Invoke(this, e);
         _current = session;
         _currentChannelId = channelId;
-        await session.StartAsync(ct).ConfigureAwait(false);
+        await session.StartAsync(ct, pinUrl).ConfigureAwait(false);
     }
 
     /// <summary>手动重试（Shim TryManualRetry 口径归位）：当前会话当前源原样重连。</summary>

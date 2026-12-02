@@ -68,7 +68,8 @@ CREATE TABLE IF NOT EXISTS source_stats (
     success      INTEGER NOT NULL,
     latency_ms   INTEGER,
     fail_reason  TEXT,
-    net_class    TEXT NOT NULL DEFAULT 'normal'
+    net_class    TEXT NOT NULL DEFAULT 'normal',
+    speed_kbps   REAL
 );
 CREATE INDEX IF NOT EXISTS idx_stats_source ON source_stats(source_id, check_at);
 

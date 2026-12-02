@@ -65,6 +65,9 @@ public sealed class SourceStatsEntity
     public int? LatencyMs { get; set; }
     public string? FailReason { get; set; }
     public string NetClass { get; set; } = "normal";
+    /// <summary>实测吞吐（KB/s，老板 2026-12-02 令「4项马上铺开设计落码真接线」）：
+    /// 探活成功后抽样实拉首分片计速；null=本轮未测或测速失败（只缺样本，不改判死活）。</summary>
+    public double? SpeedKbps { get; set; }
 }
 
 public sealed class WatchStatsEntity

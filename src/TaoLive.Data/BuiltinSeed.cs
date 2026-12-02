@@ -73,7 +73,11 @@ public static class BuiltinSeed
                 }, ct);
             }
 
-            var priority = (await links.GetByChannelAsync(channelId, ct)).Count;
+            // 公开聚合降级（老板 2026-12-02 令「全部都要」第3项落码）：内置官方源一律排在
+            // 订阅/公开聚合源前面。先解析/落库本台种子源，再把既有挂链（订阅先到占的前排）
+            // 整体后移，种子源从 0 号位插队；订阅后到仍按既有链接数追加，天然排在内置之后。
+            // 归并非覆盖：只动系统排序位次，不动用户处置（停用/拉黑/改名原样保留）。
+            var seedSourceIds = new List<long>();
             foreach (var ss in sc.Sources)
             {
                 if (string.IsNullOrWhiteSpace(ss.Url)) continue;
@@ -106,7 +110,19 @@ public static class BuiltinSeed
                         Label = ss.Label,
                     }, ct);
                 }
-                await links.LinkAsync(channelId, sourceId, priority++, ct);
+                seedSourceIds.Add(sourceId);
+            }
+            if (seedSourceIds.Count > 0)
+            {
+                // 一次性重排（幂等不膨胀）：种子源固定 0..n-1 号位，其余挂链按原相对次序顺延其后；
+                // 重复灌种结果不变，不逐次后移
+                var existingLinks = await links.GetByChannelAsync(channelId, ct);
+                var others = existingLinks.Where(l => !seedSourceIds.Contains(l.SourceId)).ToList();
+                var priority = 0;
+                foreach (var sourceId in seedSourceIds)
+                    await links.LinkAsync(channelId, sourceId, priority++, ct);
+                foreach (var l in others)
+                    await links.SetPriorityAsync(channelId, l.SourceId, priority++, ct);
             }
         }
     }

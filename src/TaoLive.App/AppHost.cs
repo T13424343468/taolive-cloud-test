@@ -186,8 +186,9 @@ public static class AppHost
         try { File.Delete(dbPath + "-shm"); } catch (IOException) { }
     }
 
-    /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。</summary>
-    private const int SeedLogicVersion = 1;
+    /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。
+    /// 2（2026-12-02 养源接线批）：内置源插队前排（公开聚合降级为补充）+ 测速样本列旧库补列。</summary>
+    private const int SeedLogicVersion = 2;
     /// <summary>内置订阅合集（老板 11-26 拍板「只做内置订阅」）：旧线沿用地址登记成内置 feed。</summary>
     private static readonly (string Name, string Url)[] BuiltinFeedList =
     [

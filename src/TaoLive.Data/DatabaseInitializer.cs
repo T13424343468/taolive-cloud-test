@@ -81,23 +81,31 @@ public sealed class DatabaseInitializer(Db db, string dbPath, string? seedFilePa
     {
         await db.WriteAsync(c =>
         {
-            var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            using (var cmd = c.CreateCommand())
-            {
-                cmd.CommandText = "PRAGMA table_info(sources)";
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) have.Add(r.GetString(1));
-            }
-            void AddColumn(string name, string ddl)
-            {
-                if (have.Contains(name)) return;
-                using var cmd = c.CreateCommand();
-                cmd.CommandText = $"ALTER TABLE sources ADD COLUMN {ddl}";
-                cmd.ExecuteNonQuery();
-            }
-            AddColumn("ticket_kind", "ticket_kind TEXT NOT NULL DEFAULT 'direct'");
-            AddColumn("label", "label TEXT");
+            EnsureColumns(c, "sources",
+                ("ticket_kind", "ticket_kind TEXT NOT NULL DEFAULT 'direct'"),
+                ("label", "label TEXT"));
+            // 测速样本列（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：旧库补 speed_kbps
+            EnsureColumns(c, "source_stats",
+                ("speed_kbps", "speed_kbps REAL"));
         }, ct);
+    }
+
+    private static void EnsureColumns(SqliteConnection c, string table, params (string Name, string Ddl)[] columns)
+    {
+        var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = $"PRAGMA table_info({table})";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) have.Add(r.GetString(1));
+        }
+        foreach (var (name, ddl) in columns)
+        {
+            if (have.Contains(name)) continue;
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = $"ALTER TABLE {table} ADD COLUMN {ddl}";
+            cmd.ExecuteNonQuery();
+        }
     }
 
     private static async Task<string> ReadSchemaAsync(CancellationToken ct)

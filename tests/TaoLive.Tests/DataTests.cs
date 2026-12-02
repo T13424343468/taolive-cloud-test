@@ -301,8 +301,90 @@ public class DataTests : IDisposable
         Assert.DoesNotContain(recent, x => x.LatencyMs == 0);
     }
 
-    // ---------- WatchStatsRepository ----------
+    // ---------- 测速样本与旧库补列（老板 2026-12-02 令「4项马上铺开设计落码真接线」）----------
 
+    [Fact]
+    public async Task SourceStats_速度样本落库回读()
+    {
+        var s = await NewSourceAsync();
+        var t0 = DateTimeOffset.UtcNow.AddSeconds(-1).ToString("O");
+        var t1 = DateTimeOffset.UtcNow.ToString("O");
+        await _hub.SourceStats.InsertAsync(new SourceStatsEntity
+        {
+            SourceId = s, CheckAt = t0, Success = true, LatencyMs = 80, SpeedKbps = 1234.5,
+        }, CancellationToken.None);
+        await _hub.SourceStats.InsertAsync(new SourceStatsEntity
+        {
+            SourceId = s, CheckAt = t1, Success = true, LatencyMs = 90,   // 无速度样本（未测/测速失败）
+        }, CancellationToken.None);
+
+        var recent = await _hub.SourceStats.GetRecentAsync(s, 10, CancellationToken.None);
+        Assert.Equal(2, recent.Count);
+        Assert.Null(recent[0].SpeedKbps);            // 最新一条无样本
+        Assert.Equal(1234.5, recent[1].SpeedKbps);   // 上一条样本原值回读
+    }
+
+    [Fact]
+    public async Task 旧库补列_speed_kbps升级库可读写测速样本()
+    {
+        // 断言：旧库（source_stats 无 speed_kbps 列）升级后补列，带速度样本可正常落库回读。
+        _hub.Db.Dispose();
+        var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}");
+        conn.Open();
+        using (var drop = conn.CreateCommand())
+        {
+            drop.CommandText = "ALTER TABLE source_stats DROP COLUMN speed_kbps";   // 还原成旧库列集
+            drop.ExecuteNonQuery();
+        }
+        conn.Dispose();
+
+        var hub2 = new DataHub(_dbPath);
+        await hub2.Initializer.EnsureDatabaseAsync(CancellationToken.None);
+        var srcId = await hub2.Sources.InsertAsync(new SourceEntity
+        {
+            Url = "http://migrate/1.m3u8", SourceType = SourceType.Hls,
+        }, CancellationToken.None);
+        await hub2.SourceStats.InsertAsync(new SourceStatsEntity
+        {
+            SourceId = srcId, CheckAt = DateTimeOffset.UtcNow.ToString("O"), Success = true, SpeedKbps = 99.5,
+        }, CancellationToken.None);
+        var recent = await hub2.SourceStats.GetRecentAsync(srcId, 10, CancellationToken.None);
+        Assert.Equal(99.5, recent[0].SpeedKbps);
+    }
+
+    // ---------- 内置源插队前排（老板 2026-12-02 令「全部都要」第3项：公开聚合降级为补充）----------
+
+    [Fact]
+    public async Task 内置源插队前排_聚合源降级为补充()
+    {
+        // 订阅/聚合源先到占 0 号位；灌种后内置官方源插到 0..n-1，聚合源顺延其后。
+        var ch = await NewChannelAsync("插队测试台");
+        var feedSrc = await NewSourceAsync("http://feed.example/aggr.m3u8");
+        await _hub.ChannelSources.LinkAsync(ch, feedSrc, 0, CancellationToken.None);
+
+        var seed = """{"channels":[{"name":"插队测试台","category":"央视","sources":[{"url":"http://official.example/1.m3u8"},{"url":"http://official.example/2.m3u8"}]}]}""";
+        await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+
+        var official1 = (await _hub.Sources.FindByUrlAsync("http://official.example/1.m3u8", CancellationToken.None))!.SourceId;
+        var official2 = (await _hub.Sources.FindByUrlAsync("http://official.example/2.m3u8", CancellationToken.None))!.SourceId;
+        var links = await _hub.ChannelSources.GetByChannelAsync(ch, CancellationToken.None);
+        var bySrc = links.ToDictionary(l => l.SourceId, l => l.Priority);
+        Assert.Equal(3, links.Count);
+        Assert.Equal(0, bySrc[official1]);           // 内置官方源前排
+        Assert.Equal(1, bySrc[official2]);
+        Assert.Equal(2, bySrc[feedSrc]);             // 聚合源降为补充
+
+        // 幂等：重复灌种位次不膨胀、不重复
+        await BuiltinSeed.ApplyAsync(_hub.Db, seed, CancellationToken.None);
+        links = await _hub.ChannelSources.GetByChannelAsync(ch, CancellationToken.None);
+        bySrc = links.ToDictionary(l => l.SourceId, l => l.Priority);
+        Assert.Equal(3, links.Count);
+        Assert.Equal(0, bySrc[official1]);
+        Assert.Equal(1, bySrc[official2]);
+        Assert.Equal(2, bySrc[feedSrc]);
+    }
+
+    // ---------- WatchStatsRepository ----------
     [Fact]
     public async Task WatchStats_AggregatesNotAppends()
     {

@@ -24,6 +24,13 @@ public sealed class ProbeScheduler : IProbeScheduler
     public TimeSpan HealthyReprobeInterval { get; set; } = TimeSpan.FromMinutes(5);
     /// <summary>复探时刻抖动上限（毫秒）：打散同源同拍齐射。</summary>
     public int JitterMaxMs { get; set; } = 30_000;
+    /// <summary>测速复测间隔（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：
+    /// 窗口内已有新鲜速度样本不重复实拉，控流量；过期再测，速度跟手不陈旧。</summary>
+    public TimeSpan SpeedRecheckInterval { get; set; } = TimeSpan.FromMinutes(30);
+    /// <summary>单次测速实拉字节封顶（防大流量）。</summary>
+    public long SpeedSampleBytes { get; set; } = 256 * 1024;
+    /// <summary>单次测速超时（让路不阻塞探活节奏）。</summary>
+    public TimeSpan SpeedProbeTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
     private readonly Dictionary<string, long> _lastProbeMsByOrigin = new();
     private readonly object _paceLock = new();
@@ -168,6 +175,12 @@ public sealed class ProbeScheduler : IProbeScheduler
         _reporter?.Report(success, latencyMs ?? SlowLatencyMs);
         NetworkSample?.Invoke(success, latencyMs ?? SlowLatencyMs);
 
+        // 分片实拉测速（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：探活只证「通」，
+        // 测速才证「快」——成功源抽样实拉首分片计吞吐，落库进质量分；节流控流量，失败只缺样本不改判死活
+        double? speedKbps = null;
+        if (success && await ShouldMeasureSpeedAsync(sourceId, ct))
+            speedKbps = await MeasureSpeedAsync(source, ct);
+
         var stat = new SourceStatsEntity
         {
             SourceId = sourceId,
@@ -176,6 +189,7 @@ public sealed class ProbeScheduler : IProbeScheduler
             LatencyMs = latencyMs,
             FailReason = failReason,
             NetClass = _gate.IsWeakNetwork ? NetClass.Weak : NetClass.Normal,
+            SpeedKbps = speedKbps,
         };
         await _stats.InsertAsync(stat, ct);
         await _stats.TrimAsync(sourceId, 100, ct);
@@ -257,6 +271,103 @@ public sealed class ProbeScheduler : IProbeScheduler
         }
     }
 
+    /// <summary>测速节流判定：最近一条成功流水已带新鲜速度样本（未超复测间隔）= 不重复实拉。
+    /// 样本缺失或过期（含上轮测速失败）都重测，速度跟手不陈旧。</summary>
+    private async Task<bool> ShouldMeasureSpeedAsync(long sourceId, CancellationToken ct)
+    {
+        var recent = await _stats.GetRecentAsync(sourceId, 1, ct);
+        var last = recent.FirstOrDefault();
+        return last is not { Success: true, SpeedKbps: not null }
+            || !DateTimeOffset.TryParse(last.CheckAt, out var at)
+            || Now() - at >= SpeedRecheckInterval;
+    }
+
+    /// <summary>
+    /// 分片实拉测速（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：
+    /// GET 实拉至字节封顶（HLS 清单先取清单再取首分片——清单本身只有几 KB，测不出带宽），
+    /// 吞吐 = 实收字节 / 1024 / 秒。封顶字节防大流量，超时让路不阻塞探活节奏；
+    /// 测速失败只缺速度样本，不改判源死活、不抛出中断探活。
+    /// </summary>
+    private async Task<double?> MeasureSpeedAsync(SourceEntity source, CancellationToken ct)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(SpeedProbeTimeout);
+            var url = source.Url;
+            if (IsPlaylistUrl(url))
+            {
+                using var plReq = new HttpRequestMessage(HttpMethod.Get, url);
+                if (!string.IsNullOrWhiteSpace(source.Headers))
+                    ApplyHeaders(plReq, source.Headers);
+                using var plResp = await _http.SendAsync(plReq, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                if (!IsSuccess(plResp.StatusCode))
+                    return null;
+                var playlist = await plResp.Content.ReadAsStringAsync(cts.Token);
+                var segment = FirstSegmentUrl(url, playlist);
+                if (segment is null)
+                    return null;
+                url = segment;
+            }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Range = new RangeHeaderValue(0, SpeedSampleBytes - 1);
+            if (!string.IsNullOrWhiteSpace(source.Headers))
+                ApplyHeaders(req, source.Headers);
+            using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            if (!IsSuccess(resp.StatusCode))
+                return null;
+            await using var stream = await resp.Content.ReadAsStreamAsync(cts.Token);
+            long total = 0;
+            var buffer = new byte[8192];
+            while (total < SpeedSampleBytes)
+            {
+                var read = await stream.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, SpeedSampleBytes - total)), cts.Token);
+                if (read == 0) break;
+                total += read;
+            }
+            sw.Stop();
+            var seconds = sw.Elapsed.TotalSeconds;
+            if (total == 0 || seconds <= 0)
+                return null;
+            return total / 1024.0 / seconds;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return null; // 测速超时让路，只缺样本
+        }
+        catch (Exception)
+        {
+            return null; // 测速失败不改判死活、不中断探活
+        }
+    }
+
+    /// <summary>HLS 清单判定：路径以 .m3u8/.m3u 结尾（大小写不敏感）。</summary>
+    private static bool IsPlaylistUrl(string url)
+    {
+        var path = Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.AbsolutePath : url.Split('?')[0];
+        return path.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>清单首分片地址：跳过注释与空行取首个实体行；相对地址按清单 URL 归一。</summary>
+    internal static string? FirstSegmentUrl(string playlistUrl, string playlist)
+    {
+        Uri? baseUri = Uri.TryCreate(playlistUrl, UriKind.Absolute, out var b) ? b : null;
+        foreach (var raw in playlist.Split('\n'))
+        {
+            var line = raw.TrimEnd('\r').Trim();
+            if (line.Length == 0 || line.StartsWith('#'))
+                continue;
+            if (Uri.TryCreate(line, UriKind.Absolute, out var abs))
+                return abs.ToString();
+            if (baseUri is not null && Uri.TryCreate(baseUri, line, out var rel))
+                return rel.ToString();
+            return null;
+        }
+        return null;
+    }
+
     /// <summary>
     /// 行为复核改判（2026-12-01 落码）：探活拿到 2xx 后按响应内容类型复核取票方式——
     /// 流类型（mpegurl/video/mp2t/octet-stream）= 直连实锤，纠正误判的家族归类；
@@ -322,7 +433,12 @@ public sealed class ProbeScheduler : IProbeScheduler
     private static bool IsSuccess(System.Net.HttpStatusCode code) =>
         (int)code is >= 200 and < 400;
 
-    /// <summary>质量分：近 N 次滑动窗口 = 成功率 60 分 + 时延分 40 分（0ms 满分，≥3s 零分）。</summary>
+    /// <summary>
+    /// 质量分：近 N 次滑动窗口 = 成功率 60 分 + 速度分 40 分。
+    /// 速度分（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：窗口内有实测吞吐样本时
+    /// 时延分与吞吐分各占一半（吞吐 0ms 起步、≥FullSpeedKbps 满分）；无样本维持原时延口径，
+    /// 老库/未测速源评分不回退。
+    /// </summary>
     public static double ComputeQualityScore(IReadOnlyList<SourceStatsEntity> recent)
     {
         if (recent.Count == 0)
@@ -332,11 +448,25 @@ public sealed class ProbeScheduler : IProbeScheduler
         var latencies = recent.Where(s => s.Success && s.LatencyMs.HasValue)
             .Select(s => s.LatencyMs!.Value).ToList();
         var avgLatency = latencies.Count > 0 ? latencies.Average() : SlowLatencyMsDefault;
-        var speedScore = Math.Clamp(1 - avgLatency / 3000.0, 0, 1);
+        var latencyScore = Math.Clamp(1 - avgLatency / 3000.0, 0, 1);
+        var speeds = recent.Where(s => s.Success && s.SpeedKbps.HasValue)
+            .Select(s => s.SpeedKbps!.Value).ToList();
+        double speedScore;
+        if (speeds.Count > 0)
+        {
+            var throughputScore = Math.Clamp(speeds.Average() / FullSpeedKbps, 0, 1);
+            speedScore = 0.5 * latencyScore + 0.5 * throughputScore;
+        }
+        else
+        {
+            speedScore = latencyScore;
+        }
         return Math.Clamp(successRate * 60 + speedScore * 40, 0, 100);
     }
 
     private const double SlowLatencyMsDefault = 3000;
+    /// <summary>吞吐满分阈值（KB/s）：2.5MB/s 以上视为满速直播源。</summary>
+    private const double FullSpeedKbps = 2500;
 
     /// <summary>慢源判定：最近 3 次全部成功且时延持续超阈 → slow 降权不拉黑。</summary>
     private static bool IsConsistentlySlow(IReadOnlyList<SourceStatsEntity> recent)

@@ -232,10 +232,12 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
     public HashSet<string> TimeoutUrls = new();
     public int HeadCalls;
     public int GetCalls;
+    public List<string> RequestedUrls = new();
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var url = request.RequestUri!.ToString();
+        RequestedUrls.Add(url);
         if (request.Method == HttpMethod.Head) HeadCalls++; else GetCalls++;
         if (TimeoutUrls.Contains(url))
             throw new TaskCanceledException("timeout");
@@ -469,6 +471,83 @@ public class ProbeSchedulerTests
 
         Assert.Equal(0, handler.HeadCalls);                  // 未发探活请求
         Assert.True(queue.Rows.ContainsKey(src.SourceId));   // 队列原样保留
+    }
+
+    // ---------- 分片实拉测速（老板 2026-12-02 令「4项马上铺开设计落码真接线」）----------
+
+    [Fact]
+    public async Task 探活成功实拉测速落库()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/live.ts");
+        handler.Responses["http://src.example/live.ts"] = (HttpStatusCode.OK, new string('x', 4096));
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.True(stat.Success);
+        Assert.NotNull(stat.SpeedKbps);          // 成功源必带速度样本
+        Assert.True(stat.SpeedKbps > 0);
+    }
+
+    [Fact]
+    public async Task HLS清单源测速实拉首分片()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/live.m3u8");
+        handler.Responses["http://src.example/live.m3u8"] = (HttpStatusCode.OK, "#EXTM3U\n#EXTINF:-1,\nseg1.ts\n");
+        handler.Responses["http://src.example/seg1.ts"] = (HttpStatusCode.OK, new string('y', 8192));
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.NotNull(stat.SpeedKbps);          // 清单只有几 KB，速度样本必须来自首分片
+        Assert.Contains("http://src.example/seg1.ts", handler.RequestedUrls);   // 相对分片按清单地址归一
+    }
+
+    [Fact]
+    public async Task 测速节流_复测窗口内不重复实拉()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/fresh.ts");
+        handler.Responses["http://src.example/fresh.ts"] = (HttpStatusCode.OK, new string('z', 4096));
+
+        await svc.RunDueAsync(CancellationToken.None);
+        Assert.Equal(1, handler.GetCalls);       // 首轮：探活 HEAD + 测速 GET 各一
+        queue.Rows[src.SourceId].DueAt = DateTimeOffset.UtcNow.AddMinutes(-1).ToString("O");
+        await svc.RunDueAsync(CancellationToken.None);
+        Assert.Equal(1, handler.GetCalls);       // 复测窗口内有新鲜样本：只探活不再实拉
+    }
+
+    [Fact]
+    public async Task 测速失败不改判死活_只缺速度样本()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/noseg.m3u8");
+        handler.Responses["http://src.example/noseg.m3u8"] = (HttpStatusCode.OK, "#EXTM3U\n#EXTINF:-1,\n");   // 清单无分片行
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.True(stat.Success);               // 探活成功结论不被测速失败推翻
+        Assert.Null(stat.SpeedKbps);             // 只缺速度样本
+        Assert.Equal(SourceStatus.Ok, src.Status);
+    }
+
+    [Fact]
+    public void 质量分_实测吞吐纳入评分()
+    {
+        var lat = new SourceStatsEntity { Success = true, LatencyMs = 100 };
+        var noSpeed = ProbeScheduler.ComputeQualityScore([lat]);
+        var fast = ProbeScheduler.ComputeQualityScore(
+            [lat, new SourceStatsEntity { Success = true, LatencyMs = 100, SpeedKbps = 5000 }]);
+        var slow = ProbeScheduler.ComputeQualityScore(
+            [lat, new SourceStatsEntity { Success = true, LatencyMs = 100, SpeedKbps = 250 }]);
+
+        Assert.True(fast > noSpeed);   // 满速样本抬分
+        Assert.True(slow < noSpeed);   // 低速样本压分
+        // 无样本维持原时延口径：成功率 60 + 时延分 40
+        Assert.Equal(60 + Math.Clamp(1 - 100 / 3000.0, 0, 1) * 40, noSpeed, 6);
     }
 }
 

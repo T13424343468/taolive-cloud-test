@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SeedBuilder")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8774bf77c1f3c7f83ca973b5fcba24c5f4849def")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+de21cd7c193451f9daa86f6bc07dceda04ecdd00")]
 [assembly: System.Reflection.AssemblyProductAttribute("SeedBuilder")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SeedBuilder")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

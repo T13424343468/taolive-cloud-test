@@ -5,6 +5,7 @@ using Android.OS;
 using Android.Views;
 using Android.Views.Animations;
 using Android.Widget;
+using TaoLive.App;
 using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Session;
@@ -52,7 +53,7 @@ public partial class MainActivity
     {
         CrashNet.Record($"[换源] {e.From.Url} → {e.To.Url}（{e.Reason}）· 第 {e.Attempt} 次");
         // 换源黑屏埋点起点（黑屏镜黄④ 11-15）：仅当前台记账，热备攒流不掺
-        if (sender is PlaybackSession s && ReferenceEquals(s, _manager.Current))
+        if (sender is SessionView s && ReferenceEquals(s, _manager.Current))
         {
             _failoverAtMs = System.Environment.TickCount64;
         }
@@ -66,7 +67,7 @@ public partial class MainActivity
     /// 仅前台会话发车，后台线程跑（探针信号在会话泵线程），失败照常走既有自救不碍事。</summary>
     private void OnSessionWeakFill(object? sender, SourceEndpoint endpoint)
     {
-        if (sender is not PlaybackSession s || !ReferenceEquals(s, _manager.Current)) return;
+        if (sender is not SessionView s || !ReferenceEquals(s, _manager.Current)) return;
         if (s.CurrentChannel is not { } ch || !endpoint.IsValid) return;
         _ = Task.Run(async () =>
         {

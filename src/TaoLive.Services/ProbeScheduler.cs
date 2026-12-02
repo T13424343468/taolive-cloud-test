@@ -18,6 +18,15 @@ public sealed class ProbeScheduler : IProbeScheduler
     public TimeSpan ResurrectInterval { get; set; } = TimeSpan.FromDays(7);
     /// <summary>单轮处理上限。</summary>
     public int BatchLimit { get; set; } = 50;
+    /// <summary>同源探活最小间隔（老板 2026-12-02 令：同源台间 ≥30 秒，拉开不齐射）。</summary>
+    public TimeSpan MinGapPerOrigin { get; set; } = TimeSpan.FromSeconds(30);
+    /// <summary>活源复探周期（老板 2026-12-02 令：活源 5 分钟复探，不探一次就丢）。</summary>
+    public TimeSpan HealthyReprobeInterval { get; set; } = TimeSpan.FromMinutes(5);
+    /// <summary>复探时刻抖动上限（毫秒）：打散同源同拍齐射。</summary>
+    public int JitterMaxMs { get; set; } = 30_000;
+
+    private readonly Dictionary<string, long> _lastProbeMsByOrigin = new();
+    private readonly object _paceLock = new();
 
     private readonly ISourceRepository _sources;
     private readonly ISourceProbeQueueRepository _queue;
@@ -57,15 +66,60 @@ public sealed class ProbeScheduler : IProbeScheduler
         foreach (var item in due)
         {
             ct.ThrowIfCancellationRequested();
+            // 同源拉开（老板 2026-12-02 令）：同一 origin（主机）探活间隔 ≥ MinGapPerOrigin，
+            // 不齐射；本轮跳过的源队列原样保留，下轮（60 秒拍）再探
+            var source = await _sources.GetByIdAsync(item.SourceId, ct);
+            if (source is null)
+            {
+                await _queue.DequeueAsync(item.SourceId, ct);
+                continue;
+            }
+            if (OriginProbedTooSoon(source.Url))
+                continue;
             // 播放优先：拿不到闸就整轮退出，队列原样保留（下轮再探）
             if (!_gate.TryAcquire("probe", out var lease))
                 return;
             using (lease)
             {
+                MarkOriginProbed(source.Url);
                 await ProbeOneAsync(item.SourceId, item.FailStreak, ct);
             }
         }
     }
+
+    /// <summary>同源节奏判定：该 origin 距上次探活不足最小间隔=太近，本轮让路。</summary>
+    private bool OriginProbedTooSoon(string url)
+    {
+        var origin = OriginKey(url);
+        if (origin is null) return false;   // 解析不出主机不设限，按原节奏走
+        long nowMs = Now().ToUnixTimeMilliseconds();
+        lock (_paceLock)
+        {
+            return _lastProbeMsByOrigin.TryGetValue(origin, out var last)
+                && nowMs - last < (long)MinGapPerOrigin.TotalMilliseconds;
+        }
+    }
+
+    private void MarkOriginProbed(string url)
+    {
+        var origin = OriginKey(url);
+        if (origin is null) return;
+        lock (_paceLock)
+        {
+            _lastProbeMsByOrigin[origin] = Now().ToUnixTimeMilliseconds();
+        }
+    }
+
+    /// <summary>origin 键：URL 主机（同主机=同源，含端口差异忽略——同站不同端口也拉开）。</summary>
+    private static string? OriginKey(string url)
+    {
+        return Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Host.Length > 0
+            ? u.Host.ToLowerInvariant()
+            : null;
+    }
+
+    /// <summary>复探时刻抖动：0~JitterMaxMs 随机，打散同源同拍。</summary>
+    private TimeSpan Jitter() => TimeSpan.FromMilliseconds(Random.Shared.Next(JitterMaxMs + 1));
 
     public async Task EnqueueAsync(long sourceId, bool priority, CancellationToken ct)
     {
@@ -115,6 +169,10 @@ public sealed class ProbeScheduler : IProbeScheduler
             if (source.Blacklisted)
                 await _sources.SetBlacklistedAsync(sourceId, false, ct);   // 复活成功自动解黑
             await _queue.DequeueAsync(sourceId, ct);
+            // 活源复探（老板 2026-12-02 令）：活源 5 分钟复探+抖动，不探一次就丢；
+            // 探活队列常备活源，备源池读数始终新鲜
+            await _queue.EnqueueAsync(sourceId,
+                Now().Add(HealthyReprobeInterval).Add(Jitter()).ToString("O"), 0, ct);
             return;
         }
 

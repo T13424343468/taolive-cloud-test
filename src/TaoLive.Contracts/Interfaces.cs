@@ -28,6 +28,10 @@ public interface IPlayerKernelExtensions
     Task SetBufferConfigAsync(BufferConfig config, CancellationToken ct);
     /// <summary>字幕/音轨（端特有）。</summary>
     Task SetTrackAsync(TrackSelection selection, CancellationToken ct);
+    /// <summary>接输出面（vc8 主链切换）：传入 Surface 句柄；起播前挂面，换台重挂不重建设置。</summary>
+    Task AttachSurfaceAsync(IntPtr surfaceHandle);
+    /// <summary>摘输出面：换源/换台/退出前必调，防黑屏花屏。重复 detach 无害。</summary>
+    Task DetachSurfaceAsync();
 }
 
 // ============ L2 会话层接口（内部层接口，不对界面暴露） ============
@@ -111,6 +115,27 @@ public interface IResourceGate
     bool TryAcquire(string purpose, out IDisposable lease);
     /// <summary>当前是否弱网档位。</summary>
     bool IsWeakNetwork { get; }
+    /// <summary>播放状态回报：起播置 true，停止/出错置 false（L2 会话层调用）。</summary>
+    void SetPlaybackActive(bool active);
+    /// <summary>播放水位回报（毫秒）：会话层随缓冲回调上报；目标水位=当前缓冲档位满水位。</summary>
+    void SetPlaybackWaterMs(long bufferedMs, long targetMs);
+    /// <summary>后台动作放行判定（老板 2026-12-02 令）：无播放放行；有播放仅水位中线（目标一半）以上放行。</summary>
+    bool PlaybackHealthy { get; }
+}
+
+/// <summary>
+/// 取票闸（vc8 主链切换致命项下沉，对账清单#1）：Web 取票口先换真实流地址再喂内核，
+/// API 取票地址直喂内核=「容器格式不支持」根因（云测 run 46631458862 实锤）。
+/// L3 装载路径可选依赖；实现由组合根装配（包取票协议与坏票轮换账）。
+/// </summary>
+public interface ITicketGate
+{
+    /// <summary>洗过指纹的普通浏览器 UA（频道未带 UA 时内核请求统一兜底，防 CDN 4xx 指纹——旧线 2026-11-27 真机实锤口径）。</summary>
+    string FallbackUserAgent { get; }
+    /// <summary>装载前取票：返回真实流地址；null=取票失败（会话按错误口径收口/换线，不吃死票硬撞）。</summary>
+    Task<string?> ResolveAsync(SourceInfo source, long channelId, CancellationToken ct);
+    /// <summary>坏票轮换：按最近喂内核的播放地址反查换新票；null=换不到（上抛会话自救）。</summary>
+    Task<string?> ReissueAsync(string failingUrl, CancellationToken ct);
 }
 
 // ============ L4 契约层接口（三端唯一调用面） ============

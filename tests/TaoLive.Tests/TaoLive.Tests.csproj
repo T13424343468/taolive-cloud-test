@@ -17,6 +17,10 @@
     <ProjectReference Include="../../src/TaoLive.Data/TaoLive.Data.csproj" />
     <ProjectReference Include="../../src/TaoLive.Playback/TaoLive.Playback.csproj" />
     <ProjectReference Include="../../src/TaoLive.Services/TaoLive.Services.csproj" />
+    <!-- L3 会话层经别名引入：与适配层同名命名空间并存期（vc8 Shim 退役前）避免类型歧义 -->
+    <ProjectReference Include="../../src/TaoLive.Session/TaoLive.Session.csproj">
+      <Aliases>l3session</Aliases>
+    </ProjectReference>
     <ProjectReference Include="../../src/TaoLive.Shim/TaoLive.Shim.csproj" />
   </ItemGroup>
 </Project>

@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationId>com.taolive.phone</ApplicationId>
-    <ApplicationVersion>187</ApplicationVersion>
+    <ApplicationVersion>188</ApplicationVersion>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
@@ -33,6 +33,8 @@
     <ProjectReference Include="../TaoLive.Shim/TaoLive.Shim.csproj" />
     <ProjectReference Include="../TaoLive.Players/TaoLive.Players.csproj" />
     <ProjectReference Include="../TaoLive.App/TaoLive.App.csproj" />
+    <ProjectReference Include="../TaoLive.Session/TaoLive.Session.csproj" />
+    <ProjectReference Include="../TaoLive.Data/TaoLive.Data.csproj" />
     <ProjectReference Include="../TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj" />
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />

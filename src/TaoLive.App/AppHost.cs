@@ -81,9 +81,14 @@ public static class AppHost
             sp.GetRequiredService<ISettingsService>()));
         services.AddSingleton<IUserEpgService>(sp => new UserEpgService(
             sp.GetRequiredService<IEpgService>()));
+        services.AddSingleton<ITicketGate>(sp => new TicketGateAdapter(
+            new global::TaoLive.Catalog.TicketResolver(), Hub.Channels));
         services.AddSingleton<ISessionManager>(sp => new SessionManager(
             sp.GetRequiredService<ISourceService>(), kernelFactory(),
-            sp.GetRequiredService<IWatchStatsService>()));
+            sp.GetRequiredService<IWatchStatsService>(), gate: gate,
+            tickets: sp.GetRequiredService<ITicketGate>()));
+        services.AddSingleton<SessionManager>(sp =>
+            (SessionManager)sp.GetRequiredService<ISessionManager>());
         services.AddSingleton<IPlaybackService>(sp =>
         {
             var svc = new PlaybackService(sp.GetRequiredService<ISessionManager>());

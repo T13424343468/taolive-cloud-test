@@ -18,8 +18,10 @@ public sealed class ResourceGate : IResourceGate, ProbeScheduler.IProbeNetworkRe
     private const double WeakFailureRate = 0.5;
     private const double WeakAvgLatencyMs = 2500;
 
-    /// <summary>播放进行中标志：播放高峰期非播放类动作让路。</summary>
+    /// <summary>播放进行中标志：播放期后台动作过水位闸，不再一律让路。</summary>
     private volatile bool _playbackActive;
+    private long _waterMs;
+    private long _targetMs;
 
     public ResourceGate(TimeProvider? clock = null) => _clock = clock ?? TimeProvider.System;
 
@@ -40,8 +42,10 @@ public sealed class ResourceGate : IResourceGate, ProbeScheduler.IProbeNetworkRe
     public bool TryAcquire(string purpose, out IDisposable lease)
     {
         lease = NullLease.Instance;
-        // 弱网或播放高峰：非播放类动作让路（探活降频、预热暂停）
-        if (_playbackActive || IsWeakNetwork)
+        // 弱网让路；播放期按水位放行——水位中线（目标一半）以上才可开始/继续后台动作
+        if (IsWeakNetwork)
+            return false;
+        if (_playbackActive && !PlaybackHealthy)
             return false;
         if (!_slots.Wait(0))
             return false;   // 已有同类动作在跑，串行化
@@ -49,8 +53,36 @@ public sealed class ResourceGate : IResourceGate, ProbeScheduler.IProbeNetworkRe
         return true;
     }
 
-    /// <summary>播放状态回报：起播置 true，停止/出错置 false（L2 会话层调用）。</summary>
-    public void SetPlaybackActive(bool active) => _playbackActive = active;
+    /// <summary>播放状态回报：起播置 true，停止/出错置 false 并清水位（L2 会话层调用）。</summary>
+    public void SetPlaybackActive(bool active)
+    {
+        _playbackActive = active;
+        if (!active)
+        {
+            _waterMs = 0;
+            _targetMs = 0;
+        }
+    }
+
+    /// <summary>播放水位回报：会话层随缓冲回调上报当前缓冲与目标时长（毫秒）。</summary>
+    public void SetPlaybackWaterMs(long bufferedMs, long targetMs)
+    {
+        _waterMs = Math.Max(0, bufferedMs);
+        _targetMs = Math.Max(0, targetMs);
+    }
+
+    /// <summary>播放健康度：无播放视为健康；有播放仅水位达中线（目标一半）以上放行后台。</summary>
+    public bool PlaybackHealthy
+    {
+        get
+        {
+            if (!_playbackActive)
+                return true;
+            if (_targetMs <= 0)
+                return false;   // 无水位读数按不健康，宁可不扰播放
+            return _waterMs >= _targetMs / 2;
+        }
+    }
 
     /// <summary>探活结果回报（ProbeScheduler 自动回传），驱动弱网档位。</summary>
     public void Report(bool success, int latencyMs)

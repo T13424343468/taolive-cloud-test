@@ -54,6 +54,10 @@ public sealed class FakeKernel : KernelBase, IPlayerKernelExtensions
 
     public Task SetTrackAsync(TrackSelection selection, CancellationToken ct) => Task.CompletedTask;
 
+    public Task AttachSurfaceAsync(IntPtr surfaceHandle) => Task.CompletedTask;
+
+    public Task DetachSurfaceAsync() => Task.CompletedTask;
+
     /// <summary>测试辅助：模拟断流错误。</summary>
     public void SimulateError(string message = "stream broken", bool decoderIssue = false)
         => RaiseError(ErrorCode.Internal, message, decoderIssue);

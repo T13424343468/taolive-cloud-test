@@ -12,6 +12,7 @@ using Android.Text;
 using Android.Views;
 using Android.Widget;
 using Microsoft.Extensions.DependencyInjection;
+using TaoLive.App;
 using TaoLive.Catalog;
 using TaoLive.Foundation;
 using TaoLive.Model;
@@ -36,7 +37,9 @@ namespace TaoLive.Tv;
 public partial class MainActivity : Activity
 {
     private IServiceProvider _services = default!;
-    private PlaybackSessionManager _manager = default!;
+    private MainPlaybackManager _manager = default!;
+    private static MainPlaybackManager? _processManager;
+    private static TaoLive.Contracts.IPlayerKernel? _processKernel;
     private IReadOnlyList<Channel> _channels = ChannelTable.Build(); // 订阅新收录频道并入后整体替换（表尾追加，编号顺延不变号）
 
     private FrameLayout _root = default!;
@@ -187,20 +190,17 @@ public partial class MainActivity : Activity
         _watchLedger = _processWatchLedger ??= new WatchTimeLedger(FilesDir!.AbsolutePath);
         _watchLedger.Load();
         var resolver = _resolver;
-        // vc69 坏票不自焚：会话层报 HTTP 状态错（坏票）时作废该端点票据缓存，原地换新票重试一次
-        TaoLive.Session.PlaybackSession.TicketCacheInvalidator = (channelId, endpoint) =>
-            resolver.Invalidate(channelId, endpoint.Url);
-        // vc87 票据热轮换（内核级，老板拍板「三方案一次到位」）：播放内核 4xx 即刻按失败 URL 反查
-        // 票据缓存换新票同偏移重开，不等会话层自救链——坏票 6 秒循环病灶的另一刀。静态委托进程级单份，
-        // 取票缓存进程级共享（_processResolver），once-block 接线幂等（重复赋值同值）
-        TaoLive.Players.RacingDataSourceFactory.TicketReissuer = url => resolver.ReissueAsync(url);
+        // vc69 坏票不自焚：坏票轮换归 L3 取票闸（TicketGateAdapter→ReissueAsync），壳层静态委托退役
+        // vc87 票据热轮换：内核级换票语义已收编缓存层 TicketManager（M3 删码，旧竞速/换票壳退场），
+        // 换票走缓存层统一实现，壳层不再接静态委托
 
         // 服务图进程级只建一次：会话管理器/内核跨 Recreate 存活（#15 原地换皮的核心——
         // 换档旧路径 Recreate 把播放会话连带销毁，重新取流=真机「切尺寸重连」）
         if (_processServices is null)
         {
         // 新底层组合根点火（加速令 2026-12-01）：建库+灌内置台单+装配 L0~L4 服务图，后台跑不挡起播；
-        // 内核工厂给新底层 IPlayerKernel（Kernel.Android 实现），与壳层 IPlayer 内核（KernelFactory）分账
+        // 内核工厂给新底层 IPlayerKernel（Kernel.Android 实现）——vc8 主链切换：内核进程级单实例，
+        // 端壳埋点（帧节拍/故障/尺寸/取片/圆点/平稳）随工厂一次性挂上，会话层经 L3 驱动同一内核
         _ = TaoLive.App.AppHost.InitAsync(
             () =>
             {
@@ -213,67 +213,57 @@ public partial class MainActivity : Activity
                     OngoingWatermarkMs = AdvancedTuning.OngoingWatermarkMs,
                     MaxBufferMs = AdvancedTuning.MaxBufferMs,
                 }, System.Threading.CancellationToken.None);
+                _processKernel = kernel; // 进程级内核引用：端壳守卫凭 ReferenceEquals 判当前会话内核
+                WireFramePulse(kernel); // 画面平稳埋点（方案书 v76/v20：帧回调 10Hz → 滑窗 P95 断言）
+                WireVeilReveal(kernel); // 换台遮罩真实出画撤除（真机反馈批#11 续修 2026-11-15）
+                WireVideoFault(kernel); // vc66 审查修正：内核错误信号→零帧账判过期（根因上屏）
+                WireVideoSize(kernel); // 视频真实宽高接线（老板 2026-12-02 令）：内核探得即重算画面比例
+                WireGateDot(kernel); // 开画闸三色圆点接线（老板 2026-12-02 定稿）：首帧绿/报错红
+                WireSegmentPulse(kernel); // 逐片爬升接线（老板 2026-12-02 令）：取片脉冲过智能闸升档
                 return kernel;
             },
             FilesDir!.AbsolutePath);
 
-        // 每会话独享内核（Current+Standby 双实例热切的资源前提）；
-        // 内核持 ApplicationContext（随进程存活），不持 Activity——换壳后内核照常解码渲染
-        IPlayer KernelFactory()
-        {
-            var player = new ExoPlayerPlayer(ApplicationContext!); // 随进程存活的应用上下文，不持 Activity——换壳后内核照常解码渲染
-            player.WithStreamResolver(endpoint =>
-                resolver.ResolveAsync(endpoint, player.CurrentChannelKey ?? "", player.CurrentChannelName ?? ""));
-            WireFramePulse(player); // 画面平稳埋点（方案书 v76/v20：帧回调 10Hz → 滑窗 P95 断言）
-            WireVeilReveal(player); // 换台遮罩真实出画撤除（真机反馈批#11 续修 2026-11-15）
-            WireVideoFault(player); // vc66 审查修正：内核视频故障信号→只出声守卫快速递进（根因上屏）
-            WireVideoSize(player); // 视频真实宽高接线（老板 2026-12-02 令）：内核探得即重算画面比例
-            WireGateDot(player); // 开画闸三色圆点接线（老板 2026-12-02 定稿）：首帧绿/报错红
-            WireSegmentPulse(player); // 逐片爬升接线（老板 2026-12-02 令）：取片脉冲过智能闸升档
-            return player;
-        }
-
         // 换台遮罩真实出画撤除（真机反馈批#11 续修 2026-11-15）：内核 Ready 即撤遮罩会露旧台冻结帧
         // （TextureView 停帧保留最后渲染内容，新流首帧渲染前那几秒「一直挂着上个台画面」实锤）。
-        // 改挂待撤旗：本台第一帧真渲染的帧节拍才准撤——键位对账：只有「当前会话本台」的帧节拍
-        // 有资格（热备攒流/自救尾帧不掺）；渲染线程回调落主线程执行，遮罩代数防快速连切串代。
+        // 改挂待撤旗：本台第一帧真渲染的帧节拍才准撤——键位对账：只有「当前会话本内核」的帧节拍
+        // 有资格（L3 单会话单内核，ReferenceEquals 即对账）；渲染线程回调落主线程执行，遮罩代数防快速连切串代。
         // #15：经 Shell 路由——内核跨 Recreate 存活，帧节拍必须打到当前壳，不钉死建内核时的那个壳
-        void WireVeilReveal(ExoPlayerPlayer player)
+        void WireVeilReveal(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
             // vc72 审查清零 P1：帧回调在渲染线程，VeilFrameTick 写遮罩代/出画倒计时账与主线程
             // 遮罩倒计时并发——过 _main 归主线程（L162 注释「回调落主线程」自本修起为真）。
-            player.OnFrameTick += (_, _) => _main.Post(() => Shell?.VeilFrameTick(player));
+            kernel.FrameTick += (_, _) => _main.Post(() => Shell?.VeilFrameTick(kernel));
         }
 
-        // vc66 审查修正（老板审批方案第三刀「根因上屏」）：内核视频解码器报错即触发 OnVideoFault——
-        // 当前会话本内核处于 Playing 时，把零帧账直接判过期（回拨 60 秒），守卫 3 秒泵下一拍即走
-        // 重建→切线路→强制换源递进，不再硬等 20 秒窗。只动账不动状态机：递进动作仍由守卫统一执行，
-        // 与内核 PlaybackException→Failed→failover 天然竞速但方向一致（谁先救回都行，账重复判过期幂等）。
+        // vc66 审查修正（老板审批方案第三刀「根因上屏」）：内核报错即把零帧账直接判过期（回拨 60 秒），
+        // 守卫 3 秒泵下一拍即走重建→切线路→强制换源递进，不再硬等 20 秒窗。只动账不动状态机：
+        // 换线动作 L3 会话层自救统一执行（出过画升级换线/未出画报错收口），与内核错误沿天然竞速但方向一致。
         // 信号回调在内核播放线程：过 _main 回主线程，与守卫泵读写零帧账不并发。
-        void WireVideoFault(ExoPlayerPlayer player)
+        void WireVideoFault(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
-            player.OnVideoFault += (_, detail) => _main.Post(() =>
+            kernel.ErrorOccurred += (_, e) => _main.Post(() =>
             {
                 if (_manager.Current is not { } c
-                    || !ReferenceEquals(c.Kernel, player)
+                    || !ReferenceEquals(c.Kernel, kernel)
                     || c.State != PlaybackState.Playing)
                 {
-                    return; // 非当前会话本内核（热备攒流），或已不在播：账归守卫原口径管，不掺和
+                    return; // 非当前会话本内核，或已不在播：账归守卫原口径管，不掺和
                 }
-                CrashNet.Record($"[只出声兜底] 内核视频故障：{detail}——零帧账判过期，守卫下一拍递进");
+                CrashNet.Record($"[只出声兜底] 内核错误：{e.Message}——零帧账判过期，守卫下一拍递进");
                 _lastVideoFrameAtMs = System.Environment.TickCount64 - 60_000;
                 _smartBitrate?.OnFault(System.Environment.TickCount64); // 智能档事后兜底：报错降档记账（接线4，回台续账）
-                c.NotifyVideoFault(detail); // vc85 两增强①⑥：坏帧信号进健康线（实测账降权+链路裕度负项）
+                c.NotifyVideoFault(e.Message); // vc85 两增强①⑥：坏帧信号进健康线（实测账降权+链路裕度负项）
             });
         }
 
         // 视频真实宽高接线（老板 2026-12-02 令）：内核探得流宽高即记账并重算画面比例——
-        // 守卫 ReferenceEquals 当前会话内核（参照 WireVideoFault 写法），热备攒流的尺寸不掺和
-        void WireVideoSize(ExoPlayerPlayer player)
+        // 守卫 ReferenceEquals 当前会话内核，非当前内核的尺寸不掺和
+        void WireVideoSize(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
-            player.OnVideoSizeChanged += (_, e) => _main.Post(() =>
+            kernel.VideoSizeChanged += (_, e) => _main.Post(() =>
             {
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _videoW = e.Width;
                 _videoH = e.Height;
                 ApplyVideoAspect(); // 真实比例到手即重算 cover
@@ -282,12 +272,12 @@ public partial class MainActivity : Activity
 
         // 逐片爬升接线（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：内核每取完一片媒体块，
         // 端壳过闸尝试升一档——判据与智能档同一套（近期无快跌/断水/抖动/报错才放行），
-        // 放行才套新上限（下一片生效）；封顶或冷静期未满保持当前。热备攒流的脉冲不掺和。
-        void WireSegmentPulse(ExoPlayerPlayer player)
+        // 放行才套新上限（下一片生效）；封顶或冷静期未满保持当前。非当前内核的脉冲不掺和。
+        void WireSegmentPulse(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
-            player.OnSegmentLoaded += (_, _) => _main.Post(() =>
+            kernel.SegmentLoaded += (_, _) => _main.Post(() =>
             {
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 if (_smartBitrate is not { } smart) return;
                 if (smart.OnSegmentLoaded(System.Environment.TickCount64))
                     ApplyKernelBitrateCap(smart.CurrentCap, $"逐片爬升→{BitrateCapLadder.Names[smart.Index]}（智能闸放行）");
@@ -295,62 +285,62 @@ public partial class MainActivity : Activity
         }
 
         // 开画闸圆点接线（老板 2026-12-02 定稿）：首帧已出=绿（救回也走这条变绿）；内核报错=红。
-        // 守卫 ReferenceEquals 当前会话内核，热备攒流不掺和
-        void WireGateDot(ExoPlayerPlayer player)
+        // 守卫 ReferenceEquals 当前会话内核
+        void WireGateDot(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
-            player.OnFirstFrame += (_, _) => _main.Post(() =>
+            kernel.FirstFrameRendered += (_, _) => _main.Post(() =>
             {
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _gateDot = GateDotState.Opened;
             });
-            player.OnVideoFault += (_, _) => _main.Post(() =>
+            kernel.ErrorOccurred += (_, _) => _main.Post(() =>
             {
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _gateDot = GateDotState.Faulted;
             });
         }
 
         // 画面平稳无感量化埋点（v20）：帧回调进滑窗，每 10 秒取数落 [画面平稳] 日志行；
         // P95≤250ms 且连续 3 窗超阈即写「疑似卡顿」——真机验收按此行核，不靠人工观感。
-        // 内核随会话换新即重挂，闭包生命周期随内核，无跨会话账。
-        void WireFramePulse(IPlayer player)
+        // 内核进程级单实例（vc8 主链切换），闭包生命周期随内核，无跨会话账。
+        void WireFramePulse(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
             var pulse = new FramePulse();
             DateTimeOffset lastReport = DateTimeOffset.UtcNow;
             DateTimeOffset? startupFirstTick = null; // 起播流畅台账：本内核首个出帧时刻
             bool startupStallSeen = false;           // 起播稳定窗内卡顿疑点
             bool startupReported = false;            // 台账只记一次
-            player.OnFrameTick += (_, e) =>
+            kernel.FrameTick += (_, atUtc) =>
             {
-                // vc72 审查清零 P1：帧回调在内核渲染线程（IPlayer 契约），零帧账/平稳账/起播账同时被
+                // vc72 审查清零 P1：帧回调在内核渲染线程，零帧账/平稳账/起播账同时被
                 // 主线程守卫泵读写——整处理器体过 _main 归主线程（与 WireVideoFault 同款），
                 // List/Queue 并发读写即断；注释「渲染线程回调落主线程执行」自本修起为真（原注释与契约矛盾）。
                 _main.Post(() =>
                 {
-                // vc66：帧账只认当前会话的内核——热备攒流哑面解码的帧不替当前台续零帧账（只出声兜底不失明）
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, player)) return;
+                // vc66：帧账只认当前会话的内核——非当前内核的帧不替当前台续零帧账（只出声兜底不失明）
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _lastVideoFrameAtMs = System.Environment.TickCount64; // #75 音画同出兜底：视频帧活着，账随帧走
-                pulse.Record(e.AtUtc);
+                pulse.Record(atUtc);
                 // 起播流畅台账（真机反馈批#12 统计令 2026-11-15，统计不能少）：首帧出画到平稳的时长落
                 // 运行台账，修复效果（门槛 12 秒+预取让路）真机验收按此行核。平稳判据=首帧满 20 秒且
                 // 当前无疑点游程；窗内有疑点如实带出，不美化。
                 if (startupFirstTick is { } t0 && !startupReported)
                 {
                     if (pulse.StallSuspicion) startupStallSeen = true;
-                    if (e.AtUtc - t0 >= TimeSpan.FromSeconds(20) && !pulse.StallSuspicion)
+                    if (atUtc - t0 >= TimeSpan.FromSeconds(20) && !pulse.StallSuspicion)
                     {
                         startupReported = true;
                         CrashNet.Record(startupStallSeen
-                            ? $"[起播流畅] 首帧到平稳 {(e.AtUtc - t0).TotalSeconds:F1}s（起播窗含卡顿疑点）"
-                            : $"[起播流畅] 首帧到平稳 {(e.AtUtc - t0).TotalSeconds:F1}s（无卡顿疑点）");
+                            ? $"[起播流畅] 首帧到平稳 {(atUtc - t0).TotalSeconds:F1}s（起播窗含卡顿疑点）"
+                            : $"[起播流畅] 首帧到平稳 {(atUtc - t0).TotalSeconds:F1}s（无卡顿疑点）");
                     }
                 }
                 else if (startupFirstTick is null)
                 {
-                    startupFirstTick = e.AtUtc;
+                    startupFirstTick = atUtc;
                 }
-                if (e.AtUtc - lastReport < TimeSpan.FromSeconds(10)) return;
-                lastReport = e.AtUtc;
+                if (atUtc - lastReport < TimeSpan.FromSeconds(10)) return;
+                lastReport = atUtc;
                 var p95 = pulse.WindowP95Ms();
                 // 真机反馈批#10 打点（2026-11-15）：出画中 10 秒零视频帧=「白屏只出声」排查锚点，
                 // 音视频齐 Ready 才 Playing，此态停帧指向视频解码/渲染层（ExoPlayer 无软解兜底，与 vc53 VLC 本质差异）
@@ -416,10 +406,18 @@ public partial class MainActivity : Activity
                 catch { /* 预取失败不影响播放 */ }
             },
         };
+        // vc8 主链切换：会话管理器=L3 门面（MainPlaybackManager），Shim 适配层退役不留双链。
+        // L3 会话管理器由组合根装配（AppHost.InitAsync 内核工厂触发建实例），就绪后 AttachL3 接事件流
         _services = _processServices = new ServiceCollection()
             .AddSingleton<IClock, global::TaoLive.Session.SystemClock>()
             .AddSingleton<IMainThreadDispatcher>(new AndroidMainThreadDispatcher(_main))
-            .AddTaoLiveSession(KernelFactory, ch =>
+            .BuildServiceProvider();
+        _manager = _processManager = new MainPlaybackManager(
+            () => TaoLive.App.AppHost.Initialized
+                ? TaoLive.App.AppHost.Services.GetRequiredService<SessionManager>()
+                : null,
+            _services.GetRequiredService<IMainThreadDispatcher>(),
+            ch =>
             {
                 // 换台即触发邻台预取（火车道让路：首帧未落地铁道自动门控，画面平稳优先）；
                 // 真机反馈批#12 修 2026-11-15：预取原在首帧落地即排队上路——出画后内核正要抢带宽把
@@ -433,82 +431,92 @@ public partial class MainActivity : Activity
                     _scheduler?.Register(neighborPrefetchJob); // 重置一次性旗标（跑完即退役，再换台先重登记）
                     _scheduler?.TriggerNow("neighbor-prefetch");
                 }
-            })
-            .BuildServiceProvider();
-        _manager = _services.GetRequiredService<PlaybackSessionManager>();
+            });
+        // L3 就绪接线（vc8 主链切换）：组合根初始化完成后接会话事件流+装频道映射+冲账挂起换台
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (!TaoLive.App.AppHost.Initialized) await Task.Delay(100);
+                var l3 = TaoLive.App.AppHost.Services.GetRequiredService<SessionManager>();
+                _manager.AttachL3(l3);
+                await MainPlaybackManager.ChannelIdMap.LoadAsync(
+                    TaoLive.App.AppHost.Hub.Channels, CancellationToken.None);
+                // 频道解析器（CurrentChannel 读数链）：DB id → 台名 → 界面频道对象（静态快照，不钉壳）
+                MainPlaybackManager.ChannelResolver = id =>
+                {
+                    var name = MainPlaybackManager.ChannelIdMap.ResolveName(id);
+                    return name is null ? null : channels.FirstOrDefault(c => c.Name == name);
+                };
+                _manager.Ready(); // 挂起换台冲账（L3 未就绪期间的换台请求补执行）
+            }
+            catch { /* 接线失败不挡起播：换台时 L3 工厂再取 */ }
+        });
         // vc82 统一调度器接线：执行口子=直调（调度器只管排班先后——档位升序、同档最久未跑优先、轮次串行）；
         // 车道纪律在每路活内部逐请求自过（预检探活/预热取票/邻台预取全如此），执行口子绝不再包一层——
         // 整轮过闸=整轮占住全局并发1（播放链救助全堵死），且内部再进车道=嵌套等自己死锁。
         // 调度器进程级一个脑子，各路活 Register 登记，StopPrecheckLoop 等负责退役旧路
         _scheduler = new TaoLive.Scheduler.BackgroundScheduler((tier, work, ct) => work(ct));
         _ = Task.Run(() => _scheduler!.RunAsync(CancellationToken.None)); // 进程级常驻：随进程生死
-        // 内核回调异常出口（闪退镜黄⑤）：矩阵外跳转不掀回调链，落运行台账
-        TaoLive.Session.PlaybackSession.KernelCallbackFailed += (_, msg) => CrashNet.Record($"[KernelCallback] {msg}");
         // 埋点补充（真机反馈批 2026-11-15）：会话/管理器/取票/预热/内核各层台账出口统一接 CrashNet——
         // 层向纪律由静态委托承接（Session/Catalog/Players 不反向依赖 Tv），未接线的层打点此前只进 logcat。
         TaoLive.Session.SessionTrace.Sink = m => CrashNet.Record(m);
         TaoLive.Catalog.TicketResolver.Reporter = m => CrashNet.Record(m);
         TaoLive.Catalog.ChannelWarmer.Reporter = m => CrashNet.Record(m);
-        TaoLive.Players.ExoPlayerPlayer.Reporter = m => CrashNet.Record(m);
+        TaoLive.Players.ExoPlayerPlayer.Reporter = m => CrashNet.Record(m); // 方案A首版：诊断出口随内核换装
         TaoLive.Session.ChannelPrecheck.Reporter = m => CrashNet.Record(m); // 预检既有 Reporter 此前未接线，一并接通
         // 备源耗尽提示（一期口径：全源不可达时明确提示，不静默装死；OK 键重试）
         // 只收当前会话事件（热备攒流/换台竞速不掺内部，画面不受热备起播影响——方案书 v5 口径）
         // #15：进程级只订阅一次，回调经静态壳路由到当前实例——每个壳重复订阅会让事件翻倍收
         _manager.SessionStateChanged += (_, e) => Shell?.HandleSessionStateChanged(e);
-        // 方案②接线：补缺段备源清单解析——主源段拉取失败时按当前会话备援队列取备源清单
-        // （Web 端点先换票走 5 分钟缓存零成本，直连端点原样入列）。Session 层不能引 Players，
-        // 接线只能在壳层做；经 Shell 路由到当前实例的会话管理器。
-        TaoLive.Players.MediaCache.BackupPlaylistResolver = async mainPlaylistUrl =>
-        {
-            var session = Shell?._manager?.Current;
-            if (session is null || string.IsNullOrWhiteSpace(mainPlaylistUrl)) return null;
-            var backups = new List<string>();
-            var ch = session.CurrentChannel;
-            for (int i = session.CurrentLineIndex + 1; i < session.LineCount; i++)
-            {
-                if (session.PeekQueueEndpoint(i) is not { } ep) continue;
-                if (ep.Ticket != SourceTicketKind.Direct)
-                {
-                    var resolved = await resolver.ResolveAsync(ep, ch?.Id ?? "", ch?.Name ?? "").ConfigureAwait(false);
-                    if (!string.IsNullOrWhiteSpace(resolved)) backups.Add(resolved);
-                }
-                else
-                {
-                    backups.Add(ep.Url);
-                }
-            }
-            return backups;
-        };
+        // 方案②接线：补缺段备源清单解析——旧磁盘缓存器退役（M3 删码），备源清单解析归缓存层
+        // SegmentFetcher/TicketManager 统一实现（M1 验收口径：备源全走缓存层），壳层不再接静态委托
         } // ← #15 once-block 闭合：以下为每壳（per-OnCreate）必跑段
 
         // 服务图已就位（once-block 首建、跨壳复用）：本壳字段接回进程级实例
         _services = _processServices!; // once-block 已跑过：进程级必非空
-        _manager = _services.GetRequiredService<PlaybackSessionManager>();
+        _manager = _processManager!;   // vc8 主链切换：会话管理器进程级单实例，跨壳复用
 
         // —— per-OnCreate 段：引用本壳回调/账本/偏好的接线，每次壳重建都要重挂（闭包持 this 的全在这） ——
 
-        // 收口批①：备源队列吃内置表（换源触发时才遍历注册表，不进预检常驻轮）+ 活性按健康账轻排序
-        // （同台活源在前、账新者在前——只动同台内排序不改台间顺序，v28 轻排序条款）；
-        // 回主源迟滞判据=主源预检轮次连续命中 OK ≥3 次（复用预检结果，不另起独立探测）+ 稳定 5 分钟（管理器内判）
-        _manager.FallbackSourceProvider = ch => FallbackQueueSource.FromRegistry(ch, FallbackHealthHintOf);
-        _manager.PrimaryAliveConfirmed = ch =>
-            _precheck.SourceHealthOf(ch) is { State: ChannelHealth.Alive, ConsecutiveOks: >= PlaybackSessionManager.ReturnToPrimaryMinConsecutiveOks };
-        // 方案③做实接线：官方源健康判绿委托——官方端点反查频道后读预检探活账，
-        // 账转绿（Alive 且连续 OK≥1）才准回官方；查不到台从严不判绿（继续跳）。
-        _manager.OfficialHealthGreen = ep =>
-        {
-            var owner = _channels.FirstOrDefault(c => c.Sources.Any(s => s.Url == ep.Url));
-            if (owner is null) return false;
-            return _precheck.SourceHealthOf(owner) is { State: ChannelHealth.Alive, ConsecutiveOks: >= 1 };
-        };
+        // vc8 主链切换：备源补队/回主源/官方判绿全归 L3 会话层（读库快照+质量分排序），壳层委托退役
         // 收口批③：会话 LRU 按内存分档（memoryClass≤128MB 低配档 4、高配 8；定标后只调常量）；取不到按低配保守
         var activityManager = (ActivityManager?)GetSystemService(ActivityService);
-        _manager.RetainedCapacity = PlaybackSessionManager.CapacityFor(activityManager?.MemoryClass ?? 0);
+        _manager.RetainedCapacity = MainPlaybackManager.CapacityFor(activityManager?.MemoryClass ?? 0);
         _favorites = GetSharedPreferences("favorites", FileCreationMode.Private)!
             .GetStringSet("ids", new List<string>())!.ToHashSet();
         _favoritesView = new HashSet<string>(_favorites); // 发布快照（跨线程读者只读此份）
         // 收藏顺序（vc53 v1.0.8 第14项：顺序跨启动记忆；逗号编号串，坏段忽略）
         _favStore.Restore(GetSharedPreferences("favorites", FileCreationMode.Private)!.GetString("order", null));
+        // 探活调度器进统一调度（vc8 全量接线令 2026-12-02）：60 秒一拍消费到期探活队列，
+        // 侦察档——探活动作内部自带资源闸避让（水位中线以上才放行）与同源 ≥30 秒拉开；
+        // 不随预检开关走：探活是供血基建，开关只管预热备货
+        _scheduler?.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
+        {
+            Name = "probe-scheduler",
+            Interval = TimeSpan.FromSeconds(60),
+            Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Scout,
+            Work = async ct =>
+            {
+                if (!TaoLive.App.AppHost.Initialized) return;
+                var probe = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>();
+                if (probe is not null) await probe.RunDueAsync(ct).ConfigureAwait(false);
+            },
+        });
+        // 订阅同步进统一调度（vc8 全量接线令 2026-12-02）：24 小时一拍刷新到期订阅源，
+        // 常规档——供给侧动作，内部自带资源闸避让；同样不随预检开关走
+        _scheduler?.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
+        {
+            Name = "feed-sync",
+            Interval = TimeSpan.FromHours(24),
+            Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Standard,
+            Work = async ct =>
+            {
+                if (!TaoLive.App.AppHost.Initialized) return;
+                var feedSync = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IFeedSyncService>();
+                if (feedSync is not null) await feedSync.SyncAllDueAsync(ct).ConfigureAwait(false);
+            },
+        });
         // 开机预热（W8：取票口预取进 5 分钟缓存，换台零等待；退避账挂账不烧请求）
         // 预热随预检开关同起同停（收口批④开关合流，不再单设开关）；#15：每壳重跑无妨——取票缓存进程级共享，焐热幂等
         if (_precheckEnabled)
@@ -590,38 +598,9 @@ public partial class MainActivity : Activity
         try { _precheck.AttachHealthStore(new SourceHealthStore(FilesDir!.AbsolutePath)); }
         catch { /* 账本初始化失败按账空跑，预检不挡启动 */ }
         // 实测账（vc85 蓝本 v2.1 健康账两本之二）：微卡上账/盲区标记/实测成功，管「好不好」；
-        // 与探活账（管「通不通」）在排序里合成，管理器与会话记账共用同一实例
+        // 与探活账（管「通不通」）在排序里合成。vc8 主链切换：实测账/仲裁器/健康线/偷拉管道/
+        // 竞速探针/队列排序全归 L3 会话层自带（读库快照+质量分排序），壳层委托退役
         _qualityBook = new QualityHealthStore();
-        _manager.QualityBook = _qualityBook;
-        // vc85 双向无缝切换四件套（蓝本 v2.5）：仲裁器三原语/偷拉管道/链路健康线/握手竞速，
-        // 接上即软着陆+对齐回主源+逃生口生效；偷拉管道池粮做「主源有粮」实测凭据
-        _manager.Arbiter = new SwitchArbiter();
-        _manager.HealthLine = new LinkHealthLine();
-        _manager.SegmentLoader = new HttpSegmentLoader();
-        // 刀一（老板 2026-11-25 九件套定稿）：竞速与取票合成一次——Web 取票口端点由探针直接换票探通
-        // （票落进程级 5 分钟缓存，赢家起播取票零等待），直连端点照旧握手赛马
-        _manager.RaceProber = new TicketFusedProber(new HttpHandshakeProber(),
-            (ch, ep) => resolver.ResolveAsync(ep, ch.Id, ch.Name));
-        _manager.MainDispatcher = action => _main.Post(action);
-        // #74 源队列健康排序（2026-11-15 老板令）+ 健康度排序升级（蓝本 v2.1）：合成两本账打分——
-        // 探活账 Dead 沉底（原口径保留）；实测账微卡降权、盲区（天然贴边）降权、最近实测成功提权；
-        // 全空账=保持既有序（本台优先、备援吃 FromRegistry 健康轻排序），不猜。稳定序兜底。
-        _manager.QueueOrderer = (ch, endpoints) =>
-        {
-            bool ownDead = _precheck.SourceHealthOf(ch) is { State: ChannelHealth.Dead };
-            var ownUrls = new HashSet<string>(ch.Sources.Select(s => s.Url), StringComparer.Ordinal);
-            return endpoints
-                .Select((e, i) => (e, i, own: ownUrls.Contains(e.Url) ? 1 : 0))
-                .OrderBy(t =>
-                {
-                    long score = QualityHealthStore.SortScore(
-                        _qualityBook.Peek(ch.EpgKey, ch.SourceId, t.e.Url), probeDead: false);
-                    if (ownDead && t.own == 1) score += 10_000; // 本台源死账：整组沉底（原 #74 口径并入）
-                    return score;
-                })
-                .ThenBy(t => t.i)    // 稳定序：同分保既有纪律序
-                .Select(t => t.e);
-        };
         if (_precheckEnabled) StartPrecheckLoop();
         _precheck.StateChanged += OnPrecheckHealthChanged; // ④列表健康点：读账刷新展示（5 秒节流）
 
@@ -784,10 +763,10 @@ public partial class MainActivity : Activity
     /// <summary>帧节拍遮罩撤除（真机反馈批#11 续修；#15 起内核跨壳存活，帧节拍经 Shell 打到当前壳）：
     /// 只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
     /// 真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
-    private void VeilFrameTick(ExoPlayerPlayer player)
+    private void VeilFrameTick(TaoLive.Contracts.IPlayerKernel kernel)
     {
         if (!_veilAwaitingReveal) return;
-        if (!string.Equals(player.CurrentChannelKey, _manager.Current?.CurrentChannel?.Id, StringComparison.Ordinal)) return;
+        if (!ReferenceEquals(kernel, _processKernel)) return;
         _veilAwaitingReveal = false;
         var elapsedMs = System.Environment.TickCount64 - _switchAtMs;
         if (elapsedMs is > 200 and < 60_000)
@@ -1402,7 +1381,7 @@ public partial class MainActivity : Activity
         // 频道上下文由内核 Play 自取（每会话独享内核，双实例不共用上下文）
         if (_manager.Current is { } cur && cur.CurrentChannel?.Id == ch.Id)
         {
-            cur.ChangeChannel(ch); // 同频道原地重起播（切回口径）
+            cur.RebuildSameSource("切回"); // 同频道原地重起播（切回口径）
         }
         else
         {
@@ -1640,7 +1619,7 @@ public partial class MainActivity : Activity
         {
             _stallRebuildCount++;
             CrashNet.Record($"[只出声兜底] 零视频帧满 {zeroWindowMs}ms，同源重建第 {_stallRebuildCount} 次（{ch.Name}）");
-            cur.ChangeChannel(ch); // 同源快速重建：FailoverCount 归零，先试原路
+            cur.RebuildSameSource("零帧重建"); // 同源快速重建：FailoverCount 归零，先试原路
         }
         else if (cur.CurrentLineIndex + 1 < cur.LineCount)
         {
@@ -1687,7 +1666,7 @@ public partial class MainActivity : Activity
     {
         var session = _manager.Current;
         if (session is null) return 0;
-        return session.Kernel.BufferedMsKnown ? session.Kernel.BufferedMs : (long?)null;
+        return session.BufferedStockMs > 0 ? session.BufferedStockMs : (long?)null;
     }
 
     /// <summary>保真水位读数单点（vc157 对齐手机 vc152 两截相加口径，老板 2026-11-29 13:24 令「可以 覆盖不允许有缺口」）：
@@ -1756,20 +1735,38 @@ public partial class MainActivity : Activity
     private const long WaterStableLineMs = 15_000;
     private const long WaterStableWindowMs = 15_000;
 
+    private TaoLive.Contracts.IResourceGate? _playbackGate;
+    /// <summary>新底层资源闸（组合根进程级只建一次；InitAsync 后台点火，未就绪按 null 让旧口径走）。</summary>
+    private TaoLive.Contracts.IResourceGate? PlaybackGate
+    {
+        get
+        {
+            if (_playbackGate is not null) return _playbackGate;
+            if (TaoLive.App.AppHost.Initialized)
+                _playbackGate = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IResourceGate>();
+            return _playbackGate;
+        }
+    }
+
     /// <summary>水位稳驱动（vc86 放行口径，秒泵每拍驱动）：会话不在播=开机/空闲/失败档放行（边界①）并清账；
     /// 在播但读数不可靠=判稳窗冻结（边界④：不推进不清零）；读数连续 15 秒&gt;15 秒线才判稳，掉线即清账。
     /// 判稳期间偷拉主源由 StealthPipeline 让路闸同尺暂停（F3 修：防 15s 线振荡活锁）。</summary>
     private void UpdateWaterStable()
     {
         var session = _manager.Current;
+        var gate = PlaybackGate;
         if (session is null || session.State != PlaybackState.Playing)
         {
             _stableSinceMs = null;
             BackgroundLane.SetWaterStable(true); // 无画面在播：后台不憋，开机档放行
+            gate?.SetPlaybackActive(false); // 停播清水位：资源闸回无播放口径（老板 2026-12-02 令）
             return;
         }
         long? bufferedMs = BufferedMsNow();
         if (bufferedMs is null) return; // 判稳窗冻结：读数不可靠，不推进不清零
+        // 水位回报（老板 2026-12-02 令）：播放期水位进资源闸，中线（持续水位目标一半）以上放行后台
+        gate?.SetPlaybackActive(true);
+        gate?.SetPlaybackWaterMs(bufferedMs.Value, AdvancedTuning.OngoingWatermarkMs);
         if (bufferedMs.Value > WaterStableLineMs)
         {
             _stableSinceMs ??= System.Environment.TickCount64;
@@ -1816,8 +1813,8 @@ public partial class MainActivity : Activity
     private void ApplyKernelBitrateCap(long? capBps, string why)
     {
         if (_manager.Current is not { } cur) return;
-        if (cur.Kernel is not ExoPlayerPlayer player) return;
-        player.ApplyBitrateCeiling(capBps);
+        if (cur.Kernel is not TaoLive.Kernel.Android.ExoPlayerKernel player) return;
+        player.ApplyMaxVideoBitrate(capBps);
         var capText = capBps is long c ? $"{c / 1_000_000}M" : "智能";
         CrashNet.Record($"[画质] 套码率上限 {capText}（{why}）");
     }

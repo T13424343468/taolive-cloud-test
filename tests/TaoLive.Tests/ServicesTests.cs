@@ -213,10 +213,15 @@ internal sealed class FakeDbInit : IDatabaseInitializer
 internal sealed class FakeGate : IResourceGate, ProbeScheduler.IProbeNetworkReporter
 {
     public bool Allow = true;
+    public bool PlaybackActive;
+    public long WaterMs;
     public bool IsWeakNetwork => !Allow;
     public bool TryAcquire(string purpose, out IDisposable lease) { lease = new L(); return Allow; }
     private sealed class L : IDisposable { public void Dispose() { } }
     public void Report(bool success, int latencyMs) { }
+    public void SetPlaybackActive(bool active) => PlaybackActive = active;
+    public void SetPlaybackWaterMs(long bufferedMs, long targetMs) => WaterMs = bufferedMs;
+    public bool PlaybackHealthy => !PlaybackActive || WaterMs >= 1;
 }
 
 /// <summary>假 HTTP：按 URL 字典响应；支持 404 / 异常（超时）。</summary>
@@ -389,6 +394,7 @@ public class ProbeSchedulerTests
     public async Task 永久类连续三次失败判死拉黑并进复活队列()
     {
         var (svc, sources, queue, stats, handler, _) = Make();
+        svc.MinGapPerOrigin = TimeSpan.Zero;   // 同源拉开不参与本用例（循环内连探同主机）
         var src = await AddSourceAsync(sources, queue, "http://src.example/dead");
 
         for (var i = 0; i < 3; i++)
@@ -419,7 +425,7 @@ public class ProbeSchedulerTests
     }
 
     [Fact]
-    public async Task 探活成功解黑并出队()
+    public async Task 探活成功解黑并进复探队列()
     {
         var (svc, sources, queue, stats, handler, _) = Make();
         var src = await AddSourceAsync(sources, queue, "http://src.example/ok");
@@ -430,8 +436,25 @@ public class ProbeSchedulerTests
 
         Assert.False(src.Blacklisted);
         Assert.Equal(SourceStatus.Ok, src.Status);
-        Assert.False(queue.Rows.ContainsKey(src.SourceId));
         Assert.True(src.QualityScore > 0);
+        // 活源复探（老板 2026-12-02 令）：成功后重新入队，到期时刻≈5 分钟后（含抖动），不探一次就丢
+        Assert.True(queue.Rows.ContainsKey(src.SourceId));
+        Assert.True(DateTimeOffset.Parse(queue.Rows[src.SourceId].DueAt) > DateTimeOffset.UtcNow.AddMinutes(4));
+    }
+
+    [Fact]
+    public async Task 同源探活拉开_同主机第二轮让路()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        handler.Responses["http://src.example/a"] = (HttpStatusCode.OK, "");
+        handler.Responses["http://src.example/b"] = (HttpStatusCode.OK, "");
+        var a = await AddSourceAsync(sources, queue, "http://src.example/a");
+        var b = await AddSourceAsync(sources, queue, "http://src.example/b");
+
+        await svc.RunDueAsync(CancellationToken.None);   // 一轮：同主机只探一个，另一个让路
+
+        Assert.Equal(1, handler.HeadCalls);              // 只发一次探活
+        Assert.True(queue.Rows.ContainsKey(b.SourceId)); // 同源第二个原样保留，下轮再探
     }
 
     [Fact]
@@ -513,6 +536,39 @@ public class ResourceGateTests
         Assert.False(gate.TryAcquire("probe", out _));
         l1.Dispose();
         Assert.True(gate.TryAcquire("probe", out _));
+    }
+
+    [Fact]
+    public void 播放期水位中线以上放行后台()
+    {
+        var gate = new ResourceGate();
+        gate.SetPlaybackActive(true);
+        // 无水位读数：宁可不扰播放，按不健康拦
+        Assert.False(gate.PlaybackHealthy);
+        Assert.False(gate.TryAcquire("probe", out _));
+        // 水位中线（目标一半）以下：拦
+        gate.SetPlaybackWaterMs(10_000, 30_000);
+        Assert.False(gate.PlaybackHealthy);
+        Assert.False(gate.TryAcquire("probe", out _));
+        // 水位中线以上：放行（老板 2026-12-02 令：不只探活，预取预热同样过闸）
+        gate.SetPlaybackWaterMs(15_000, 30_000);
+        Assert.True(gate.PlaybackHealthy);
+        Assert.True(gate.TryAcquire("probe", out var lease));
+        lease.Dispose();
+    }
+
+    [Fact]
+    public void 停播清水位_资源闸回无播放口径()
+    {
+        var gate = new ResourceGate();
+        gate.SetPlaybackActive(true);
+        gate.SetPlaybackWaterMs(20_000, 30_000);
+        gate.SetPlaybackActive(false);
+        Assert.True(gate.PlaybackHealthy);   // 无播放放行
+        Assert.True(gate.TryAcquire("probe", out _));
+        // 再起播：旧水位已清，按无读数拦
+        gate.SetPlaybackActive(true);
+        Assert.False(gate.PlaybackHealthy);
     }
 }
 

@@ -5,6 +5,7 @@ using Android.OS;
 using Android.Views;
 using Android.Views.Animations;
 using Android.Widget;
+using TaoLive.App;
 using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Session;
@@ -57,7 +58,7 @@ public partial class MainActivity
     {
         CrashNet.Record($"[换源] {e.From.Url} → {e.To.Url}（{e.Reason}）· 第 {e.Attempt} 次");
         // 换源黑屏埋点起点（黑屏镜黄④ 11-15）：仅当前台记账，热备攒流不掺
-        if (sender is PlaybackSession s && ReferenceEquals(s, _manager.Current))
+        if (sender is SessionView s && ReferenceEquals(s, _manager.Current))
         {
             _failoverAtMs = System.Environment.TickCount64;
         }
@@ -73,7 +74,7 @@ public partial class MainActivity
     /// （会话层三重闸把住：只在起播攒流期、备源仍是下一条才切）——切换瞬间秒出画不黑屏。</summary>
     private void OnSessionWeakFill(object? sender, SourceEndpoint endpoint)
     {
-        if (sender is not PlaybackSession s || !ReferenceEquals(s, _manager.Current)) return;
+        if (sender is not SessionView s || !ReferenceEquals(s, _manager.Current)) return;
         if (s.CurrentChannel is not { } ch || !endpoint.IsValid) return;
         _ = Task.Run(async () =>
         {
@@ -101,7 +102,7 @@ public partial class MainActivity
     /// 顺序拉清单逐片灌水，攒满开画门槛回调切主线程走 NotifyBackupWaterReady（会话层三重闸把住：
     /// 只在攒流期切、备源仍是下一条、prepared 豁免限速闸但仍记账）。新预热发车先停旧灌水（换线重记）；
     /// 当前源出画即停（HandleSessionStateChanged Playing 清账）；迟到回调由三重闸作废。</summary>
-    private void StartBackupPrefill(Channel ch, string url, PlaybackSession s, SourceEndpoint endpoint)
+    private void StartBackupPrefill(Channel ch, string url, SessionView s, SourceEndpoint endpoint)
     {
         _backupPrefill?.Dispose();
         var prefill = new TaoLive.Cache.BackupPrefill(url, new TaoLive.Players.SegmentHttpTransport(),

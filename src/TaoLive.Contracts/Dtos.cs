@@ -19,7 +19,9 @@ public sealed record SourceInfo(
     string? Headers,
     string Status,
     double QualityScore,
-    int Priority);
+    int Priority,
+    /// <summary>取票方式（DB ticket_kind 同名口径：direct/ysp_ckey/…；空=direct）。vc8 主链切换：取票闸按此分流。</summary>
+    string? TicketKind = null);
 
 public sealed record EpgProgram(
     long ChannelId,

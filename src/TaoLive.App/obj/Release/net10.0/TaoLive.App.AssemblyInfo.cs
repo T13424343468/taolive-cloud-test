@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2e53b544146b74a707738274c7ebcc4ecd6942c1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8774bf77c1f3c7f83ca973b5fcba24c5f4849def")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

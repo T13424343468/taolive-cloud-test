@@ -29,7 +29,13 @@ public static class AppHost
         if (Initialized) return;
 
         Directory.CreateDirectory(dbDir);
-        Hub = new DataHub(Path.Combine(dbDir, "taolive.db"));
+        var dbPath = Path.Combine(dbDir, "taolive.db");
+        // 预置库随包落位（秒开即用 2026-12-02 老板令「建库建表提前建好，装好就有」）：
+        // 首装从包内拷出预生成库（建表+种子+指纹已落好，毫秒级文件拷贝），零建库零灌种；
+        // 升级装机保留用户库（收藏/观看账不丢），种子差异走下方指纹比对补灌；
+        // 无预置资源（开发期）回落现场建库，口径不变。
+        BundlePrebuiltDb(dbPath);
+        Hub = new DataHub(dbPath);
 
         // 建库 + 首灌内置台单（素材逐字口径在 Shim.ChannelTable，转种子 JSON 走幂等灌库通道）
         await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false);
@@ -162,6 +168,24 @@ public static class AppHost
 
     // —— 灌台条件化（秒开即用 2026-12-02 令·五项之2）——
     private const string SeedFingerprintKey = "seed_fingerprint";
+
+    /// <summary>预置库随包落位：首装（库不存在）从嵌入资源拷出预生成库；升级装机不动用户库。
+    /// 预置库由 tools/SeedBuilder 用同一套组合根代码生成（含种子指纹），指纹过期由条件化补灌自愈。</summary>
+    private static void BundlePrebuiltDb(string dbPath)
+    {
+        if (File.Exists(dbPath)) return; // 升级装机：保留用户库
+        var asm = typeof(AppHost).Assembly;
+        var name = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("prebuilt_taolive.db", StringComparison.Ordinal));
+        if (name is null) return; // 无预置资源（开发期）：走现场建库兜底
+        using var stream = asm.GetManifestResourceStream(name)!;
+        using var output = new FileStream(dbPath, FileMode.CreateNew, FileAccess.Write);
+        stream.CopyTo(output);
+        // 旧残留 WAL/SHM 一并清掉，防旧页混入新库
+        try { File.Delete(dbPath + "-wal"); } catch (IOException) { }
+        try { File.Delete(dbPath + "-shm"); } catch (IOException) { }
+    }
+
     /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。</summary>
     private const int SeedLogicVersion = 1;
     /// <summary>内置订阅合集（老板 11-26 拍板「只做内置订阅」）：旧线沿用地址登记成内置 feed。</summary>

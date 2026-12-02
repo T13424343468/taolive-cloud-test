@@ -1,0 +1,476 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using TaoLive.Contracts;
+
+namespace TaoLive.Win;
+
+/// <summary>
+/// Win 端主窗：v5 黑底框线沉浸式落码。
+/// 界面层只调 L4 契约层接口（IChannelService/IPlaybackService/…），不碰数据层；
+/// 内核实例由本壳创建并注入组合根，MediaPlayer 经内核 UnderlyingPlayer 交给 MediaPlayerElement 呈现。
+/// </summary>
+public sealed partial class MainWindow : Window
+{
+    public static MainWindow? Current { get; private set; }
+
+    // 内核由端壳持有（工厂注入组合根），便于音量/静音/交换链接线
+    private readonly TaoLive.Kernel.Win.MediaFoundationKernel _kernel = new();
+
+    private IChannelService? _channels;
+    private IPlaybackService? _playback;
+    private ISourceService? _sources;
+    private IFavoriteService? _favorites;
+    private IUserEpgService? _epg;
+
+    private readonly ObservableCollection<string> _channelItems = new();
+    private readonly ObservableCollection<string> _sourceItems = new();
+    private readonly ObservableCollection<string> _epgItems = new();
+
+    private IReadOnlyList<ChannelInfo> _loaded = [];
+    private string? _category;
+    private int _offset;
+    private bool _hasMore = true;
+    private bool _loadingPage;
+    private long _currentChannelId;
+    private bool _isFavorite;
+    private bool _pipOn;
+    private bool _muted;
+    private DateTime _playRequestedAt;
+    private string? _pendingDigits;
+    private DispatcherTimer? _digitTimer;
+    private DispatcherTimer? _clockTimer;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Current = this;
+        ExtendsContentIntoTitleBar = true;
+        Title = "TaoLive";
+
+        ChannelList.ItemsSource = _channelItems;
+        SourceList.ItemsSource = _sourceItems;
+        EpgList.ItemsSource = _epgItems;
+
+        _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        _clockTimer.Start();
+
+        HookChannelListScroll();
+    }
+
+    /// <summary>组合根初始化失败红灯（Internal 口径），不让用户对黑屏猜。</summary>
+    public void ShowHostError(string message)
+    {
+        NowPlayingText.Text = $"初始化失败：{message}";
+        NowPlayingText.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(
+            Microsoft.UI.Colors.IndianRed);
+    }
+
+    /// <summary>组合根就绪：解析 L4 服务、挂事件、灌首屏频道。</summary>
+    public void OnHostReady()
+    {
+        var sp = TaoLive.App.AppHost.Services;
+        _channels = (IChannelService)sp.GetService(typeof(IChannelService))!;
+        _playback = (IPlaybackService)sp.GetService(typeof(IPlaybackService))!;
+        _sources = (ISourceService)sp.GetService(typeof(ISourceService))!;
+        _favorites = (IFavoriteService)sp.GetService(typeof(IFavoriteService))!;
+        _epg = (IUserEpgService)sp.GetService(typeof(IUserEpgService))!;
+
+        _playback.StateChanged += OnStateChanged;
+        _playback.SourceSwitched += OnSourceSwitched;
+        _playback.ErrorOccurred += OnPlaybackError;
+
+        BuildCategoryTabs();
+        _ = LoadChannelsAsync(reset: true);
+    }
+
+    // ============ 频道总览 ============
+
+    private void BuildCategoryTabs()
+    {
+        CategoryTabs.Children.Clear();
+        foreach (var cat in new[] { "全部", "央视", "卫视", "地方", "纪录", "少儿" })
+        {
+            var b = new Button
+            {
+                Content = cat,
+                Style = (Style)Application.Current.Resources["GhostButton"],
+            };
+            b.Click += (_, _) =>
+            {
+                _category = cat == "全部" ? null : cat;
+                _ = LoadChannelsAsync(reset: true);
+            };
+            CategoryTabs.Children.Add(b);
+        }
+    }
+
+    private async Task LoadChannelsAsync(bool reset)
+    {
+        if (_channels is null || _loadingPage) return;
+        if (reset) { _offset = 0; _hasMore = true; _loaded = new List<ChannelInfo>(); _channelItems.Clear(); }
+        if (!_hasMore) return;
+
+        _loadingPage = true;
+        try
+        {
+            var page = await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
+            foreach (var c in page)
+            {
+                _loaded = _loaded.Append(c).ToList();
+                _channelItems.Add(c.Name);
+            }
+            _offset += page.Count;
+            _hasMore = page.Count == 60;
+        }
+        finally
+        {
+            _loadingPage = false;
+        }
+    }
+
+    private void HookChannelListScroll()
+    {
+        ChannelList.Loaded += (_, _) =>
+        {
+            var sv = FindDescendant<ScrollViewer>(ChannelList);
+            if (sv is null) return;
+            sv.ViewChanged += async (_, e) =>
+            {
+                if (e.IsIntermediate) return;
+                if (sv.ScrollableHeight <= 0) return;
+                if (sv.VerticalOffset >= sv.ScrollableHeight - 80) await LoadChannelsAsync(reset: false);
+            };
+        };
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T hit) return hit;
+            var deeper = FindDescendant<T>(child);
+            if (deeper is not null) return deeper;
+        }
+        return null;
+    }
+
+    private async void OnChannelClicked(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not string name) return;
+        var ch = _loaded.FirstOrDefault(c => c.Name == name);
+        if (ch is null) return;
+        await PlayAsync(ch);
+    }
+
+    private async Task PlayAsync(ChannelInfo ch)
+    {
+        if (_playback is null) return;
+        _currentChannelId = ch.ChannelId;
+        _playRequestedAt = DateTime.UtcNow;
+        KpiFirstFrame.Text = "…";
+        NowPlayingText.Text = ch.Name;
+        await _playback.PlayAsync(ch.ChannelId);
+        await LoadChannelDetailAsync(ch.ChannelId);
+    }
+
+    private async Task LoadChannelDetailAsync(long channelId)
+    {
+        try
+        {
+            var sources = _sources is null ? [] : await _sources.GetSourcesAsync(channelId, CancellationToken.None);
+            _sourceItems.Clear();
+            foreach (var s in sources)
+                _sourceItems.Add($"#{s.Priority} {s.SourceType} {s.Status} 评分{s.QualityScore:0.0}");
+            KpiSources.Text = sources.Count.ToString(CultureInfo.InvariantCulture);
+
+            var fav = _favorites is null
+                ? false
+                : (await _favorites.GetAllFavoritesAsync(CancellationToken.None))
+                    .Any(f => f.ChannelId == channelId);
+            _isFavorite = fav;
+            BtnFav.Content = fav ? "已收藏" : "收藏";
+
+            if (_epg is not null)
+            {
+                var now = await _epg.GetCurrentProgramAsync(channelId, CancellationToken.None);
+                EpgNowText.Text = now is null ? "—" : $"{now.StartTime:HH:mm}-{now.EndTime:HH:mm} {now.Title}";
+                var programs = await _epg.GetProgramsAsync(channelId, CancellationToken.None);
+                _epgItems.Clear();
+                foreach (var p in programs.Take(24))
+                    _epgItems.Add($"{p.StartTime:HH:mm}  {p.Title}");
+            }
+        }
+        catch (Exception)
+        {
+            // 详情加载失败不阻塞播放：KPI 保持占位，红灯走播放错误事件口径
+        }
+    }
+
+    // ============ 播放事件 → KPI ============
+
+    private void OnStateChanged(object? sender, PlaybackStateChangedEventArgs e)
+    {
+        KpiHealth.Text = e.NewState switch
+        {
+            PlaybackState.Playing => "良好",
+            PlaybackState.Loading => "起播",
+            PlaybackState.Recovering => "自救",
+            PlaybackState.Error => "故障",
+            _ => "空闲",
+        };
+        if (e.NewState == PlaybackState.Playing)
+        {
+            KpiFirstFrame.Text = $"{(DateTime.UtcNow - _playRequestedAt).TotalMilliseconds:0}ms";
+            BtnPlayPause.Content = "暂停";
+            EnsureStagePlayer();
+        }
+        else if (e.NewState == PlaybackState.Loading)
+        {
+            BtnPlayPause.Content = "暂停";
+        }
+        else if (e.NewState is PlaybackState.Idle or PlaybackState.Error)
+        {
+            BtnPlayPause.Content = "播放";
+        }
+    }
+
+    private void OnSourceSwitched(object? sender, SourceSwitchedEventArgs e)
+    {
+        KpiQuality.Text = e.NewSource.QualityScore > 0
+            ? e.NewSource.QualityScore.ToString("0.0", CultureInfo.InvariantCulture)
+            : "自动";
+    }
+
+    private void OnPlaybackError(object? sender, PlaybackErrorEventArgs e)
+    {
+        KpiHealth.Text = "故障";
+        NowPlayingText.Text = $"播放错误：{e.Code} {e.Message}";
+    }
+
+    /// <summary>内核 MediaPlayer 就绪后交给 MediaPlayerElement（Win 交换链口径，重复赋值无害）。</summary>
+    private void EnsureStagePlayer()
+    {
+        var p = _kernel.UnderlyingPlayer;
+        if (p is not null && !ReferenceEquals(Stage.MediaPlayer, p)) Stage.MediaPlayer = p;
+    }
+
+    // ============ 控制条 ============
+
+    private async void OnPlayPause(object sender, RoutedEventArgs e)
+    {
+        if (_playback is null) return;
+        var state = await _playback.GetStateAsync(CancellationToken.None);
+        if (state == PlaybackState.Playing)
+        {
+            await _playback.StopAsync(CancellationToken.None);
+            BtnPlayPause.Content = "播放";
+        }
+        else if (_currentChannelId != 0)
+        {
+            var ch = _loaded.FirstOrDefault(c => c.ChannelId == _currentChannelId);
+            if (ch is not null) await PlayAsync(ch);
+        }
+    }
+
+    private void OnVolumeChanged(object sender, RoutedEventArgs e)
+    {
+        var p = _kernel.UnderlyingPlayer;
+        if (p is not null) p.Volume = VolumeSlider.Value / 100.0;
+    }
+
+    private void OnToggleMute(object sender, RoutedEventArgs e)
+    {
+        var p = _kernel.UnderlyingPlayer;
+        if (p is null) return;
+        _muted = !_muted;
+        p.IsMuted = _muted;
+        BtnMute.Content = _muted ? "取消静音" : "静音 M";
+    }
+
+    private async void OnToggleFavorite(object sender, RoutedEventArgs e)
+    {
+        if (_favorites is null || _currentChannelId == 0) return;
+        if (_isFavorite) await _favorites.RemoveFavoriteAsync(_currentChannelId, CancellationToken.None);
+        else await _favorites.AddFavoriteAsync(_currentChannelId, CancellationToken.None);
+        _isFavorite = !_isFavorite;
+        BtnFav.Content = _isFavorite ? "已收藏" : "收藏";
+    }
+
+    private void OnToggleFullscreen(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
+            p.SetIsFullScreen(!p.IsFullScreen);
+    }
+
+    private async void OnRefreshChannels(object sender, RoutedEventArgs e)
+    {
+        if (_channels is null) return;
+        await _channels.RefreshChannelsAsync(CancellationToken.None);
+        await LoadChannelsAsync(reset: true);
+    }
+
+    // ============ 画中画（主播放元素重定位右下角 288px，同流续播） ============
+
+    private void OnTogglePip(object sender, RoutedEventArgs e) => SetPip(!_pipOn);
+
+    private void SetPip(bool on)
+    {
+        if (on == _pipOn) return;
+        _pipOn = on;
+        if (on)
+        {
+            Root.Children.Remove(Stage);
+            PipHost.Child = Stage;
+            PipHost.Visibility = Visibility.Visible;
+            InfoPanel.Visibility = Visibility.Collapsed;
+            BtnPip.Content = "退出画中画";
+        }
+        else
+        {
+            PipHost.Child = null;
+            Root.Children.Insert(0, Stage);
+            PipHost.Visibility = Visibility.Collapsed;
+            InfoPanel.Visibility = Visibility.Visible;
+            BtnPip.Content = "画中画 P";
+        }
+    }
+
+    // ============ 抽屉与面板 ============
+
+    private void OnToggleOverview(object sender, RoutedEventArgs e)
+    {
+        var open = OverviewDrawer.Visibility == Visibility.Collapsed;
+        OverviewDrawer.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open) SettingsDrawer.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnToggleSettings(object sender, RoutedEventArgs e)
+    {
+        var open = SettingsDrawer.Visibility == Visibility.Collapsed;
+        SettingsDrawer.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open) OverviewDrawer.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnCloseDrawers(object sender, RoutedEventArgs e)
+    {
+        OverviewDrawer.Visibility = Visibility.Collapsed;
+        SettingsDrawer.Visibility = Visibility.Collapsed;
+        ShortcutPanel.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnShowShortcuts(object sender, RoutedEventArgs e) =>
+        ShortcutPanel.Visibility = ShortcutPanel.Visibility == Visibility.Collapsed ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnCloseShortcutPanel(object sender, RoutedEventArgs e) => ShortcutPanel.Visibility = Visibility.Collapsed;
+
+    private async void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Enter || _channels is null) return;
+        var kw = SearchBox.Text?.Trim();
+        if (string.IsNullOrEmpty(kw)) return;
+        var hits = await _channels.SearchChannelsAsync(kw, CancellationToken.None);
+        _channelItems.Clear();
+        _loaded = hits.ToList();
+        foreach (var c in hits) _channelItems.Add(c.Name);
+        e.Handled = true;
+    }
+
+    private async void OnSourceClicked(object sender, ItemClickEventArgs e)
+    {
+        // 备源面板点击=手动触发该源探活（面板按序号对应 GetSourcesAsync 结果）
+        if (_sources is null || _currentChannelId == 0) return;
+        var idx = _sourceItems.IndexOf(e.ClickedItem as string ?? string.Empty);
+        if (idx < 0) return;
+        var list = await _sources.GetSourcesAsync(_currentChannelId, CancellationToken.None);
+        if (idx < list.Count) await _sources.ProbeAsync(list[idx].SourceId, CancellationToken.None);
+    }
+
+    private void OnGlassLoaded(object sender, RoutedEventArgs e) => Glass.Apply((Border)sender);
+
+    // ============ 键盘快捷键（Space/↑↓/←→/数字/F/M/P///Esc/?） ============
+
+    private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        // '/' 呼出总览；Shift+'/'（即 '?'）呼出快捷键面板
+        if (e.Key == (Windows.System.VirtualKey)0xBF)
+        {
+            if (e.KeyStatus.IsShiftKeyDown) OnShowShortcuts(sender, e);
+            else OnToggleOverview(sender, e);
+            e.Handled = true;
+            return;
+        }
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Space:
+                OnPlayPause(sender, e); e.Handled = true; break;
+            case Windows.System.VirtualKey.Up:
+                VolumeSlider.Value = Math.Min(100, VolumeSlider.Value + 5); e.Handled = true; break;
+            case Windows.System.VirtualKey.Down:
+                VolumeSlider.Value = Math.Max(0, VolumeSlider.Value - 5); e.Handled = true; break;
+            case Windows.System.VirtualKey.Left: SwitchChannel(-1); e.Handled = true; break;
+            case Windows.System.VirtualKey.Right: SwitchChannel(+1); e.Handled = true; break;
+            case Windows.System.VirtualKey.F: OnToggleFullscreen(sender, e); e.Handled = true; break;
+            case Windows.System.VirtualKey.M: OnToggleMute(sender, e); e.Handled = true; break;
+            case Windows.System.VirtualKey.P: OnTogglePip(sender, e); e.Handled = true; break;
+            case Windows.System.VirtualKey.Escape: OnCloseDrawers(sender, e); e.Handled = true; break;
+            default:
+                HandleDigitOrHelp(e);
+                break;
+        }
+    }
+
+    private void HandleDigitOrHelp(KeyRoutedEventArgs e)
+    {
+        var c = MapToChar(e);
+        if (c == '\0') return;
+        _pendingDigits = (_pendingDigits ?? string.Empty) + c;
+        _digitTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+        _digitTimer.Tick += DigitTimeout;
+        _digitTimer.Stop();
+        _digitTimer.Start();
+        e.Handled = true;
+    }
+
+    private void DigitTimeout(object? sender, object args)
+    {
+        _digitTimer?.Stop();
+        var digits = _pendingDigits;
+        _pendingDigits = null;
+        if (digits is null || _loaded.Count == 0) return;
+        if (!int.TryParse(digits, out var n) || n < 1 || n > _loaded.Count) return;
+        _ = PlayAsync(_loaded[n - 1]); // 数字直达：按总览列表序号
+    }
+
+    private static char MapToChar(KeyRoutedEventArgs e)
+    {
+        // 数字行与数字小键盘 → '0'..'9'；Shift+/ → '?'
+        return e.Key switch
+        {
+            Windows.System.VirtualKey.Number0 or Windows.System.VirtualKey.NumberPad0 => '0',
+            Windows.System.VirtualKey.Number1 or Windows.System.VirtualKey.NumberPad1 => '1',
+            Windows.System.VirtualKey.Number2 or Windows.System.VirtualKey.NumberPad2 => '2',
+            Windows.System.VirtualKey.Number3 or Windows.System.VirtualKey.NumberPad3 => '3',
+            Windows.System.VirtualKey.Number4 or Windows.System.VirtualKey.NumberPad4 => '4',
+            Windows.System.VirtualKey.Number5 or Windows.System.VirtualKey.NumberPad5 => '5',
+            Windows.System.VirtualKey.Number6 or Windows.System.VirtualKey.NumberPad6 => '6',
+            Windows.System.VirtualKey.Number7 or Windows.System.VirtualKey.NumberPad7 => '7',
+            Windows.System.VirtualKey.Number8 or Windows.System.VirtualKey.NumberPad8 => '8',
+            Windows.System.VirtualKey.Number9 or Windows.System.VirtualKey.NumberPad9 => '9',
+            _ => '\0',
+        };
+    }
+
+    private void SwitchChannel(int delta)
+    {
+        if (_loaded.Count == 0) return;
+        var idx = _loaded.FindIndex(c => c.ChannelId == _currentChannelId);
+        idx = idx < 0 ? 0 : (idx + delta + _loaded.Count) % _loaded.Count;
+        _ = PlayAsync(_loaded[idx]);
+    }
+}

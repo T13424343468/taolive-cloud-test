@@ -1,3 +1,9 @@
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.csproj.AssemblyReference.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.GeneratedMSBuildEditorConfig.editorconfig
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.AssemblyInfoInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.AssemblyInfo.cs
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.csproj.CoreCompileInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.sourcelink.json
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.App.deps.json
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.App.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.App.pdb
@@ -13,12 +19,6 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.Services.pdb
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.Session.pdb
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/bin/Release/net10.0/TaoLive.Playback.pdb
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.csproj.AssemblyReference.cache
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.GeneratedMSBuildEditorConfig.editorconfig
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.AssemblyInfoInputs.cache
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.AssemblyInfo.cs
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.csproj.CoreCompileInputs.cache
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.sourcelink.json
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive..ED838773.Up2Date
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/TaoLive.App.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.App/obj/Release/net10.0/refint/TaoLive.App.dll

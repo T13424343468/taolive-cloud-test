@@ -52,6 +52,16 @@ ORDER BY q.priority DESC, q.due_at LIMIT @l";
             return ReadList(cmd);
         }, ct);
 
+    public async Task<IReadOnlyList<SourceEntity>> GetPageAsync(int offset, int limit, CancellationToken ct)
+        => await db.WriteAsync(c =>
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = $"SELECT {Col} FROM sources ORDER BY source_id LIMIT @l OFFSET @o";
+            cmd.Parameters.AddWithValue("@l", limit);
+            cmd.Parameters.AddWithValue("@o", offset);
+            return ReadList(cmd);
+        }, ct);
+
     public async Task<long> InsertAsync(SourceEntity e, CancellationToken ct)
         => await db.WriteAsync(c =>
         {

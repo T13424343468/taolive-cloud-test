@@ -96,6 +96,32 @@ public class DataTests : IDisposable
         finally { File.Delete(seedPath); }
     }
 
+    [Fact]
+    public async Task SeedPurgeBlocked_RemovesOnlyBlacklistedHosts_KeepsEverythingElse()
+    {
+        // 断言（vc17 按老板铁令重做）：清退只剔黑名单主机族（实测坐实的死源/广告源）——
+        // ①黑名单主机（101.35.240.114 死源族）摘链删行；②其余源（含订阅供给、非黑名单残留）一律保留。
+        var chId = await NewChannelAsync("CCTV-1");
+        var deadSrc = await _hub.Sources.InsertAsync(new SourceEntity { Url = "http://101.35.240.114:88/live.php?id=CCTV5", SourceType = SourceType.Hls }, CancellationToken.None);
+        var keepSrc = await _hub.Sources.InsertAsync(new SourceEntity { Url = "http://keep/new.m3u8", SourceType = SourceType.Hls }, CancellationToken.None);
+        var feedId = await _hub.Feeds.InsertAsync(new FeedEntity { Name = "测试订阅", Url = "http://feed/list.m3u", Kind = FeedKind.Builtin, Format = "m3u", SyncIntervalHours = 24, Enabled = true }, CancellationToken.None);
+        var feedSrc = await _hub.Sources.InsertAsync(new SourceEntity { Url = "http://feed/x.m3u8", SourceType = SourceType.Hls, OriginFeedId = feedId }, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(chId, deadSrc, 0, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(chId, keepSrc, 1, CancellationToken.None);
+        await _hub.ChannelSources.LinkAsync(chId, feedSrc, 2, CancellationToken.None);
+
+        await BuiltinSeed.PurgeBlockedAsync(_hub.Db, CancellationToken.None);
+
+        var srcs = await _hub.Sources.GetByChannelAsync(chId, CancellationToken.None);
+        Assert.Equal(2, srcs.Count);                           // 保留源 + 订阅供给源，黑名单死源已清
+        Assert.Contains(srcs, s => s.Url == "http://keep/new.m3u8");
+        Assert.DoesNotContain(srcs, s => s.Url == "http://101.35.240.114:88/live.php?id=CCTV5");
+        Assert.Null(await _hub.Sources.GetByIdAsync(deadSrc, CancellationToken.None));   // 黑名单源行已删
+        Assert.NotNull(await _hub.Sources.GetByIdAsync(feedSrc, CancellationToken.None)); // 订阅供给源不动
+        var ch = await _hub.Channels.GetByIdAsync(chId, CancellationToken.None);
+        Assert.True(ch!.Enabled);                              // 频道一律不停用（归并整理，不覆盖）
+    }
+
     // ---------- ChannelRepository ----------
 
     [Fact]

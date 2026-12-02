@@ -100,4 +100,36 @@ public static class BuiltinSeed
             }
         }
     }
+
+    /// <summary>黑名单清退（vc17 修「广告清理不生效」，按老板铁令重做：只清真死源和广告源，
+    /// 不搞「不在种子并集就删」的覆盖式对账——vc16 整族剔除误伤活源已实锤）。口径：仅剔除有
+    /// 实测坐实证据的死源/广告源主机族（101.35.240.114 全 404 死源、kwimgs 静态录播冒充直播），
+    /// 内置与订阅供给一律同口径处置；其余源一律保留，由探活与订阅同步治理。</summary>
+    public static readonly string[] BlockedSourceHosts =
+    [
+        "101.35.240.114",      // live.php 族：探源班+清源双坐实全 404 死源
+        "txmov2.a.kwimgs.com", // 静态 MP4 冒充直播（广东卫视假源）
+    ];
+
+    public static async Task PurgeBlockedAsync(Db db, CancellationToken ct)
+    {
+        var sources = new SourceRepository(db);
+        var links = new ChannelSourceRepository(db);
+
+        const int pageSize = 200;
+        for (int offset = 0; ; offset += pageSize)
+        {
+            var rows = await sources.GetPageAsync(offset, pageSize, ct).ConfigureAwait(false);
+            if (rows.Count == 0) break;
+            foreach (var src in rows)
+            {
+                if (string.IsNullOrWhiteSpace(src.Url)) continue;
+                if (!BlockedSourceHosts.Any(h => src.Url.Contains(h, StringComparison.Ordinal))) continue;
+                foreach (var link in await links.GetBySourceAsync(src.SourceId, ct).ConfigureAwait(false))
+                    await links.UnlinkAsync(link.ChannelId, src.SourceId, ct).ConfigureAwait(false);
+                await sources.DeleteAsync(src.SourceId, ct).ConfigureAwait(false);
+            }
+            if (rows.Count < pageSize) break;
+        }
+    }
 }

@@ -39,6 +39,9 @@ public static class AppHost
         await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
         await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
         await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
+        // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
+        // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
+        await BuiltinSeed.PurgeBlockedAsync(Hub.Db, ct).ConfigureAwait(false);
 
         var services = new ServiceCollection();
 
@@ -177,39 +180,65 @@ public static class AppHost
     /// <summary>探源班备源种子灌库（2026-12-02 老板令「把新的种子数据更新进去」）：
     /// 嵌入资源 BuiltinBackupSeed.json（探源班四仓库聚合探活产物：33 台补源 + 5 新台 46 条活源），
     /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台。
-    /// 无条件执行（区别于首灌台单）：覆盖装升级时存量库也能补进新源。</summary>
-    private static async Task SeedBackupSourcesAsync(CancellationToken ct)
+    /// 无条件执行（区别于首灌台单）：覆盖装升级时存量库也能补进新源。
+    /// vc17：返回本路种子「台名归一 → URL 集」，供对账清退取并集。</summary>
+    private static async Task<Dictionary<string, HashSet<string>>> SeedBackupSourcesAsync(CancellationToken ct)
     {
         var asm = typeof(AppHost).Assembly;
         var name = asm.GetManifestResourceNames()
             .FirstOrDefault(n => n.EndsWith("BuiltinBackupSeed.json", StringComparison.Ordinal));
-        if (name is null) return;
+        var allowed = new Dictionary<string, HashSet<string>>();
+        if (name is null) return allowed;
         using var stream = asm.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(stream);
         var json = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
         await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
+
+        using var doc = JsonDocument.Parse(json);
+        foreach (var chEl in doc.RootElement.GetProperty("channels").EnumerateArray())
+        {
+            var chName = chEl.GetProperty("name").GetString() ?? "";
+            if (string.IsNullOrWhiteSpace(chName)) continue;
+            var key = BuiltinSeed.NormalizeName(chName);
+            if (!allowed.TryGetValue(key, out var urls))
+                allowed[key] = urls = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var srcEl in chEl.GetProperty("sources").EnumerateArray())
+            {
+                var url = srcEl.GetProperty("url").GetString();
+                if (!string.IsNullOrWhiteSpace(url)) urls.Add(url);
+            }
+        }
+        return allowed;
     }
 
     /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。
-    /// vc10 修「秒断」根子①：票种随种子落库（ysp_ckey/cztv_page/…），Web 取票口不再被当直连。</summary>
-    private static async Task SeedBuiltinChannelsAsync(CancellationToken ct)
+    /// vc10 修「秒断」根子①：票种随种子落库（ysp_ckey/cztv_page/…），Web 取票口不再被当直连。
+    /// vc17：返回本路种子「台名归一 → URL 集」，供对账清退取并集。</summary>
+    private static async Task<Dictionary<string, HashSet<string>>> SeedBuiltinChannelsAsync(CancellationToken ct)
     {
         var channels = global::TaoLive.Catalog.ChannelTable.Build();
+        var allowed = new Dictionary<string, HashSet<string>>();
         var seed = new
         {
-            channels = channels.Select(c => new
+            channels = channels.Select(c =>
             {
-                name = c.Name,
-                category = c.CategoryName,
-                sources = c.SourceEndpoints.Select(e => new
+                var urls = c.SourceEndpoints.Select(e => e.Url).ToHashSet(StringComparer.Ordinal);
+                allowed[BuiltinSeed.NormalizeName(c.Name)] = urls;
+                return new
                 {
-                    url = e.Url,
-                    type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
-                    ticket_kind = TicketKindOf(e.Ticket),
-                }).ToList(),
+                    name = c.Name,
+                    category = c.CategoryName,
+                    sources = c.SourceEndpoints.Select(e => new
+                    {
+                        url = e.Url,
+                        type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
+                        ticket_kind = TicketKindOf(e.Ticket),
+                    }).ToList(),
+                };
             }).ToList(),
         };
         await BuiltinSeed.ApplyAsync(Hub.Db, JsonSerializer.Serialize(seed), ct).ConfigureAwait(false);
+        return allowed;
     }
 
     /// <summary>端点票种枚举 → 种子字符串（口径同 TicketGateAdapter.ParseTicketKind；直连/未登记落空=直连）。</summary>

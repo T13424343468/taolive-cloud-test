@@ -1,0 +1,219 @@
+using Windows.Media.Playback;
+using TaoLive.Contracts;
+using TaoLive.Playback;
+
+namespace TaoLive.Kernel.Win;
+
+/// <summary>
+/// Win 内核适配：系统媒体栈 Windows.Media.Playback（Media Foundation 封装）实现（2026-12-02 落码）。
+/// 选型按设计书 4.7「优先系统栈」：包体小、依赖少；实测 HLS 直播流兼容性不足再切 FFmpeg——
+/// 接口已锁 IPlayerKernel，换内核只换实现类不动架构。
+/// 已知边界：①MF 经 MediaPlayer 无自定义请求头通道（同安卓 MediaPlayer 缺口），防盗链 Referer
+/// 场景待真机实测，实锤缺口再按设计书切 FFmpeg；②HEVC 解码走系统硬解，MediaFailed 归因
+/// （DECODE 归为解码能力问题，与网络故障分账，不混报）；③逐帧脉冲/取片脉冲 MF 无对应回调，
+/// FrameTick/SegmentLoaded 不发（端壳零帧守卫退化为首帧+缓冲双信号，见壳层接线注释）。
+/// </summary>
+public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions
+{
+    private readonly object _lock = new();
+    private MediaPlayer? _player;
+    private KernelState _state = KernelState.Idle;
+    private BufferConfig _config = new();
+
+    public MediaFoundationKernel() : base() { }
+
+    /// <summary>
+    /// 端壳接线用：把内核持有的 MediaPlayer 交给 MediaPlayerElement 呈现（Win 交换链口径，
+    /// AttachSurfaceAsync 空实现对应）。Load 前为 null；换源会重建实例，端壳在 Playing 态取用。
+    /// </summary>
+    public MediaPlayer? UnderlyingPlayer => _player;
+
+    public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            ReleasePlayer();
+            var player = new MediaPlayer
+            {
+                AudioCategory = MediaPlayerAudioCategory.Media,
+                AutoPlay = false,
+                IsLoopingEnabled = false, // 直播不回放；断流自救走 L2 会话层
+            };
+            _player = player;
+
+            player.MediaOpened += OnMediaOpened;
+            player.MediaFailed += OnMediaFailed;
+            var session = player.MediaPlaybackSession;
+            session.BufferingStarted += OnBufferingStarted;
+            session.BufferingEnded += OnBufferingEnded;
+            session.PlaybackStateChanged += OnPlaybackStateChanged;
+
+            // headers 缺口：MF 无请求头通道，见类注释（票类 URL 为完整地址不受影响）
+            player.Source = MediaSource.CreateFromUri(new Uri(url));
+            SetState(KernelState.Buffering);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task PlayAsync(CancellationToken ct)
+    {
+        lock (_lock) { try { _player?.Play(); } catch { } }
+        return Task.CompletedTask;
+    }
+
+    public override Task PauseAsync(CancellationToken ct)
+    {
+        lock (_lock) { try { _player?.Pause(); SetState(KernelState.Paused); } catch { } }
+        return Task.CompletedTask;
+    }
+
+    public override Task StopAsync(CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            try
+            {
+                if (_player is not null)
+                {
+                    _player.Pause();
+                    _player.Source = null;
+                    _player.Reset(); // 直播流：复位到直播头，防续播旧画面
+                }
+            }
+            catch { }
+            SetState(KernelState.Idle);
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task<KernelState> GetStateAsync(CancellationToken ct) => Task.FromResult(_state);
+
+    public override Task<BufferStats> GetBufferStatsAsync(CancellationToken ct)
+    {
+        long bufferedMs = 0;
+        lock (_lock)
+        {
+            try
+            {
+                var session = _player?.MediaPlaybackSession;
+                if (session is not null)
+                {
+                    var ranges = session.BufferedRanges;
+                    if (ranges.Count > 0)
+                    {
+                        var pos = session.Position;
+                        // 取覆盖当前位置的缓冲段末端与位置差（直播水位口径，同 L2 水位账）
+                        for (uint i = 0; i < ranges.Count; i++)
+                        {
+                            var r = ranges[i];
+                            if (r.Start <= pos && pos <= r.End)
+                            {
+                                bufferedMs = (long)(r.End - pos).TotalMilliseconds;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+        return Task.FromResult(new BufferStats { BufferedDurationMs = bufferedMs });
+    }
+
+    // ============ IPlayerKernelExtensions（端特有能力） ============
+
+    public Task SetBufferConfigAsync(BufferConfig config, CancellationToken ct)
+    {
+        _config = config; // MF 无直接水位旋钮；水位账由 L2 会话层按 GetBufferStatsAsync 判定
+        return Task.CompletedTask;
+    }
+
+    public Task SetTrackAsync(TrackSelection selection, CancellationToken ct) => Task.CompletedTask; // 端特有音轨/字幕：直播场景暂无诉求
+
+    public Task AttachSurfaceAsync(IntPtr surfaceHandle) => Task.CompletedTask; // Win 渲染走 MediaPlayerElement 交换链，无需句柄挂面
+
+    public Task DetachSurfaceAsync() => Task.CompletedTask;
+
+    // ============ 事件转发 ============
+
+    private void OnMediaOpened(MediaPlayer sender, object args)
+    {
+        SetState(KernelState.Playing);
+        RaiseFirstFrame(); // MF 无逐帧回调：首帧出画以 MediaOpened 计（真机实测口径，偏乐观待校）
+        try { sender.Play(); } catch { } // prepared 后自动起播（同安卓 prepared 闸口径）
+    }
+
+    private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
+    {
+        // HEVC 归因：MF 错误码不细分解码能力，按 ErrorMessage 关键字归账；其余归网络/源
+        var msg = args.Error?.ErrorMessage ?? "media failed";
+        var isDecoder = args.Error?.ErrorCode == MediaPlayerErrorCode.DecoderError
+                        || args.Error?.ErrorCode == MediaPlayerErrorCode.UnsupportedEncoding;
+        SetState(KernelState.Error);
+        RaiseError(isDecoder ? ErrorCode.NetworkUnavailable : ErrorCode.AllSourcesFailed, msg, isDecoder);
+    }
+
+    private void OnPlaybackStateChanged(MediaPlaybackSession sender, object args)
+    {
+        var s = sender.PlaybackState;
+        if (s == MediaPlaybackState.Playing) SetState(KernelState.Playing);
+        else if (s == MediaPlaybackState.Paused) SetState(KernelState.Paused);
+        else if (s == MediaPlaybackState.Buffering || s == MediaPlaybackState.Opening) SetState(KernelState.Buffering);
+    }
+
+    private void OnBufferingStarted(MediaPlaybackSession sender, object args)
+    {
+        SetState(KernelState.Buffering);
+        RaiseBuffering(new BufferStats { BufferedDurationMs = ReadWatermarkMs() }, true);
+    }
+
+    private void OnBufferingEnded(MediaPlaybackSession sender, object args)
+    {
+        SetState(KernelState.Playing);
+        RaiseBuffering(new BufferStats { BufferedDurationMs = ReadWatermarkMs() }, false);
+    }
+
+    private long ReadWatermarkMs()
+    {
+        try
+        {
+            var session = _player?.MediaPlaybackSession;
+            if (session is null) return 0;
+            var ranges = session.BufferedRanges;
+            var pos = session.Position;
+            for (uint i = 0; i < ranges.Count; i++)
+            {
+                var r = ranges[i];
+                if (r.Start <= pos && pos <= r.End) return (long)(r.End - pos).TotalMilliseconds;
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    private void SetState(KernelState s)
+    {
+        if (_state == s) return;
+        _state = s;
+    }
+
+    private void ReleasePlayer()
+    {
+        if (_player is null) return;
+        try
+        {
+            var p = _player;
+            p.MediaOpened -= OnMediaOpened;
+            p.MediaFailed -= OnMediaFailed;
+            var session = p.MediaPlaybackSession;
+            session.BufferingStarted -= OnBufferingStarted;
+            session.BufferingEnded -= OnBufferingEnded;
+            session.PlaybackStateChanged -= OnPlaybackStateChanged;
+            p.Source = null;
+            p.Reset();
+            if (p is IDisposable d) d.Dispose();
+        }
+        catch { }
+        _player = null;
+    }
+}

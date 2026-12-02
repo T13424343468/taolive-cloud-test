@@ -55,7 +55,7 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; uint8_t* java_map
 	}, ; 1
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x60, i8 u0xbf, i8 u0xe9, i8 u0x95, i8 u0xef, i8 u0x61, i8 u0xb5, i8 u0x4a, i8 u0xba, i8 u0x7e, i8 u0x5e, i8 u0x48, i8 u0x81, i8 u0x97, i8 u0xa2, i8 u0xd2 ], ; module_uuid: 95e9bf60-61ef-4ab5-ba7e-5e488197a2d2
+		[16 x i8] [ i8 u0x73, i8 u0x84, i8 u0x2e, i8 u0x7b, i8 u0xad, i8 u0x08, i8 u0xe7, i8 u0x43, i8 u0x97, i8 u0xad, i8 u0x9f, i8 u0xc0, i8 u0xc3, i8 u0xfc, i8 u0xa2, i8 u0x6d ], ; module_uuid: 7b2e8473-08ad-43e7-97ad-9fc0c3fca26d
 		i32 8, ; uint32_t entry_count
 		i32 0, ; uint32_t duplicate_count
 		ptr @module2_managed_to_java, ; TypeMapModuleEntry* map
@@ -132,7 +132,7 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; uint8_t* java_map
 	}, ; 8
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0xf1, i8 u0xb6, i8 u0xe7, i8 u0x0a, i8 u0xb2, i8 u0xed, i8 u0x42, i8 u0x4c, i8 u0xaf, i8 u0xae, i8 u0x41, i8 u0x5b, i8 u0x7b, i8 u0x49, i8 u0x9a, i8 u0x73 ], ; module_uuid: 0ae7b6f1-edb2-4c42-afae-415b7b499a73
+		[16 x i8] [ i8 u0xdd, i8 u0x0d, i8 u0x14, i8 u0x3f, i8 u0xad, i8 u0x49, i8 u0x37, i8 u0x43, i8 u0xa1, i8 u0x62, i8 u0x2a, i8 u0x69, i8 u0x48, i8 u0x7b, i8 u0x1f, i8 u0x46 ], ; module_uuid: 3f140ddd-49ad-4337-a162-2a69487b1f46
 		i32 22, ; uint32_t entry_count
 		i32 0, ; uint32_t duplicate_count
 		ptr @module9_managed_to_java, ; TypeMapModuleEntry* map

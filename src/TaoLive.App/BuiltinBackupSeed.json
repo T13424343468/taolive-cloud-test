@@ -184,7 +184,7 @@
       "logo": null,
       "sources": [
         {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv1hd",
+          "url": "http://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8",
           "type": "hls"
         }
       ]
@@ -204,12 +204,7 @@
       "name": "CCTV3综艺",
       "category": "",
       "logo": null,
-      "sources": [
-        {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv3hd",
-          "type": "hls"
-        }
-      ]
+      "sources": []
     },
     {
       "name": "CCTV4中文国际",
@@ -237,12 +232,7 @@
       "name": "CCTV9纪录",
       "category": "",
       "logo": null,
-      "sources": [
-        {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
-          "type": "hls"
-        }
-      ]
+      "sources": []
     },
     {
       "name": "CCTV10科教",
@@ -306,10 +296,6 @@
           "type": "hls"
         },
         {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv5hd",
-          "type": "hls"
-        },
-        {
           "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5hd.m3u8?auth=test20251009",
           "type": "hls"
         }
@@ -333,10 +319,6 @@
           "type": "hls"
         },
         {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd",
-          "type": "hls"
-        },
-        {
           "url": "http://204.12.221.218:8181/3m1080p/cctv6.m3u8",
           "type": "hls"
         }
@@ -357,10 +339,6 @@
         },
         {
           "url": "http://198.204.228.26/live/cctv8hd.m3u8",
-          "type": "hls"
-        },
-        {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv8hd",
           "type": "hls"
         },
         {
@@ -409,10 +387,6 @@
       "sources": [
         {
           "url": "http://198.204.228.26/live/cetv1hd.m3u8",
-          "type": "hls"
-        },
-        {
-          "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cetv1hd",
           "type": "hls"
         },
         {

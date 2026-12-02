@@ -1,4 +1,5 @@
 using TaoLive.Contracts;
+using TaoLive.Data;
 
 namespace TaoLive.Services;
 
@@ -193,6 +194,11 @@ public sealed class FeedSyncService : IFeedSyncService
                     await _channels.UpdateAsync(channel, ct);
                 }
             }
+
+            // 黑名单入库过滤（vc17 按老板铁令落码）：实测坐实的死源/广告源主机族，
+            // 订阅清单条目一律不入库不挂链（与启动清退同口径，双保险）。
+            if (BuiltinSeed.BlockedSourceHosts.Any(h => entry.Url.Contains(h, StringComparison.Ordinal)))
+                continue;
 
             var source = await _sources.FindByUrlAsync(entry.Url, ct);
             if (source is null)

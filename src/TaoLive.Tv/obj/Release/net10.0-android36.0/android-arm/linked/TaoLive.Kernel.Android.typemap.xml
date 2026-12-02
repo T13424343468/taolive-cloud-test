@@ -1,5 +1,5 @@
-<api type="release" assembly-name="TaoLive.Kernel.Android" mvid="7fe2b81e7e9a4496b8d8f679ac66861b">
-  <module assembly-name="TaoLive.Kernel.Android" mvid="7fe2b81e7e9a4496b8d8f679ac66861b" mvid-bytes="Hrjif5p+lkS42PZ5rGaGGw==">
+<api type="release" assembly-name="TaoLive.Kernel.Android" mvid="7b2e847308ad43e797ad9fc0c3fca26d">
+  <module assembly-name="TaoLive.Kernel.Android" mvid="7b2e847308ad43e797ad9fc0c3fca26d" mvid-bytes="c4Que60I50OXrZ/Aw/yibQ==">
     <types-scratch>
       <entry key="crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder" java-name="crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder" managed-type-name="TaoLive.Kernel.Android.ExoPlayerKernel/Forwarder" token="33554437" />
       <entry key="crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder" java-name="crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder" managed-type-name="TaoLive.Kernel.Android.ExoPlayerKernel/FrameTickForwarder" token="33554438" />

@@ -103,12 +103,27 @@ public static class BuiltinSeed
 
     /// <summary>黑名单清退（vc17 修「广告清理不生效」，按老板铁令重做：只清真死源和广告源，
     /// 不搞「不在种子并集就删」的覆盖式对账——vc16 整族剔除误伤活源已实锤）。口径：仅剔除有
-    /// 实测坐实证据的死源/广告源主机族（101.35.240.114 全 404 死源、kwimgs 静态录播冒充直播），
-    /// 内置与订阅供给一律同口径处置；其余源一律保留，由探活与订阅同步治理。</summary>
+    /// 实测坐实证据的死源/广告源主机族，内置与订阅供给一律同口径处置；其余源一律保留，
+    /// 由探活与订阅同步治理。2026-12-02 全量核验 1435 条（种子 54+订阅去重 1403）：
+    /// 下列主机族全部条目实拉均返回网页而非直播流（打赏页/维护页/门户页，零一直播流实锤），
+    /// 按假源/广告页坐实拉黑；仅超时/无响应的疑死源不进名单，交探活判死。</summary>
     public static readonly string[] BlockedSourceHosts =
     [
+        // 真机/多轮实测坐实
         "101.35.240.114",      // live.php 族：探源班+清源双坐实全 404 死源
         "txmov2.a.kwimgs.com", // 静态 MP4 冒充直播（广东卫视假源）
+        "63.141.230.178",      // 购物台广告族：vc17 真机实锤（老板截图热线购物画面，央1中招）
+        // 全量核验坐实：整族返回网页非直播流（零一例外）
+        "t.061899.xyz", "zby.130519.xyz", "112.27.235.94:8000", "php.jdshipin.com",
+        "i.mjh.nz", "nn.7x9d.cn", "live4play.uk", "www.goodiptv.club",
+        "www.cdnstv.com:6398", "cdn6.163189.xyz", "cdn8.163189.xyz", "p.ytelc.com",
+        "hls.gstv.com.cn", "ali.hlspull.yximgs.com", "hls.ningxiahuangheyun.com",
+        "iptv.4666888.xyz", "jmp2.uk", "tmpstream.hyrtv.cn", "bcovlive-a.akamaihd.net",
+        "hsplay-360.v.btime.com", "143.244.60.30", "91.247.68.229:8000", "bxtv.3a.ink",
+        "fl2.moveonjoy.com", "p8.vzan.com", "tvfile.swrmt.com:80", "webcast.hkstv.tv",
+        "gcalic.v.myalicdn.com", "dikcfc9915kp8.cloudfront.net", "kbsworld-ott.akamaized.net",
+        "pili-live-hls-sjxgz2024.sobeylive.com", "rt-glb.rttv.com", "test1.live.sdetv.com.cn",
+        "tv-trtworld.live.trt.com.tr",
     ];
 
     public static async Task PurgeBlockedAsync(Db db, CancellationToken ct)

@@ -126,6 +126,7 @@ public partial class MainActivity : Activity
     private QualityHealthStore _qualityBook = default!; // 实测账（vc85 两本账之二）：排序合成与微卡/盲区记账同源
     private TicketResolver _resolver = default!;
     private WatchTimeLedger _watchLedger = default!;         // 观看时长账本（刀三）：进程级实例，每壳接回
+    private static Task _watchLedgerLoad = Task.CompletedTask; // 账本后台载入任务（五项之3）：开机链取常看 TOP1 前必等
     private long? _watchSinceMs;                             // 在看起算点（TickCount64）：Playing 起算，封账即记
     private string? _watchEpgKey;                            // 在看台 EpgKey（账本一格一台）
 
@@ -244,8 +245,10 @@ public partial class MainActivity : Activity
         _resolver = _processResolver ??= new TicketResolver(); // 取票缓存进程级共享，Recreate 不丢
         TicketResolver.CacheDirPath = FilesDir!.AbsolutePath; // 方案⑥：取票缓存落盘持久化（跨进程重启续用；惰性载入，未设=null 停用）
         // 观看时长账本（刀三）：进程级一本账跨 Recreate 存活；挂账即载入历史账（损坏按零账，画像不挡播放）
+        // 秒开即用（2026-12-02 令·五项之3）：载入挪后台——OnCreate 主线程不再同步读盘，
+        // 开机链取常看 TOP1 前先 await 载入完成（_watchLedgerLoad）
         _watchLedger = _processWatchLedger ??= new WatchTimeLedger(FilesDir!.AbsolutePath);
-        _watchLedger.Load();
+        _watchLedgerLoad = _watchLedger.LoadAsync();
         var resolver = _resolver;
         // vc69 坏票不自焚：坏票轮换归 L3 取票闸（TicketGateAdapter→ReissueAsync），壳层静态委托退役
         // vc87 票据热轮换：内核级换票语义已收编缓存层 TicketManager（M3 删码，旧竞速/换票壳退场），
@@ -902,8 +905,9 @@ public partial class MainActivity : Activity
 
 
     /// <summary>
-    /// 开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
-    /// 初值 15 秒，超时照常进；预检先焐热取票缓存，默认台随后起播（顺序定死）；预热超时/失败照常进，起播走既有重试。
+    /// 开机链路（秒开即用 2026-12-02 令·五项之5）：等网与默认台预热并行——谁先好谁先走，
+    /// 不再「等网 15 秒 → 预热 15 秒」串行最坏 30 秒黑屏；网就绪即进默认台（预热后台继续焐热，
+    /// 不挡进台），断网时预热先败、等网照旧 ≤15 秒超时放行，起播走既有重试。
     /// </summary>
     private async Task EnterByBootAsync()
     {
@@ -911,21 +915,17 @@ public partial class MainActivity : Activity
         {
             // 方案⑨胶囊静默化：「等待网络…」「正在打开 X」提示胶囊拆掉（内部状态不出声）
             NetGuard.ControlProbe = NetReadiness.ProbeOnceAsync; // 包4 断网对照包：判断网后对照复核，不冤枉网络
-            await NetReadiness.WaitAsync(report: m => CrashNet.Record(m)); // ≤15 秒，超时照常放行
-            _main.Post(async () =>
+            await _watchLedgerLoad; // 五项之3：常看 TOP1 读账前等后台载入完成（毫秒级，只等一次）
+            // 五项之5：预热与等网同时上路（预热内部自带失败静默，结果只焐热缓存不挡进台）
+            var warmTask = WarmDefaultChannelAsync();
+            var netTask = NetReadiness.WaitAsync(report: m => CrashNet.Record(m)); // ≤15 秒，超时照常放行
+            await Task.WhenAny(netTask, warmTask); // 谁先好谁先走：网就绪即进台，不等预热
+            await netTask; // 预热先收尾（断网）时继续等网窗满，就绪即过
+            _main.Post(() =>
             {
                 try
                 {
-                    var idx = DefaultChannelIndex();
-                    try
-                    {
-                        // 默认台焐热：老板令 2026-11-15「每次开机后台自动优先预热默认频道」——
-                        // 移出预检开关条件，每次启动链路无条件焐热（全量预热/邻台预取仍随预检开关同起同停）
-                        var warm = new ChannelWarmer(_resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat)).WarmChannelAsync(_channels[idx]); // 统一发令处：预热拉流进 Preheat 道
-                        await Task.WhenAny(warm, Task.Delay(15_000)); // 预热超时照常进默认台
-                    }
-                    catch (Exception ex) { CrashNet.Record($"[Boot] 预热未完成照常进默认台：{ex.Message}"); }
-                    if (_manager.Current is null) PlayAt(idx); // vc124 首屏改播放页：会话仍空才进默认台（用户已手动进台不抢）
+                    if (_manager.Current is null) PlayAt(DefaultChannelIndex()); // vc124 首屏改播放页：会话仍空才进默认台（用户已手动进台不抢）
                 }
                 catch (Exception ex) { CrashNet.Record($"[Boot] 开机链路异常照常进默认台：{ex.Message}"); }
             });
@@ -935,6 +935,19 @@ public partial class MainActivity : Activity
             CrashNet.Record($"[Boot] 开机链路异常照常进默认台：{ex.Message}");
             _main.Post(() => { if (_manager.Current is null) PlayAt(DefaultChannelIndex()); });
         }
+    }
+
+    /// <summary>默认台焐热（老板令 2026-11-15「每次开机后台自动优先预热默认频道」）：
+    /// 五项之5 改后台并行——失败静默不挡进台，结果只焐热取票缓存；预热拉流进 Preheat 道。</summary>
+    private async Task WarmDefaultChannelAsync()
+    {
+        try
+        {
+            var idx = DefaultChannelIndex();
+            await new ChannelWarmer(_resolver, ct => AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat))
+                .WarmChannelAsync(_channels[idx]);
+        }
+        catch (Exception ex) { CrashNet.Record($"[Boot] 预热未完成照常进默认台：{ex.Message}"); }
     }
 
     /// <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；

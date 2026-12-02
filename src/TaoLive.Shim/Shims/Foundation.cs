@@ -284,41 +284,58 @@ public class SubscriptionSourceStore
     }
 }
 
-/// <summary>观看时长账本（进程级一本账；落盘口径不变，聚合入 L3 watch_stats）。</summary>
+/// <summary>观看时长账本（进程级一本账；落盘口径不变，聚合入 L3 watch_stats）。
+/// 秒开即用 2026-12-02 令（五项之3）：载入挪后台——LoadAsync 异步读盘，账本内部全程加锁，
+/// 载入未完成时记账/快照按空账跑（画像不挡播放）；开机链取常看 TOP1 前先 await 载入完成。</summary>
 public class WatchTimeLedger
 {
+    private readonly object _gate = new();
     private Dictionary<string, long> _totals = new();
     private readonly string _dir;
     private bool _dirty;
 
     public WatchTimeLedger(string dir) => _dir = dir;
-    public void Load()
+    public async Task LoadAsync()
     {
         try
         {
             var path = Path.Combine(_dir, "watch_time.json");
             if (!File.Exists(path)) return;
-            var json = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, long>>(File.ReadAllText(path));
-            if (json is not null) _totals = json;
+            var json = await File.ReadAllTextAsync(path).ConfigureAwait(false);
+            var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, long>>(json);
+            if (data is null) return;
+            lock (_gate) _totals = data;
         }
         catch { /* 账本坏按空账跑 */ }
     }
     public void Record(string epgKey, long deltaMs, long nowMs)
     {
         if (deltaMs <= 0) return;
-        _totals[epgKey] = _totals.TryGetValue(epgKey, out var v) ? v + deltaMs : deltaMs;
-        _dirty = true;
+        lock (_gate)
+        {
+            _totals[epgKey] = _totals.TryGetValue(epgKey, out var v) ? v + deltaMs : deltaMs;
+            _dirty = true;
+        }
     }
-    public long TotalMs(string epgKey) => _totals.TryGetValue(epgKey, out var v) ? v : 0;
-    public List<(string EpgKey, long TotalMs)> Snapshot() => _totals.Select(kv => (kv.Key, kv.Value)).ToList();
+    public long TotalMs(string epgKey) { lock (_gate) return _totals.TryGetValue(epgKey, out var v) ? v : 0; }
+    public List<(string EpgKey, long TotalMs)> Snapshot()
+    {
+        lock (_gate) return _totals.Select(kv => (kv.Key, kv.Value)).ToList();
+    }
     public void Flush(long nowMs) { if (_dirty) FlushNow(); }
     public void FlushNow()
     {
         try
         {
+            Dictionary<string, long> copy;
+            lock (_gate)
+            {
+                if (!_dirty) return;
+                copy = new Dictionary<string, long>(_totals);
+                _dirty = false;
+            }
             File.WriteAllText(Path.Combine(_dir, "watch_time.json"),
-                System.Text.Json.JsonSerializer.Serialize(_totals));
-            _dirty = false;
+                System.Text.Json.JsonSerializer.Serialize(copy));
         }
         catch { /* 落盘失败下轮再试 */ }
     }

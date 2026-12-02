@@ -15,7 +15,7 @@
 -X
 -m armelf_linux_eabi
 -z max-page-size=4096
--L /root/workspace/.local/dotnet10/packs/Microsoft.Android.Runtime.Mono.36.android-arm/36.1.118/runtimes/android-arm/native
+-L /root/workspace/.local/dotnet/packs/Microsoft.Android.Runtime.Mono.36.android-arm/36.1.118/runtimes/android-arm/native
 obj/Release/net10.0-android36.0/android/typemaps.armeabi-v7a.o
 obj/Release/net10.0-android36.0/android/environment.armeabi-v7a.o
 obj/Release/net10.0-android36.0/android/compressed_assemblies.armeabi-v7a.o

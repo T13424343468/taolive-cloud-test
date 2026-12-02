@@ -795,7 +795,10 @@ public partial class MainActivity : Activity
     /// 无日志无崩溃，界面永远「不连接」。包 try/catch 落崩溃日志，不吞异常事实。</summary>
     private static async Task InitAppHostSafe(Func<TaoLive.Contracts.IPlayerKernel> kernelFactory, string dbDir)
     {
-        try { await TaoLive.App.AppHost.InitAsync(kernelFactory, dbDir).ConfigureAwait(false); }
+        // 根因分辨修 2026-12-02（stage3/TV首启与默认台根因分辨.md）：InitAsync 同步段（建库+三路灌种+
+        // 两路清退）原整段同步跑在调用线程（OnCreate 主线程）——首帧被锁几十秒=黑屏，一按键即 ANR=闪退；
+        // 且灌种无条件执行，每次启动都锁。包 Task.Run 整体下放线程池，主线程只等完成不跑活。
+        try { await Task.Run(async () => await TaoLive.App.AppHost.InitAsync(kernelFactory, dbDir)).ConfigureAwait(false); }
         catch (Exception ex) { CrashNet.Record($"[启动] 服务图点火失败：{ex}"); }
     }
 

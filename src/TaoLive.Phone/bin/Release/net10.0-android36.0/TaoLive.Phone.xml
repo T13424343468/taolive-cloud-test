@@ -302,6 +302,11 @@
             只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
             真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.InitAppHostSafe(System.Func{TaoLive.Contracts.IPlayerKernel},System.String)">
+            <summary>组合根点火可诊断包装（vc3 真机修 2026-12-02，与 TV 同口径）：InitAsync 原为
+            fire-and-forget 裸调，建库/灌种子/清退任何异常都被静默吞掉——Initialized 永假、L3 永不接线、
+            换台静默丢失。包 try/catch 落崩溃日志，不吞异常事实。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.EnterByBootAsync">
             <summary>
             开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
@@ -976,6 +981,11 @@
             <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
             防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
             统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PushBufferToKernel">
+            <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02，与 TV 同口径）：原只在内核工厂创建时
+            下发一次，内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
+            内核落 _config，下次 LoadCore 重建（新开的台/换源）即生效；内核未就绪按工厂创建时下发走。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ShowGearSheet(System.String,System.Int32[],System.Func{System.Int32,System.String},System.Action{System.Int32},System.Func{System.Int32})">
             <summary>

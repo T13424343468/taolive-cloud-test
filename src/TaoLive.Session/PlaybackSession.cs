@@ -157,9 +157,10 @@ public sealed class PlaybackSession : IPlaybackSession
                     await AdvanceToNextSourceAsync("ticket_failed", ct).ConfigureAwait(false);
                     return;
                 }
-                await FailAllSourcesAsync("ticket_failed").ConfigureAwait(false);
-                throw new TaoLiveException(ErrorCode.AllSourcesFailed,
-                    $"频道 {ChannelId} 取票失败：{_currentSource.Url}");
+                // 起播阶段取票失败：换下一线再试（vc10 同口径②），备源试尽才收口——
+                // 取票口临时抽风不该判死整台，活备源（直连源）要有机会上
+                await AdvanceToNextSourceAsync("ticket_failed", ct).ConfigureAwait(false);
+                return;
             }
             url = resolved;
         }
@@ -230,17 +231,22 @@ public sealed class PlaybackSession : IPlaybackSession
         finally { Interlocked.Exchange(ref _failoverInFlight, 0); }
     }
 
-    /// <summary>换线核心（调用方持单飞守卫）：防快切闸→备源补队→换线/收口。</summary>
+    /// <summary>换线核心（调用方持单飞守卫）：防快切闸→备源补队→换线/收口。
+    /// vc10 排查补：闸只拦出过画会话的连环换线（治同秒死循环）；起播阶段未出画时换线本身
+    /// 受备源队列天然封顶，若也被闸按住会无人重驱、卡死在加载态——起播换线不过闸。</summary>
     private async Task AdvanceToNextSourceAsync(string reason, CancellationToken ct)
     {
         // 防快切闸：滑窗内真实换线达上限即按住不切（同秒连环换线死循环形态由闸兜底）
         var nowMs = _clock.GetTimestampMs();
-        lock (_failoverTickMs)
+        if (_everDrawn)
         {
-            while (_failoverTickMs.Count > 0 && nowMs - _failoverTickMs.Peek() >= (long)FailoverThrottleWindow.TotalMilliseconds)
-                _failoverTickMs.Dequeue();
-            if (_failoverTickMs.Count >= FailoverCapPerMin)
-                return;   // 按住不切：守卫泵下一拍重入
+            lock (_failoverTickMs)
+            {
+                while (_failoverTickMs.Count > 0 && nowMs - _failoverTickMs.Peek() >= (long)FailoverThrottleWindow.TotalMilliseconds)
+                    _failoverTickMs.Dequeue();
+                if (_failoverTickMs.Count >= FailoverCapPerMin)
+                    return;   // 按住不切：守卫泵下一拍重入
+            }
         }
         // 备源补队：队列耗尽先回源池复核（读库快照可能已更新——探活/订阅刷新后新源生效）
         if (_sourceIndex + 1 >= _sources.Count)
@@ -369,8 +375,9 @@ public sealed class PlaybackSession : IPlaybackSession
         if (_stopped) return;
         _lastKernelErrorAtMs = _clock.GetTimestampMs();   // 冷却账：源已知断供起算（vc177 断粮快切输入）
         // 坏票轮换（vc165 口径归位，对账清单#1）：清单 4xx（票失效/防盗链拒绝）或直播流提前结束，
-        // 先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞
-        if (IsReissueEligible(e.Message) && _tickets is not null && _lastLoadedUrl is not null)
+        // 先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞。
+        // vc10 排查补：直连源没有票可换（轮换账按播放地址反查必落空），跳过轮换直接交自救，省一轮空转
+        if (IsReissueEligible(e.Message) && !IsDirectSource && _tickets is not null && _lastLoadedUrl is not null)
         {
             var attempt = Interlocked.Increment(ref _reissueCount);
             if (attempt <= MaxReissuePerPlay && Interlocked.CompareExchange(ref _reissueInFlight, 1, 0) == 0)
@@ -398,6 +405,12 @@ public sealed class PlaybackSession : IPlaybackSession
     private static bool IsReissueEligible(string message)
         => message.Contains("BAD_HTTP_STATUS", StringComparison.OrdinalIgnoreCase)
            || message.Contains("live stream ended", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>当前源是否直连（票种空或 direct，口径同供给侧「未登记按 direct」）：直连无票可换。</summary>
+    private bool IsDirectSource
+        => _currentSource is null
+           || string.IsNullOrWhiteSpace(_currentSource.TicketKind)
+           || _currentSource.TicketKind.Equals("direct", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>换新票重装同源：换不到新票或重装再败则上抛交自救，绝不无限轮换。</summary>
     private async Task ReissueAndReloadAsync()

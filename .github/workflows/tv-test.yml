@@ -33,7 +33,7 @@ jobs:
         run: |
           export DOTNET_gcServer=0
           # CI 模拟器为 x86_64：包加挂 x64 ABI 才装得上（交付包仍按老板令沙箱单出 arm32，不受影响）
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:"RuntimeIdentifiers=android-arm;android-x64"
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:"RuntimeIdentifiers=android-arm%3Bandroid-x64"
       - uses: actions/upload-artifact@v4
         with:
           name: taolive-next-tv-apk

@@ -215,7 +215,12 @@ public sealed class MainPlaybackManager
                 _nameById = nameById;
                 _loaded = true;
             }
-            catch { /* 加载失败按未加载走，换台时懒查 */ }
+            catch (Exception ex)
+            {
+                // vc3 真机修 2026-12-02：原静默吞——映射加载失败无任何痕迹，换台全丢查无第一手原因。
+                // 落会话日志（端壳 Sink 接崩溃日志页），失败后按未加载走，换台时挂起待冲账
+                TaoLive.Session.SessionTrace.Emit($"[映射] 频道映射加载失败：{ex.Message}");
+            }
         }
 
         /// <summary>按界面频道名解析 DB 频道 id（归一口径同种子：去空格大写）；未加载返回 null。</summary>
@@ -366,10 +371,20 @@ public sealed class SessionView
         });
 
     /// <summary>画面故障（端壳只出声守卫口径）：升级换线不断链。</summary>
-    public void NotifyVideoFault(string detail) => _ = _l3.ForceFailoverAsync($"画面故障：{detail}", CancellationToken.None);
+    public void NotifyVideoFault(string detail)
+        => _ = Task.Run(async () =>
+        {
+            try { await _l3.ForceFailoverAsync($"画面故障：{detail}", CancellationToken.None).ConfigureAwait(false); }
+            catch { /* 换线失败交状态机 */ }
+        });
 
     /// <summary>卡流（端壳停滞信号口径）：升级换线不断链。</summary>
-    public void NotifyVideoStall() => _ = _l3.ForceFailoverAsync("卡流", CancellationToken.None);
+    public void NotifyVideoStall()
+        => _ = Task.Run(async () =>
+        {
+            try { await _l3.ForceFailoverAsync("卡流", CancellationToken.None).ConfigureAwait(false); }
+            catch { /* 换线失败交状态机 */ }
+        });
 
     /// <summary>平滑可疑（实测账打点，L3 不主动换线——Shim 口径保留）。</summary>
     public void NotifySmoothnessSuspect() { }

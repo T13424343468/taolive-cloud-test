@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Kernel.Android")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+362ad92a88c092d8c5ef1c943eeff5d0cbc655c3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+faa40d81c2c3c96e676d8ec0667c866a532926d4")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Kernel.Android")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Kernel.Android")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

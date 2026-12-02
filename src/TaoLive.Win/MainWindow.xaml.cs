@@ -138,18 +138,19 @@ public sealed partial class MainWindow : Window
             c.Opacity = (c.Content as string) == cur ? 1.0 : 0.5;
     }
 
-    private void OnAutostartToggled(ToggleSwitch sender, RoutedEventArgs args)
+    private void OnAutostartToggled(object sender, RoutedEventArgs args)
     {
+        var ts = (ToggleSwitch)sender;
         var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
             @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
         if (run is null) return;
-        if (sender.IsOn)
+        if (ts.IsOn)
         {
             var exe = Environment.ProcessPath ?? string.Empty;
-            if (exe.Length > 0) run.SetValue("TaoLive", $""{exe}"");
+            if (exe.Length > 0) run.SetValue("TaoLive", $"\"{exe}\"");
         }
         else if (run.GetValue("TaoLive") is not null) run.DeleteValue("TaoLive");
-        _ = _settings?.SetSettingAsync("autostart", sender.IsOn ? "1" : "0", CancellationToken.None);
+        _ = _settings?.SetSettingAsync("autostart", ts.IsOn ? "1" : "0", CancellationToken.None);
     }
 
     /// <summary>云测自动起播：等首屏频道灌完按序号起播，供云机真出画取证，不影响正常启动路径。</summary>

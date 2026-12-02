@@ -132,10 +132,11 @@ public static class BuiltinSeed
         var links = new ChannelSourceRepository(db);
 
         const int pageSize = 200;
-        for (int offset = 0; ; offset += pageSize)
+        for (int offset = 0; ; )
         {
             var rows = await sources.GetPageAsync(offset, pageSize, ct).ConfigureAwait(false);
             if (rows.Count == 0) break;
+            int deleted = 0;
             foreach (var src in rows)
             {
                 if (string.IsNullOrWhiteSpace(src.Url)) continue;
@@ -143,8 +144,11 @@ public static class BuiltinSeed
                 foreach (var link in await links.GetBySourceAsync(src.SourceId, ct).ConfigureAwait(false))
                     await links.UnlinkAsync(link.ChannelId, src.SourceId, ct).ConfigureAwait(false);
                 await sources.DeleteAsync(src.SourceId, ct).ConfigureAwait(false);
+                deleted++;
             }
-            if (rows.Count < pageSize) break;
+            // vc3 审查修 2026-12-02：删行使表整体前移，OFFSET 相对跳行会漏检（清退不彻底复发面）——
+            // 本页有删行则原地重扫，无删行才进下一页
+            if (deleted == 0) offset += pageSize;
         }
     }
 

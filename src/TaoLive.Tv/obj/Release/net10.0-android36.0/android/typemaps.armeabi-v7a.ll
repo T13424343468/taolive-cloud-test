@@ -44,111 +44,111 @@ target triple = "armv7-unknown-linux-android21"
 		ptr null; uint8_t* java_map
 	}, ; 0
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x1c, i8 u0x50, i8 u0xd7, i8 u0xf7, i8 u0x84, i8 u0xbd, i8 u0x74, i8 u0x4e, i8 u0x91, i8 u0x85, i8 u0xce, i8 u0x3c, i8 u0x48, i8 u0xc6, i8 u0x6d, i8 u0xa6 ], ; module_uuid: f7d7501c-bd84-4e74-9185-ce3c48c66da6
-		i32 10, ; uint32_t entry_count
+		[16 x i8] [ i8 u0x37, i8 u0x44, i8 u0x16, i8 u0x22, i8 u0x5d, i8 u0x69, i8 u0xb8, i8 u0x4e, i8 u0xad, i8 u0x79, i8 u0x23, i8 u0x52, i8 u0xd3, i8 u0xc6, i8 u0x88, i8 u0x50 ], ; module_uuid: 22164437-695d-4eb8-ad79-2352d3c68850
+		i32 8, ; uint32_t entry_count
 		i32 0, ; uint32_t duplicate_count
 		ptr @module1_managed_to_java, ; TypeMapModuleEntry* map
 		ptr null, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.1_assembly_name, ; assembly_name: TaoLive.Tv
+		ptr @.TypeMapModule.1_assembly_name, ; assembly_name: TaoLive.Kernel.Android
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 1
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x37, i8 u0x95, i8 u0xd2, i8 u0xc8, i8 u0xa2, i8 u0x0c, i8 u0x1f, i8 u0x40, i8 u0xa7, i8 u0x0e, i8 u0xed, i8 u0x9b, i8 u0x0c, i8 u0x62, i8 u0x1f, i8 u0xf2 ], ; module_uuid: c8d29537-0ca2-401f-a70e-ed9b0c621ff2
-		i32 8, ; uint32_t entry_count
-		i32 0, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0x52, i8 u0x28, i8 u0xa4, i8 u0x27, i8 u0x96, i8 u0xf9, i8 u0x64, i8 u0x43, i8 u0x99, i8 u0x6c, i8 u0x59, i8 u0xf1, i8 u0x3f, i8 u0x11, i8 u0x79, i8 u0x76 ], ; module_uuid: 27a42852-f996-4364-996c-59f13f117976
+		i32 11, ; uint32_t entry_count
+		i32 5, ; uint32_t duplicate_count
 		ptr @module2_managed_to_java, ; TypeMapModuleEntry* map
-		ptr null, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.2_assembly_name, ; assembly_name: TaoLive.Kernel.Android
+		ptr @module2_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
+		ptr @.TypeMapModule.2_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.DataSource
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 2
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x52, i8 u0x28, i8 u0xa4, i8 u0x27, i8 u0x96, i8 u0xf9, i8 u0x64, i8 u0x43, i8 u0x99, i8 u0x6c, i8 u0x59, i8 u0xf1, i8 u0x3f, i8 u0x11, i8 u0x79, i8 u0x76 ], ; module_uuid: 27a42852-f996-4364-996c-59f13f117976
-		i32 11, ; uint32_t entry_count
-		i32 5, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0x74, i8 u0x75, i8 u0x4e, i8 u0x7d, i8 u0xb5, i8 u0x00, i8 u0x9d, i8 u0x4c, i8 u0xb7, i8 u0xa2, i8 u0xde, i8 u0xb2, i8 u0xbd, i8 u0xb6, i8 u0x81, i8 u0xec ], ; module_uuid: 7d4e7574-00b5-4c9d-b7a2-deb2bdb681ec
+		i32 1, ; uint32_t entry_count
+		i32 1, ; uint32_t duplicate_count
 		ptr @module3_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module3_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.3_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.DataSource
+		ptr @.TypeMapModule.3_assembly_name, ; assembly_name: Xamarin.Google.Guava.ListenableFuture
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 3
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x74, i8 u0x75, i8 u0x4e, i8 u0x7d, i8 u0xb5, i8 u0x00, i8 u0x9d, i8 u0x4c, i8 u0xb7, i8 u0xa2, i8 u0xde, i8 u0xb2, i8 u0xbd, i8 u0xb6, i8 u0x81, i8 u0xec ], ; module_uuid: 7d4e7574-00b5-4c9d-b7a2-deb2bdb681ec
-		i32 1, ; uint32_t entry_count
-		i32 1, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0x98, i8 u0xdc, i8 u0x90, i8 u0x83, i8 u0x18, i8 u0x36, i8 u0x8a, i8 u0x49, i8 u0x8a, i8 u0xdd, i8 u0x35, i8 u0xd1, i8 u0xa1, i8 u0xcf, i8 u0xe9, i8 u0x1b ], ; module_uuid: 8390dc98-3618-498a-8add-35d1a1cfe91b
+		i32 8, ; uint32_t entry_count
+		i32 5, ; uint32_t duplicate_count
 		ptr @module4_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module4_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.4_assembly_name, ; assembly_name: Xamarin.Google.Guava.ListenableFuture
+		ptr @.TypeMapModule.4_assembly_name, ; assembly_name: Xamarin.Google.Guava
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 4
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x98, i8 u0xdc, i8 u0x90, i8 u0x83, i8 u0x18, i8 u0x36, i8 u0x8a, i8 u0x49, i8 u0x8a, i8 u0xdd, i8 u0x35, i8 u0xd1, i8 u0xa1, i8 u0xcf, i8 u0xe9, i8 u0x1b ], ; module_uuid: 8390dc98-3618-498a-8add-35d1a1cfe91b
-		i32 8, ; uint32_t entry_count
-		i32 5, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0x9b, i8 u0x50, i8 u0x34, i8 u0xa3, i8 u0x79, i8 u0x5c, i8 u0x9d, i8 u0x48, i8 u0x80, i8 u0x56, i8 u0xb8, i8 u0x23, i8 u0xeb, i8 u0xd3, i8 u0xef, i8 u0x9e ], ; module_uuid: a334509b-5c79-489d-8056-b823ebd3ef9e
+		i32 14, ; uint32_t entry_count
+		i32 2, ; uint32_t duplicate_count
 		ptr @module5_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module5_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.5_assembly_name, ; assembly_name: Xamarin.Google.Guava
+		ptr @.TypeMapModule.5_assembly_name, ; assembly_name: Java.Interop
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 5
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x9b, i8 u0x50, i8 u0x34, i8 u0xa3, i8 u0x79, i8 u0x5c, i8 u0x9d, i8 u0x48, i8 u0x80, i8 u0x56, i8 u0xb8, i8 u0x23, i8 u0xeb, i8 u0xd3, i8 u0xef, i8 u0x9e ], ; module_uuid: a334509b-5c79-489d-8056-b823ebd3ef9e
-		i32 14, ; uint32_t entry_count
-		i32 2, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0xb0, i8 u0x77, i8 u0x35, i8 u0xf3, i8 u0x08, i8 u0x76, i8 u0xb1, i8 u0x49, i8 u0x9b, i8 u0x07, i8 u0xd0, i8 u0x06, i8 u0x4b, i8 u0x76, i8 u0xb0, i8 u0x5c ], ; module_uuid: f33577b0-7608-49b1-9b07-d0064b76b05c
+		i32 274, ; uint32_t entry_count
+		i32 125, ; uint32_t duplicate_count
 		ptr @module6_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module6_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.6_assembly_name, ; assembly_name: Java.Interop
+		ptr @.TypeMapModule.6_assembly_name, ; assembly_name: Mono.Android
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 6
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0xb0, i8 u0x77, i8 u0x35, i8 u0xf3, i8 u0x08, i8 u0x76, i8 u0xb1, i8 u0x49, i8 u0x9b, i8 u0x07, i8 u0xd0, i8 u0x06, i8 u0x4b, i8 u0x76, i8 u0xb0, i8 u0x5c ], ; module_uuid: f33577b0-7608-49b1-9b07-d0064b76b05c
-		i32 274, ; uint32_t entry_count
-		i32 125, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0xba, i8 u0xb0, i8 u0x4e, i8 u0x5b, i8 u0x0e, i8 u0xc2, i8 u0x28, i8 u0x4a, i8 u0xb2, i8 u0x62, i8 u0xcf, i8 u0x40, i8 u0xbc, i8 u0x79, i8 u0x56, i8 u0x08 ], ; module_uuid: 5b4eb0ba-c20e-4a28-b262-cf40bc795608
+		i32 111, ; uint32_t entry_count
+		i32 62, ; uint32_t duplicate_count
 		ptr @module7_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module7_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.7_assembly_name, ; assembly_name: Mono.Android
+		ptr @.TypeMapModule.7_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.ExoPlayer
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 7
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0xba, i8 u0xb0, i8 u0x4e, i8 u0x5b, i8 u0x0e, i8 u0xc2, i8 u0x28, i8 u0x4a, i8 u0xb2, i8 u0x62, i8 u0xcf, i8 u0x40, i8 u0xbc, i8 u0x79, i8 u0x56, i8 u0x08 ], ; module_uuid: 5b4eb0ba-c20e-4a28-b262-cf40bc795608
-		i32 111, ; uint32_t entry_count
-		i32 62, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0xc0, i8 u0x49, i8 u0xc9, i8 u0xd4, i8 u0x22, i8 u0xe2, i8 u0x1b, i8 u0x49, i8 u0xb3, i8 u0xec, i8 u0xb8, i8 u0xe7, i8 u0x1e, i8 u0xa0, i8 u0xd6, i8 u0x48 ], ; module_uuid: d4c949c0-e222-491b-b3ec-b8e71ea0d648
+		i32 4, ; uint32_t entry_count
+		i32 2, ; uint32_t duplicate_count
 		ptr @module8_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module8_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.8_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.ExoPlayer
+		ptr @.TypeMapModule.8_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.Decoder
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 8
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0xc0, i8 u0x49, i8 u0xc9, i8 u0xd4, i8 u0x22, i8 u0xe2, i8 u0x1b, i8 u0x49, i8 u0xb3, i8 u0xec, i8 u0xb8, i8 u0xe7, i8 u0x1e, i8 u0xa0, i8 u0xd6, i8 u0x48 ], ; module_uuid: d4c949c0-e222-491b-b3ec-b8e71ea0d648
-		i32 4, ; uint32_t entry_count
-		i32 2, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0xf9, i8 u0xdd, i8 u0x04, i8 u0x4b, i8 u0x8b, i8 u0xc9, i8 u0xfa, i8 u0x4c, i8 u0x99, i8 u0x38, i8 u0xca, i8 u0x82, i8 u0x4c, i8 u0x62, i8 u0x05, i8 u0x9f ], ; module_uuid: 4b04ddf9-c98b-4cfa-9938-ca824c62059f
+		i32 15, ; uint32_t entry_count
+		i32 10, ; uint32_t duplicate_count
 		ptr @module9_managed_to_java, ; TypeMapModuleEntry* map
 		ptr @module9_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.9_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.Decoder
+		ptr @.TypeMapModule.9_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.Extractor
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
 	}, ; 9
 	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0xf9, i8 u0xdd, i8 u0x04, i8 u0x4b, i8 u0x8b, i8 u0xc9, i8 u0xfa, i8 u0x4c, i8 u0x99, i8 u0x38, i8 u0xca, i8 u0x82, i8 u0x4c, i8 u0x62, i8 u0x05, i8 u0x9f ], ; module_uuid: 4b04ddf9-c98b-4cfa-9938-ca824c62059f
-		i32 15, ; uint32_t entry_count
-		i32 10, ; uint32_t duplicate_count
+		[16 x i8] [ i8 u0xfb, i8 u0x98, i8 u0xc5, i8 u0xab, i8 u0x06, i8 u0x6e, i8 u0x01, i8 u0x41, i8 u0x9f, i8 u0x51, i8 u0x8a, i8 u0x26, i8 u0x67, i8 u0x11, i8 u0xed, i8 u0x2e ], ; module_uuid: abc598fb-6e06-4101-9f51-8a266711ed2e
+		i32 10, ; uint32_t entry_count
+		i32 0, ; uint32_t duplicate_count
 		ptr @module10_managed_to_java, ; TypeMapModuleEntry* map
-		ptr @module10_managed_to_java_duplicates, ; TypeMapModuleEntry* duplicate_map
-		ptr @.TypeMapModule.10_assembly_name, ; assembly_name: Xamarin.AndroidX.Media3.Extractor
+		ptr null, ; TypeMapModuleEntry* duplicate_map
+		ptr @.TypeMapModule.10_assembly_name, ; assembly_name: TaoLive.Tv
 		ptr null, ; MonoImage* image
 		i32 0, ; uint32_t java_name_width
 		ptr null; uint8_t* java_map
@@ -1037,50 +1037,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 11
 ], align 4
 
-@module1_managed_to_java = internal dso_local constant [10 x %struct.TypeMapModuleEntry] [
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000003, ; uint32_t type_token_id
-		i32 469; uint32_t java_map_index
-	}, ; 0
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000006, ; uint32_t type_token_id
-		i32 353; uint32_t java_map_index
-	}, ; 1
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000009, ; uint32_t type_token_id
-		i32 419; uint32_t java_map_index
-	}, ; 2
-	%struct.TypeMapModuleEntry {
-		i32 u0x0200000f, ; uint32_t type_token_id
-		i32 478; uint32_t java_map_index
-	}, ; 3
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000011, ; uint32_t type_token_id
-		i32 437; uint32_t java_map_index
-	}, ; 4
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000012, ; uint32_t type_token_id
-		i32 167; uint32_t java_map_index
-	}, ; 5
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000014, ; uint32_t type_token_id
-		i32 159; uint32_t java_map_index
-	}, ; 6
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000015, ; uint32_t type_token_id
-		i32 11; uint32_t java_map_index
-	}, ; 7
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000016, ; uint32_t type_token_id
-		i32 332; uint32_t java_map_index
-	}, ; 8
-	%struct.TypeMapModuleEntry {
-		i32 u0x02000050, ; uint32_t type_token_id
-		i32 408; uint32_t java_map_index
-	} ; 9
-], align 4
-
-@module2_managed_to_java = internal dso_local constant [8 x %struct.TypeMapModuleEntry] [
+@module1_managed_to_java = internal dso_local constant [8 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000005, ; uint32_t type_token_id
 		i32 393; uint32_t java_map_index
@@ -1115,7 +1072,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 7
 ], align 4
 
-@module3_managed_to_java = internal dso_local constant [11 x %struct.TypeMapModuleEntry] [
+@module2_managed_to_java = internal dso_local constant [11 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x0200000c, ; uint32_t type_token_id
 		i32 281; uint32_t java_map_index
@@ -1162,7 +1119,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 10
 ], align 4
 
-@module3_managed_to_java_duplicates = internal dso_local constant [5 x %struct.TypeMapModuleEntry] [
+@module2_managed_to_java_duplicates = internal dso_local constant [5 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000017, ; uint32_t type_token_id
 		i32 281; uint32_t java_map_index
@@ -1185,21 +1142,21 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 4
 ], align 4
 
-@module4_managed_to_java = internal dso_local constant [1 x %struct.TypeMapModuleEntry] [
+@module3_managed_to_java = internal dso_local constant [1 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000008, ; uint32_t type_token_id
 		i32 431; uint32_t java_map_index
 	} ; 0
 ], align 4
 
-@module4_managed_to_java_duplicates = internal dso_local constant [1 x %struct.TypeMapModuleEntry] [
+@module3_managed_to_java_duplicates = internal dso_local constant [1 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000009, ; uint32_t type_token_id
 		i32 431; uint32_t java_map_index
 	} ; 0
 ], align 4
 
-@module5_managed_to_java = internal dso_local constant [8 x %struct.TypeMapModuleEntry] [
+@module4_managed_to_java = internal dso_local constant [8 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x0200000a, ; uint32_t type_token_id
 		i32 230; uint32_t java_map_index
@@ -1234,7 +1191,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 7
 ], align 4
 
-@module5_managed_to_java_duplicates = internal dso_local constant [5 x %struct.TypeMapModuleEntry] [
+@module4_managed_to_java_duplicates = internal dso_local constant [5 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x0200000c, ; uint32_t type_token_id
 		i32 293; uint32_t java_map_index
@@ -1257,7 +1214,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 4
 ], align 4
 
-@module6_managed_to_java = internal dso_local constant [14 x %struct.TypeMapModuleEntry] [
+@module5_managed_to_java = internal dso_local constant [14 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000006, ; uint32_t type_token_id
 		i32 26; uint32_t java_map_index
@@ -1316,7 +1273,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 13
 ], align 4
 
-@module6_managed_to_java_duplicates = internal dso_local constant [2 x %struct.TypeMapModuleEntry] [
+@module5_managed_to_java_duplicates = internal dso_local constant [2 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x0200000a, ; uint32_t type_token_id
 		i32 26; uint32_t java_map_index
@@ -1327,7 +1284,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 1
 ], align 4
 
-@module7_managed_to_java = internal dso_local constant [274 x %struct.TypeMapModuleEntry] [
+@module6_managed_to_java = internal dso_local constant [274 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000087, ; uint32_t type_token_id
 		i32 97; uint32_t java_map_index
@@ -2426,7 +2383,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 273
 ], align 4
 
-@module7_managed_to_java_duplicates = internal dso_local constant [125 x %struct.TypeMapModuleEntry] [
+@module6_managed_to_java_duplicates = internal dso_local constant [125 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000090, ; uint32_t type_token_id
 		i32 150; uint32_t java_map_index
@@ -2929,7 +2886,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 124
 ], align 4
 
-@module8_managed_to_java = internal dso_local constant [111 x %struct.TypeMapModuleEntry] [
+@module7_managed_to_java = internal dso_local constant [111 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000066, ; uint32_t type_token_id
 		i32 505; uint32_t java_map_index
@@ -3376,7 +3333,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 110
 ], align 4
 
-@module8_managed_to_java_duplicates = internal dso_local constant [62 x %struct.TypeMapModuleEntry] [
+@module7_managed_to_java_duplicates = internal dso_local constant [62 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x0200006f, ; uint32_t type_token_id
 		i32 103; uint32_t java_map_index
@@ -3627,7 +3584,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 61
 ], align 4
 
-@module9_managed_to_java = internal dso_local constant [4 x %struct.TypeMapModuleEntry] [
+@module8_managed_to_java = internal dso_local constant [4 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000004, ; uint32_t type_token_id
 		i32 516; uint32_t java_map_index
@@ -3646,7 +3603,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 3
 ], align 4
 
-@module9_managed_to_java_duplicates = internal dso_local constant [2 x %struct.TypeMapModuleEntry] [
+@module8_managed_to_java_duplicates = internal dso_local constant [2 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000005, ; uint32_t type_token_id
 		i32 516; uint32_t java_map_index
@@ -3657,7 +3614,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 1
 ], align 4
 
-@module10_managed_to_java = internal dso_local constant [15 x %struct.TypeMapModuleEntry] [
+@module9_managed_to_java = internal dso_local constant [15 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000023, ; uint32_t type_token_id
 		i32 41; uint32_t java_map_index
@@ -3720,7 +3677,7 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 14
 ], align 4
 
-@module10_managed_to_java_duplicates = internal dso_local constant [10 x %struct.TypeMapModuleEntry] [
+@module9_managed_to_java_duplicates = internal dso_local constant [10 x %struct.TypeMapModuleEntry] [
 	%struct.TypeMapModuleEntry {
 		i32 u0x02000024, ; uint32_t type_token_id
 		i32 41; uint32_t java_map_index
@@ -3763,6 +3720,49 @@ target triple = "armv7-unknown-linux-android21"
 	} ; 9
 ], align 4
 
+@module10_managed_to_java = internal dso_local constant [10 x %struct.TypeMapModuleEntry] [
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000003, ; uint32_t type_token_id
+		i32 469; uint32_t java_map_index
+	}, ; 0
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000006, ; uint32_t type_token_id
+		i32 353; uint32_t java_map_index
+	}, ; 1
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000009, ; uint32_t type_token_id
+		i32 419; uint32_t java_map_index
+	}, ; 2
+	%struct.TypeMapModuleEntry {
+		i32 u0x0200000f, ; uint32_t type_token_id
+		i32 478; uint32_t java_map_index
+	}, ; 3
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000011, ; uint32_t type_token_id
+		i32 437; uint32_t java_map_index
+	}, ; 4
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000012, ; uint32_t type_token_id
+		i32 167; uint32_t java_map_index
+	}, ; 5
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000014, ; uint32_t type_token_id
+		i32 159; uint32_t java_map_index
+	}, ; 6
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000015, ; uint32_t type_token_id
+		i32 11; uint32_t java_map_index
+	}, ; 7
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000016, ; uint32_t type_token_id
+		i32 332; uint32_t java_map_index
+	}, ; 8
+	%struct.TypeMapModuleEntry {
+		i32 u0x02000050, ; uint32_t type_token_id
+		i32 408; uint32_t java_map_index
+	} ; 9
+], align 4
+
 ; Java to managed map
 @map_java = dso_local local_unnamed_addr constant [528 x %struct.TypeMapJava] [
 	%struct.TypeMapJava {
@@ -3771,34 +3771,34 @@ target triple = "armv7-unknown-linux-android21"
 		i32 325; uint32_t java_name_index
 	}, ; 0
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200026d, ; uint32_t type_token_id
 		i32 248; uint32_t java_name_index
 	}, ; 1
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 35; uint32_t java_name_index
 	}, ; 2
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200020f, ; uint32_t type_token_id
 		i32 192; uint32_t java_name_index
 	}, ; 3
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200015a, ; uint32_t type_token_id
 		i32 110; uint32_t java_name_index
 	}, ; 4
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000d0, ; uint32_t type_token_id
-		i32 467; uint32_t java_name_index
+		i32 457; uint32_t java_name_index
 	}, ; 5
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000091, ; uint32_t type_token_id
-		i32 427; uint32_t java_name_index
+		i32 417; uint32_t java_name_index
 	}, ; 6
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -3806,14 +3806,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 303; uint32_t java_name_index
 	}, ; 7
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 437; uint32_t java_name_index
+		i32 427; uint32_t java_name_index
 	}, ; 8
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 453; uint32_t java_name_index
+		i32 443; uint32_t java_name_index
 	}, ; 9
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -3821,14 +3821,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 305; uint32_t java_name_index
 	}, ; 10
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000015, ; uint32_t type_token_id
-		i32 356; uint32_t java_name_index
+		i32 526; uint32_t java_name_index
 	}, ; 11
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000094, ; uint32_t type_token_id
-		i32 397; uint32_t java_name_index
+		i32 387; uint32_t java_name_index
 	}, ; 12
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -3836,7 +3836,7 @@ target triple = "armv7-unknown-linux-android21"
 		i32 287; uint32_t java_name_index
 	}, ; 13
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000d2, ; uint32_t type_token_id
 		i32 42; uint32_t java_name_index
 	}, ; 14
@@ -3846,17 +3846,17 @@ target triple = "armv7-unknown-linux-android21"
 		i32 286; uint32_t java_name_index
 	}, ; 15
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 228; uint32_t java_name_index
 	}, ; 16
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 11; uint32_t java_name_index
 	}, ; 17
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000129, ; uint32_t type_token_id
 		i32 89; uint32_t java_name_index
 	}, ; 18
@@ -3866,14 +3866,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 275; uint32_t java_name_index
 	}, ; 19
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 207; uint32_t java_name_index
 	}, ; 20
 	%struct.TypeMapJava {
-		i32 9, ; uint32_t module_index
+		i32 8, ; uint32_t module_index
 		i32 u0x02000006, ; uint32_t type_token_id
-		i32 510; uint32_t java_name_index
+		i32 500; uint32_t java_name_index
 	}, ; 21
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -3881,44 +3881,44 @@ target triple = "armv7-unknown-linux-android21"
 		i32 324; uint32_t java_name_index
 	}, ; 22
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000280, ; uint32_t type_token_id
 		i32 261; uint32_t java_name_index
 	}, ; 23
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 20; uint32_t java_name_index
 	}, ; 24
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 480; uint32_t java_name_index
+		i32 470; uint32_t java_name_index
 	}, ; 25
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 386; uint32_t java_name_index
+		i32 376; uint32_t java_name_index
 	}, ; 26
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200028a, ; uint32_t type_token_id
 		i32 269; uint32_t java_name_index
 	}, ; 27
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 452; uint32_t java_name_index
+		i32 442; uint32_t java_name_index
 	}, ; 28
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000091, ; uint32_t type_token_id
 		i32 4; uint32_t java_name_index
 	}, ; 29
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 450; uint32_t java_name_index
+		i32 440; uint32_t java_name_index
 	}, ; 30
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -3926,22 +3926,22 @@ target triple = "armv7-unknown-linux-android21"
 		i32 295; uint32_t java_name_index
 	}, ; 31
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200020a, ; uint32_t type_token_id
 		i32 189; uint32_t java_name_index
 	}, ; 32
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 154; uint32_t java_name_index
 	}, ; 33
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 225; uint32_t java_name_index
 	}, ; 34
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 98; uint32_t java_name_index
 	}, ; 35
@@ -3951,37 +3951,37 @@ target triple = "armv7-unknown-linux-android21"
 		i32 320; uint32_t java_name_index
 	}, ; 36
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 374; uint32_t java_name_index
+		i32 364; uint32_t java_name_index
 	}, ; 37
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e7, ; uint32_t type_token_id
 		i32 54; uint32_t java_name_index
 	}, ; 38
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200015b, ; uint32_t type_token_id
 		i32 111; uint32_t java_name_index
 	}, ; 39
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000048, ; uint32_t type_token_id
-		i32 394; uint32_t java_name_index
+		i32 384; uint32_t java_name_index
 	}, ; 40
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 513; uint32_t java_name_index
+		i32 503; uint32_t java_name_index
 	}, ; 41
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 418; uint32_t java_name_index
+		i32 408; uint32_t java_name_index
 	}, ; 42
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000274, ; uint32_t type_token_id
 		i32 254; uint32_t java_name_index
 	}, ; 43
@@ -3991,49 +3991,49 @@ target triple = "armv7-unknown-linux-android21"
 		i32 347; uint32_t java_name_index
 	}, ; 44
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200026c, ; uint32_t type_token_id
 		i32 247; uint32_t java_name_index
 	}, ; 45
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 211; uint32_t java_name_index
 	}, ; 46
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ef, ; uint32_t type_token_id
 		i32 169; uint32_t java_name_index
 	}, ; 47
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000107, ; uint32_t type_token_id
-		i32 500; uint32_t java_name_index
+		i32 490; uint32_t java_name_index
 	}, ; 48
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 479; uint32_t java_name_index
+		i32 469; uint32_t java_name_index
 	}, ; 49
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 407; uint32_t java_name_index
+		i32 397; uint32_t java_name_index
 	}, ; 50
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 496; uint32_t java_name_index
+		i32 486; uint32_t java_name_index
 	}, ; 51
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000285, ; uint32_t type_token_id
 		i32 265; uint32_t java_name_index
 	}, ; 52
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 444; uint32_t java_name_index
+		i32 434; uint32_t java_name_index
 	}, ; 53
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4041,12 +4041,12 @@ target triple = "armv7-unknown-linux-android21"
 		i32 285; uint32_t java_name_index
 	}, ; 54
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000261, ; uint32_t type_token_id
 		i32 236; uint32_t java_name_index
 	}, ; 55
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200015c, ; uint32_t type_token_id
 		i32 112; uint32_t java_name_index
 	}, ; 56
@@ -4056,17 +4056,17 @@ target triple = "armv7-unknown-linux-android21"
 		i32 302; uint32_t java_name_index
 	}, ; 57
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 105; uint32_t java_name_index
 	}, ; 58
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000f6, ; uint32_t type_token_id
 		i32 65; uint32_t java_name_index
 	}, ; 59
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 221; uint32_t java_name_index
 	}, ; 60
@@ -4076,54 +4076,54 @@ target triple = "armv7-unknown-linux-android21"
 		i32 300; uint32_t java_name_index
 	}, ; 61
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200019d, ; uint32_t type_token_id
 		i32 125; uint32_t java_name_index
 	}, ; 62
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 410; uint32_t java_name_index
+		i32 400; uint32_t java_name_index
 	}, ; 63
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 516; uint32_t java_name_index
+		i32 506; uint32_t java_name_index
 	}, ; 64
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001bb, ; uint32_t type_token_id
 		i32 142; uint32_t java_name_index
 	}, ; 65
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 232; uint32_t java_name_index
 	}, ; 66
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000038, ; uint32_t type_token_id
-		i32 390; uint32_t java_name_index
+		i32 380; uint32_t java_name_index
 	}, ; 67
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000241, ; uint32_t type_token_id
 		i32 219; uint32_t java_name_index
 	}, ; 68
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 109; uint32_t java_name_index
 	}, ; 69
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 152; uint32_t java_name_index
 	}, ; 70
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 436; uint32_t java_name_index
+		i32 426; uint32_t java_name_index
 	}, ; 71
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4131,54 +4131,54 @@ target triple = "armv7-unknown-linux-android21"
 		i32 342; uint32_t java_name_index
 	}, ; 72
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200021a, ; uint32_t type_token_id
 		i32 198; uint32_t java_name_index
 	}, ; 73
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x02000018, ; uint32_t type_token_id
-		i32 367; uint32_t java_name_index
+		i32 357; uint32_t java_name_index
 	}, ; 74
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000281, ; uint32_t type_token_id
 		i32 262; uint32_t java_name_index
 	}, ; 75
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000030, ; uint32_t type_token_id
-		i32 388; uint32_t java_name_index
+		i32 378; uint32_t java_name_index
 	}, ; 76
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000f2, ; uint32_t type_token_id
 		i32 62; uint32_t java_name_index
 	}, ; 77
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200020e, ; uint32_t type_token_id
 		i32 191; uint32_t java_name_index
 	}, ; 78
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 205; uint32_t java_name_index
 	}, ; 79
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 220; uint32_t java_name_index
 	}, ; 80
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001fd, ; uint32_t type_token_id
 		i32 180; uint32_t java_name_index
 	}, ; 81
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 524; uint32_t java_name_index
+		i32 514; uint32_t java_name_index
 	}, ; 82
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4186,27 +4186,27 @@ target triple = "armv7-unknown-linux-android21"
 		i32 322; uint32_t java_name_index
 	}, ; 83
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000069, ; uint32_t type_token_id
-		i32 401; uint32_t java_name_index
+		i32 391; uint32_t java_name_index
 	}, ; 84
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000073, ; uint32_t type_token_id
-		i32 409; uint32_t java_name_index
+		i32 399; uint32_t java_name_index
 	}, ; 85
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x0200000d, ; uint32_t type_token_id
-		i32 362; uint32_t java_name_index
+		i32 352; uint32_t java_name_index
 	}, ; 86
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 497; uint32_t java_name_index
+		i32 487; uint32_t java_name_index
 	}, ; 87
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 222; uint32_t java_name_index
 	}, ; 88
@@ -4216,12 +4216,12 @@ target triple = "armv7-unknown-linux-android21"
 		i32 314; uint32_t java_name_index
 	}, ; 89
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 454; uint32_t java_name_index
+		i32 444; uint32_t java_name_index
 	}, ; 90
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200018d, ; uint32_t type_token_id
 		i32 121; uint32_t java_name_index
 	}, ; 91
@@ -4231,37 +4231,37 @@ target triple = "armv7-unknown-linux-android21"
 		i32 299; uint32_t java_name_index
 	}, ; 92
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001be, ; uint32_t type_token_id
 		i32 144; uint32_t java_name_index
 	}, ; 93
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200010c, ; uint32_t type_token_id
-		i32 504; uint32_t java_name_index
+		i32 494; uint32_t java_name_index
 	}, ; 94
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x0200002b, ; uint32_t type_token_id
-		i32 517; uint32_t java_name_index
+		i32 507; uint32_t java_name_index
 	}, ; 95
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x0200001a, ; uint32_t type_token_id
-		i32 369; uint32_t java_name_index
+		i32 359; uint32_t java_name_index
 	}, ; 96
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000087, ; uint32_t type_token_id
 		i32 0; uint32_t java_name_index
 	}, ; 97
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 415; uint32_t java_name_index
+		i32 405; uint32_t java_name_index
 	}, ; 98
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 245; uint32_t java_name_index
 	}, ; 99
@@ -4271,19 +4271,19 @@ target triple = "armv7-unknown-linux-android21"
 		i32 332; uint32_t java_name_index
 	}, ; 100
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ee, ; uint32_t type_token_id
-		i32 485; uint32_t java_name_index
+		i32 475; uint32_t java_name_index
 	}, ; 101
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200026b, ; uint32_t type_token_id
 		i32 246; uint32_t java_name_index
 	}, ; 102
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 406; uint32_t java_name_index
+		i32 396; uint32_t java_name_index
 	}, ; 103
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4291,12 +4291,12 @@ target triple = "armv7-unknown-linux-android21"
 		i32 291; uint32_t java_name_index
 	}, ; 104
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000273, ; uint32_t type_token_id
 		i32 253; uint32_t java_name_index
 	}, ; 105
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000104, ; uint32_t type_token_id
 		i32 73; uint32_t java_name_index
 	}, ; 106
@@ -4306,42 +4306,42 @@ target triple = "armv7-unknown-linux-android21"
 		i32 310; uint32_t java_name_index
 	}, ; 107
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000287, ; uint32_t type_token_id
 		i32 267; uint32_t java_name_index
 	}, ; 108
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001d9, ; uint32_t type_token_id
 		i32 157; uint32_t java_name_index
 	}, ; 109
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 12; uint32_t java_name_index
 	}, ; 110
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001c7, ; uint32_t type_token_id
 		i32 149; uint32_t java_name_index
 	}, ; 111
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x02000010, ; uint32_t type_token_id
-		i32 365; uint32_t java_name_index
+		i32 355; uint32_t java_name_index
 	}, ; 112
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000270, ; uint32_t type_token_id
 		i32 251; uint32_t java_name_index
 	}, ; 113
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 462; uint32_t java_name_index
+		i32 452; uint32_t java_name_index
 	}, ; 114
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 67; uint32_t java_name_index
 	}, ; 115
@@ -4351,12 +4351,12 @@ target triple = "armv7-unknown-linux-android21"
 		i32 330; uint32_t java_name_index
 	}, ; 116
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000216, ; uint32_t type_token_id
 		i32 196; uint32_t java_name_index
 	}, ; 117
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001e6, ; uint32_t type_token_id
 		i32 163; uint32_t java_name_index
 	}, ; 118
@@ -4371,62 +4371,62 @@ target triple = "armv7-unknown-linux-android21"
 		i32 317; uint32_t java_name_index
 	}, ; 120
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e5, ; uint32_t type_token_id
 		i32 52; uint32_t java_name_index
 	}, ; 121
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 213; uint32_t java_name_index
 	}, ; 122
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200010d, ; uint32_t type_token_id
 		i32 78; uint32_t java_name_index
 	}, ; 123
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b1, ; uint32_t type_token_id
 		i32 133; uint32_t java_name_index
 	}, ; 124
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x02000034, ; uint32_t type_token_id
-		i32 523; uint32_t java_name_index
+		i32 513; uint32_t java_name_index
 	}, ; 125
 	%struct.TypeMapJava {
-		i32 9, ; uint32_t module_index
+		i32 8, ; uint32_t module_index
 		i32 u0x02000007, ; uint32_t type_token_id
-		i32 511; uint32_t java_name_index
+		i32 501; uint32_t java_name_index
 	}, ; 126
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f8, ; uint32_t type_token_id
 		i32 176; uint32_t java_name_index
 	}, ; 127
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000229, ; uint32_t type_token_id
 		i32 208; uint32_t java_name_index
 	}, ; 128
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x0200004b, ; uint32_t type_token_id
-		i32 395; uint32_t java_name_index
+		i32 385; uint32_t java_name_index
 	}, ; 129
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b4, ; uint32_t type_token_id
 		i32 25; uint32_t java_name_index
 	}, ; 130
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000240, ; uint32_t type_token_id
 		i32 218; uint32_t java_name_index
 	}, ; 131
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001db, ; uint32_t type_token_id
 		i32 159; uint32_t java_name_index
 	}, ; 132
@@ -4441,97 +4441,97 @@ target triple = "armv7-unknown-linux-android21"
 		i32 301; uint32_t java_name_index
 	}, ; 134
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000c5, ; uint32_t type_token_id
-		i32 461; uint32_t java_name_index
+		i32 451; uint32_t java_name_index
 	}, ; 135
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 224; uint32_t java_name_index
 	}, ; 136
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000088, ; uint32_t type_token_id
 		i32 1; uint32_t java_name_index
 	}, ; 137
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000a4, ; uint32_t type_token_id
 		i32 14; uint32_t java_name_index
 	}, ; 138
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000116, ; uint32_t type_token_id
 		i32 84; uint32_t java_name_index
 	}, ; 139
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b2, ; uint32_t type_token_id
 		i32 23; uint32_t java_name_index
 	}, ; 140
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000de, ; uint32_t type_token_id
 		i32 49; uint32_t java_name_index
 	}, ; 141
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 210; uint32_t java_name_index
 	}, ; 142
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000266, ; uint32_t type_token_id
 		i32 241; uint32_t java_name_index
 	}, ; 143
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000a4, ; uint32_t type_token_id
-		i32 440; uint32_t java_name_index
+		i32 430; uint32_t java_name_index
 	}, ; 144
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 102; uint32_t java_name_index
 	}, ; 145
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001a8, ; uint32_t type_token_id
 		i32 127; uint32_t java_name_index
 	}, ; 146
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b3, ; uint32_t type_token_id
 		i32 24; uint32_t java_name_index
 	}, ; 147
 	%struct.TypeMapJava {
-		i32 9, ; uint32_t module_index
+		i32 8, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 512; uint32_t java_name_index
+		i32 502; uint32_t java_name_index
 	}, ; 148
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200010d, ; uint32_t type_token_id
-		i32 505; uint32_t java_name_index
+		i32 495; uint32_t java_name_index
 	}, ; 149
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200008f, ; uint32_t type_token_id
 		i32 3; uint32_t java_name_index
 	}, ; 150
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 438; uint32_t java_name_index
+		i32 428; uint32_t java_name_index
 	}, ; 151
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 424; uint32_t java_name_index
+		i32 414; uint32_t java_name_index
 	}, ; 152
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001fb, ; uint32_t type_token_id
 		i32 178; uint32_t java_name_index
 	}, ; 153
@@ -4541,9 +4541,9 @@ target triple = "armv7-unknown-linux-android21"
 		i32 318; uint32_t java_name_index
 	}, ; 154
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000f7, ; uint32_t type_token_id
-		i32 491; uint32_t java_name_index
+		i32 481; uint32_t java_name_index
 	}, ; 155
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4551,39 +4551,39 @@ target triple = "armv7-unknown-linux-android21"
 		i32 315; uint32_t java_name_index
 	}, ; 156
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000277, ; uint32_t type_token_id
 		i32 256; uint32_t java_name_index
 	}, ; 157
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000a5, ; uint32_t type_token_id
 		i32 15; uint32_t java_name_index
 	}, ; 158
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000014, ; uint32_t type_token_id
-		i32 354; uint32_t java_name_index
+		i32 524; uint32_t java_name_index
 	}, ; 159
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000182, ; uint32_t type_token_id
 		i32 119; uint32_t java_name_index
 	}, ; 160
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 521; uint32_t java_name_index
+		i32 511; uint32_t java_name_index
 	}, ; 161
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 68; uint32_t java_name_index
 	}, ; 162
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200008b, ; uint32_t type_token_id
-		i32 423; uint32_t java_name_index
+		i32 413; uint32_t java_name_index
 	}, ; 163
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4596,52 +4596,52 @@ target triple = "armv7-unknown-linux-android21"
 		i32 331; uint32_t java_name_index
 	}, ; 165
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000163, ; uint32_t type_token_id
 		i32 114; uint32_t java_name_index
 	}, ; 166
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000012, ; uint32_t type_token_id
-		i32 353; uint32_t java_name_index
+		i32 523; uint32_t java_name_index
 	}, ; 167
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000278, ; uint32_t type_token_id
 		i32 257; uint32_t java_name_index
 	}, ; 168
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b5, ; uint32_t type_token_id
 		i32 136; uint32_t java_name_index
 	}, ; 169
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x02000011, ; uint32_t type_token_id
-		i32 384; uint32_t java_name_index
+		i32 374; uint32_t java_name_index
 	}, ; 170
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 9; uint32_t java_name_index
 	}, ; 171
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 57; uint32_t java_name_index
 	}, ; 172
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200009a, ; uint32_t type_token_id
-		i32 434; uint32_t java_name_index
+		i32 424; uint32_t java_name_index
 	}, ; 173
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ed, ; uint32_t type_token_id
 		i32 58; uint32_t java_name_index
 	}, ; 174
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001c6, ; uint32_t type_token_id
 		i32 148; uint32_t java_name_index
 	}, ; 175
@@ -4651,14 +4651,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 276; uint32_t java_name_index
 	}, ; 176
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ad, ; uint32_t type_token_id
-		i32 446; uint32_t java_name_index
+		i32 436; uint32_t java_name_index
 	}, ; 177
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 507; uint32_t java_name_index
+		i32 497; uint32_t java_name_index
 	}, ; 178
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4666,19 +4666,19 @@ target triple = "armv7-unknown-linux-android21"
 		i32 281; uint32_t java_name_index
 	}, ; 179
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200028b, ; uint32_t type_token_id
 		i32 270; uint32_t java_name_index
 	}, ; 180
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f1, ; uint32_t type_token_id
 		i32 170; uint32_t java_name_index
 	}, ; 181
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 470; uint32_t java_name_index
+		i32 460; uint32_t java_name_index
 	}, ; 182
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4686,42 +4686,42 @@ target triple = "armv7-unknown-linux-android21"
 		i32 289; uint32_t java_name_index
 	}, ; 183
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 227; uint32_t java_name_index
 	}, ; 184
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000068, ; uint32_t type_token_id
-		i32 400; uint32_t java_name_index
+		i32 390; uint32_t java_name_index
 	}, ; 185
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000cd, ; uint32_t type_token_id
 		i32 38; uint32_t java_name_index
 	}, ; 186
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e2, ; uint32_t type_token_id
 		i32 51; uint32_t java_name_index
 	}, ; 187
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000184, ; uint32_t type_token_id
 		i32 120; uint32_t java_name_index
 	}, ; 188
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000093, ; uint32_t type_token_id
 		i32 5; uint32_t java_name_index
 	}, ; 189
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200021c, ; uint32_t type_token_id
 		i32 199; uint32_t java_name_index
 	}, ; 190
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 233; uint32_t java_name_index
 	}, ; 191
@@ -4731,34 +4731,34 @@ target triple = "armv7-unknown-linux-android21"
 		i32 292; uint32_t java_name_index
 	}, ; 192
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 478; uint32_t java_name_index
+		i32 468; uint32_t java_name_index
 	}, ; 193
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 185; uint32_t java_name_index
 	}, ; 194
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200021e, ; uint32_t type_token_id
 		i32 200; uint32_t java_name_index
 	}, ; 195
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 209; uint32_t java_name_index
 	}, ; 196
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001e8, ; uint32_t type_token_id
 		i32 165; uint32_t java_name_index
 	}, ; 197
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 463; uint32_t java_name_index
+		i32 453; uint32_t java_name_index
 	}, ; 198
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4766,7 +4766,7 @@ target triple = "armv7-unknown-linux-android21"
 		i32 340; uint32_t java_name_index
 	}, ; 199
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ea, ; uint32_t type_token_id
 		i32 56; uint32_t java_name_index
 	}, ; 200
@@ -4776,9 +4776,9 @@ target triple = "armv7-unknown-linux-android21"
 		i32 313; uint32_t java_name_index
 	}, ; 201
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 515; uint32_t java_name_index
+		i32 505; uint32_t java_name_index
 	}, ; 202
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -4786,22 +4786,22 @@ target triple = "armv7-unknown-linux-android21"
 		i32 334; uint32_t java_name_index
 	}, ; 203
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 184; uint32_t java_name_index
 	}, ; 204
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200010e, ; uint32_t type_token_id
 		i32 79; uint32_t java_name_index
 	}, ; 205
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200026f, ; uint32_t type_token_id
 		i32 250; uint32_t java_name_index
 	}, ; 206
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000282, ; uint32_t type_token_id
 		i32 263; uint32_t java_name_index
 	}, ; 207
@@ -4811,122 +4811,122 @@ target triple = "armv7-unknown-linux-android21"
 		i32 319; uint32_t java_name_index
 	}, ; 208
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x0200000f, ; uint32_t type_token_id
-		i32 364; uint32_t java_name_index
+		i32 354; uint32_t java_name_index
 	}, ; 209
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 494; uint32_t java_name_index
+		i32 484; uint32_t java_name_index
 	}, ; 210
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000263, ; uint32_t type_token_id
 		i32 238; uint32_t java_name_index
 	}, ; 211
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x02000028, ; uint32_t type_token_id
-		i32 375; uint32_t java_name_index
+		i32 365; uint32_t java_name_index
 	}, ; 212
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 473; uint32_t java_name_index
+		i32 463; uint32_t java_name_index
 	}, ; 213
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000264, ; uint32_t type_token_id
 		i32 239; uint32_t java_name_index
 	}, ; 214
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x02000030, ; uint32_t type_token_id
-		i32 520; uint32_t java_name_index
+		i32 510; uint32_t java_name_index
 	}, ; 215
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 212; uint32_t java_name_index
 	}, ; 216
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200010b, ; uint32_t type_token_id
 		i32 77; uint32_t java_name_index
 	}, ; 217
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000e1, ; uint32_t type_token_id
-		i32 477; uint32_t java_name_index
+		i32 467; uint32_t java_name_index
 	}, ; 218
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000c5, ; uint32_t type_token_id
 		i32 32; uint32_t java_name_index
 	}, ; 219
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200023e, ; uint32_t type_token_id
 		i32 217; uint32_t java_name_index
 	}, ; 220
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000dd, ; uint32_t type_token_id
 		i32 48; uint32_t java_name_index
 	}, ; 221
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ee, ; uint32_t type_token_id
 		i32 59; uint32_t java_name_index
 	}, ; 222
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 455; uint32_t java_name_index
+		i32 445; uint32_t java_name_index
 	}, ; 223
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b3, ; uint32_t type_token_id
 		i32 134; uint32_t java_name_index
 	}, ; 224
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001da, ; uint32_t type_token_id
 		i32 158; uint32_t java_name_index
 	}, ; 225
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 215; uint32_t java_name_index
 	}, ; 226
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000c1, ; uint32_t type_token_id
-		i32 458; uint32_t java_name_index
+		i32 448; uint32_t java_name_index
 	}, ; 227
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 47; uint32_t java_name_index
 	}, ; 228
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 214; uint32_t java_name_index
 	}, ; 229
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x0200000a, ; uint32_t type_token_id
-		i32 378; uint32_t java_name_index
+		i32 368; uint32_t java_name_index
 	}, ; 230
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 81; uint32_t java_name_index
 	}, ; 231
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000089, ; uint32_t type_token_id
 		i32 2; uint32_t java_name_index
 	}, ; 232
@@ -4936,92 +4936,92 @@ target triple = "armv7-unknown-linux-android21"
 		i32 333; uint32_t java_name_index
 	}, ; 233
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ce, ; uint32_t type_token_id
-		i32 466; uint32_t java_name_index
+		i32 456; uint32_t java_name_index
 	}, ; 234
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 264; uint32_t java_name_index
 	}, ; 235
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000cc, ; uint32_t type_token_id
 		i32 37; uint32_t java_name_index
 	}, ; 236
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x0200004c, ; uint32_t type_token_id
-		i32 396; uint32_t java_name_index
+		i32 386; uint32_t java_name_index
 	}, ; 237
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x0200000d, ; uint32_t type_token_id
-		i32 380; uint32_t java_name_index
+		i32 370; uint32_t java_name_index
 	}, ; 238
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 457; uint32_t java_name_index
+		i32 447; uint32_t java_name_index
 	}, ; 239
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x02000033, ; uint32_t type_token_id
-		i32 522; uint32_t java_name_index
+		i32 512; uint32_t java_name_index
 	}, ; 240
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000089, ; uint32_t type_token_id
-		i32 421; uint32_t java_name_index
+		i32 411; uint32_t java_name_index
 	}, ; 241
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e9, ; uint32_t type_token_id
 		i32 55; uint32_t java_name_index
 	}, ; 242
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000226, ; uint32_t type_token_id
 		i32 206; uint32_t java_name_index
 	}, ; 243
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001c4, ; uint32_t type_token_id
 		i32 147; uint32_t java_name_index
 	}, ; 244
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 476; uint32_t java_name_index
+		i32 466; uint32_t java_name_index
 	}, ; 245
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001e5, ; uint32_t type_token_id
 		i32 162; uint32_t java_name_index
 	}, ; 246
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000262, ; uint32_t type_token_id
 		i32 237; uint32_t java_name_index
 	}, ; 247
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 28; uint32_t java_name_index
 	}, ; 248
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001bd, ; uint32_t type_token_id
 		i32 143; uint32_t java_name_index
 	}, ; 249
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001c2, ; uint32_t type_token_id
 		i32 146; uint32_t java_name_index
 	}, ; 250
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000165, ; uint32_t type_token_id
 		i32 116; uint32_t java_name_index
 	}, ; 251
@@ -5031,69 +5031,69 @@ target triple = "armv7-unknown-linux-android21"
 		i32 279; uint32_t java_name_index
 	}, ; 252
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000c6, ; uint32_t type_token_id
 		i32 33; uint32_t java_name_index
 	}, ; 253
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000132, ; uint32_t type_token_id
 		i32 94; uint32_t java_name_index
 	}, ; 254
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b8, ; uint32_t type_token_id
 		i32 27; uint32_t java_name_index
 	}, ; 255
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000a5, ; uint32_t type_token_id
-		i32 441; uint32_t java_name_index
+		i32 431; uint32_t java_name_index
 	}, ; 256
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x02000010, ; uint32_t type_token_id
-		i32 383; uint32_t java_name_index
+		i32 373; uint32_t java_name_index
 	}, ; 257
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 153; uint32_t java_name_index
 	}, ; 258
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x0200000f, ; uint32_t type_token_id
-		i32 382; uint32_t java_name_index
+		i32 372; uint32_t java_name_index
 	}, ; 259
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 63; uint32_t java_name_index
 	}, ; 260
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 495; uint32_t java_name_index
+		i32 485; uint32_t java_name_index
 	}, ; 261
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 231; uint32_t java_name_index
 	}, ; 262
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000092, ; uint32_t type_token_id
-		i32 428; uint32_t java_name_index
+		i32 418; uint32_t java_name_index
 	}, ; 263
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000161, ; uint32_t type_token_id
 		i32 113; uint32_t java_name_index
 	}, ; 264
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 433; uint32_t java_name_index
+		i32 423; uint32_t java_name_index
 	}, ; 265
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5101,92 +5101,92 @@ target triple = "armv7-unknown-linux-android21"
 		i32 323; uint32_t java_name_index
 	}, ; 266
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001e9, ; uint32_t type_token_id
 		i32 166; uint32_t java_name_index
 	}, ; 267
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 525; uint32_t java_name_index
+		i32 515; uint32_t java_name_index
 	}, ; 268
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 255; uint32_t java_name_index
 	}, ; 269
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000209, ; uint32_t type_token_id
 		i32 188; uint32_t java_name_index
 	}, ; 270
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 460; uint32_t java_name_index
+		i32 450; uint32_t java_name_index
 	}, ; 271
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 471; uint32_t java_name_index
+		i32 461; uint32_t java_name_index
 	}, ; 272
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000dc, ; uint32_t type_token_id
-		i32 474; uint32_t java_name_index
+		i32 464; uint32_t java_name_index
 	}, ; 273
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 372; uint32_t java_name_index
+		i32 362; uint32_t java_name_index
 	}, ; 274
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 425; uint32_t java_name_index
+		i32 415; uint32_t java_name_index
 	}, ; 275
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x02000006, ; uint32_t type_token_id
-		i32 359; uint32_t java_name_index
+		i32 349; uint32_t java_name_index
 	}, ; 276
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001e7, ; uint32_t type_token_id
 		i32 164; uint32_t java_name_index
 	}, ; 277
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 432; uint32_t java_name_index
+		i32 422; uint32_t java_name_index
 	}, ; 278
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 183; uint32_t java_name_index
 	}, ; 279
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000a6, ; uint32_t type_token_id
 		i32 16; uint32_t java_name_index
 	}, ; 280
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x0200000c, ; uint32_t type_token_id
-		i32 366; uint32_t java_name_index
+		i32 356; uint32_t java_name_index
 	}, ; 281
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 443; uint32_t java_name_index
+		i32 433; uint32_t java_name_index
 	}, ; 282
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001fc, ; uint32_t type_token_id
 		i32 179; uint32_t java_name_index
 	}, ; 283
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f6, ; uint32_t type_token_id
 		i32 174; uint32_t java_name_index
 	}, ; 284
@@ -5196,14 +5196,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 298; uint32_t java_name_index
 	}, ; 285
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ea, ; uint32_t type_token_id
 		i32 167; uint32_t java_name_index
 	}, ; 286
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000077, ; uint32_t type_token_id
-		i32 411; uint32_t java_name_index
+		i32 401; uint32_t java_name_index
 	}, ; 287
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5211,9 +5211,9 @@ target triple = "armv7-unknown-linux-android21"
 		i32 278; uint32_t java_name_index
 	}, ; 288
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000040, ; uint32_t type_token_id
-		i32 392; uint32_t java_name_index
+		i32 382; uint32_t java_name_index
 	}, ; 289
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5221,62 +5221,62 @@ target triple = "armv7-unknown-linux-android21"
 		i32 308; uint32_t java_name_index
 	}, ; 290
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 260; uint32_t java_name_index
 	}, ; 291
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001a7, ; uint32_t type_token_id
 		i32 126; uint32_t java_name_index
 	}, ; 292
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x0200000b, ; uint32_t type_token_id
-		i32 379; uint32_t java_name_index
+		i32 369; uint32_t java_name_index
 	}, ; 293
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000108, ; uint32_t type_token_id
 		i32 75; uint32_t java_name_index
 	}, ; 294
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000279, ; uint32_t type_token_id
 		i32 258; uint32_t java_name_index
 	}, ; 295
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 85; uint32_t java_name_index
 	}, ; 296
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200028d, ; uint32_t type_token_id
 		i32 272; uint32_t java_name_index
 	}, ; 297
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 412; uint32_t java_name_index
+		i32 402; uint32_t java_name_index
 	}, ; 298
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001fa, ; uint32_t type_token_id
 		i32 177; uint32_t java_name_index
 	}, ; 299
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200006d, ; uint32_t type_token_id
-		i32 405; uint32_t java_name_index
+		i32 395; uint32_t java_name_index
 	}, ; 300
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x02000012, ; uint32_t type_token_id
-		i32 385; uint32_t java_name_index
+		i32 375; uint32_t java_name_index
 	}, ; 301
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 21; uint32_t java_name_index
 	}, ; 302
@@ -5286,117 +5286,117 @@ target triple = "armv7-unknown-linux-android21"
 		i32 311; uint32_t java_name_index
 	}, ; 303
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200006a, ; uint32_t type_token_id
-		i32 402; uint32_t java_name_index
+		i32 392; uint32_t java_name_index
 	}, ; 304
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200011f, ; uint32_t type_token_id
 		i32 88; uint32_t java_name_index
 	}, ; 305
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000093, ; uint32_t type_token_id
-		i32 429; uint32_t java_name_index
+		i32 419; uint32_t java_name_index
 	}, ; 306
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 472; uint32_t java_name_index
+		i32 462; uint32_t java_name_index
 	}, ; 307
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 155; uint32_t java_name_index
 	}, ; 308
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 95; uint32_t java_name_index
 	}, ; 309
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x0200003c, ; uint32_t type_token_id
-		i32 391; uint32_t java_name_index
+		i32 381; uint32_t java_name_index
 	}, ; 310
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000094, ; uint32_t type_token_id
-		i32 430; uint32_t java_name_index
+		i32 420; uint32_t java_name_index
 	}, ; 311
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 87; uint32_t java_name_index
 	}, ; 312
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200021f, ; uint32_t type_token_id
 		i32 201; uint32_t java_name_index
 	}, ; 313
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000212, ; uint32_t type_token_id
 		i32 194; uint32_t java_name_index
 	}, ; 314
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x02000029, ; uint32_t type_token_id
-		i32 376; uint32_t java_name_index
+		i32 366; uint32_t java_name_index
 	}, ; 315
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 413; uint32_t java_name_index
+		i32 403; uint32_t java_name_index
 	}, ; 316
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000c3, ; uint32_t type_token_id
 		i32 31; uint32_t java_name_index
 	}, ; 317
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000b1, ; uint32_t type_token_id
-		i32 448; uint32_t java_name_index
+		i32 438; uint32_t java_name_index
 	}, ; 318
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000044, ; uint32_t type_token_id
-		i32 393; uint32_t java_name_index
+		i32 383; uint32_t java_name_index
 	}, ; 319
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 151; uint32_t java_name_index
 	}, ; 320
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 481; uint32_t java_name_index
+		i32 471; uint32_t java_name_index
 	}, ; 321
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001dc, ; uint32_t type_token_id
 		i32 160; uint32_t java_name_index
 	}, ; 322
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000200, ; uint32_t type_token_id
 		i32 182; uint32_t java_name_index
 	}, ; 323
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000222, ; uint32_t type_token_id
 		i32 203; uint32_t java_name_index
 	}, ; 324
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200026e, ; uint32_t type_token_id
 		i32 249; uint32_t java_name_index
 	}, ; 325
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 8; uint32_t java_name_index
 	}, ; 326
@@ -5406,57 +5406,57 @@ target triple = "armv7-unknown-linux-android21"
 		i32 329; uint32_t java_name_index
 	}, ; 327
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 34; uint32_t java_name_index
 	}, ; 328
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000c1, ; uint32_t type_token_id
 		i32 30; uint32_t java_name_index
 	}, ; 329
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000d1, ; uint32_t type_token_id
 		i32 41; uint32_t java_name_index
 	}, ; 330
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b9, ; uint32_t type_token_id
 		i32 140; uint32_t java_name_index
 	}, ; 331
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000016, ; uint32_t type_token_id
-		i32 357; uint32_t java_name_index
+		i32 527; uint32_t java_name_index
 	}, ; 332
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200010f, ; uint32_t type_token_id
 		i32 80; uint32_t java_name_index
 	}, ; 333
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f7, ; uint32_t type_token_id
 		i32 175; uint32_t java_name_index
 	}, ; 334
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 514; uint32_t java_name_index
+		i32 504; uint32_t java_name_index
 	}, ; 335
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 46; uint32_t java_name_index
 	}, ; 336
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000269, ; uint32_t type_token_id
 		i32 244; uint32_t java_name_index
 	}, ; 337
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ba, ; uint32_t type_token_id
 		i32 141; uint32_t java_name_index
 	}, ; 338
@@ -5466,24 +5466,24 @@ target triple = "armv7-unknown-linux-android21"
 		i32 312; uint32_t java_name_index
 	}, ; 339
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 493; uint32_t java_name_index
+		i32 483; uint32_t java_name_index
 	}, ; 340
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ef, ; uint32_t type_token_id
 		i32 60; uint32_t java_name_index
 	}, ; 341
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000d0, ; uint32_t type_token_id
 		i32 40; uint32_t java_name_index
 	}, ; 342
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x02000039, ; uint32_t type_token_id
-		i32 526; uint32_t java_name_index
+		i32 516; uint32_t java_name_index
 	}, ; 343
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5491,22 +5491,22 @@ target triple = "armv7-unknown-linux-android21"
 		i32 294; uint32_t java_name_index
 	}, ; 344
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 223; uint32_t java_name_index
 	}, ; 345
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 226; uint32_t java_name_index
 	}, ; 346
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 442; uint32_t java_name_index
+		i32 432; uint32_t java_name_index
 	}, ; 347
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 216; uint32_t java_name_index
 	}, ; 348
@@ -5516,52 +5516,52 @@ target triple = "armv7-unknown-linux-android21"
 		i32 296; uint32_t java_name_index
 	}, ; 349
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200012b, ; uint32_t type_token_id
 		i32 91; uint32_t java_name_index
 	}, ; 350
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001df, ; uint32_t type_token_id
 		i32 161; uint32_t java_name_index
 	}, ; 351
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200028c, ; uint32_t type_token_id
 		i32 271; uint32_t java_name_index
 	}, ; 352
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000006, ; uint32_t type_token_id
-		i32 349; uint32_t java_name_index
+		i32 519; uint32_t java_name_index
 	}, ; 353
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 506; uint32_t java_name_index
+		i32 496; uint32_t java_name_index
 	}, ; 354
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 447; uint32_t java_name_index
+		i32 437; uint32_t java_name_index
 	}, ; 355
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 104; uint32_t java_name_index
 	}, ; 356
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b0, ; uint32_t type_token_id
 		i32 132; uint32_t java_name_index
 	}, ; 357
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000141, ; uint32_t type_token_id
 		i32 101; uint32_t java_name_index
 	}, ; 358
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 43; uint32_t java_name_index
 	}, ; 359
@@ -5571,37 +5571,37 @@ target triple = "armv7-unknown-linux-android21"
 		i32 336; uint32_t java_name_index
 	}, ; 360
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000268, ; uint32_t type_token_id
 		i32 243; uint32_t java_name_index
 	}, ; 361
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ce, ; uint32_t type_token_id
 		i32 39; uint32_t java_name_index
 	}, ; 362
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 465; uint32_t java_name_index
+		i32 455; uint32_t java_name_index
 	}, ; 363
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000072, ; uint32_t type_token_id
-		i32 408; uint32_t java_name_index
+		i32 398; uint32_t java_name_index
 	}, ; 364
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ef, ; uint32_t type_token_id
-		i32 486; uint32_t java_name_index
+		i32 476; uint32_t java_name_index
 	}, ; 365
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 118; uint32_t java_name_index
 	}, ; 366
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200029d, ; uint32_t type_token_id
 		i32 273; uint32_t java_name_index
 	}, ; 367
@@ -5611,39 +5611,39 @@ target triple = "armv7-unknown-linux-android21"
 		i32 321; uint32_t java_name_index
 	}, ; 368
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000211, ; uint32_t type_token_id
 		i32 193; uint32_t java_name_index
 	}, ; 369
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000152, ; uint32_t type_token_id
 		i32 106; uint32_t java_name_index
 	}, ; 370
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e0, ; uint32_t type_token_id
 		i32 50; uint32_t java_name_index
 	}, ; 371
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x02000019, ; uint32_t type_token_id
-		i32 368; uint32_t java_name_index
+		i32 358; uint32_t java_name_index
 	}, ; 372
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x02000034, ; uint32_t type_token_id
-		i32 389; uint32_t java_name_index
+		i32 379; uint32_t java_name_index
 	}, ; 373
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 503; uint32_t java_name_index
+		i32 493; uint32_t java_name_index
 	}, ; 374
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000088, ; uint32_t type_token_id
-		i32 420; uint32_t java_name_index
+		i32 410; uint32_t java_name_index
 	}, ; 375
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5651,19 +5651,19 @@ target triple = "armv7-unknown-linux-android21"
 		i32 297; uint32_t java_name_index
 	}, ; 376
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000108, ; uint32_t type_token_id
-		i32 501; uint32_t java_name_index
+		i32 491; uint32_t java_name_index
 	}, ; 377
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 234; uint32_t java_name_index
 	}, ; 378
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ac, ; uint32_t type_token_id
-		i32 445; uint32_t java_name_index
+		i32 435; uint32_t java_name_index
 	}, ; 379
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5671,7 +5671,7 @@ target triple = "armv7-unknown-linux-android21"
 		i32 345; uint32_t java_name_index
 	}, ; 380
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000d5, ; uint32_t type_token_id
 		i32 44; uint32_t java_name_index
 	}, ; 381
@@ -5681,14 +5681,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 290; uint32_t java_name_index
 	}, ; 382
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000d2, ; uint32_t type_token_id
-		i32 468; uint32_t java_name_index
+		i32 458; uint32_t java_name_index
 	}, ; 383
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 527; uint32_t java_name_index
+		i32 517; uint32_t java_name_index
 	}, ; 384
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5706,9 +5706,9 @@ target triple = "armv7-unknown-linux-android21"
 		i32 307; uint32_t java_name_index
 	}, ; 387
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 417; uint32_t java_name_index
+		i32 407; uint32_t java_name_index
 	}, ; 388
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5721,34 +5721,34 @@ target triple = "armv7-unknown-linux-android21"
 		i32 326; uint32_t java_name_index
 	}, ; 390
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000090, ; uint32_t type_token_id
-		i32 426; uint32_t java_name_index
+		i32 416; uint32_t java_name_index
 	}, ; 391
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 69; uint32_t java_name_index
 	}, ; 392
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x02000005, ; uint32_t type_token_id
-		i32 358; uint32_t java_name_index
+		i32 348; uint32_t java_name_index
 	}, ; 393
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000b5, ; uint32_t type_token_id
-		i32 451; uint32_t java_name_index
+		i32 441; uint32_t java_name_index
 	}, ; 394
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 92; uint32_t java_name_index
 	}, ; 395
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 435; uint32_t java_name_index
+		i32 425; uint32_t java_name_index
 	}, ; 396
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5756,37 +5756,37 @@ target triple = "armv7-unknown-linux-android21"
 		i32 283; uint32_t java_name_index
 	}, ; 397
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 419; uint32_t java_name_index
+		i32 409; uint32_t java_name_index
 	}, ; 398
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200011a, ; uint32_t type_token_id
 		i32 86; uint32_t java_name_index
 	}, ; 399
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000109, ; uint32_t type_token_id
-		i32 502; uint32_t java_name_index
+		i32 492; uint32_t java_name_index
 	}, ; 400
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000067, ; uint32_t type_token_id
-		i32 399; uint32_t java_name_index
+		i32 389; uint32_t java_name_index
 	}, ; 401
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 100; uint32_t java_name_index
 	}, ; 402
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 10; uint32_t java_name_index
 	}, ; 403
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f5, ; uint32_t type_token_id
 		i32 173; uint32_t java_name_index
 	}, ; 404
@@ -5796,19 +5796,19 @@ target triple = "armv7-unknown-linux-android21"
 		i32 282; uint32_t java_name_index
 	}, ; 405
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 416; uint32_t java_name_index
+		i32 406; uint32_t java_name_index
 	}, ; 406
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 488; uint32_t java_name_index
+		i32 478; uint32_t java_name_index
 	}, ; 407
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000050, ; uint32_t type_token_id
-		i32 355; uint32_t java_name_index
+		i32 525; uint32_t java_name_index
 	}, ; 408
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5816,27 +5816,27 @@ target triple = "armv7-unknown-linux-android21"
 		i32 341; uint32_t java_name_index
 	}, ; 409
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 83; uint32_t java_name_index
 	}, ; 410
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b7, ; uint32_t type_token_id
 		i32 138; uint32_t java_name_index
 	}, ; 411
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000096, ; uint32_t type_token_id
 		i32 7; uint32_t java_name_index
 	}, ; 412
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000288, ; uint32_t type_token_id
 		i32 268; uint32_t java_name_index
 	}, ; 413
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 156; uint32_t java_name_index
 	}, ; 414
@@ -5851,94 +5851,94 @@ target triple = "armv7-unknown-linux-android21"
 		i32 327; uint32_t java_name_index
 	}, ; 416
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x0200000e, ; uint32_t type_token_id
-		i32 363; uint32_t java_name_index
+		i32 353; uint32_t java_name_index
 	}, ; 417
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ab, ; uint32_t type_token_id
 		i32 129; uint32_t java_name_index
 	}, ; 418
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000009, ; uint32_t type_token_id
-		i32 350; uint32_t java_name_index
+		i32 520; uint32_t java_name_index
 	}, ; 419
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000f0, ; uint32_t type_token_id
-		i32 487; uint32_t java_name_index
+		i32 477; uint32_t java_name_index
 	}, ; 420
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x0200000c, ; uint32_t type_token_id
-		i32 361; uint32_t java_name_index
+		i32 351; uint32_t java_name_index
 	}, ; 421
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001fe, ; uint32_t type_token_id
 		i32 181; uint32_t java_name_index
 	}, ; 422
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 498; uint32_t java_name_index
+		i32 488; uint32_t java_name_index
 	}, ; 423
 	%struct.TypeMapJava {
-		i32 2, ; uint32_t module_index
+		i32 1, ; uint32_t module_index
 		i32 u0x02000007, ; uint32_t type_token_id
-		i32 360; uint32_t java_name_index
+		i32 350; uint32_t java_name_index
 	}, ; 424
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000c2, ; uint32_t type_token_id
-		i32 459; uint32_t java_name_index
+		i32 449; uint32_t java_name_index
 	}, ; 425
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b1, ; uint32_t type_token_id
 		i32 22; uint32_t java_name_index
 	}, ; 426
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200025f, ; uint32_t type_token_id
 		i32 235; uint32_t java_name_index
 	}, ; 427
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000f6, ; uint32_t type_token_id
-		i32 490; uint32_t java_name_index
+		i32 480; uint32_t java_name_index
 	}, ; 428
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000190, ; uint32_t type_token_id
 		i32 123; uint32_t java_name_index
 	}, ; 429
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 482; uint32_t java_name_index
+		i32 472; uint32_t java_name_index
 	}, ; 430
 	%struct.TypeMapJava {
-		i32 4, ; uint32_t module_index
+		i32 3, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 377; uint32_t java_name_index
+		i32 367; uint32_t java_name_index
 	}, ; 431
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000106, ; uint32_t type_token_id
 		i32 74; uint32_t java_name_index
 	}, ; 432
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000b6, ; uint32_t type_token_id
 		i32 26; uint32_t java_name_index
 	}, ; 433
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000f4, ; uint32_t type_token_id
-		i32 489; uint32_t java_name_index
+		i32 479; uint32_t java_name_index
 	}, ; 434
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5946,14 +5946,14 @@ target triple = "armv7-unknown-linux-android21"
 		i32 344; uint32_t java_name_index
 	}, ; 435
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 230; uint32_t java_name_index
 	}, ; 436
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000011, ; uint32_t type_token_id
-		i32 352; uint32_t java_name_index
+		i32 522; uint32_t java_name_index
 	}, ; 437
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -5961,7 +5961,7 @@ target triple = "armv7-unknown-linux-android21"
 		i32 306; uint32_t java_name_index
 	}, ; 438
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000f8, ; uint32_t type_token_id
 		i32 66; uint32_t java_name_index
 	}, ; 439
@@ -5971,82 +5971,82 @@ target triple = "armv7-unknown-linux-android21"
 		i32 338; uint32_t java_name_index
 	}, ; 440
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200006b, ; uint32_t type_token_id
-		i32 403; uint32_t java_name_index
+		i32 393; uint32_t java_name_index
 	}, ; 441
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000d3, ; uint32_t type_token_id
-		i32 469; uint32_t java_name_index
+		i32 459; uint32_t java_name_index
 	}, ; 442
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000271, ; uint32_t type_token_id
 		i32 252; uint32_t java_name_index
 	}, ; 443
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f3, ; uint32_t type_token_id
 		i32 171; uint32_t java_name_index
 	}, ; 444
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000164, ; uint32_t type_token_id
 		i32 115; uint32_t java_name_index
 	}, ; 445
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200018f, ; uint32_t type_token_id
 		i32 122; uint32_t java_name_index
 	}, ; 446
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000130, ; uint32_t type_token_id
 		i32 93; uint32_t java_name_index
 	}, ; 447
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000be, ; uint32_t type_token_id
-		i32 456; uint32_t java_name_index
+		i32 446; uint32_t java_name_index
 	}, ; 448
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000b2, ; uint32_t type_token_id
-		i32 449; uint32_t java_name_index
+		i32 439; uint32_t java_name_index
 	}, ; 449
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000267, ; uint32_t type_token_id
 		i32 242; uint32_t java_name_index
 	}, ; 450
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000109, ; uint32_t type_token_id
 		i32 76; uint32_t java_name_index
 	}, ; 451
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ec, ; uint32_t type_token_id
-		i32 483; uint32_t java_name_index
+		i32 473; uint32_t java_name_index
 	}, ; 452
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 519; uint32_t java_name_index
+		i32 509; uint32_t java_name_index
 	}, ; 453
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000f0, ; uint32_t type_token_id
 		i32 61; uint32_t java_name_index
 	}, ; 454
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000094, ; uint32_t type_token_id
 		i32 6; uint32_t java_name_index
 	}, ; 455
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001f4, ; uint32_t type_token_id
 		i32 172; uint32_t java_name_index
 	}, ; 456
@@ -6056,19 +6056,19 @@ target triple = "armv7-unknown-linux-android21"
 		i32 277; uint32_t java_name_index
 	}, ; 457
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 70; uint32_t java_name_index
 	}, ; 458
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x0200001b, ; uint32_t type_token_id
-		i32 370; uint32_t java_name_index
+		i32 360; uint32_t java_name_index
 	}, ; 459
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 371; uint32_t java_name_index
+		i32 361; uint32_t java_name_index
 	}, ; 460
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -6076,32 +6076,32 @@ target triple = "armv7-unknown-linux-android21"
 		i32 335; uint32_t java_name_index
 	}, ; 461
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000106, ; uint32_t type_token_id
-		i32 499; uint32_t java_name_index
+		i32 489; uint32_t java_name_index
 	}, ; 462
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ac, ; uint32_t type_token_id
 		i32 130; uint32_t java_name_index
 	}, ; 463
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200012a, ; uint32_t type_token_id
 		i32 90; uint32_t java_name_index
 	}, ; 464
 	%struct.TypeMapJava {
-		i32 5, ; uint32_t module_index
+		i32 4, ; uint32_t module_index
 		i32 u0x0200000e, ; uint32_t type_token_id
-		i32 381; uint32_t java_name_index
+		i32 371; uint32_t java_name_index
 	}, ; 465
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000ab, ; uint32_t type_token_id
 		i32 19; uint32_t java_name_index
 	}, ; 466
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 190; uint32_t java_name_index
 	}, ; 467
@@ -6111,29 +6111,29 @@ target triple = "armv7-unknown-linux-android21"
 		i32 274; uint32_t java_name_index
 	}, ; 468
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x02000003, ; uint32_t type_token_id
-		i32 348; uint32_t java_name_index
+		i32 518; uint32_t java_name_index
 	}, ; 469
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 464; uint32_t java_name_index
+		i32 454; uint32_t java_name_index
 	}, ; 470
 	%struct.TypeMapJava {
-		i32 3, ; uint32_t module_index
+		i32 2, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 373; uint32_t java_name_index
+		i32 363; uint32_t java_name_index
 	}, ; 471
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001a9, ; uint32_t type_token_id
 		i32 128; uint32_t java_name_index
 	}, ; 472
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200008a, ; uint32_t type_token_id
-		i32 422; uint32_t java_name_index
+		i32 412; uint32_t java_name_index
 	}, ; 473
 	%struct.TypeMapJava {
 		i32 0, ; uint32_t module_index
@@ -6141,67 +6141,67 @@ target triple = "armv7-unknown-linux-android21"
 		i32 284; uint32_t java_name_index
 	}, ; 474
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000ed, ; uint32_t type_token_id
-		i32 484; uint32_t java_name_index
+		i32 474; uint32_t java_name_index
 	}, ; 475
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 13; uint32_t java_name_index
 	}, ; 476
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 414; uint32_t java_name_index
+		i32 404; uint32_t java_name_index
 	}, ; 477
 	%struct.TypeMapJava {
-		i32 1, ; uint32_t module_index
+		i32 10, ; uint32_t module_index
 		i32 u0x0200000f, ; uint32_t type_token_id
-		i32 351; uint32_t java_name_index
+		i32 521; uint32_t java_name_index
 	}, ; 478
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000095, ; uint32_t type_token_id
-		i32 431; uint32_t java_name_index
+		i32 421; uint32_t java_name_index
 	}, ; 479
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000265, ; uint32_t type_token_id
 		i32 240; uint32_t java_name_index
 	}, ; 480
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000112, ; uint32_t type_token_id
-		i32 508; uint32_t java_name_index
+		i32 498; uint32_t java_name_index
 	}, ; 481
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000cb, ; uint32_t type_token_id
 		i32 36; uint32_t java_name_index
 	}, ; 482
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b8, ; uint32_t type_token_id
 		i32 139; uint32_t java_name_index
 	}, ; 483
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000220, ; uint32_t type_token_id
 		i32 202; uint32_t java_name_index
 	}, ; 484
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000208, ; uint32_t type_token_id
 		i32 187; uint32_t java_name_index
 	}, ; 485
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 96; uint32_t java_name_index
 	}, ; 486
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b6, ; uint32_t type_token_id
 		i32 137; uint32_t java_name_index
 	}, ; 487
@@ -6211,102 +6211,102 @@ target triple = "armv7-unknown-linux-android21"
 		i32 293; uint32_t java_name_index
 	}, ; 488
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200017d, ; uint32_t type_token_id
 		i32 117; uint32_t java_name_index
 	}, ; 489
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000a8, ; uint32_t type_token_id
 		i32 17; uint32_t java_name_index
 	}, ; 490
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ca, ; uint32_t type_token_id
 		i32 150; uint32_t java_name_index
 	}, ; 491
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001ad, ; uint32_t type_token_id
 		i32 131; uint32_t java_name_index
 	}, ; 492
 	%struct.TypeMapJava {
-		i32 6, ; uint32_t module_index
+		i32 5, ; uint32_t module_index
 		i32 u0x0200002c, ; uint32_t type_token_id
-		i32 387; uint32_t java_name_index
+		i32 377; uint32_t java_name_index
 	}, ; 493
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 475; uint32_t java_name_index
+		i32 465; uint32_t java_name_index
 	}, ; 494
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x0200027b, ; uint32_t type_token_id
 		i32 259; uint32_t java_name_index
 	}, ; 495
 	%struct.TypeMapJava {
-		i32 10, ; uint32_t module_index
+		i32 9, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 518; uint32_t java_name_index
+		i32 508; uint32_t java_name_index
 	}, ; 496
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001eb, ; uint32_t type_token_id
 		i32 168; uint32_t java_name_index
 	}, ; 497
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x020000a3, ; uint32_t type_token_id
-		i32 439; uint32_t java_name_index
+		i32 429; uint32_t java_name_index
 	}, ; 498
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001c1, ; uint32_t type_token_id
 		i32 145; uint32_t java_name_index
 	}, ; 499
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000286, ; uint32_t type_token_id
 		i32 266; uint32_t java_name_index
 	}, ; 500
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 71; uint32_t java_name_index
 	}, ; 501
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000d6, ; uint32_t type_token_id
 		i32 45; uint32_t java_name_index
 	}, ; 502
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000154, ; uint32_t type_token_id
 		i32 107; uint32_t java_name_index
 	}, ; 503
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000214, ; uint32_t type_token_id
 		i32 195; uint32_t java_name_index
 	}, ; 504
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x02000066, ; uint32_t type_token_id
-		i32 398; uint32_t java_name_index
+		i32 388; uint32_t java_name_index
 	}, ; 505
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000112, ; uint32_t type_token_id
 		i32 82; uint32_t java_name_index
 	}, ; 506
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000e6, ; uint32_t type_token_id
 		i32 53; uint32_t java_name_index
 	}, ; 507
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 103; uint32_t java_name_index
 	}, ; 508
@@ -6316,47 +6316,47 @@ target triple = "armv7-unknown-linux-android21"
 		i32 304; uint32_t java_name_index
 	}, ; 509
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000f5, ; uint32_t type_token_id
 		i32 64; uint32_t java_name_index
 	}, ; 510
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000bc, ; uint32_t type_token_id
 		i32 29; uint32_t java_name_index
 	}, ; 511
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000207, ; uint32_t type_token_id
 		i32 186; uint32_t java_name_index
 	}, ; 512
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000157, ; uint32_t type_token_id
 		i32 108; uint32_t java_name_index
 	}, ; 513
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020000aa, ; uint32_t type_token_id
 		i32 18; uint32_t java_name_index
 	}, ; 514
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000223, ; uint32_t type_token_id
 		i32 204; uint32_t java_name_index
 	}, ; 515
 	%struct.TypeMapJava {
-		i32 9, ; uint32_t module_index
+		i32 8, ; uint32_t module_index
 		i32 u0x02000004, ; uint32_t type_token_id
-		i32 509; uint32_t java_name_index
+		i32 499; uint32_t java_name_index
 	}, ; 516
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
-		i32 492; uint32_t java_name_index
+		i32 482; uint32_t java_name_index
 	}, ; 517
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000191, ; uint32_t type_token_id
 		i32 124; uint32_t java_name_index
 	}, ; 518
@@ -6366,37 +6366,37 @@ target triple = "armv7-unknown-linux-android21"
 		i32 288; uint32_t java_name_index
 	}, ; 519
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 99; uint32_t java_name_index
 	}, ; 520
 	%struct.TypeMapJava {
-		i32 8, ; uint32_t module_index
+		i32 7, ; uint32_t module_index
 		i32 u0x0200006c, ; uint32_t type_token_id
-		i32 404; uint32_t java_name_index
+		i32 394; uint32_t java_name_index
 	}, ; 521
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 97; uint32_t java_name_index
 	}, ; 522
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x00000000, ; uint32_t type_token_id
 		i32 229; uint32_t java_name_index
 	}, ; 523
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000218, ; uint32_t type_token_id
 		i32 197; uint32_t java_name_index
 	}, ; 524
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x020001b4, ; uint32_t type_token_id
 		i32 135; uint32_t java_name_index
 	}, ; 525
 	%struct.TypeMapJava {
-		i32 7, ; uint32_t module_index
+		i32 6, ; uint32_t module_index
 		i32 u0x02000103, ; uint32_t type_token_id
 		i32 72; uint32_t java_name_index
 	}, ; 526
@@ -6757,186 +6757,186 @@ target triple = "armv7-unknown-linux-android21"
 	ptr @.tmr.345, ; 345 ('androidx/media3/common/text/Cue')
 	ptr @.tmr.346, ; 346 ('androidx/media3/common/text/Cue$Builder')
 	ptr @.tmr.347, ; 347 ('androidx/media3/common/text/CueGroup')
-	ptr @.tmr.348, ; 348 ('com/taolive/tv/BootReceiver')
-	ptr @.tmr.349, ; 349 ('crc64498e9bc45e39a552/UncaughtCrashPeer')
-	ptr @.tmr.350, ; 350 ('crc64498e9bc45e39a552/MainActivity')
-	ptr @.tmr.351, ; 351 ('crc64498e9bc45e39a552/MainActivity_TextureHook')
-	ptr @.tmr.352, ; 352 ('crc64498e9bc45e39a552/MainActivity_DialogActionPeer')
-	ptr @.tmr.353, ; 353 ('crc64498e9bc45e39a552/MainActivity_DismissActionPeer')
-	ptr @.tmr.354, ; 354 ('crc64498e9bc45e39a552/MainActivity_ChannelListAdapter')
-	ptr @.tmr.355, ; 355 ('crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder')
-	ptr @.tmr.356, ; 356 ('crc64498e9bc45e39a552/MainActivity_FlowLayout')
-	ptr @.tmr.357, ; 357 ('crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView')
-	ptr @.tmr.358, ; 358 ('crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder')
-	ptr @.tmr.359, ; 359 ('crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder')
-	ptr @.tmr.360, ; 360 ('crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder')
-	ptr @.tmr.361, ; 361 ('crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener')
-	ptr @.tmr.362, ; 362 ('crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener')
-	ptr @.tmr.363, ; 363 ('crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener')
-	ptr @.tmr.364, ; 364 ('crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener')
-	ptr @.tmr.365, ; 365 ('crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener')
-	ptr @.tmr.366, ; 366 ('androidx/media3/datasource/BaseDataSource')
-	ptr @.tmr.367, ; 367 ('androidx/media3/datasource/DataSpec')
-	ptr @.tmr.368, ; 368 ('androidx/media3/datasource/DataSpec$Builder')
-	ptr @.tmr.369, ; 369 ('androidx/media3/datasource/DefaultHttpDataSource')
-	ptr @.tmr.370, ; 370 ('androidx/media3/datasource/DefaultHttpDataSource$Factory')
-	ptr @.tmr.371, ; 371 ('androidx/media3/datasource/DataSource$Factory')
-	ptr @.tmr.372, ; 372 ('androidx/media3/datasource/DataSource')
-	ptr @.tmr.373, ; 373 ('androidx/media3/datasource/HttpDataSource$Factory')
-	ptr @.tmr.374, ; 374 ('androidx/media3/datasource/TransferListener')
-	ptr @.tmr.375, ; 375 ('mono/androidx/media3/datasource/TransferListenerImplementor')
-	ptr @.tmr.376, ; 376 ('androidx/media3/datasource/StatsDataSource')
-	ptr @.tmr.377, ; 377 ('com/google/common/util/concurrent/ListenableFuture')
-	ptr @.tmr.378, ; 378 ('com/google/common/collect/ImmutableCollection')
-	ptr @.tmr.379, ; 379 ('com/google/common/collect/ImmutableCollection$Builder')
-	ptr @.tmr.380, ; 380 ('com/google/common/collect/ImmutableSet')
-	ptr @.tmr.381, ; 381 ('com/google/common/collect/ImmutableSet$Builder')
-	ptr @.tmr.382, ; 382 ('com/google/common/collect/ImmutableList')
-	ptr @.tmr.383, ; 383 ('com/google/common/collect/ImmutableList$Builder')
-	ptr @.tmr.384, ; 384 ('com/google/common/collect/ImmutableMap')
-	ptr @.tmr.385, ; 385 ('com/google/common/collect/ImmutableMap$Builder')
-	ptr @.tmr.386, ; 386 ('[Ljava/lang/Object;')
-	ptr @.tmr.387, ; 387 ('[Z')
-	ptr @.tmr.388, ; 388 ('[B')
-	ptr @.tmr.389, ; 389 ('[C')
-	ptr @.tmr.390, ; 390 ('[S')
-	ptr @.tmr.391, ; 391 ('[I')
-	ptr @.tmr.392, ; 392 ('[J')
-	ptr @.tmr.393, ; 393 ('[F')
-	ptr @.tmr.394, ; 394 ('[D')
-	ptr @.tmr.395, ; 395 ('net/dot/jni/internal/JavaProxyObject')
-	ptr @.tmr.396, ; 396 ('net/dot/jni/internal/JavaProxyThrowable')
-	ptr @.tmr.397, ; 397 ('net/dot/jni/ManagedPeer')
-	ptr @.tmr.398, ; 398 ('androidx/media3/exoplayer/ExoPlayer')
-	ptr @.tmr.399, ; 399 ('androidx/media3/exoplayer/CodecParameters')
-	ptr @.tmr.400, ; 400 ('androidx/media3/exoplayer/CodecParameters$Builder')
-	ptr @.tmr.401, ; 401 ('androidx/media3/exoplayer/DecoderCounters')
-	ptr @.tmr.402, ; 402 ('androidx/media3/exoplayer/DecoderReuseEvaluation')
-	ptr @.tmr.403, ; 403 ('androidx/media3/exoplayer/DefaultLoadControl')
-	ptr @.tmr.404, ; 404 ('androidx/media3/exoplayer/DefaultLoadControl$Builder')
-	ptr @.tmr.405, ; 405 ('androidx/media3/exoplayer/FormatHolder')
-	ptr @.tmr.406, ; 406 ('androidx/media3/exoplayer/CodecParametersChangeListener')
-	ptr @.tmr.407, ; 407 ('androidx/media3/exoplayer/ExoPlayer$AudioOffloadListener')
-	ptr @.tmr.408, ; 408 ('androidx/media3/exoplayer/ExoPlayer$Builder')
-	ptr @.tmr.409, ; 409 ('androidx/media3/exoplayer/ExoPlayer$PreloadConfiguration')
-	ptr @.tmr.410, ; 410 ('androidx/media3/exoplayer/LivePlaybackSpeedControl')
-	ptr @.tmr.411, ; 411 ('androidx/media3/exoplayer/LoadControl$Parameters')
-	ptr @.tmr.412, ; 412 ('androidx/media3/exoplayer/LoadControl')
-	ptr @.tmr.413, ; 413 ('androidx/media3/exoplayer/MediaClock')
-	ptr @.tmr.414, ; 414 ('androidx/media3/exoplayer/Renderer')
-	ptr @.tmr.415, ; 415 ('androidx/media3/exoplayer/RendererCapabilities$Listener')
-	ptr @.tmr.416, ; 416 ('androidx/media3/exoplayer/RendererCapabilities')
-	ptr @.tmr.417, ; 417 ('androidx/media3/exoplayer/RenderersFactory')
-	ptr @.tmr.418, ; 418 ('androidx/media3/exoplayer/SuitableOutputChecker$Callback')
-	ptr @.tmr.419, ; 419 ('androidx/media3/exoplayer/SuitableOutputChecker')
-	ptr @.tmr.420, ; 420 ('androidx/media3/exoplayer/LoadingInfo')
-	ptr @.tmr.421, ; 421 ('androidx/media3/exoplayer/LoadingInfo$Builder')
-	ptr @.tmr.422, ; 422 ('androidx/media3/exoplayer/PlaybackLooperProvider')
-	ptr @.tmr.423, ; 423 ('androidx/media3/exoplayer/PlayerMessage')
-	ptr @.tmr.424, ; 424 ('androidx/media3/exoplayer/PlayerMessage$Sender')
-	ptr @.tmr.425, ; 425 ('androidx/media3/exoplayer/PlayerMessage$Target')
-	ptr @.tmr.426, ; 426 ('androidx/media3/exoplayer/RendererConfiguration')
-	ptr @.tmr.427, ; 427 ('androidx/media3/exoplayer/ScrubbingModeParameters')
-	ptr @.tmr.428, ; 428 ('androidx/media3/exoplayer/ScrubbingModeParameters$Builder')
-	ptr @.tmr.429, ; 429 ('androidx/media3/exoplayer/SeekParameters')
-	ptr @.tmr.430, ; 430 ('androidx/media3/exoplayer/upstream/Allocation')
-	ptr @.tmr.431, ; 431 ('androidx/media3/exoplayer/upstream/CmcdConfiguration')
-	ptr @.tmr.432, ; 432 ('androidx/media3/exoplayer/upstream/CmcdConfiguration$Factory')
-	ptr @.tmr.433, ; 433 ('androidx/media3/exoplayer/upstream/CmcdConfiguration$RequestConfig')
-	ptr @.tmr.434, ; 434 ('androidx/media3/exoplayer/upstream/DefaultAllocator')
-	ptr @.tmr.435, ; 435 ('androidx/media3/exoplayer/upstream/Allocator$AllocationNode')
-	ptr @.tmr.436, ; 436 ('androidx/media3/exoplayer/upstream/Allocator')
-	ptr @.tmr.437, ; 437 ('androidx/media3/exoplayer/upstream/BandwidthMeter$EventListener')
-	ptr @.tmr.438, ; 438 ('androidx/media3/exoplayer/upstream/BandwidthMeter')
-	ptr @.tmr.439, ; 439 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackOptions')
-	ptr @.tmr.440, ; 440 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackSelection')
-	ptr @.tmr.441, ; 441 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$LoadErrorInfo')
-	ptr @.tmr.442, ; 442 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy')
-	ptr @.tmr.443, ; 443 ('androidx/media3/exoplayer/trackselection/ExoTrackSelection')
-	ptr @.tmr.444, ; 444 ('androidx/media3/exoplayer/trackselection/TrackSelection')
-	ptr @.tmr.445, ; 445 ('androidx/media3/exoplayer/trackselection/TrackSelectionArray')
-	ptr @.tmr.446, ; 446 ('androidx/media3/exoplayer/trackselection/TrackSelector')
-	ptr @.tmr.447, ; 447 ('androidx/media3/exoplayer/trackselection/TrackSelector$InvalidationListener')
-	ptr @.tmr.448, ; 448 ('androidx/media3/exoplayer/trackselection/TrackSelectorResult')
-	ptr @.tmr.449, ; 449 ('androidx/media3/exoplayer/drm/DrmSession$DrmSessionException')
-	ptr @.tmr.450, ; 450 ('androidx/media3/exoplayer/drm/DrmSession')
-	ptr @.tmr.451, ; 451 ('androidx/media3/exoplayer/drm/DrmSessionEventListener$EventDispatcher')
-	ptr @.tmr.452, ; 452 ('androidx/media3/exoplayer/drm/DrmSessionEventListener')
-	ptr @.tmr.453, ; 453 ('androidx/media3/exoplayer/drm/DrmSessionManager$DrmSessionReference')
-	ptr @.tmr.454, ; 454 ('androidx/media3/exoplayer/drm/DrmSessionManager')
-	ptr @.tmr.455, ; 455 ('androidx/media3/exoplayer/drm/DrmSessionManagerProvider')
-	ptr @.tmr.456, ; 456 ('androidx/media3/exoplayer/drm/KeyRequestInfo')
-	ptr @.tmr.457, ; 457 ('androidx/media3/exoplayer/analytics/AnalyticsCollector')
-	ptr @.tmr.458, ; 458 ('androidx/media3/exoplayer/analytics/AnalyticsListener$Events')
-	ptr @.tmr.459, ; 459 ('androidx/media3/exoplayer/analytics/AnalyticsListener$EventTime')
-	ptr @.tmr.460, ; 460 ('androidx/media3/exoplayer/analytics/AnalyticsListener')
-	ptr @.tmr.461, ; 461 ('androidx/media3/exoplayer/analytics/PlayerId')
-	ptr @.tmr.462, ; 462 ('androidx/media3/exoplayer/video/VideoFrameMetadataListener')
-	ptr @.tmr.463, ; 463 ('androidx/media3/exoplayer/video/VideoRendererEventListener')
-	ptr @.tmr.464, ; 464 ('androidx/media3/exoplayer/video/spherical/CameraMotionListener')
-	ptr @.tmr.465, ; 465 ('androidx/media3/exoplayer/text/TextOutput')
-	ptr @.tmr.466, ; 466 ('androidx/media3/exoplayer/source/BaseMediaSource')
-	ptr @.tmr.467, ; 467 ('androidx/media3/exoplayer/source/CompositeMediaSource')
-	ptr @.tmr.468, ; 468 ('androidx/media3/exoplayer/source/DefaultMediaSourceFactory')
-	ptr @.tmr.469, ; 469 ('androidx/media3/exoplayer/source/ExternalLoader$LoadRequest')
-	ptr @.tmr.470, ; 470 ('androidx/media3/exoplayer/source/ExternalLoader')
-	ptr @.tmr.471, ; 471 ('androidx/media3/exoplayer/source/MediaPeriod$Callback')
-	ptr @.tmr.472, ; 472 ('androidx/media3/exoplayer/source/MediaPeriod')
-	ptr @.tmr.473, ; 473 ('androidx/media3/exoplayer/source/MediaSource$Factory')
-	ptr @.tmr.474, ; 474 ('androidx/media3/exoplayer/source/MediaSource$MediaPeriodId')
-	ptr @.tmr.475, ; 475 ('androidx/media3/exoplayer/source/MediaSource$MediaSourceCaller')
-	ptr @.tmr.476, ; 476 ('androidx/media3/exoplayer/source/MediaSource')
-	ptr @.tmr.477, ; 477 ('androidx/media3/exoplayer/source/MediaSourceEventListener$EventDispatcher')
-	ptr @.tmr.478, ; 478 ('androidx/media3/exoplayer/source/MediaSourceEventListener')
-	ptr @.tmr.479, ; 479 ('androidx/media3/exoplayer/source/SampleStream')
-	ptr @.tmr.480, ; 480 ('androidx/media3/exoplayer/source/SequenceableLoader$Callback')
-	ptr @.tmr.481, ; 481 ('androidx/media3/exoplayer/source/SequenceableLoader')
-	ptr @.tmr.482, ; 482 ('androidx/media3/exoplayer/source/ShuffleOrder')
-	ptr @.tmr.483, ; 483 ('androidx/media3/exoplayer/source/LoadEventInfo')
-	ptr @.tmr.484, ; 484 ('androidx/media3/exoplayer/source/LoadEventInfo$Builder')
-	ptr @.tmr.485, ; 485 ('androidx/media3/exoplayer/source/MediaLoadData')
-	ptr @.tmr.486, ; 486 ('androidx/media3/exoplayer/source/TrackGroupArray')
-	ptr @.tmr.487, ; 487 ('androidx/media3/exoplayer/source/chunk/Chunk')
-	ptr @.tmr.488, ; 488 ('androidx/media3/exoplayer/source/chunk/MediaChunkIterator')
-	ptr @.tmr.489, ; 489 ('androidx/media3/exoplayer/source/chunk/MediaChunk')
-	ptr @.tmr.490, ; 490 ('androidx/media3/exoplayer/source/ads/AdsMediaSource')
-	ptr @.tmr.491, ; 491 ('androidx/media3/exoplayer/source/ads/AdsMediaSource$AdLoadException')
-	ptr @.tmr.492, ; 492 ('androidx/media3/exoplayer/source/ads/AdsLoader$EventListener')
-	ptr @.tmr.493, ; 493 ('androidx/media3/exoplayer/source/ads/AdsLoader$Provider')
-	ptr @.tmr.494, ; 494 ('androidx/media3/exoplayer/source/ads/AdsLoader')
-	ptr @.tmr.495, ; 495 ('androidx/media3/exoplayer/metadata/MetadataOutput')
-	ptr @.tmr.496, ; 496 ('androidx/media3/exoplayer/image/ImageOutput')
-	ptr @.tmr.497, ; 497 ('androidx/media3/exoplayer/audio/AudioOutput$Listener')
-	ptr @.tmr.498, ; 498 ('androidx/media3/exoplayer/audio/AudioOutput')
-	ptr @.tmr.499, ; 499 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig')
-	ptr @.tmr.500, ; 500 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig$Builder')
-	ptr @.tmr.501, ; 501 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport')
-	ptr @.tmr.502, ; 502 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport$Builder')
-	ptr @.tmr.503, ; 503 ('androidx/media3/exoplayer/audio/AudioOutputProvider$Listener')
-	ptr @.tmr.504, ; 504 ('androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig')
-	ptr @.tmr.505, ; 505 ('androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig$Builder')
-	ptr @.tmr.506, ; 506 ('androidx/media3/exoplayer/audio/AudioOutputProvider')
-	ptr @.tmr.507, ; 507 ('androidx/media3/exoplayer/audio/AudioRendererEventListener')
-	ptr @.tmr.508, ; 508 ('androidx/media3/exoplayer/audio/AudioSink$AudioTrackConfig')
-	ptr @.tmr.509, ; 509 ('androidx/media3/decoder/Buffer')
-	ptr @.tmr.510, ; 510 ('androidx/media3/decoder/CryptoInfo')
-	ptr @.tmr.511, ; 511 ('androidx/media3/decoder/DecoderInputBuffer')
-	ptr @.tmr.512, ; 512 ('androidx/media3/decoder/CryptoConfig')
-	ptr @.tmr.513, ; 513 ('androidx/media3/extractor/Extractor')
-	ptr @.tmr.514, ; 514 ('androidx/media3/extractor/ExtractorInput')
-	ptr @.tmr.515, ; 515 ('androidx/media3/extractor/ExtractorOutput')
-	ptr @.tmr.516, ; 516 ('androidx/media3/extractor/ExtractorsFactory')
-	ptr @.tmr.517, ; 517 ('androidx/media3/extractor/SeekMap$SeekPoints')
-	ptr @.tmr.518, ; 518 ('androidx/media3/extractor/SeekMap')
-	ptr @.tmr.519, ; 519 ('androidx/media3/extractor/SniffFailure')
-	ptr @.tmr.520, ; 520 ('androidx/media3/extractor/TrackOutput$CryptoData')
-	ptr @.tmr.521, ; 521 ('androidx/media3/extractor/TrackOutput')
-	ptr @.tmr.522, ; 522 ('androidx/media3/extractor/PositionHolder')
-	ptr @.tmr.523, ; 523 ('androidx/media3/extractor/SeekPoint')
-	ptr @.tmr.524, ; 524 ('androidx/media3/extractor/text/Subtitle')
-	ptr @.tmr.525, ; 525 ('androidx/media3/extractor/text/SubtitleParser$Factory')
-	ptr @.tmr.526, ; 526 ('androidx/media3/extractor/text/SubtitleParser$OutputOptions')
-	ptr @.tmr.527 ; 527 ('androidx/media3/extractor/text/SubtitleParser')
+	ptr @.tmr.348, ; 348 ('crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder')
+	ptr @.tmr.349, ; 349 ('crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder')
+	ptr @.tmr.350, ; 350 ('crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder')
+	ptr @.tmr.351, ; 351 ('crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener')
+	ptr @.tmr.352, ; 352 ('crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener')
+	ptr @.tmr.353, ; 353 ('crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener')
+	ptr @.tmr.354, ; 354 ('crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener')
+	ptr @.tmr.355, ; 355 ('crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener')
+	ptr @.tmr.356, ; 356 ('androidx/media3/datasource/BaseDataSource')
+	ptr @.tmr.357, ; 357 ('androidx/media3/datasource/DataSpec')
+	ptr @.tmr.358, ; 358 ('androidx/media3/datasource/DataSpec$Builder')
+	ptr @.tmr.359, ; 359 ('androidx/media3/datasource/DefaultHttpDataSource')
+	ptr @.tmr.360, ; 360 ('androidx/media3/datasource/DefaultHttpDataSource$Factory')
+	ptr @.tmr.361, ; 361 ('androidx/media3/datasource/DataSource$Factory')
+	ptr @.tmr.362, ; 362 ('androidx/media3/datasource/DataSource')
+	ptr @.tmr.363, ; 363 ('androidx/media3/datasource/HttpDataSource$Factory')
+	ptr @.tmr.364, ; 364 ('androidx/media3/datasource/TransferListener')
+	ptr @.tmr.365, ; 365 ('mono/androidx/media3/datasource/TransferListenerImplementor')
+	ptr @.tmr.366, ; 366 ('androidx/media3/datasource/StatsDataSource')
+	ptr @.tmr.367, ; 367 ('com/google/common/util/concurrent/ListenableFuture')
+	ptr @.tmr.368, ; 368 ('com/google/common/collect/ImmutableCollection')
+	ptr @.tmr.369, ; 369 ('com/google/common/collect/ImmutableCollection$Builder')
+	ptr @.tmr.370, ; 370 ('com/google/common/collect/ImmutableSet')
+	ptr @.tmr.371, ; 371 ('com/google/common/collect/ImmutableSet$Builder')
+	ptr @.tmr.372, ; 372 ('com/google/common/collect/ImmutableList')
+	ptr @.tmr.373, ; 373 ('com/google/common/collect/ImmutableList$Builder')
+	ptr @.tmr.374, ; 374 ('com/google/common/collect/ImmutableMap')
+	ptr @.tmr.375, ; 375 ('com/google/common/collect/ImmutableMap$Builder')
+	ptr @.tmr.376, ; 376 ('[Ljava/lang/Object;')
+	ptr @.tmr.377, ; 377 ('[Z')
+	ptr @.tmr.378, ; 378 ('[B')
+	ptr @.tmr.379, ; 379 ('[C')
+	ptr @.tmr.380, ; 380 ('[S')
+	ptr @.tmr.381, ; 381 ('[I')
+	ptr @.tmr.382, ; 382 ('[J')
+	ptr @.tmr.383, ; 383 ('[F')
+	ptr @.tmr.384, ; 384 ('[D')
+	ptr @.tmr.385, ; 385 ('net/dot/jni/internal/JavaProxyObject')
+	ptr @.tmr.386, ; 386 ('net/dot/jni/internal/JavaProxyThrowable')
+	ptr @.tmr.387, ; 387 ('net/dot/jni/ManagedPeer')
+	ptr @.tmr.388, ; 388 ('androidx/media3/exoplayer/ExoPlayer')
+	ptr @.tmr.389, ; 389 ('androidx/media3/exoplayer/CodecParameters')
+	ptr @.tmr.390, ; 390 ('androidx/media3/exoplayer/CodecParameters$Builder')
+	ptr @.tmr.391, ; 391 ('androidx/media3/exoplayer/DecoderCounters')
+	ptr @.tmr.392, ; 392 ('androidx/media3/exoplayer/DecoderReuseEvaluation')
+	ptr @.tmr.393, ; 393 ('androidx/media3/exoplayer/DefaultLoadControl')
+	ptr @.tmr.394, ; 394 ('androidx/media3/exoplayer/DefaultLoadControl$Builder')
+	ptr @.tmr.395, ; 395 ('androidx/media3/exoplayer/FormatHolder')
+	ptr @.tmr.396, ; 396 ('androidx/media3/exoplayer/CodecParametersChangeListener')
+	ptr @.tmr.397, ; 397 ('androidx/media3/exoplayer/ExoPlayer$AudioOffloadListener')
+	ptr @.tmr.398, ; 398 ('androidx/media3/exoplayer/ExoPlayer$Builder')
+	ptr @.tmr.399, ; 399 ('androidx/media3/exoplayer/ExoPlayer$PreloadConfiguration')
+	ptr @.tmr.400, ; 400 ('androidx/media3/exoplayer/LivePlaybackSpeedControl')
+	ptr @.tmr.401, ; 401 ('androidx/media3/exoplayer/LoadControl$Parameters')
+	ptr @.tmr.402, ; 402 ('androidx/media3/exoplayer/LoadControl')
+	ptr @.tmr.403, ; 403 ('androidx/media3/exoplayer/MediaClock')
+	ptr @.tmr.404, ; 404 ('androidx/media3/exoplayer/Renderer')
+	ptr @.tmr.405, ; 405 ('androidx/media3/exoplayer/RendererCapabilities$Listener')
+	ptr @.tmr.406, ; 406 ('androidx/media3/exoplayer/RendererCapabilities')
+	ptr @.tmr.407, ; 407 ('androidx/media3/exoplayer/RenderersFactory')
+	ptr @.tmr.408, ; 408 ('androidx/media3/exoplayer/SuitableOutputChecker$Callback')
+	ptr @.tmr.409, ; 409 ('androidx/media3/exoplayer/SuitableOutputChecker')
+	ptr @.tmr.410, ; 410 ('androidx/media3/exoplayer/LoadingInfo')
+	ptr @.tmr.411, ; 411 ('androidx/media3/exoplayer/LoadingInfo$Builder')
+	ptr @.tmr.412, ; 412 ('androidx/media3/exoplayer/PlaybackLooperProvider')
+	ptr @.tmr.413, ; 413 ('androidx/media3/exoplayer/PlayerMessage')
+	ptr @.tmr.414, ; 414 ('androidx/media3/exoplayer/PlayerMessage$Sender')
+	ptr @.tmr.415, ; 415 ('androidx/media3/exoplayer/PlayerMessage$Target')
+	ptr @.tmr.416, ; 416 ('androidx/media3/exoplayer/RendererConfiguration')
+	ptr @.tmr.417, ; 417 ('androidx/media3/exoplayer/ScrubbingModeParameters')
+	ptr @.tmr.418, ; 418 ('androidx/media3/exoplayer/ScrubbingModeParameters$Builder')
+	ptr @.tmr.419, ; 419 ('androidx/media3/exoplayer/SeekParameters')
+	ptr @.tmr.420, ; 420 ('androidx/media3/exoplayer/upstream/Allocation')
+	ptr @.tmr.421, ; 421 ('androidx/media3/exoplayer/upstream/CmcdConfiguration')
+	ptr @.tmr.422, ; 422 ('androidx/media3/exoplayer/upstream/CmcdConfiguration$Factory')
+	ptr @.tmr.423, ; 423 ('androidx/media3/exoplayer/upstream/CmcdConfiguration$RequestConfig')
+	ptr @.tmr.424, ; 424 ('androidx/media3/exoplayer/upstream/DefaultAllocator')
+	ptr @.tmr.425, ; 425 ('androidx/media3/exoplayer/upstream/Allocator$AllocationNode')
+	ptr @.tmr.426, ; 426 ('androidx/media3/exoplayer/upstream/Allocator')
+	ptr @.tmr.427, ; 427 ('androidx/media3/exoplayer/upstream/BandwidthMeter$EventListener')
+	ptr @.tmr.428, ; 428 ('androidx/media3/exoplayer/upstream/BandwidthMeter')
+	ptr @.tmr.429, ; 429 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackOptions')
+	ptr @.tmr.430, ; 430 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackSelection')
+	ptr @.tmr.431, ; 431 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$LoadErrorInfo')
+	ptr @.tmr.432, ; 432 ('androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy')
+	ptr @.tmr.433, ; 433 ('androidx/media3/exoplayer/trackselection/ExoTrackSelection')
+	ptr @.tmr.434, ; 434 ('androidx/media3/exoplayer/trackselection/TrackSelection')
+	ptr @.tmr.435, ; 435 ('androidx/media3/exoplayer/trackselection/TrackSelectionArray')
+	ptr @.tmr.436, ; 436 ('androidx/media3/exoplayer/trackselection/TrackSelector')
+	ptr @.tmr.437, ; 437 ('androidx/media3/exoplayer/trackselection/TrackSelector$InvalidationListener')
+	ptr @.tmr.438, ; 438 ('androidx/media3/exoplayer/trackselection/TrackSelectorResult')
+	ptr @.tmr.439, ; 439 ('androidx/media3/exoplayer/drm/DrmSession$DrmSessionException')
+	ptr @.tmr.440, ; 440 ('androidx/media3/exoplayer/drm/DrmSession')
+	ptr @.tmr.441, ; 441 ('androidx/media3/exoplayer/drm/DrmSessionEventListener$EventDispatcher')
+	ptr @.tmr.442, ; 442 ('androidx/media3/exoplayer/drm/DrmSessionEventListener')
+	ptr @.tmr.443, ; 443 ('androidx/media3/exoplayer/drm/DrmSessionManager$DrmSessionReference')
+	ptr @.tmr.444, ; 444 ('androidx/media3/exoplayer/drm/DrmSessionManager')
+	ptr @.tmr.445, ; 445 ('androidx/media3/exoplayer/drm/DrmSessionManagerProvider')
+	ptr @.tmr.446, ; 446 ('androidx/media3/exoplayer/drm/KeyRequestInfo')
+	ptr @.tmr.447, ; 447 ('androidx/media3/exoplayer/analytics/AnalyticsCollector')
+	ptr @.tmr.448, ; 448 ('androidx/media3/exoplayer/analytics/AnalyticsListener$Events')
+	ptr @.tmr.449, ; 449 ('androidx/media3/exoplayer/analytics/AnalyticsListener$EventTime')
+	ptr @.tmr.450, ; 450 ('androidx/media3/exoplayer/analytics/AnalyticsListener')
+	ptr @.tmr.451, ; 451 ('androidx/media3/exoplayer/analytics/PlayerId')
+	ptr @.tmr.452, ; 452 ('androidx/media3/exoplayer/video/VideoFrameMetadataListener')
+	ptr @.tmr.453, ; 453 ('androidx/media3/exoplayer/video/VideoRendererEventListener')
+	ptr @.tmr.454, ; 454 ('androidx/media3/exoplayer/video/spherical/CameraMotionListener')
+	ptr @.tmr.455, ; 455 ('androidx/media3/exoplayer/text/TextOutput')
+	ptr @.tmr.456, ; 456 ('androidx/media3/exoplayer/source/BaseMediaSource')
+	ptr @.tmr.457, ; 457 ('androidx/media3/exoplayer/source/CompositeMediaSource')
+	ptr @.tmr.458, ; 458 ('androidx/media3/exoplayer/source/DefaultMediaSourceFactory')
+	ptr @.tmr.459, ; 459 ('androidx/media3/exoplayer/source/ExternalLoader$LoadRequest')
+	ptr @.tmr.460, ; 460 ('androidx/media3/exoplayer/source/ExternalLoader')
+	ptr @.tmr.461, ; 461 ('androidx/media3/exoplayer/source/MediaPeriod$Callback')
+	ptr @.tmr.462, ; 462 ('androidx/media3/exoplayer/source/MediaPeriod')
+	ptr @.tmr.463, ; 463 ('androidx/media3/exoplayer/source/MediaSource$Factory')
+	ptr @.tmr.464, ; 464 ('androidx/media3/exoplayer/source/MediaSource$MediaPeriodId')
+	ptr @.tmr.465, ; 465 ('androidx/media3/exoplayer/source/MediaSource$MediaSourceCaller')
+	ptr @.tmr.466, ; 466 ('androidx/media3/exoplayer/source/MediaSource')
+	ptr @.tmr.467, ; 467 ('androidx/media3/exoplayer/source/MediaSourceEventListener$EventDispatcher')
+	ptr @.tmr.468, ; 468 ('androidx/media3/exoplayer/source/MediaSourceEventListener')
+	ptr @.tmr.469, ; 469 ('androidx/media3/exoplayer/source/SampleStream')
+	ptr @.tmr.470, ; 470 ('androidx/media3/exoplayer/source/SequenceableLoader$Callback')
+	ptr @.tmr.471, ; 471 ('androidx/media3/exoplayer/source/SequenceableLoader')
+	ptr @.tmr.472, ; 472 ('androidx/media3/exoplayer/source/ShuffleOrder')
+	ptr @.tmr.473, ; 473 ('androidx/media3/exoplayer/source/LoadEventInfo')
+	ptr @.tmr.474, ; 474 ('androidx/media3/exoplayer/source/LoadEventInfo$Builder')
+	ptr @.tmr.475, ; 475 ('androidx/media3/exoplayer/source/MediaLoadData')
+	ptr @.tmr.476, ; 476 ('androidx/media3/exoplayer/source/TrackGroupArray')
+	ptr @.tmr.477, ; 477 ('androidx/media3/exoplayer/source/chunk/Chunk')
+	ptr @.tmr.478, ; 478 ('androidx/media3/exoplayer/source/chunk/MediaChunkIterator')
+	ptr @.tmr.479, ; 479 ('androidx/media3/exoplayer/source/chunk/MediaChunk')
+	ptr @.tmr.480, ; 480 ('androidx/media3/exoplayer/source/ads/AdsMediaSource')
+	ptr @.tmr.481, ; 481 ('androidx/media3/exoplayer/source/ads/AdsMediaSource$AdLoadException')
+	ptr @.tmr.482, ; 482 ('androidx/media3/exoplayer/source/ads/AdsLoader$EventListener')
+	ptr @.tmr.483, ; 483 ('androidx/media3/exoplayer/source/ads/AdsLoader$Provider')
+	ptr @.tmr.484, ; 484 ('androidx/media3/exoplayer/source/ads/AdsLoader')
+	ptr @.tmr.485, ; 485 ('androidx/media3/exoplayer/metadata/MetadataOutput')
+	ptr @.tmr.486, ; 486 ('androidx/media3/exoplayer/image/ImageOutput')
+	ptr @.tmr.487, ; 487 ('androidx/media3/exoplayer/audio/AudioOutput$Listener')
+	ptr @.tmr.488, ; 488 ('androidx/media3/exoplayer/audio/AudioOutput')
+	ptr @.tmr.489, ; 489 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig')
+	ptr @.tmr.490, ; 490 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig$Builder')
+	ptr @.tmr.491, ; 491 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport')
+	ptr @.tmr.492, ; 492 ('androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport$Builder')
+	ptr @.tmr.493, ; 493 ('androidx/media3/exoplayer/audio/AudioOutputProvider$Listener')
+	ptr @.tmr.494, ; 494 ('androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig')
+	ptr @.tmr.495, ; 495 ('androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig$Builder')
+	ptr @.tmr.496, ; 496 ('androidx/media3/exoplayer/audio/AudioOutputProvider')
+	ptr @.tmr.497, ; 497 ('androidx/media3/exoplayer/audio/AudioRendererEventListener')
+	ptr @.tmr.498, ; 498 ('androidx/media3/exoplayer/audio/AudioSink$AudioTrackConfig')
+	ptr @.tmr.499, ; 499 ('androidx/media3/decoder/Buffer')
+	ptr @.tmr.500, ; 500 ('androidx/media3/decoder/CryptoInfo')
+	ptr @.tmr.501, ; 501 ('androidx/media3/decoder/DecoderInputBuffer')
+	ptr @.tmr.502, ; 502 ('androidx/media3/decoder/CryptoConfig')
+	ptr @.tmr.503, ; 503 ('androidx/media3/extractor/Extractor')
+	ptr @.tmr.504, ; 504 ('androidx/media3/extractor/ExtractorInput')
+	ptr @.tmr.505, ; 505 ('androidx/media3/extractor/ExtractorOutput')
+	ptr @.tmr.506, ; 506 ('androidx/media3/extractor/ExtractorsFactory')
+	ptr @.tmr.507, ; 507 ('androidx/media3/extractor/SeekMap$SeekPoints')
+	ptr @.tmr.508, ; 508 ('androidx/media3/extractor/SeekMap')
+	ptr @.tmr.509, ; 509 ('androidx/media3/extractor/SniffFailure')
+	ptr @.tmr.510, ; 510 ('androidx/media3/extractor/TrackOutput$CryptoData')
+	ptr @.tmr.511, ; 511 ('androidx/media3/extractor/TrackOutput')
+	ptr @.tmr.512, ; 512 ('androidx/media3/extractor/PositionHolder')
+	ptr @.tmr.513, ; 513 ('androidx/media3/extractor/SeekPoint')
+	ptr @.tmr.514, ; 514 ('androidx/media3/extractor/text/Subtitle')
+	ptr @.tmr.515, ; 515 ('androidx/media3/extractor/text/SubtitleParser$Factory')
+	ptr @.tmr.516, ; 516 ('androidx/media3/extractor/text/SubtitleParser$OutputOptions')
+	ptr @.tmr.517, ; 517 ('androidx/media3/extractor/text/SubtitleParser')
+	ptr @.tmr.518, ; 518 ('com/taolive/tv/BootReceiver')
+	ptr @.tmr.519, ; 519 ('crc64498e9bc45e39a552/UncaughtCrashPeer')
+	ptr @.tmr.520, ; 520 ('crc64498e9bc45e39a552/MainActivity')
+	ptr @.tmr.521, ; 521 ('crc64498e9bc45e39a552/MainActivity_TextureHook')
+	ptr @.tmr.522, ; 522 ('crc64498e9bc45e39a552/MainActivity_DialogActionPeer')
+	ptr @.tmr.523, ; 523 ('crc64498e9bc45e39a552/MainActivity_DismissActionPeer')
+	ptr @.tmr.524, ; 524 ('crc64498e9bc45e39a552/MainActivity_ChannelListAdapter')
+	ptr @.tmr.525, ; 525 ('crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder')
+	ptr @.tmr.526, ; 526 ('crc64498e9bc45e39a552/MainActivity_FlowLayout')
+	ptr @.tmr.527 ; 527 ('crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView')
 ], align 4
 
 ; Strings
@@ -7288,199 +7288,199 @@ target triple = "armv7-unknown-linux-android21"
 @.tmr.345 = private unnamed_addr constant [32 x i8] c"androidx/media3/common/text/Cue\00", align 1
 @.tmr.346 = private unnamed_addr constant [40 x i8] c"androidx/media3/common/text/Cue$Builder\00", align 1
 @.tmr.347 = private unnamed_addr constant [37 x i8] c"androidx/media3/common/text/CueGroup\00", align 1
-@.tmr.348 = private unnamed_addr constant [28 x i8] c"com/taolive/tv/BootReceiver\00", align 1
-@.tmr.349 = private unnamed_addr constant [40 x i8] c"crc64498e9bc45e39a552/UncaughtCrashPeer\00", align 1
-@.tmr.350 = private unnamed_addr constant [35 x i8] c"crc64498e9bc45e39a552/MainActivity\00", align 1
-@.tmr.351 = private unnamed_addr constant [47 x i8] c"crc64498e9bc45e39a552/MainActivity_TextureHook\00", align 1
-@.tmr.352 = private unnamed_addr constant [52 x i8] c"crc64498e9bc45e39a552/MainActivity_DialogActionPeer\00", align 1
-@.tmr.353 = private unnamed_addr constant [53 x i8] c"crc64498e9bc45e39a552/MainActivity_DismissActionPeer\00", align 1
-@.tmr.354 = private unnamed_addr constant [54 x i8] c"crc64498e9bc45e39a552/MainActivity_ChannelListAdapter\00", align 1
-@.tmr.355 = private unnamed_addr constant [64 x i8] c"crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder\00", align 1
-@.tmr.356 = private unnamed_addr constant [46 x i8] c"crc64498e9bc45e39a552/MainActivity_FlowLayout\00", align 1
-@.tmr.357 = private unnamed_addr constant [55 x i8] c"crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView\00", align 1
-@.tmr.358 = private unnamed_addr constant [48 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder\00", align 1
-@.tmr.359 = private unnamed_addr constant [57 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder\00", align 1
-@.tmr.360 = private unnamed_addr constant [59 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder\00", align 1
-@.tmr.361 = private unnamed_addr constant [57 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener\00", align 1
-@.tmr.362 = private unnamed_addr constant [53 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener\00", align 1
-@.tmr.363 = private unnamed_addr constant [54 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener\00", align 1
-@.tmr.364 = private unnamed_addr constant [58 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener\00", align 1
-@.tmr.365 = private unnamed_addr constant [59 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener\00", align 1
-@.tmr.366 = private unnamed_addr constant [42 x i8] c"androidx/media3/datasource/BaseDataSource\00", align 1
-@.tmr.367 = private unnamed_addr constant [36 x i8] c"androidx/media3/datasource/DataSpec\00", align 1
-@.tmr.368 = private unnamed_addr constant [44 x i8] c"androidx/media3/datasource/DataSpec$Builder\00", align 1
-@.tmr.369 = private unnamed_addr constant [49 x i8] c"androidx/media3/datasource/DefaultHttpDataSource\00", align 1
-@.tmr.370 = private unnamed_addr constant [57 x i8] c"androidx/media3/datasource/DefaultHttpDataSource$Factory\00", align 1
-@.tmr.371 = private unnamed_addr constant [46 x i8] c"androidx/media3/datasource/DataSource$Factory\00", align 1
-@.tmr.372 = private unnamed_addr constant [38 x i8] c"androidx/media3/datasource/DataSource\00", align 1
-@.tmr.373 = private unnamed_addr constant [50 x i8] c"androidx/media3/datasource/HttpDataSource$Factory\00", align 1
-@.tmr.374 = private unnamed_addr constant [44 x i8] c"androidx/media3/datasource/TransferListener\00", align 1
-@.tmr.375 = private unnamed_addr constant [60 x i8] c"mono/androidx/media3/datasource/TransferListenerImplementor\00", align 1
-@.tmr.376 = private unnamed_addr constant [43 x i8] c"androidx/media3/datasource/StatsDataSource\00", align 1
-@.tmr.377 = private unnamed_addr constant [51 x i8] c"com/google/common/util/concurrent/ListenableFuture\00", align 1
-@.tmr.378 = private unnamed_addr constant [46 x i8] c"com/google/common/collect/ImmutableCollection\00", align 1
-@.tmr.379 = private unnamed_addr constant [54 x i8] c"com/google/common/collect/ImmutableCollection$Builder\00", align 1
-@.tmr.380 = private unnamed_addr constant [39 x i8] c"com/google/common/collect/ImmutableSet\00", align 1
-@.tmr.381 = private unnamed_addr constant [47 x i8] c"com/google/common/collect/ImmutableSet$Builder\00", align 1
-@.tmr.382 = private unnamed_addr constant [40 x i8] c"com/google/common/collect/ImmutableList\00", align 1
-@.tmr.383 = private unnamed_addr constant [48 x i8] c"com/google/common/collect/ImmutableList$Builder\00", align 1
-@.tmr.384 = private unnamed_addr constant [39 x i8] c"com/google/common/collect/ImmutableMap\00", align 1
-@.tmr.385 = private unnamed_addr constant [47 x i8] c"com/google/common/collect/ImmutableMap$Builder\00", align 1
-@.tmr.386 = private unnamed_addr constant [20 x i8] c"[Ljava/lang/Object;\00", align 1
-@.tmr.387 = private unnamed_addr constant [3 x i8] c"[Z\00", align 1
-@.tmr.388 = private unnamed_addr constant [3 x i8] c"[B\00", align 1
-@.tmr.389 = private unnamed_addr constant [3 x i8] c"[C\00", align 1
-@.tmr.390 = private unnamed_addr constant [3 x i8] c"[S\00", align 1
-@.tmr.391 = private unnamed_addr constant [3 x i8] c"[I\00", align 1
-@.tmr.392 = private unnamed_addr constant [3 x i8] c"[J\00", align 1
-@.tmr.393 = private unnamed_addr constant [3 x i8] c"[F\00", align 1
-@.tmr.394 = private unnamed_addr constant [3 x i8] c"[D\00", align 1
-@.tmr.395 = private unnamed_addr constant [37 x i8] c"net/dot/jni/internal/JavaProxyObject\00", align 1
-@.tmr.396 = private unnamed_addr constant [40 x i8] c"net/dot/jni/internal/JavaProxyThrowable\00", align 1
-@.tmr.397 = private unnamed_addr constant [24 x i8] c"net/dot/jni/ManagedPeer\00", align 1
-@.tmr.398 = private unnamed_addr constant [36 x i8] c"androidx/media3/exoplayer/ExoPlayer\00", align 1
-@.tmr.399 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/CodecParameters\00", align 1
-@.tmr.400 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/CodecParameters$Builder\00", align 1
-@.tmr.401 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/DecoderCounters\00", align 1
-@.tmr.402 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/DecoderReuseEvaluation\00", align 1
-@.tmr.403 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/DefaultLoadControl\00", align 1
-@.tmr.404 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/DefaultLoadControl$Builder\00", align 1
-@.tmr.405 = private unnamed_addr constant [39 x i8] c"androidx/media3/exoplayer/FormatHolder\00", align 1
-@.tmr.406 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/CodecParametersChangeListener\00", align 1
-@.tmr.407 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/ExoPlayer$AudioOffloadListener\00", align 1
-@.tmr.408 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/ExoPlayer$Builder\00", align 1
-@.tmr.409 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/ExoPlayer$PreloadConfiguration\00", align 1
-@.tmr.410 = private unnamed_addr constant [51 x i8] c"androidx/media3/exoplayer/LivePlaybackSpeedControl\00", align 1
-@.tmr.411 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/LoadControl$Parameters\00", align 1
-@.tmr.412 = private unnamed_addr constant [38 x i8] c"androidx/media3/exoplayer/LoadControl\00", align 1
-@.tmr.413 = private unnamed_addr constant [37 x i8] c"androidx/media3/exoplayer/MediaClock\00", align 1
-@.tmr.414 = private unnamed_addr constant [35 x i8] c"androidx/media3/exoplayer/Renderer\00", align 1
-@.tmr.415 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/RendererCapabilities$Listener\00", align 1
-@.tmr.416 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/RendererCapabilities\00", align 1
-@.tmr.417 = private unnamed_addr constant [43 x i8] c"androidx/media3/exoplayer/RenderersFactory\00", align 1
-@.tmr.418 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/SuitableOutputChecker$Callback\00", align 1
-@.tmr.419 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/SuitableOutputChecker\00", align 1
-@.tmr.420 = private unnamed_addr constant [38 x i8] c"androidx/media3/exoplayer/LoadingInfo\00", align 1
-@.tmr.421 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/LoadingInfo$Builder\00", align 1
-@.tmr.422 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/PlaybackLooperProvider\00", align 1
-@.tmr.423 = private unnamed_addr constant [40 x i8] c"androidx/media3/exoplayer/PlayerMessage\00", align 1
-@.tmr.424 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/PlayerMessage$Sender\00", align 1
-@.tmr.425 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/PlayerMessage$Target\00", align 1
-@.tmr.426 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/RendererConfiguration\00", align 1
-@.tmr.427 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/ScrubbingModeParameters\00", align 1
-@.tmr.428 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/ScrubbingModeParameters$Builder\00", align 1
-@.tmr.429 = private unnamed_addr constant [41 x i8] c"androidx/media3/exoplayer/SeekParameters\00", align 1
-@.tmr.430 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/upstream/Allocation\00", align 1
-@.tmr.431 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration\00", align 1
-@.tmr.432 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration$Factory\00", align 1
-@.tmr.433 = private unnamed_addr constant [67 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration$RequestConfig\00", align 1
-@.tmr.434 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/upstream/DefaultAllocator\00", align 1
-@.tmr.435 = private unnamed_addr constant [60 x i8] c"androidx/media3/exoplayer/upstream/Allocator$AllocationNode\00", align 1
-@.tmr.436 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/upstream/Allocator\00", align 1
-@.tmr.437 = private unnamed_addr constant [64 x i8] c"androidx/media3/exoplayer/upstream/BandwidthMeter$EventListener\00", align 1
-@.tmr.438 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/upstream/BandwidthMeter\00", align 1
-@.tmr.439 = private unnamed_addr constant [75 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackOptions\00", align 1
-@.tmr.440 = private unnamed_addr constant [77 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackSelection\00", align 1
-@.tmr.441 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$LoadErrorInfo\00", align 1
-@.tmr.442 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy\00", align 1
-@.tmr.443 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/trackselection/ExoTrackSelection\00", align 1
-@.tmr.444 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelection\00", align 1
-@.tmr.445 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelectionArray\00", align 1
-@.tmr.446 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelector\00", align 1
-@.tmr.447 = private unnamed_addr constant [76 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelector$InvalidationListener\00", align 1
-@.tmr.448 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelectorResult\00", align 1
-@.tmr.449 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/drm/DrmSession$DrmSessionException\00", align 1
-@.tmr.450 = private unnamed_addr constant [41 x i8] c"androidx/media3/exoplayer/drm/DrmSession\00", align 1
-@.tmr.451 = private unnamed_addr constant [70 x i8] c"androidx/media3/exoplayer/drm/DrmSessionEventListener$EventDispatcher\00", align 1
-@.tmr.452 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/drm/DrmSessionEventListener\00", align 1
-@.tmr.453 = private unnamed_addr constant [68 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManager$DrmSessionReference\00", align 1
-@.tmr.454 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManager\00", align 1
-@.tmr.455 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManagerProvider\00", align 1
-@.tmr.456 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/drm/KeyRequestInfo\00", align 1
-@.tmr.457 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsCollector\00", align 1
-@.tmr.458 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener$Events\00", align 1
-@.tmr.459 = private unnamed_addr constant [64 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener$EventTime\00", align 1
-@.tmr.460 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener\00", align 1
-@.tmr.461 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/analytics/PlayerId\00", align 1
-@.tmr.462 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/video/VideoFrameMetadataListener\00", align 1
-@.tmr.463 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/video/VideoRendererEventListener\00", align 1
-@.tmr.464 = private unnamed_addr constant [63 x i8] c"androidx/media3/exoplayer/video/spherical/CameraMotionListener\00", align 1
-@.tmr.465 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/text/TextOutput\00", align 1
-@.tmr.466 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/source/BaseMediaSource\00", align 1
-@.tmr.467 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/source/CompositeMediaSource\00", align 1
-@.tmr.468 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/source/DefaultMediaSourceFactory\00", align 1
-@.tmr.469 = private unnamed_addr constant [60 x i8] c"androidx/media3/exoplayer/source/ExternalLoader$LoadRequest\00", align 1
-@.tmr.470 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/source/ExternalLoader\00", align 1
-@.tmr.471 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/source/MediaPeriod$Callback\00", align 1
-@.tmr.472 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/MediaPeriod\00", align 1
-@.tmr.473 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/source/MediaSource$Factory\00", align 1
-@.tmr.474 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/source/MediaSource$MediaPeriodId\00", align 1
-@.tmr.475 = private unnamed_addr constant [63 x i8] c"androidx/media3/exoplayer/source/MediaSource$MediaSourceCaller\00", align 1
-@.tmr.476 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/MediaSource\00", align 1
-@.tmr.477 = private unnamed_addr constant [74 x i8] c"androidx/media3/exoplayer/source/MediaSourceEventListener$EventDispatcher\00", align 1
-@.tmr.478 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/source/MediaSourceEventListener\00", align 1
-@.tmr.479 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/source/SampleStream\00", align 1
-@.tmr.480 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/source/SequenceableLoader$Callback\00", align 1
-@.tmr.481 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/source/SequenceableLoader\00", align 1
-@.tmr.482 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/source/ShuffleOrder\00", align 1
-@.tmr.483 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/LoadEventInfo\00", align 1
-@.tmr.484 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/source/LoadEventInfo$Builder\00", align 1
-@.tmr.485 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/MediaLoadData\00", align 1
-@.tmr.486 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/source/TrackGroupArray\00", align 1
-@.tmr.487 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/chunk/Chunk\00", align 1
-@.tmr.488 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/source/chunk/MediaChunkIterator\00", align 1
-@.tmr.489 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/source/chunk/MediaChunk\00", align 1
-@.tmr.490 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/source/ads/AdsMediaSource\00", align 1
-@.tmr.491 = private unnamed_addr constant [68 x i8] c"androidx/media3/exoplayer/source/ads/AdsMediaSource$AdLoadException\00", align 1
-@.tmr.492 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader$EventListener\00", align 1
-@.tmr.493 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader$Provider\00", align 1
-@.tmr.494 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader\00", align 1
-@.tmr.495 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/metadata/MetadataOutput\00", align 1
-@.tmr.496 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/image/ImageOutput\00", align 1
-@.tmr.497 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/audio/AudioOutput$Listener\00", align 1
-@.tmr.498 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/audio/AudioOutput\00", align 1
-@.tmr.499 = private unnamed_addr constant [65 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig\00", align 1
-@.tmr.500 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig$Builder\00", align 1
-@.tmr.501 = private unnamed_addr constant [66 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport\00", align 1
-@.tmr.502 = private unnamed_addr constant [74 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport$Builder\00", align 1
-@.tmr.503 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$Listener\00", align 1
-@.tmr.504 = private unnamed_addr constant [65 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig\00", align 1
-@.tmr.505 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig$Builder\00", align 1
-@.tmr.506 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider\00", align 1
-@.tmr.507 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/audio/AudioRendererEventListener\00", align 1
-@.tmr.508 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/audio/AudioSink$AudioTrackConfig\00", align 1
-@.tmr.509 = private unnamed_addr constant [31 x i8] c"androidx/media3/decoder/Buffer\00", align 1
-@.tmr.510 = private unnamed_addr constant [35 x i8] c"androidx/media3/decoder/CryptoInfo\00", align 1
-@.tmr.511 = private unnamed_addr constant [43 x i8] c"androidx/media3/decoder/DecoderInputBuffer\00", align 1
-@.tmr.512 = private unnamed_addr constant [37 x i8] c"androidx/media3/decoder/CryptoConfig\00", align 1
-@.tmr.513 = private unnamed_addr constant [36 x i8] c"androidx/media3/extractor/Extractor\00", align 1
-@.tmr.514 = private unnamed_addr constant [41 x i8] c"androidx/media3/extractor/ExtractorInput\00", align 1
-@.tmr.515 = private unnamed_addr constant [42 x i8] c"androidx/media3/extractor/ExtractorOutput\00", align 1
-@.tmr.516 = private unnamed_addr constant [44 x i8] c"androidx/media3/extractor/ExtractorsFactory\00", align 1
-@.tmr.517 = private unnamed_addr constant [45 x i8] c"androidx/media3/extractor/SeekMap$SeekPoints\00", align 1
-@.tmr.518 = private unnamed_addr constant [34 x i8] c"androidx/media3/extractor/SeekMap\00", align 1
-@.tmr.519 = private unnamed_addr constant [39 x i8] c"androidx/media3/extractor/SniffFailure\00", align 1
-@.tmr.520 = private unnamed_addr constant [49 x i8] c"androidx/media3/extractor/TrackOutput$CryptoData\00", align 1
-@.tmr.521 = private unnamed_addr constant [38 x i8] c"androidx/media3/extractor/TrackOutput\00", align 1
-@.tmr.522 = private unnamed_addr constant [41 x i8] c"androidx/media3/extractor/PositionHolder\00", align 1
-@.tmr.523 = private unnamed_addr constant [36 x i8] c"androidx/media3/extractor/SeekPoint\00", align 1
-@.tmr.524 = private unnamed_addr constant [40 x i8] c"androidx/media3/extractor/text/Subtitle\00", align 1
-@.tmr.525 = private unnamed_addr constant [54 x i8] c"androidx/media3/extractor/text/SubtitleParser$Factory\00", align 1
-@.tmr.526 = private unnamed_addr constant [60 x i8] c"androidx/media3/extractor/text/SubtitleParser$OutputOptions\00", align 1
-@.tmr.527 = private unnamed_addr constant [46 x i8] c"androidx/media3/extractor/text/SubtitleParser\00", align 1
+@.tmr.348 = private unnamed_addr constant [48 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder\00", align 1
+@.tmr.349 = private unnamed_addr constant [57 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder\00", align 1
+@.tmr.350 = private unnamed_addr constant [59 x i8] c"crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder\00", align 1
+@.tmr.351 = private unnamed_addr constant [57 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener\00", align 1
+@.tmr.352 = private unnamed_addr constant [53 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener\00", align 1
+@.tmr.353 = private unnamed_addr constant [54 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener\00", align 1
+@.tmr.354 = private unnamed_addr constant [58 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener\00", align 1
+@.tmr.355 = private unnamed_addr constant [59 x i8] c"crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener\00", align 1
+@.tmr.356 = private unnamed_addr constant [42 x i8] c"androidx/media3/datasource/BaseDataSource\00", align 1
+@.tmr.357 = private unnamed_addr constant [36 x i8] c"androidx/media3/datasource/DataSpec\00", align 1
+@.tmr.358 = private unnamed_addr constant [44 x i8] c"androidx/media3/datasource/DataSpec$Builder\00", align 1
+@.tmr.359 = private unnamed_addr constant [49 x i8] c"androidx/media3/datasource/DefaultHttpDataSource\00", align 1
+@.tmr.360 = private unnamed_addr constant [57 x i8] c"androidx/media3/datasource/DefaultHttpDataSource$Factory\00", align 1
+@.tmr.361 = private unnamed_addr constant [46 x i8] c"androidx/media3/datasource/DataSource$Factory\00", align 1
+@.tmr.362 = private unnamed_addr constant [38 x i8] c"androidx/media3/datasource/DataSource\00", align 1
+@.tmr.363 = private unnamed_addr constant [50 x i8] c"androidx/media3/datasource/HttpDataSource$Factory\00", align 1
+@.tmr.364 = private unnamed_addr constant [44 x i8] c"androidx/media3/datasource/TransferListener\00", align 1
+@.tmr.365 = private unnamed_addr constant [60 x i8] c"mono/androidx/media3/datasource/TransferListenerImplementor\00", align 1
+@.tmr.366 = private unnamed_addr constant [43 x i8] c"androidx/media3/datasource/StatsDataSource\00", align 1
+@.tmr.367 = private unnamed_addr constant [51 x i8] c"com/google/common/util/concurrent/ListenableFuture\00", align 1
+@.tmr.368 = private unnamed_addr constant [46 x i8] c"com/google/common/collect/ImmutableCollection\00", align 1
+@.tmr.369 = private unnamed_addr constant [54 x i8] c"com/google/common/collect/ImmutableCollection$Builder\00", align 1
+@.tmr.370 = private unnamed_addr constant [39 x i8] c"com/google/common/collect/ImmutableSet\00", align 1
+@.tmr.371 = private unnamed_addr constant [47 x i8] c"com/google/common/collect/ImmutableSet$Builder\00", align 1
+@.tmr.372 = private unnamed_addr constant [40 x i8] c"com/google/common/collect/ImmutableList\00", align 1
+@.tmr.373 = private unnamed_addr constant [48 x i8] c"com/google/common/collect/ImmutableList$Builder\00", align 1
+@.tmr.374 = private unnamed_addr constant [39 x i8] c"com/google/common/collect/ImmutableMap\00", align 1
+@.tmr.375 = private unnamed_addr constant [47 x i8] c"com/google/common/collect/ImmutableMap$Builder\00", align 1
+@.tmr.376 = private unnamed_addr constant [20 x i8] c"[Ljava/lang/Object;\00", align 1
+@.tmr.377 = private unnamed_addr constant [3 x i8] c"[Z\00", align 1
+@.tmr.378 = private unnamed_addr constant [3 x i8] c"[B\00", align 1
+@.tmr.379 = private unnamed_addr constant [3 x i8] c"[C\00", align 1
+@.tmr.380 = private unnamed_addr constant [3 x i8] c"[S\00", align 1
+@.tmr.381 = private unnamed_addr constant [3 x i8] c"[I\00", align 1
+@.tmr.382 = private unnamed_addr constant [3 x i8] c"[J\00", align 1
+@.tmr.383 = private unnamed_addr constant [3 x i8] c"[F\00", align 1
+@.tmr.384 = private unnamed_addr constant [3 x i8] c"[D\00", align 1
+@.tmr.385 = private unnamed_addr constant [37 x i8] c"net/dot/jni/internal/JavaProxyObject\00", align 1
+@.tmr.386 = private unnamed_addr constant [40 x i8] c"net/dot/jni/internal/JavaProxyThrowable\00", align 1
+@.tmr.387 = private unnamed_addr constant [24 x i8] c"net/dot/jni/ManagedPeer\00", align 1
+@.tmr.388 = private unnamed_addr constant [36 x i8] c"androidx/media3/exoplayer/ExoPlayer\00", align 1
+@.tmr.389 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/CodecParameters\00", align 1
+@.tmr.390 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/CodecParameters$Builder\00", align 1
+@.tmr.391 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/DecoderCounters\00", align 1
+@.tmr.392 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/DecoderReuseEvaluation\00", align 1
+@.tmr.393 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/DefaultLoadControl\00", align 1
+@.tmr.394 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/DefaultLoadControl$Builder\00", align 1
+@.tmr.395 = private unnamed_addr constant [39 x i8] c"androidx/media3/exoplayer/FormatHolder\00", align 1
+@.tmr.396 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/CodecParametersChangeListener\00", align 1
+@.tmr.397 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/ExoPlayer$AudioOffloadListener\00", align 1
+@.tmr.398 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/ExoPlayer$Builder\00", align 1
+@.tmr.399 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/ExoPlayer$PreloadConfiguration\00", align 1
+@.tmr.400 = private unnamed_addr constant [51 x i8] c"androidx/media3/exoplayer/LivePlaybackSpeedControl\00", align 1
+@.tmr.401 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/LoadControl$Parameters\00", align 1
+@.tmr.402 = private unnamed_addr constant [38 x i8] c"androidx/media3/exoplayer/LoadControl\00", align 1
+@.tmr.403 = private unnamed_addr constant [37 x i8] c"androidx/media3/exoplayer/MediaClock\00", align 1
+@.tmr.404 = private unnamed_addr constant [35 x i8] c"androidx/media3/exoplayer/Renderer\00", align 1
+@.tmr.405 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/RendererCapabilities$Listener\00", align 1
+@.tmr.406 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/RendererCapabilities\00", align 1
+@.tmr.407 = private unnamed_addr constant [43 x i8] c"androidx/media3/exoplayer/RenderersFactory\00", align 1
+@.tmr.408 = private unnamed_addr constant [57 x i8] c"androidx/media3/exoplayer/SuitableOutputChecker$Callback\00", align 1
+@.tmr.409 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/SuitableOutputChecker\00", align 1
+@.tmr.410 = private unnamed_addr constant [38 x i8] c"androidx/media3/exoplayer/LoadingInfo\00", align 1
+@.tmr.411 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/LoadingInfo$Builder\00", align 1
+@.tmr.412 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/PlaybackLooperProvider\00", align 1
+@.tmr.413 = private unnamed_addr constant [40 x i8] c"androidx/media3/exoplayer/PlayerMessage\00", align 1
+@.tmr.414 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/PlayerMessage$Sender\00", align 1
+@.tmr.415 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/PlayerMessage$Target\00", align 1
+@.tmr.416 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/RendererConfiguration\00", align 1
+@.tmr.417 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/ScrubbingModeParameters\00", align 1
+@.tmr.418 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/ScrubbingModeParameters$Builder\00", align 1
+@.tmr.419 = private unnamed_addr constant [41 x i8] c"androidx/media3/exoplayer/SeekParameters\00", align 1
+@.tmr.420 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/upstream/Allocation\00", align 1
+@.tmr.421 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration\00", align 1
+@.tmr.422 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration$Factory\00", align 1
+@.tmr.423 = private unnamed_addr constant [67 x i8] c"androidx/media3/exoplayer/upstream/CmcdConfiguration$RequestConfig\00", align 1
+@.tmr.424 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/upstream/DefaultAllocator\00", align 1
+@.tmr.425 = private unnamed_addr constant [60 x i8] c"androidx/media3/exoplayer/upstream/Allocator$AllocationNode\00", align 1
+@.tmr.426 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/upstream/Allocator\00", align 1
+@.tmr.427 = private unnamed_addr constant [64 x i8] c"androidx/media3/exoplayer/upstream/BandwidthMeter$EventListener\00", align 1
+@.tmr.428 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/upstream/BandwidthMeter\00", align 1
+@.tmr.429 = private unnamed_addr constant [75 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackOptions\00", align 1
+@.tmr.430 = private unnamed_addr constant [77 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$FallbackSelection\00", align 1
+@.tmr.431 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy$LoadErrorInfo\00", align 1
+@.tmr.432 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/upstream/LoadErrorHandlingPolicy\00", align 1
+@.tmr.433 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/trackselection/ExoTrackSelection\00", align 1
+@.tmr.434 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelection\00", align 1
+@.tmr.435 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelectionArray\00", align 1
+@.tmr.436 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelector\00", align 1
+@.tmr.437 = private unnamed_addr constant [76 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelector$InvalidationListener\00", align 1
+@.tmr.438 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/trackselection/TrackSelectorResult\00", align 1
+@.tmr.439 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/drm/DrmSession$DrmSessionException\00", align 1
+@.tmr.440 = private unnamed_addr constant [41 x i8] c"androidx/media3/exoplayer/drm/DrmSession\00", align 1
+@.tmr.441 = private unnamed_addr constant [70 x i8] c"androidx/media3/exoplayer/drm/DrmSessionEventListener$EventDispatcher\00", align 1
+@.tmr.442 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/drm/DrmSessionEventListener\00", align 1
+@.tmr.443 = private unnamed_addr constant [68 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManager$DrmSessionReference\00", align 1
+@.tmr.444 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManager\00", align 1
+@.tmr.445 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/drm/DrmSessionManagerProvider\00", align 1
+@.tmr.446 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/drm/KeyRequestInfo\00", align 1
+@.tmr.447 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsCollector\00", align 1
+@.tmr.448 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener$Events\00", align 1
+@.tmr.449 = private unnamed_addr constant [64 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener$EventTime\00", align 1
+@.tmr.450 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/analytics/AnalyticsListener\00", align 1
+@.tmr.451 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/analytics/PlayerId\00", align 1
+@.tmr.452 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/video/VideoFrameMetadataListener\00", align 1
+@.tmr.453 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/video/VideoRendererEventListener\00", align 1
+@.tmr.454 = private unnamed_addr constant [63 x i8] c"androidx/media3/exoplayer/video/spherical/CameraMotionListener\00", align 1
+@.tmr.455 = private unnamed_addr constant [42 x i8] c"androidx/media3/exoplayer/text/TextOutput\00", align 1
+@.tmr.456 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/source/BaseMediaSource\00", align 1
+@.tmr.457 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/source/CompositeMediaSource\00", align 1
+@.tmr.458 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/source/DefaultMediaSourceFactory\00", align 1
+@.tmr.459 = private unnamed_addr constant [60 x i8] c"androidx/media3/exoplayer/source/ExternalLoader$LoadRequest\00", align 1
+@.tmr.460 = private unnamed_addr constant [48 x i8] c"androidx/media3/exoplayer/source/ExternalLoader\00", align 1
+@.tmr.461 = private unnamed_addr constant [54 x i8] c"androidx/media3/exoplayer/source/MediaPeriod$Callback\00", align 1
+@.tmr.462 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/MediaPeriod\00", align 1
+@.tmr.463 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/source/MediaSource$Factory\00", align 1
+@.tmr.464 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/source/MediaSource$MediaPeriodId\00", align 1
+@.tmr.465 = private unnamed_addr constant [63 x i8] c"androidx/media3/exoplayer/source/MediaSource$MediaSourceCaller\00", align 1
+@.tmr.466 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/MediaSource\00", align 1
+@.tmr.467 = private unnamed_addr constant [74 x i8] c"androidx/media3/exoplayer/source/MediaSourceEventListener$EventDispatcher\00", align 1
+@.tmr.468 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/source/MediaSourceEventListener\00", align 1
+@.tmr.469 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/source/SampleStream\00", align 1
+@.tmr.470 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/source/SequenceableLoader$Callback\00", align 1
+@.tmr.471 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/source/SequenceableLoader\00", align 1
+@.tmr.472 = private unnamed_addr constant [46 x i8] c"androidx/media3/exoplayer/source/ShuffleOrder\00", align 1
+@.tmr.473 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/LoadEventInfo\00", align 1
+@.tmr.474 = private unnamed_addr constant [55 x i8] c"androidx/media3/exoplayer/source/LoadEventInfo$Builder\00", align 1
+@.tmr.475 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/MediaLoadData\00", align 1
+@.tmr.476 = private unnamed_addr constant [49 x i8] c"androidx/media3/exoplayer/source/TrackGroupArray\00", align 1
+@.tmr.477 = private unnamed_addr constant [45 x i8] c"androidx/media3/exoplayer/source/chunk/Chunk\00", align 1
+@.tmr.478 = private unnamed_addr constant [58 x i8] c"androidx/media3/exoplayer/source/chunk/MediaChunkIterator\00", align 1
+@.tmr.479 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/source/chunk/MediaChunk\00", align 1
+@.tmr.480 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/source/ads/AdsMediaSource\00", align 1
+@.tmr.481 = private unnamed_addr constant [68 x i8] c"androidx/media3/exoplayer/source/ads/AdsMediaSource$AdLoadException\00", align 1
+@.tmr.482 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader$EventListener\00", align 1
+@.tmr.483 = private unnamed_addr constant [56 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader$Provider\00", align 1
+@.tmr.484 = private unnamed_addr constant [47 x i8] c"androidx/media3/exoplayer/source/ads/AdsLoader\00", align 1
+@.tmr.485 = private unnamed_addr constant [50 x i8] c"androidx/media3/exoplayer/metadata/MetadataOutput\00", align 1
+@.tmr.486 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/image/ImageOutput\00", align 1
+@.tmr.487 = private unnamed_addr constant [53 x i8] c"androidx/media3/exoplayer/audio/AudioOutput$Listener\00", align 1
+@.tmr.488 = private unnamed_addr constant [44 x i8] c"androidx/media3/exoplayer/audio/AudioOutput\00", align 1
+@.tmr.489 = private unnamed_addr constant [65 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig\00", align 1
+@.tmr.490 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatConfig$Builder\00", align 1
+@.tmr.491 = private unnamed_addr constant [66 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport\00", align 1
+@.tmr.492 = private unnamed_addr constant [74 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$FormatSupport$Builder\00", align 1
+@.tmr.493 = private unnamed_addr constant [61 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$Listener\00", align 1
+@.tmr.494 = private unnamed_addr constant [65 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig\00", align 1
+@.tmr.495 = private unnamed_addr constant [73 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider$OutputConfig$Builder\00", align 1
+@.tmr.496 = private unnamed_addr constant [52 x i8] c"androidx/media3/exoplayer/audio/AudioOutputProvider\00", align 1
+@.tmr.497 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/audio/AudioRendererEventListener\00", align 1
+@.tmr.498 = private unnamed_addr constant [59 x i8] c"androidx/media3/exoplayer/audio/AudioSink$AudioTrackConfig\00", align 1
+@.tmr.499 = private unnamed_addr constant [31 x i8] c"androidx/media3/decoder/Buffer\00", align 1
+@.tmr.500 = private unnamed_addr constant [35 x i8] c"androidx/media3/decoder/CryptoInfo\00", align 1
+@.tmr.501 = private unnamed_addr constant [43 x i8] c"androidx/media3/decoder/DecoderInputBuffer\00", align 1
+@.tmr.502 = private unnamed_addr constant [37 x i8] c"androidx/media3/decoder/CryptoConfig\00", align 1
+@.tmr.503 = private unnamed_addr constant [36 x i8] c"androidx/media3/extractor/Extractor\00", align 1
+@.tmr.504 = private unnamed_addr constant [41 x i8] c"androidx/media3/extractor/ExtractorInput\00", align 1
+@.tmr.505 = private unnamed_addr constant [42 x i8] c"androidx/media3/extractor/ExtractorOutput\00", align 1
+@.tmr.506 = private unnamed_addr constant [44 x i8] c"androidx/media3/extractor/ExtractorsFactory\00", align 1
+@.tmr.507 = private unnamed_addr constant [45 x i8] c"androidx/media3/extractor/SeekMap$SeekPoints\00", align 1
+@.tmr.508 = private unnamed_addr constant [34 x i8] c"androidx/media3/extractor/SeekMap\00", align 1
+@.tmr.509 = private unnamed_addr constant [39 x i8] c"androidx/media3/extractor/SniffFailure\00", align 1
+@.tmr.510 = private unnamed_addr constant [49 x i8] c"androidx/media3/extractor/TrackOutput$CryptoData\00", align 1
+@.tmr.511 = private unnamed_addr constant [38 x i8] c"androidx/media3/extractor/TrackOutput\00", align 1
+@.tmr.512 = private unnamed_addr constant [41 x i8] c"androidx/media3/extractor/PositionHolder\00", align 1
+@.tmr.513 = private unnamed_addr constant [36 x i8] c"androidx/media3/extractor/SeekPoint\00", align 1
+@.tmr.514 = private unnamed_addr constant [40 x i8] c"androidx/media3/extractor/text/Subtitle\00", align 1
+@.tmr.515 = private unnamed_addr constant [54 x i8] c"androidx/media3/extractor/text/SubtitleParser$Factory\00", align 1
+@.tmr.516 = private unnamed_addr constant [60 x i8] c"androidx/media3/extractor/text/SubtitleParser$OutputOptions\00", align 1
+@.tmr.517 = private unnamed_addr constant [46 x i8] c"androidx/media3/extractor/text/SubtitleParser\00", align 1
+@.tmr.518 = private unnamed_addr constant [28 x i8] c"com/taolive/tv/BootReceiver\00", align 1
+@.tmr.519 = private unnamed_addr constant [40 x i8] c"crc64498e9bc45e39a552/UncaughtCrashPeer\00", align 1
+@.tmr.520 = private unnamed_addr constant [35 x i8] c"crc64498e9bc45e39a552/MainActivity\00", align 1
+@.tmr.521 = private unnamed_addr constant [47 x i8] c"crc64498e9bc45e39a552/MainActivity_TextureHook\00", align 1
+@.tmr.522 = private unnamed_addr constant [52 x i8] c"crc64498e9bc45e39a552/MainActivity_DialogActionPeer\00", align 1
+@.tmr.523 = private unnamed_addr constant [53 x i8] c"crc64498e9bc45e39a552/MainActivity_DismissActionPeer\00", align 1
+@.tmr.524 = private unnamed_addr constant [54 x i8] c"crc64498e9bc45e39a552/MainActivity_ChannelListAdapter\00", align 1
+@.tmr.525 = private unnamed_addr constant [64 x i8] c"crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder\00", align 1
+@.tmr.526 = private unnamed_addr constant [46 x i8] c"crc64498e9bc45e39a552/MainActivity_FlowLayout\00", align 1
+@.tmr.527 = private unnamed_addr constant [55 x i8] c"crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView\00", align 1
 
 ;TypeMapModule
 @.TypeMapModule.0_assembly_name = private unnamed_addr constant [31 x i8] c"Xamarin.AndroidX.Media3.Common\00", align 1
-@.TypeMapModule.1_assembly_name = private unnamed_addr constant [11 x i8] c"TaoLive.Tv\00", align 1
-@.TypeMapModule.2_assembly_name = private unnamed_addr constant [23 x i8] c"TaoLive.Kernel.Android\00", align 1
-@.TypeMapModule.3_assembly_name = private unnamed_addr constant [35 x i8] c"Xamarin.AndroidX.Media3.DataSource\00", align 1
-@.TypeMapModule.4_assembly_name = private unnamed_addr constant [38 x i8] c"Xamarin.Google.Guava.ListenableFuture\00", align 1
-@.TypeMapModule.5_assembly_name = private unnamed_addr constant [21 x i8] c"Xamarin.Google.Guava\00", align 1
-@.TypeMapModule.6_assembly_name = private unnamed_addr constant [13 x i8] c"Java.Interop\00", align 1
-@.TypeMapModule.7_assembly_name = private unnamed_addr constant [13 x i8] c"Mono.Android\00", align 1
-@.TypeMapModule.8_assembly_name = private unnamed_addr constant [34 x i8] c"Xamarin.AndroidX.Media3.ExoPlayer\00", align 1
-@.TypeMapModule.9_assembly_name = private unnamed_addr constant [32 x i8] c"Xamarin.AndroidX.Media3.Decoder\00", align 1
-@.TypeMapModule.10_assembly_name = private unnamed_addr constant [34 x i8] c"Xamarin.AndroidX.Media3.Extractor\00", align 1
+@.TypeMapModule.1_assembly_name = private unnamed_addr constant [23 x i8] c"TaoLive.Kernel.Android\00", align 1
+@.TypeMapModule.2_assembly_name = private unnamed_addr constant [35 x i8] c"Xamarin.AndroidX.Media3.DataSource\00", align 1
+@.TypeMapModule.3_assembly_name = private unnamed_addr constant [38 x i8] c"Xamarin.Google.Guava.ListenableFuture\00", align 1
+@.TypeMapModule.4_assembly_name = private unnamed_addr constant [21 x i8] c"Xamarin.Google.Guava\00", align 1
+@.TypeMapModule.5_assembly_name = private unnamed_addr constant [13 x i8] c"Java.Interop\00", align 1
+@.TypeMapModule.6_assembly_name = private unnamed_addr constant [13 x i8] c"Mono.Android\00", align 1
+@.TypeMapModule.7_assembly_name = private unnamed_addr constant [34 x i8] c"Xamarin.AndroidX.Media3.ExoPlayer\00", align 1
+@.TypeMapModule.8_assembly_name = private unnamed_addr constant [32 x i8] c"Xamarin.AndroidX.Media3.Decoder\00", align 1
+@.TypeMapModule.9_assembly_name = private unnamed_addr constant [34 x i8] c"Xamarin.AndroidX.Media3.Extractor\00", align 1
+@.TypeMapModule.10_assembly_name = private unnamed_addr constant [11 x i8] c"TaoLive.Tv\00", align 1
 
 ; Metadata
 !llvm.module.flags = !{!0, !1, !7}

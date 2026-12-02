@@ -375,4 +375,28 @@ public class DataTests : IDisposable
         var none = await _hub.Epg.GetCurrentAsync(ch, now.AddHours(-5), CancellationToken.None);
         Assert.Null(none);
     }
+
+    // ---------- BuiltinSeed 清退 ----------
+
+    [Fact]
+    public async Task 清退分页_删行不跳行_坐实源全清活源全留()
+    {
+        // 红-3 回归（vc3 审查修 2026-12-02）：原分页删行使 OFFSET 相对跳行，清退不彻底——
+        // 灌 3 页量源、坐实黑名单主机与活源交错，断言全部坐实源被清、活源全留。
+        var blockedHost = BuiltinSeed.BlockedSourceHosts[0];
+        const int total = 450;   // 跨 3 页（页大小 200）
+        for (int i = 0; i < total; i++)
+            await _hub.Sources.InsertAsync(new SourceEntity
+            {
+                Url = i % 2 == 0 ? $"http://{blockedHost}/x{i}" : $"http://ok{i}.example/live.m3u8",
+                SourceType = SourceType.Hls,
+            }, CancellationToken.None);
+
+        await BuiltinSeed.PurgeBlockedAsync(_hub.Db, CancellationToken.None);
+
+        var sources = new SourceRepository(_hub.Db);   // 分页读走具体仓储（接口无分页口）
+        var remaining = await sources.GetPageAsync(0, 1000, CancellationToken.None);
+        Assert.Equal(total / 2, remaining.Count);   // 225 活源全留
+        Assert.All(remaining, s => Assert.DoesNotContain(blockedHost, s.Url, StringComparison.Ordinal));
+    }
 }

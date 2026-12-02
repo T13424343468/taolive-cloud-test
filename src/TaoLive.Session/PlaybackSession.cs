@@ -398,14 +398,26 @@ public sealed class PlaybackSession : IPlaybackSession
         // 出过画的会话：断流自救升级换线不断链（12:47 云测实锤口径）
         if (_everDrawn)
         {
-            _ = Task.Run(() => ForceFailoverAsync(e.Message, CancellationToken.None));
+            _ = Task.Run(async () =>
+            {
+                try { await ForceFailoverAsync(e.Message, CancellationToken.None).ConfigureAwait(false); }
+                catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+            });
             return;
         }
         // 起播阶段（未出画）内核错误：换下一线再试（vc10 修「秒断」根子②，老板 12-02 真机令
         // 「问题大概率在链接过程和判断」）——12-01 令「直接报错」治的是同源死循环（同秒起播失败
         // →Failed→Buffering 原地打转），不是叫一台只错一线就整台收口；换线走既有单飞守卫+防快切闸，
         // 备源试尽才收口，界面上仍是失败终态不空转。
-        _ = AdvanceToNextSourceAsync("startup_error", CancellationToken.None);
+        // vc3 审查修 2026-12-02：原直调 AdvanceToNextSourceAsync 绕过单飞守卫——坏票轮换失败重入
+        // OnKernelError 与原始错误沿并发时两路同时推进 _sourceIndex，源队列账目交叉；统一过 CAS 守卫。
+        _ = Task.Run(async () =>
+        {
+            if (Interlocked.CompareExchange(ref _failoverInFlight, 1, 0) != 0) return;
+            try { await AdvanceToNextSourceAsync("startup_error", CancellationToken.None).ConfigureAwait(false); }
+            catch { /* 收口已走 Error 态事件，端壳按状态提示 */ }
+            finally { Interlocked.Exchange(ref _failoverInFlight, 0); }
+        });
     }
 
     /// <summary>坏票轮换资格：清单 4xx（票失效/防盗链拒绝）或直播流提前结束——都按「票死了」处理换新票。</summary>
@@ -446,12 +458,14 @@ public sealed class PlaybackSession : IPlaybackSession
 
     private void SetState(PlaybackState newState, string reason)
     {
+        PlaybackState old;
         lock (_stateLock)
         {
             if (_state == newState) return;
-            _state = newState;
+            old = _state;   // vc3 审查修 2026-12-02：前态先存再改账——原实现在锁外读 _state 构造事件，
+            _state = newState;   // OldState 恒等于 NewState，L4 SourceSwitched 判前态永假（换源打点全断）
         }
-        StateChanged?.Invoke(this, new SessionEventArgs { OldState = _state, NewState = newState, Reason = reason });
+        StateChanged?.Invoke(this, new SessionEventArgs { OldState = old, NewState = newState, Reason = reason });
     }
 
     internal async Task StopInternalAsync()

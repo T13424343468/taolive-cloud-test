@@ -819,17 +819,13 @@ public partial class MainActivity : Activity
                     return; // 静默重连已发起：不铺遮罩不进空态，等状态机回 Playing（清账）或再败再判
             }
             _silentReviveCount = 0;
-            // 失败终态驻留空态（方案书 v77，白屏镜红②）：重连耗尽转空态文案，不再用瞬时 Toast；
-            // 键位引导按树内真实键位：OK 重试（退避账管节奏）· 菜单键选台（呼列表）。
-            // 真机反馈批#11 修 2026-11-15：失败终态此前只撤遮罩露旧台冻结帧（TextureView 停帧后
-            // 保留最后渲染内容），「新台没切过来一直挂着上个台画面」实锤——终态改铺全屏不透明
-            // 水墨深底盖旧画，空态文案叠其上（BuildRoot z 序：_emptyPill 在 _loadingPanel 之上）。
-            // _loadingSeq 作废亮牌延迟（原 HideLoading 语义保留，只不清遮罩底）。
+            // 失败终态静默化（老板令 2026-12-03 02:4x「中断重试/连接中 全部改静默 提示都可以不要」）：
+            // 救不回不再铺「信号中断，正在自动重试」空态文案——出过画=画面保持最后一帧（对帧续水），
+            // 未出过画=铺素底不弹字（旧台冻结帧不能露）。键位不变：OK 重试（退避账管节奏）· 菜单键选台。
             _loadingSeq++;
-            _veilChannelName = null; // #73 修：失败终态清台名——ShowSwitchVeil 不再带「正在连接」字样，空态文案接管
-            ShowSwitchVeil();
-            _veilAwaitingReveal = false; // 失败终态遮罩由空态文案管，不归帧节拍撤
-            ShowEmptyState();
+            _veilChannelName = null; // 终态不带「正在连接」字样（救不回≠连接中）
+            if (!e.Session.StartupGateOpened) ShowSwitchVeil(); // 未出过画才铺底；出过画保持最后一帧
+            _veilAwaitingReveal = false; // 终态遮罩不归帧节拍撤
         }
         else if (e.State == PlaybackState.Buffering)
         {
@@ -1829,7 +1825,8 @@ public partial class MainActivity : Activity
         else if (_emptyPillSuppressed)
         {
             _emptyPillSuppressed = false;
-            if (_manager.Current?.State == PlaybackState.Failed) ShowEmptyState();
+            // 失败终态静默化（老板令 2026-12-03 02:4x）：空态文案已拆，浮层收起不再回铺提示，
+            // 终态画面口径与 Failed 分支一致（出过画保持最后一帧，未出过画维持素底）。
         }
     }
 

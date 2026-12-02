@@ -2233,17 +2233,21 @@ public partial class MainActivity : Activity
         var col2Lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
         col2Lp.LeftMargin = UiScale.Px(4); // 两列间距收窄（老板 12-02 令：横屏黑区窄，10dp→4dp 保两列都进黑区）
-        // 老板 12-02 令「独占一行的话就放在两行中间」：独立小圆点摆两列正中间（竖排字符点变形撑宽列，退场）；
-        // 尺寸定档 7dp，色跟闸色每拍同刷（SetReadoutText 横屏分支）。
+        // 老板 12-02 令「放在实时那一行的上面一行 居中」：圆点独立一行摆实时列（第一列）正上方、
+        // 与该列居中对齐；放大定档 10dp（7dp 真机实锤太小看不见），色跟闸色每拍同刷（SetReadoutText 横屏分支）。
         var dotBg = new Android.Graphics.Drawables.GradientDrawable();
         dotBg.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
         dotBg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
         _readoutDot = new View(this) { Background = dotBg, Visibility = ViewStates.Gone };
-        var dotLp = new LinearLayout.LayoutParams(UiScale.Px(7), UiScale.Px(7));
-        dotLp.LeftMargin = UiScale.Px(3);
-        dotLp.RightMargin = UiScale.Px(3);
-        dotLp.Gravity = GravityFlags.CenterVertical;
-        _readoutColumns.AddView(_readoutDot, dotLp);
+        var dotCol = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        dotCol.SetGravity(GravityFlags.CenterHorizontal);
+        var dotLp = new LinearLayout.LayoutParams(UiScale.Px(10), UiScale.Px(10));
+        dotLp.BottomMargin = UiScale.Px(3);
+        dotCol.AddView(_readoutDot, dotLp);
+        dotCol.AddView(_persistentReadoutText, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+        _readoutColumns.AddView(dotCol, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _readoutColumns.AddView(_persistentReadoutText2, col2Lp);
         _persistentReadoutText2.Visibility = ViewStates.Gone; // 竖屏单列
         _persistentReadout.AddView(_readoutColumns, new FrameLayout.LayoutParams(
@@ -2375,9 +2379,9 @@ public partial class MainActivity : Activity
         string vert = VerticalReadoutText(line);
         string[] rows = vert.Length == 0 ? Array.Empty<string>() : vert.Split('\n');
         int half = (rows.Length + 1) / 2;
-        // 老板 12-02 令「绿点应该在文字上方」+「独占一行的话就放在两行中间」：横屏圆点不再挂进文字
+        // 老板 12-02 令「绿点应该在文字上方」+「放在实时那一行的上面一行 居中」：横屏圆点不再挂进文字
         // （原「● 实」同行把首行撑宽近三倍、整列被撑宽、第二列被顶进画面区裁切——真机截图实锤），
-        // 改独立小圆点视图摆两列正中间，列宽收回单字宽；圆点色跟当前闸色每拍同刷。
+        // 改独立小圆点视图摆实时列正上方居中，列宽收回单字宽；圆点色跟当前闸色每拍同刷。
         _persistentReadoutText.Text = string.Join('\n', rows.Take(half));
         if (_readoutDot is { } dot)
         {

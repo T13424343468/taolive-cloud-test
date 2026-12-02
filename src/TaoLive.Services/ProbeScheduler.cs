@@ -175,6 +175,15 @@ public sealed class ProbeScheduler : IProbeScheduler
         _reporter?.Report(success, latencyMs ?? SlowLatencyMs);
         NetworkSample?.Invoke(success, latencyMs ?? SlowLatencyMs);
 
+        // 真直播判定（老板 2026-12-02 竞品机制拍板）：清单带 #EXT-X-ENDLIST = 点播伪装直播
+        // （测试卡/影片），连通再好也不算活源——改判永久类失败走判死拉黑清退；
+        // 清单取不到（网络抖动）不妄判，维持原判
+        if (success && IsPlaylistUrl(source.Url) && await IsFakeLivePlaylistAsync(source, ct))
+        {
+            success = false;
+            failReason = FailReason.FakeLive;
+        }
+
         // 分片实拉测速（老板 2026-12-02 令「4项马上铺开设计落码真接线」）：探活只证「通」，
         // 测速才证「快」——成功源抽样实拉首分片计吞吐，落库进质量分；节流控流量，失败只缺样本不改判死活
         double? speedKbps = null;
@@ -292,6 +301,10 @@ public sealed class ProbeScheduler : IProbeScheduler
     {
         try
         {
+            // 播放让路（老板 2026-12-02 令「不能影响播放」）：开拉前再核一次闸，
+            // 拿租约到开拉之间有间隙，播放水位掉下去就不实拉，只缺样本
+            if (_gate.IsWeakNetwork || !_gate.PlaybackHealthy)
+                return null;
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(SpeedProbeTimeout);
             var url = source.Url;
@@ -322,6 +335,10 @@ public sealed class ProbeScheduler : IProbeScheduler
             var buffer = new byte[8192];
             while (total < SpeedSampleBytes)
             {
+                // 播放让路（老板 2026-12-02 令「不能影响播放」）：逐块核闸，
+                // 实拉中途播放水位掉下去/弱网立即收手，带宽还给播放，只缺样本
+                if (_gate.IsWeakNetwork || !_gate.PlaybackHealthy)
+                    return null;
                 var read = await stream.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, SpeedSampleBytes - total)), cts.Token);
                 if (read == 0) break;
                 total += read;
@@ -348,6 +365,36 @@ public sealed class ProbeScheduler : IProbeScheduler
         var path = Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.AbsolutePath : url.Split('?')[0];
         return path.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase)
             || path.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 假直播判定（老板 2026-12-02 竞品机制拍板）：GET 清单正文，含 #EXT-X-ENDLIST =
+    /// 点播伪装直播（测试卡/影片），返回 true 清退；清单取不到/超时/非清单内容返回 false
+    /// 不妄判——只清退坐实的假直播，不错杀网络抖动的真直播。
+    /// </summary>
+    private async Task<bool> IsFakeLivePlaylistAsync(SourceEntity source, CancellationToken ct)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(5));
+            using var req = new HttpRequestMessage(HttpMethod.Get, source.Url);
+            if (!string.IsNullOrWhiteSpace(source.Headers))
+                ApplyHeaders(req, source.Headers);
+            using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            if (!IsSuccess(resp.StatusCode))
+                return false;
+            var playlist = await resp.Content.ReadAsStringAsync(cts.Token);
+            return playlist.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return false; // 清单拉取超时不妄判
+        }
+        catch (Exception)
+        {
+            return false; // 清单拉取失败不妄判
+        }
     }
 
     /// <summary>清单首分片地址：跳过注释与空行取首个实体行；相对地址按清单 URL 归一。</summary>

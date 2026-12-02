@@ -105,14 +105,22 @@ public sealed class SourceService : ISourceService
     public async Task<IReadOnlyList<SourceInfo>> GetSourcesAsync(long channelId, CancellationToken ct)
     {
         var links = await _links.GetByChannelAsync(channelId, ct).ConfigureAwait(false);
-        var result = new List<SourceInfo>();
-        foreach (var l in links.OrderBy(l => l.Priority))
+        var loaded = new List<(ChannelSourceEntity Link, SourceEntity? Src)>(links.Count);
+        foreach (var l in links)
         {
             var s = await _sources.GetByIdAsync(l.SourceId, ct).ConfigureAwait(false);
             if (s is null) continue;
-            result.Add(new SourceInfo(s.SourceId, s.Url, s.SourceType, s.Headers, s.Status, s.QualityScore, l.Priority, s.TicketKind, s.Label));
+            loaded.Add((l, s));
         }
-        return result;
+        // 排序三键（老板令 12-02「源列表排序三键」）：①健康档——死源/不可用源沉底，正常/未探测前排，
+        // 序号不随测速抖动；②优先级；③收录先后（source_id 递增=入库次序），活源之间「第X路」稳定。
+        return loaded
+            .OrderBy(x => x.Src!.Status is SourceStatus.Dead or SourceStatus.Unsupported ? 1 : 0)
+            .ThenBy(x => x.Link.Priority)
+            .ThenBy(x => x.Src!.SourceId)
+            .Select(x => new SourceInfo(x.Src!.SourceId, x.Src.Url, x.Src.SourceType, x.Src.Headers,
+                x.Src.Status, x.Src.QualityScore, x.Link.Priority, x.Src.TicketKind, x.Src.Label))
+            .ToList();
     }
 
     public async Task<SourceInfo> AddSourceAsync(long channelId, string url, string sourceType, CancellationToken ct)

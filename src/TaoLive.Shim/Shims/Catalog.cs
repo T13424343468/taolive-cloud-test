@@ -97,23 +97,24 @@ public static class ChannelTable
         ("ch04", "大众生活"), ("ch05", "生态乡村"), ("ch06", "科教健康"), ("ch13", "贵州移动电视"),
     };
 
+    // 12-03 死源清退：kankan 解票空(API 4001)仅东方卫视实测存活，其余 7 台全剔。
     public static readonly (string Id, string Name)[] Kankan =
     {
-        ("1", "东方卫视"), ("2", "新闻综合"), ("5", "第一财经"), ("10", "五星体育"),
-        ("4", "都市频道"), ("9", "哈哈炫动"), ("11", "魔都眼"), ("12", "新纪实"),
+        ("1", "东方卫视"),
     };
 
+    // 12-03 死源清退：nmtv「新闻综合 2316」为 75 挂错源本体（播内蒙古流），按令剔除。
     public static readonly (string Title, string StreamId)[] Nmtv =
     {
-        ("内蒙古卫视", "3621481"), ("内蒙古蒙古语卫视", "2315"), ("新闻综合", "2316"),
+        ("内蒙古卫视", "3621481"), ("内蒙古蒙古语卫视", "2315"),
         ("经济生活", "2317"), ("少儿频道", "2318"), ("文体娱乐", "2319"),
         ("农牧频道", "2320"), ("内蒙古蒙古语文化频道", "2321"), ("呼和浩特", "2331"),
         ("包头", "2358"),
     };
 
+    // 12-03 死源清退：jstv 三路实测 I/O error，全剔。
     public static readonly (string Chan, string Name)[] Jstv =
     {
-        ("jscs", "江苏城市"), ("jsxw", "江苏公共新闻"), ("jszy", "江苏综艺"),
     };
 
     public static readonly (int StreamId, string Name)[] Xatv =
@@ -121,11 +122,9 @@ public static class ChannelTable
         (7, "西安直播间"), (2, "西安都市频道"), (4, "西安戏剧影视"), (5, "西安丝路频道"),
     };
 
+    // 12-03 死源清退：gxtv 源 CABAC 花屏，仅 CETV-4 实测存活保留，其余 8 台全剔。
     public static readonly (string Name, string Cat)[] Gxtv =
     {
-        ("综艺旅游频道", "城市台"), ("都市频道", "城市台"), ("影视频道", "城市台"),
-        ("新闻频道", "城市台"), ("国际频道", "城市台"), ("乐思购频道", "城市台"),
-        ("移动数字电视频道", "城市台"), ("中国教育电视台CETV-2频道", "专项"),
         ("中国教育电视台CETV-4频道", "专项"),
     };
 
@@ -134,18 +133,14 @@ public static class ChannelTable
         ("七台河新闻综合", "http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8", "城市台"),
         ("万荣综合", "http://60.222.246.220:19433/hls1.m3u8", "城市台"),
         ("上虞新闻综合", "http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed", "城市台"),
-        ("东丰综合", "http://stream3.jlntv.cn:80/aac_dfgb/playlist.m3u8", "城市台"),
         ("东莞新闻综合", "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8", "城市台"),
         ("乐至综合", "http://175.155.106.72:89/live1/live1.m3u8?zsicd", "城市台"),
-        ("伊犁经济法制", "http://110.153.180.106:55555/out_4/index.m3u8", "城市台"),
         ("清河经济综艺", "https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8", "城市台"),
         ("烟台经济科技", "http://live.yantaitv.cn/live/27f84144e95a4652ae9e5c211b2a6b55/405f3e33ba384aa0a16014d0becd1261-1.m3u8", "城市台"),
         ("苏州社会经济", "https://live-auth.51kandianshi.com/szgd/csztv2.m3u8", "城市台"),
         ("东阳影视生活", "https://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8", "城市台"),
         ("南宁影视娱乐", "http://hls.nntv.cn/nnlive/YSYL_244.m3u8", "城市台"),
         ("哈尔滨影视", "http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild", "城市台"),
-        ("甘肃经济", "https://satellitepull.cnr.cn/live/wxgshhzs/playlist.m3u8", "省台"),
-        ("福建经济", "https://satellitepull.cnr.cn/live/wx32fjdnjjgb/playlist.m3u8", "省台"),
     };
 
     public const string NmtvApi = "https://api-bt.nmtv.cn/broadcast/list?type=1";

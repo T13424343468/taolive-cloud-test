@@ -345,6 +345,10 @@ public static class StreamProbe
             using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             if (!string.IsNullOrWhiteSpace(userAgent)) req.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+            // nmtv 防盗链（2026-12-03 探针实锤）：内蒙古台流必须带官网 Referer，缺头探活全误判死
+            if (Uri.TryCreate(url, UriKind.Absolute, out var u)
+                && u.Host.EndsWith("nmtv.cn", StringComparison.OrdinalIgnoreCase))
+                req.Headers.TryAddWithoutValidation("Referer", "https://www.nmtv.cn/");
             using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             return res.IsSuccessStatusCode;
         }

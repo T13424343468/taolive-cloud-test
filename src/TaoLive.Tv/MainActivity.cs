@@ -163,6 +163,8 @@ public partial class MainActivity : Activity
         // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；开关默认关，开了才拉合集
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
+        // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
+        SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
         _subEnabled = _prefs.GetBoolean("sub_enabled", false);
         // 启动错峰（老板令「拉源避开播放」）：开机先让预热/断点回看跑稳，90s 后再拉源；届时若在播照旧挂起
         if (_subEnabled)
@@ -1846,10 +1848,12 @@ public partial class MainActivity : Activity
         }
     }
 
-    /// <summary>水位独立秒泵（vc85 水位跟手令，老板拍板「每秒都能看到最新变化」）：
-    /// 从 3 秒自救泵摘出，1 秒一拍跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
+    /// <summary>水位独立泵（vc85 水位跟手令，老板拍板「每秒都能看到最新变化」）：
+    /// 从 3 秒自救泵摘出跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
     /// vc86：同一拍驱动水位稳闸（放行口径），UI 与车道读同一把尺。
-    /// 停泵跟自救泵同一旗（OnDestroy 后不泄漏）。</summary>
+    /// 停泵跟自救泵同一旗（OnDestroy 后不泄漏）。
+    /// 老板令 12-02 21:57「读数跟 250ms 泵同步更新」：拍频 1 秒→250ms，读数（页头/节目单条）
+    /// 每拍跟刷与手机同口径；稳闸账保留 1 秒拍（稳闸窗=15 秒，拍频不变口径不变）。</summary>
     private void EnsureWaterPump()
     {
         if (_waterPumpRunning) return;
@@ -1860,13 +1864,17 @@ public partial class MainActivity : Activity
             _main.PostDelayed(() =>
             {
                 if (_watchdogStopped) return; // OnDestroy 后停泵：不泄漏 Activity
-                UpdateWaterStable(); // vc86：每拍驱动放行闸（在 UI 刷数之前，车道先知稳不稳）
-                if (_listOpen) UpdateWaterLevel();
-                else UpdateEpgClock(); // EPG 播放页联动令：抽屉关着时节目单条画面时刻秒级跟刷（抽屉开着节目单条已收起，无需刷）
+                _waterPumpBeats++;
+                if (_listOpen) UpdateWaterLevel(); // 读数每拍跟刷（250ms，对齐手机）
+                else UpdateEpgClock(); // EPG 播放页联动令：抽屉关着时节目单条画面时刻随拍跟刷（抽屉开着节目单条已收起，无需刷）
+                if (_waterPumpBeats % 4 == 0) // 1 秒拍：稳闸账（非读数，拍频不变）
+                    UpdateWaterStable(); // vc86：每拍驱动放行闸（在 UI 刷数之前，车道先知稳不稳）
                 PumpWater();
-            }, 1000);
+            }, 250);
         }
     }
+
+    private long _waterPumpBeats; // 老板令 12-02 21:57：拍计数（%4=1 秒稳闸拍）
 
     // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」） ——————————————————
 

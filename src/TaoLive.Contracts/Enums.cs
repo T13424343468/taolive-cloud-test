@@ -50,10 +50,13 @@ public static class FailReason
     public const string NotFound = "404";
     public const string Format = "format";
     public const string Other = "other";
+    /// <summary>假直播：HLS 清单带 #EXT-X-ENDLIST，点播内容伪装直播（测试卡/影片）。
+    /// 竞品机制拍板（老板 2026-12-02）：连通再好也不算活源，按永久类清退。</summary>
+    public const string FakeLive = "fake_live";
 
     /// <summary>永久类：连续 N 次失败即拉黑。</summary>
     public static bool IsPermanent(string reason) =>
-        reason is NotFound or Format;
+        reason is NotFound or Format or FakeLive;
 
     /// <summary>可自愈类：降频重探不轻易拉黑。</summary>
     public static bool IsRecoverable(string reason) =>

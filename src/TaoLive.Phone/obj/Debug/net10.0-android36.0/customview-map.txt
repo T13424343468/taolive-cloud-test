@@ -1,0 +1,8 @@
+adaptive-icon;obj/Debug/net10.0-android36.0/res/mipmap-anydpi-v26/ic_launcher.xml
+background;obj/Debug/net10.0-android36.0/res/mipmap-anydpi-v26/ic_launcher.xml
+foreground;obj/Debug/net10.0-android36.0/res/mipmap-anydpi-v26/ic_launcher.xml
+item;obj/Debug/net10.0-android36.0/res/values/styles.xml
+resources;obj/Debug/net10.0-android36.0/res/values/strings.xml
+resources;obj/Debug/net10.0-android36.0/res/values/styles.xml
+string;obj/Debug/net10.0-android36.0/res/values/strings.xml
+style;obj/Debug/net10.0-android36.0/res/values/styles.xml

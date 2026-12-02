@@ -1,8 +1,4 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder
-/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.deps.json
-/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.runtimeconfig.json
-/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.dll
-/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.pdb
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/Microsoft.Data.Sqlite.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/Microsoft.Extensions.DependencyInjection.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
@@ -55,5 +51,9 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/obj/Release/net10.0/SeedBuilder.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/obj/Release/net10.0/refint/SeedBuilder.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/obj/Release/net10.0/SeedBuilder.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.deps.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.runtimeconfig.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/bin/Release/net10.0/SeedBuilder.pdb
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/obj/Release/net10.0/SeedBuilder.genruntimeconfig.cache
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tools/SeedBuilder/obj/Release/net10.0/ref/SeedBuilder.dll

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Phone")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("2.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.0+2e53b544146b74a707738274c7ebcc4ecd6942c1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.0+84c41be70cc428d7b6fc09510d91e4864e3699a9")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Phone")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Phone")]
 [assembly: System.Reflection.AssemblyVersionAttribute("2.0.0.0")]

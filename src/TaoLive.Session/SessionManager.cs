@@ -23,8 +23,14 @@ public sealed class SessionManager : ISessionManager, IDisposable
     private readonly ITicketGate? _tickets;                    // 取票闸（vc8 主链切换致命项下沉）
     private readonly TimeProvider _clock;
 
+    /// <summary>换台耗时埋点上报口（竞品对标批⑤，2026-12-02）：端壳接线 Android.Util.Log/云测采集，
+    /// 未接线时静默（埋点不拖垮换台）。口径：按键（StartOrSwitchAsync 进闸）→ 首帧出画毫秒数。</summary>
+    public static Action<string>? TuneLatencyReporter;
+
     private readonly SemaphoreSlim _switchGate = new(1, 1);
     private CancellationTokenSource? _pendingDebounce;   // 共享防抖账：后一次换台取消前一次的等待（只执行最后一次）
+    private readonly Func<SourceInfo, TaoLive.Session.Standby.SegmentFetcher>? _fetcherFactory;   // 三备抓取口（测试注入）
+    private readonly TaoLive.Session.Standby.StandbyWaterOptions? _standbyOptions;                // 攒水旋钮（测试注入）
     private PlaybackSession? _current;
     private long _currentChannelId = -1;
     private bool _disposed;
@@ -36,7 +42,8 @@ public sealed class SessionManager : ISessionManager, IDisposable
 
     public SessionManager(ISourceService sourceReader, IPlayerKernel kernel,
         IWatchStatsService watchStats, TimeProvider? clock = null, IResourceGate? gate = null,
-        ITicketGate? tickets = null)
+        ITicketGate? tickets = null, Func<SourceInfo, TaoLive.Session.Standby.SegmentFetcher>? fetcherFactory = null,
+        TaoLive.Session.Standby.StandbyWaterOptions? standbyOptions = null)
     {
         _sourceReader = sourceReader;
         _kernel = kernel;
@@ -44,6 +51,8 @@ public sealed class SessionManager : ISessionManager, IDisposable
         _clock = clock ?? TimeProvider.System;
         _gate = gate;
         _tickets = tickets;
+        _fetcherFactory = fetcherFactory;
+        _standbyOptions = standbyOptions;
     }
 
     /// <summary>
@@ -109,8 +118,24 @@ public sealed class SessionManager : ISessionManager, IDisposable
             _current = null;
         }
 
-        var session = new PlaybackSession(channelId, _kernel, _sourceReader, _watchStats, _clock, _gate, _tickets);
+        var session = new PlaybackSession(channelId, _kernel, _sourceReader, _watchStats, _clock, _gate, _tickets,
+            _fetcherFactory, _standbyOptions);
         session.StateChanged += (o, e) => SessionChanged?.Invoke(this, e);
+        // 换台耗时埋点（竞品对标批⑤）：按键→首帧出画毫秒数落日志，云测可量化对标
+        // TiviMate 1.2-1.8s / 硬解 <1.5s 口径；只记首次出画，后续换线另有 LineAdvanced 打点
+        var tuneStartMs = _clock.GetTimestampMs();
+        var drawn = false;
+        session.StateChanged += (_, e) =>
+        {
+            if (drawn || e.NewState != PlaybackState.Playing) return;
+            drawn = true;
+            try
+            {
+                TuneLatencyReporter?.Invoke(
+                    $"[换台耗时] channel={channelId} elapsed_ms={_clock.GetTimestampMs() - tuneStartMs} (按键→出画)");
+            }
+            catch { /* 埋点失败不拖垮播放 */ }
+        };
         _current = session;
         _currentChannelId = channelId;
         await session.StartAsync(ct, pinUrl).ConfigureAwait(false);

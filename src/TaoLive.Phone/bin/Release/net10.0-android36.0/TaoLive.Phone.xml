@@ -20,7 +20,9 @@
         </member>
         <member name="T:TaoLive.Phone.ChannelLogoMap">
             <summary>
-            内置台标资源映射（B 包第 12 项，v4 同源 63 枚 PNG，零网络依赖真机必现）。
+            内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 = 95 枚 PNG，零网络依赖真机必现）。
+            台标清查批（2026-12-02）：17 路新增真台标（贵州系 6/CETV-4/国学/内蒙古系 7/呼和浩特/包头/广西新闻/延边），
+            10 路地方台水墨文字标升级为抽帧实裁真台标（图换名不变）。
             key = 台名去空格后精确匹配——不用前缀匹配，杜绝「CCTV5+ 误配 CCTV5」一类传染；
             映射外的台返回 null，界面降级为首字占位（与 v4 ChannelLogo 口径一致）。
             </summary>
@@ -32,7 +34,7 @@
             <summary>台名（内部已做去空格）→ 资源名；无内置台标返回 null。</summary>
         </member>
         <member name="P:TaoLive.Phone.ChannelLogoMap.Count">
-            <summary>映射表条数（测试断言：与搬运的 63 枚 PNG 一一对应）。</summary>
+            <summary>映射表条数（测试断言：与搬运的 95 枚 PNG 一一对应）。</summary>
         </member>
         <member name="T:TaoLive.Phone.CrashNet">
             <summary>
@@ -309,9 +311,14 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.EnterByBootAsync">
             <summary>
-            开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
-            初值 15 秒，超时照常进；预检先焐热取票缓存，默认台随后起播（顺序定死）；预热超时/失败照常进，起播走既有重试。
+            开机链路（秒开即用 2026-12-02 令·五项之5）：等网与默认台预热并行——谁先好谁先走，
+            不再「等网 15 秒 → 预热 15 秒」串行最坏 30 秒黑屏；网就绪即进默认台（预热后台继续焐热，
+            不挡进台），断网时预热先败、等网照旧 ≤15 秒超时放行，起播走既有重试。
             </summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.WarmDefaultChannelAsync">
+            <summary>默认台焐热（老板令 2026-11-15「每次开机后台自动优先预热默认频道」）：
+            五项之5 改后台并行——失败静默不挡进台，结果只焐热取票缓存；预热拉流进 Preheat 道。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DefaultChannelIndex">
             <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
@@ -330,6 +337,9 @@
         <member name="F:TaoLive.Phone.MainActivity.ListEdgePad">
             <summary>vc116⑦ 统一靠边对齐边距（dp）：列表页头/水位行/筛选框统一 24dp 贴边（vc119 老板令：左右统一设置页口径），行内容经 ListView 16dp 内距对齐同一边线。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.CancelPendingListTap">
+            <summary>取消挂起的台行单击展开（展开选源批）：双击第二击或新点击前清账，防延迟展开误触发。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.ShowList">
             <summary>频道抽屉呼出（vc53 口径）：半透明面板盖画面，播放不中断（不摘输出面，画面在面板下继续）。</summary>
         </member>
@@ -345,6 +355,10 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ListNav(System.Int32)">
             <summary>vc53 口径：播放页左右键=列表翻页/呼出——列表没开就呼出，开了整页翻，长按连滚。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PlayPinned(TaoLive.Model.Channel,TaoLive.Model.SourceEndpoint)">
+            <summary>点名源播放（老板令 12-02 19:2x 展开选源）：点源行=手动选源。
+            同台在播→原地切到该线（不重起会话）；否则按台起播并钉住该线。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.PlayUserAt(System.Int32)">
             <summary>用户发起的切台入口（vc146 老板令：切的就是当前台=不做任何处理——不重起播、不亮牌、
@@ -731,6 +745,20 @@
         <member name="P:TaoLive.Phone.MainActivity.ChannelListAdapter.DragChannel">
             <summary>拖动中的台（vc146 拖动排序）：其行淡显占位；null=无拖动。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.RebuildRows">
+            <summary>行装配（含展开源子行）：BuildRows 装台行后，展开台在台行下按两列网格铺源子行
+            （老板令 12-02：一行两个源，从左到右流式；3 源=两行 2+1，4 源=两行 2+2；默认全隐藏）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.RowAt(System.Int32)">
+            <summary>指定位置的行（源子行判别用；越界返回 null）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.ToggleExpand(System.String)">
+            <summary>台行展开/收起（老板令 12-02 19:2x）：单击切换，展开态跨刷新保留；
+            全局单展开（老板令 12-02）：展开新的自动收起上一个，页面永远只有一个展开。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.IsExpanded(System.String)">
+            <summary>该台当前是否处于展开态（老板令 12-02：已展开台再点频道行=直接出画播放）。</summary>
+        </member>
         <member name="P:TaoLive.Phone.MainActivity.ChannelListAdapter.Rows">
             <summary>当前装配的行（宽度随内容重算用）。</summary>
         </member>
@@ -760,6 +788,13 @@
             旧实现每次 GetView 都 RemoveAllViews 并 new 全套子视图，低配 TV 快速滚动 GC 压力大、掉帧。
             header 行与频道行同一张布局，按行型切可见性（GONE 不占位），视觉与旧逐项一致。
             派生 Java.Lang.Object：View.Tag 收 Java 对象，普通 CLR 对象挂 Tag 会炸。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.BuildSourceCell(Android.Content.Context)">
+            <summary>源格视图（老板令 12-02 两列网格）：单行文本「源名 · 第X路」，点击=选该源出画。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.BindSourceCell(Android.Widget.TextView,TaoLive.Model.SourceEndpoint,System.Int32,System.String)">
+            <summary>源格绑定（老板令 12-02 两列网格）：一行化「源名 · 第X路」（删「共Y路」）；
+            在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；空格 Invisible 占位保半宽。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
             <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>
@@ -857,7 +892,9 @@
             </summary>
         </member>
         <member name="T:TaoLive.Phone.MainActivity.MaxHeightScrollView">
-            <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。</summary>
+            <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。
+            2026-12-02 老板令「高度不够就自动出现滚动条」：纵向滚动条启用（默认淡出式），横向本就无横向内容保持关闭。
+            2026-12-02 老板令追加「不能有显示不出来」：滚动条不淡出——内容溢出期间拇指常驻可见，装得下则不出现。</summary>
         </member>
         <member name="T:TaoLive.Phone.MainActivity.SwitchView">
             <summary>真实开关控件（vc113 原型对照令 03 节）：48×28 圆角轨道+白色圆形滑块，开=bam 绿、关=line 灰；点击翻转并重绘。</summary>

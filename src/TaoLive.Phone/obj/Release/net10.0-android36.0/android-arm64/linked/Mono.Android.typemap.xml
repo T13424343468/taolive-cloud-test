@@ -1,5 +1,5 @@
-<api type="release" assembly-name="Mono.Android" mvid="4567f38282644428853abd93d108da19">
-  <module assembly-name="Mono.Android" mvid="4567f38282644428853abd93d108da19" mvid-bytes="gvNnRWSCKESFOr2T0QjaGQ==">
+<api type="release" assembly-name="Mono.Android" mvid="744f5113b0fd4ff5a75944cd04ec8c17">
+  <module assembly-name="Mono.Android" mvid="744f5113b0fd4ff5a75944cd04ec8c17" mvid-bytes="E1FPdP2w9U+nWUTNBOyMFw==">
     <duplicates>
       <entry java-name="javax/security/cert/Certificate" managed-type-name="Javax.Security.Cert.CertificateInvoker" token="33554602" />
       <entry java-name="javax/security/cert/X509Certificate" managed-type-name="Javax.Security.Cert.X509CertificateInvoker" token="33554604" />
@@ -51,109 +51,109 @@
       <entry java-name="android/media/MediaPlayer$OnErrorListener" managed-type-name="Android.Media.MediaPlayer/IOnErrorListenerInvoker" token="33554765" />
       <entry java-name="android/media/MediaPlayer$OnInfoListener" managed-type-name="Android.Media.MediaPlayer/IOnInfoListenerInvoker" token="33554767" />
       <entry java-name="android/media/MediaPlayer$OnPreparedListener" managed-type-name="Android.Media.MediaPlayer/IOnPreparedListenerInvoker" token="33554769" />
-      <entry java-name="android/animation/TimeInterpolator" managed-type-name="Android.Animation.ITimeInterpolatorInvoker" token="33554787" />
-      <entry java-name="android/view/View$OnAttachStateChangeListener" managed-type-name="Android.Views.View/IOnAttachStateChangeListenerInvoker" token="33554792" />
-      <entry java-name="android/view/View$OnClickListener" managed-type-name="Android.Views.View/IOnClickListenerInvoker" token="33554794" />
-      <entry java-name="android/view/View$OnFocusChangeListener" managed-type-name="Android.Views.View/IOnFocusChangeListenerInvoker" token="33554797" />
-      <entry java-name="android/view/View$OnLayoutChangeListener" managed-type-name="Android.Views.View/IOnLayoutChangeListenerInvoker" token="33554801" />
-      <entry java-name="android/view/View$OnLongClickListener" managed-type-name="Android.Views.View/IOnLongClickListenerInvoker" token="33554805" />
-      <entry java-name="android/view/View$OnTouchListener" managed-type-name="Android.Views.View/IOnTouchListenerInvoker" token="33554810" />
-      <entry java-name="android/view/ActionMode$Callback" managed-type-name="Android.Views.ActionMode/ICallbackInvoker" token="33554829" />
-      <entry java-name="android/view/ActionMode" managed-type-name="Android.Views.ActionModeInvoker" token="33554830" />
-      <entry java-name="android/view/ActionProvider" managed-type-name="Android.Views.ActionProviderInvoker" token="33554833" />
-      <entry java-name="android/view/GestureDetector$OnGestureListener" managed-type-name="Android.Views.GestureDetector/IOnGestureListenerInvoker" token="33554843" />
-      <entry java-name="android/view/ContextMenu$ContextMenuInfo" managed-type-name="Android.Views.IContextMenuContextMenuInfoInvoker" token="33554848" />
-      <entry java-name="android/view/ContextMenu" managed-type-name="Android.Views.IContextMenuInvoker" token="33554850" />
-      <entry java-name="android/view/Menu" managed-type-name="Android.Views.IMenuInvoker" token="33554852" />
-      <entry java-name="android/view/MenuItem$OnActionExpandListener" managed-type-name="Android.Views.IMenuItemOnActionExpandListenerInvoker" token="33554854" />
-      <entry java-name="android/view/MenuItem$OnMenuItemClickListener" managed-type-name="Android.Views.IMenuItemOnMenuItemClickListenerInvoker" token="33554856" />
-      <entry java-name="android/view/MenuItem" managed-type-name="Android.Views.IMenuItemInvoker" token="33554858" />
-      <entry java-name="android/view/InputEvent" managed-type-name="Android.Views.InputEventInvoker" token="33554860" />
-      <entry java-name="android/view/SubMenu" managed-type-name="Android.Views.ISubMenuInvoker" token="33554862" />
-      <entry java-name="android/view/SurfaceControlInputReceiver" managed-type-name="Android.Views.ISurfaceControlInputReceiverInvoker" token="33554864" />
-      <entry java-name="android/view/SurfaceHolder$Callback" managed-type-name="Android.Views.ISurfaceHolderCallbackInvoker" token="33554866" />
-      <entry java-name="android/view/SurfaceHolder" managed-type-name="Android.Views.ISurfaceHolderInvoker" token="33554868" />
-      <entry java-name="android/view/ViewManager" managed-type-name="Android.Views.IViewManagerInvoker" token="33554870" />
-      <entry java-name="android/view/ViewParent" managed-type-name="Android.Views.IViewParentInvoker" token="33554872" />
-      <entry java-name="android/view/WindowInsetsAnimationController" managed-type-name="Android.Views.IWindowInsetsAnimationControllerInvoker" token="33554874" />
-      <entry java-name="android/view/WindowInsetsAnimationControlListener" managed-type-name="Android.Views.IWindowInsetsAnimationControlListenerInvoker" token="33554876" />
-      <entry java-name="android/view/WindowInsetsController$OnControllableInsetsChangedListener" managed-type-name="Android.Views.IWindowInsetsController/IOnControllableInsetsChangedListenerInvoker" token="33554879" />
-      <entry java-name="android/view/WindowInsetsController" managed-type-name="Android.Views.IWindowInsetsControllerInvoker" token="33554880" />
-      <entry java-name="android/view/WindowManager" managed-type-name="Android.Views.IWindowManagerInvoker" token="33554882" />
-      <entry java-name="android/view/TextureView$SurfaceTextureListener" managed-type-name="Android.Views.TextureView/ISurfaceTextureListenerInvoker" token="33554904" />
-      <entry java-name="android/view/ViewGroup" managed-type-name="Android.Views.ViewGroupInvoker" token="33554908" />
-      <entry java-name="android/view/Window" managed-type-name="Android.Views.WindowInvoker" token="33554911" />
-      <entry java-name="android/view/animation/Animation" managed-type-name="Android.Views.Animations.AnimationInvoker" token="33554917" />
-      <entry java-name="android/view/animation/BaseInterpolator" managed-type-name="Android.Views.Animations.BaseInterpolatorInvoker" token="33554919" />
-      <entry java-name="android/view/animation/Interpolator" managed-type-name="Android.Views.Animations.IInterpolatorInvoker" token="33554922" />
-      <entry java-name="java/util/Collection" managed-type-name="Android.Runtime.JavaCollection`1" token="33554955" skip-in-java-to-managed="True" />
-      <entry java-name="java/util/HashMap" managed-type-name="Android.Runtime.JavaDictionary`2" token="33554961" skip-in-java-to-managed="True" />
-      <entry java-name="java/util/ArrayList" managed-type-name="Android.Runtime.JavaList`1" token="33554966" skip-in-java-to-managed="True" />
-      <entry java-name="java/util/HashSet" managed-type-name="Android.Runtime.JavaSet`1" token="33554970" skip-in-java-to-managed="True" />
-      <entry java-name="android/net/Uri" managed-type-name="Android.Net.UriInvoker" token="33554996" />
-      <entry java-name="android/graphics/drawable/Drawable" managed-type-name="Android.Graphics.Drawables.DrawableInvoker" token="33555029" />
-      <entry java-name="android/graphics/drawable/DrawableWrapper" managed-type-name="Android.Graphics.Drawables.DrawableWrapperInvoker" token="33555031" />
-      <entry java-name="android/content/BroadcastReceiver" managed-type-name="Android.Content.BroadcastReceiverInvoker" token="33555041" />
-      <entry java-name="android/content/ContentResolver" managed-type-name="Android.Content.ContentResolverInvoker" token="33555046" />
-      <entry java-name="android/content/Context" managed-type-name="Android.Content.ContextInvoker" token="33555047" />
-      <entry java-name="android/content/SharedPreferences$Editor" managed-type-name="Android.Content.ISharedPreferencesEditorInvoker" token="33555051" />
-      <entry java-name="android/content/SharedPreferences$OnSharedPreferenceChangeListener" managed-type-name="Android.Content.ISharedPreferencesOnSharedPreferenceChangeListenerInvoker" token="33555053" />
-      <entry java-name="android/content/SharedPreferences" managed-type-name="Android.Content.ISharedPreferencesInvoker" token="33555055" />
-      <entry java-name="android/content/pm/PackageManager" managed-type-name="Android.Content.PM.PackageManagerInvoker" token="33555068" />
-      <entry java-name="android/app/Service" managed-type-name="Android.App.ServiceInvoker" token="33555088" />
-      <entry java-name="java/net/HttpURLConnection" managed-type-name="Java.Net.HttpURLConnectionInvoker" token="33555094" />
-      <entry java-name="java/net/SocketAddress" managed-type-name="Java.Net.SocketAddressInvoker" token="33555101" />
-      <entry java-name="java/net/URLConnection" managed-type-name="Java.Net.URLConnectionInvoker" token="33555107" />
-      <entry java-name="java/security/Key" managed-type-name="Java.Security.IKeyInvoker" token="33555110" />
-      <entry java-name="java/security/Principal" managed-type-name="Java.Security.IPrincipalInvoker" token="33555112" />
-      <entry java-name="java/security/PrivateKey" managed-type-name="Java.Security.IPrivateKeyInvoker" token="33555114" />
-      <entry java-name="java/security/spec/EncodedKeySpec" managed-type-name="Java.Security.Spec.EncodedKeySpecInvoker" token="33555119" />
-      <entry java-name="java/security/spec/KeySpec" managed-type-name="Java.Security.Spec.IKeySpecInvoker" token="33555121" />
-      <entry java-name="java/security/cert/Certificate" managed-type-name="Java.Security.Cert.CertificateInvoker" token="33555124" />
-      <entry java-name="java/security/cert/X509Certificate" managed-type-name="Java.Security.Cert.X509CertificateInvoker" token="33555127" />
-      <entry java-name="java/nio/Buffer" managed-type-name="Java.Nio.BufferInvoker" token="33555129" />
-      <entry java-name="java/nio/ByteBuffer" managed-type-name="Java.Nio.ByteBufferInvoker" token="33555131" />
-      <entry java-name="java/nio/charset/Charset" managed-type-name="Java.Nio.Charset.CharsetInvoker" token="33555133" />
-      <entry java-name="java/nio/channels/FileChannel" managed-type-name="Java.Nio.Channels.FileChannelInvoker" token="33555135" />
-      <entry java-name="java/nio/channels/spi/AbstractInterruptibleChannel" managed-type-name="Java.Nio.Channels.Spi.AbstractInterruptibleChannelInvoker" token="33555137" />
-      <entry java-name="java/io/InputStream" managed-type-name="Java.IO.InputStreamInvoker" token="33555142" />
-      <entry java-name="java/io/Serializable" managed-type-name="Java.IO.ISerializableInvoker" token="33555146" />
-      <entry java-name="java/io/OutputStream" managed-type-name="Java.IO.OutputStreamInvoker" token="33555148" />
-      <entry java-name="java/util/AbstractCollection" managed-type-name="Java.Util.AbstractCollectionInvoker" token="33555151" />
-      <entry java-name="java/util/Collection" managed-type-name="Java.Util.ICollection" token="33555152" skip-in-java-to-managed="True" />
-      <entry java-name="java/util/Collection" managed-type-name="Java.Util.ICollectionInvoker" token="33555153" />
-      <entry java-name="java/util/Comparator" managed-type-name="Java.Util.IComparatorInvoker" token="33555155" />
-      <entry java-name="java/util/Enumeration" managed-type-name="Java.Util.IEnumerationInvoker" token="33555157" />
-      <entry java-name="java/util/Iterator" managed-type-name="Java.Util.IIteratorInvoker" token="33555159" />
-      <entry java-name="java/util/List" managed-type-name="Java.Util.IListInvoker" token="33555160" />
-      <entry java-name="java/util/ListIterator" managed-type-name="Java.Util.IListIteratorInvoker" token="33555162" />
-      <entry java-name="java/util/Map$Entry" managed-type-name="Java.Util.IMapEntryInvoker" token="33555164" />
-      <entry java-name="java/util/Map" managed-type-name="Java.Util.IMapInvoker" token="33555166" />
-      <entry java-name="java/util/SequencedCollection" managed-type-name="Java.Util.ISequencedCollectionInvoker" token="33555168" />
-      <entry java-name="java/util/Spliterator" managed-type-name="Java.Util.ISpliteratorInvoker" token="33555170" />
-      <entry java-name="java/util/stream/Collector" managed-type-name="Java.Util.Streams.ICollectorInvoker" token="33555176" />
-      <entry java-name="java/util/function/BiConsumer" managed-type-name="Java.Util.Functions.IBiConsumerInvoker" token="33555178" />
-      <entry java-name="java/util/function/BiFunction" managed-type-name="Java.Util.Functions.IBiFunctionInvoker" token="33555180" />
-      <entry java-name="java/util/function/BinaryOperator" managed-type-name="Java.Util.Functions.IBinaryOperatorInvoker" token="33555182" />
-      <entry java-name="java/util/function/Consumer" managed-type-name="Java.Util.Functions.IConsumerInvoker" token="33555184" />
-      <entry java-name="java/util/function/Function" managed-type-name="Java.Util.Functions.IFunctionInvoker" token="33555186" />
-      <entry java-name="java/util/function/IntConsumer" managed-type-name="Java.Util.Functions.IIntConsumerInvoker" token="33555188" />
-      <entry java-name="java/util/function/IntFunction" managed-type-name="Java.Util.Functions.IIntFunctionInvoker" token="33555190" />
-      <entry java-name="java/util/function/Predicate" managed-type-name="Java.Util.Functions.IPredicateInvoker" token="33555192" />
-      <entry java-name="java/util/function/Supplier" managed-type-name="Java.Util.Functions.ISupplierInvoker" token="33555194" />
-      <entry java-name="java/util/function/ToDoubleFunction" managed-type-name="Java.Util.Functions.IToDoubleFunctionInvoker" token="33555196" />
-      <entry java-name="java/util/function/ToIntFunction" managed-type-name="Java.Util.Functions.IToIntFunctionInvoker" token="33555198" />
-      <entry java-name="java/util/function/ToLongFunction" managed-type-name="Java.Util.Functions.IToLongFunctionInvoker" token="33555200" />
-      <entry java-name="java/util/function/UnaryOperator" managed-type-name="Java.Util.Functions.IUnaryOperatorInvoker" token="33555202" />
-      <entry java-name="java/util/concurrent/Executor" managed-type-name="Java.Util.Concurrent.IExecutorInvoker" token="33555204" />
-      <entry java-name="java/util/concurrent/Future" managed-type-name="Java.Util.Concurrent.IFutureInvoker" token="33555207" />
-      <entry java-name="java/lang/Thread$UncaughtExceptionHandler" managed-type-name="Java.Lang.Thread/IUncaughtExceptionHandlerInvoker" token="33555229" />
-      <entry java-name="java/lang/Enum" managed-type-name="Java.Lang.EnumInvoker" token="33555233" />
-      <entry java-name="java/lang/Appendable" managed-type-name="Java.Lang.IAppendableInvoker" token="33555236" />
-      <entry java-name="java/lang/CharSequence" managed-type-name="Java.Lang.ICharSequenceInvoker" token="33555237" />
-      <entry java-name="java/lang/Iterable" managed-type-name="Java.Lang.IIterableInvoker" token="33555240" />
-      <entry java-name="java/lang/Runnable" managed-type-name="Java.Lang.IRunnableInvoker" token="33555245" />
-      <entry java-name="java/lang/Number" managed-type-name="Java.Lang.NumberInvoker" token="33555250" />
+      <entry java-name="android/animation/TimeInterpolator" managed-type-name="Android.Animation.ITimeInterpolatorInvoker" token="33554788" />
+      <entry java-name="android/view/View$OnAttachStateChangeListener" managed-type-name="Android.Views.View/IOnAttachStateChangeListenerInvoker" token="33554793" />
+      <entry java-name="android/view/View$OnClickListener" managed-type-name="Android.Views.View/IOnClickListenerInvoker" token="33554795" />
+      <entry java-name="android/view/View$OnFocusChangeListener" managed-type-name="Android.Views.View/IOnFocusChangeListenerInvoker" token="33554798" />
+      <entry java-name="android/view/View$OnLayoutChangeListener" managed-type-name="Android.Views.View/IOnLayoutChangeListenerInvoker" token="33554802" />
+      <entry java-name="android/view/View$OnLongClickListener" managed-type-name="Android.Views.View/IOnLongClickListenerInvoker" token="33554806" />
+      <entry java-name="android/view/View$OnTouchListener" managed-type-name="Android.Views.View/IOnTouchListenerInvoker" token="33554811" />
+      <entry java-name="android/view/ActionMode$Callback" managed-type-name="Android.Views.ActionMode/ICallbackInvoker" token="33554830" />
+      <entry java-name="android/view/ActionMode" managed-type-name="Android.Views.ActionModeInvoker" token="33554831" />
+      <entry java-name="android/view/ActionProvider" managed-type-name="Android.Views.ActionProviderInvoker" token="33554834" />
+      <entry java-name="android/view/GestureDetector$OnGestureListener" managed-type-name="Android.Views.GestureDetector/IOnGestureListenerInvoker" token="33554844" />
+      <entry java-name="android/view/ContextMenu$ContextMenuInfo" managed-type-name="Android.Views.IContextMenuContextMenuInfoInvoker" token="33554849" />
+      <entry java-name="android/view/ContextMenu" managed-type-name="Android.Views.IContextMenuInvoker" token="33554851" />
+      <entry java-name="android/view/Menu" managed-type-name="Android.Views.IMenuInvoker" token="33554853" />
+      <entry java-name="android/view/MenuItem$OnActionExpandListener" managed-type-name="Android.Views.IMenuItemOnActionExpandListenerInvoker" token="33554855" />
+      <entry java-name="android/view/MenuItem$OnMenuItemClickListener" managed-type-name="Android.Views.IMenuItemOnMenuItemClickListenerInvoker" token="33554857" />
+      <entry java-name="android/view/MenuItem" managed-type-name="Android.Views.IMenuItemInvoker" token="33554859" />
+      <entry java-name="android/view/InputEvent" managed-type-name="Android.Views.InputEventInvoker" token="33554861" />
+      <entry java-name="android/view/SubMenu" managed-type-name="Android.Views.ISubMenuInvoker" token="33554863" />
+      <entry java-name="android/view/SurfaceControlInputReceiver" managed-type-name="Android.Views.ISurfaceControlInputReceiverInvoker" token="33554865" />
+      <entry java-name="android/view/SurfaceHolder$Callback" managed-type-name="Android.Views.ISurfaceHolderCallbackInvoker" token="33554867" />
+      <entry java-name="android/view/SurfaceHolder" managed-type-name="Android.Views.ISurfaceHolderInvoker" token="33554869" />
+      <entry java-name="android/view/ViewManager" managed-type-name="Android.Views.IViewManagerInvoker" token="33554871" />
+      <entry java-name="android/view/ViewParent" managed-type-name="Android.Views.IViewParentInvoker" token="33554873" />
+      <entry java-name="android/view/WindowInsetsAnimationController" managed-type-name="Android.Views.IWindowInsetsAnimationControllerInvoker" token="33554875" />
+      <entry java-name="android/view/WindowInsetsAnimationControlListener" managed-type-name="Android.Views.IWindowInsetsAnimationControlListenerInvoker" token="33554877" />
+      <entry java-name="android/view/WindowInsetsController$OnControllableInsetsChangedListener" managed-type-name="Android.Views.IWindowInsetsController/IOnControllableInsetsChangedListenerInvoker" token="33554880" />
+      <entry java-name="android/view/WindowInsetsController" managed-type-name="Android.Views.IWindowInsetsControllerInvoker" token="33554881" />
+      <entry java-name="android/view/WindowManager" managed-type-name="Android.Views.IWindowManagerInvoker" token="33554883" />
+      <entry java-name="android/view/TextureView$SurfaceTextureListener" managed-type-name="Android.Views.TextureView/ISurfaceTextureListenerInvoker" token="33554905" />
+      <entry java-name="android/view/ViewGroup" managed-type-name="Android.Views.ViewGroupInvoker" token="33554909" />
+      <entry java-name="android/view/Window" managed-type-name="Android.Views.WindowInvoker" token="33554912" />
+      <entry java-name="android/view/animation/Animation" managed-type-name="Android.Views.Animations.AnimationInvoker" token="33554918" />
+      <entry java-name="android/view/animation/BaseInterpolator" managed-type-name="Android.Views.Animations.BaseInterpolatorInvoker" token="33554920" />
+      <entry java-name="android/view/animation/Interpolator" managed-type-name="Android.Views.Animations.IInterpolatorInvoker" token="33554923" />
+      <entry java-name="java/util/Collection" managed-type-name="Android.Runtime.JavaCollection`1" token="33554956" skip-in-java-to-managed="True" />
+      <entry java-name="java/util/HashMap" managed-type-name="Android.Runtime.JavaDictionary`2" token="33554962" skip-in-java-to-managed="True" />
+      <entry java-name="java/util/ArrayList" managed-type-name="Android.Runtime.JavaList`1" token="33554967" skip-in-java-to-managed="True" />
+      <entry java-name="java/util/HashSet" managed-type-name="Android.Runtime.JavaSet`1" token="33554971" skip-in-java-to-managed="True" />
+      <entry java-name="android/net/Uri" managed-type-name="Android.Net.UriInvoker" token="33554997" />
+      <entry java-name="android/graphics/drawable/Drawable" managed-type-name="Android.Graphics.Drawables.DrawableInvoker" token="33555030" />
+      <entry java-name="android/graphics/drawable/DrawableWrapper" managed-type-name="Android.Graphics.Drawables.DrawableWrapperInvoker" token="33555032" />
+      <entry java-name="android/content/BroadcastReceiver" managed-type-name="Android.Content.BroadcastReceiverInvoker" token="33555042" />
+      <entry java-name="android/content/ContentResolver" managed-type-name="Android.Content.ContentResolverInvoker" token="33555047" />
+      <entry java-name="android/content/Context" managed-type-name="Android.Content.ContextInvoker" token="33555048" />
+      <entry java-name="android/content/SharedPreferences$Editor" managed-type-name="Android.Content.ISharedPreferencesEditorInvoker" token="33555052" />
+      <entry java-name="android/content/SharedPreferences$OnSharedPreferenceChangeListener" managed-type-name="Android.Content.ISharedPreferencesOnSharedPreferenceChangeListenerInvoker" token="33555054" />
+      <entry java-name="android/content/SharedPreferences" managed-type-name="Android.Content.ISharedPreferencesInvoker" token="33555056" />
+      <entry java-name="android/content/pm/PackageManager" managed-type-name="Android.Content.PM.PackageManagerInvoker" token="33555069" />
+      <entry java-name="android/app/Service" managed-type-name="Android.App.ServiceInvoker" token="33555089" />
+      <entry java-name="java/net/HttpURLConnection" managed-type-name="Java.Net.HttpURLConnectionInvoker" token="33555095" />
+      <entry java-name="java/net/SocketAddress" managed-type-name="Java.Net.SocketAddressInvoker" token="33555102" />
+      <entry java-name="java/net/URLConnection" managed-type-name="Java.Net.URLConnectionInvoker" token="33555108" />
+      <entry java-name="java/security/Key" managed-type-name="Java.Security.IKeyInvoker" token="33555111" />
+      <entry java-name="java/security/Principal" managed-type-name="Java.Security.IPrincipalInvoker" token="33555113" />
+      <entry java-name="java/security/PrivateKey" managed-type-name="Java.Security.IPrivateKeyInvoker" token="33555115" />
+      <entry java-name="java/security/spec/EncodedKeySpec" managed-type-name="Java.Security.Spec.EncodedKeySpecInvoker" token="33555120" />
+      <entry java-name="java/security/spec/KeySpec" managed-type-name="Java.Security.Spec.IKeySpecInvoker" token="33555122" />
+      <entry java-name="java/security/cert/Certificate" managed-type-name="Java.Security.Cert.CertificateInvoker" token="33555125" />
+      <entry java-name="java/security/cert/X509Certificate" managed-type-name="Java.Security.Cert.X509CertificateInvoker" token="33555128" />
+      <entry java-name="java/nio/Buffer" managed-type-name="Java.Nio.BufferInvoker" token="33555130" />
+      <entry java-name="java/nio/ByteBuffer" managed-type-name="Java.Nio.ByteBufferInvoker" token="33555132" />
+      <entry java-name="java/nio/charset/Charset" managed-type-name="Java.Nio.Charset.CharsetInvoker" token="33555134" />
+      <entry java-name="java/nio/channels/FileChannel" managed-type-name="Java.Nio.Channels.FileChannelInvoker" token="33555136" />
+      <entry java-name="java/nio/channels/spi/AbstractInterruptibleChannel" managed-type-name="Java.Nio.Channels.Spi.AbstractInterruptibleChannelInvoker" token="33555138" />
+      <entry java-name="java/io/InputStream" managed-type-name="Java.IO.InputStreamInvoker" token="33555143" />
+      <entry java-name="java/io/Serializable" managed-type-name="Java.IO.ISerializableInvoker" token="33555147" />
+      <entry java-name="java/io/OutputStream" managed-type-name="Java.IO.OutputStreamInvoker" token="33555149" />
+      <entry java-name="java/util/AbstractCollection" managed-type-name="Java.Util.AbstractCollectionInvoker" token="33555152" />
+      <entry java-name="java/util/Collection" managed-type-name="Java.Util.ICollection" token="33555153" skip-in-java-to-managed="True" />
+      <entry java-name="java/util/Collection" managed-type-name="Java.Util.ICollectionInvoker" token="33555154" />
+      <entry java-name="java/util/Comparator" managed-type-name="Java.Util.IComparatorInvoker" token="33555156" />
+      <entry java-name="java/util/Enumeration" managed-type-name="Java.Util.IEnumerationInvoker" token="33555158" />
+      <entry java-name="java/util/Iterator" managed-type-name="Java.Util.IIteratorInvoker" token="33555160" />
+      <entry java-name="java/util/List" managed-type-name="Java.Util.IListInvoker" token="33555161" />
+      <entry java-name="java/util/ListIterator" managed-type-name="Java.Util.IListIteratorInvoker" token="33555163" />
+      <entry java-name="java/util/Map$Entry" managed-type-name="Java.Util.IMapEntryInvoker" token="33555165" />
+      <entry java-name="java/util/Map" managed-type-name="Java.Util.IMapInvoker" token="33555167" />
+      <entry java-name="java/util/SequencedCollection" managed-type-name="Java.Util.ISequencedCollectionInvoker" token="33555169" />
+      <entry java-name="java/util/Spliterator" managed-type-name="Java.Util.ISpliteratorInvoker" token="33555171" />
+      <entry java-name="java/util/stream/Collector" managed-type-name="Java.Util.Streams.ICollectorInvoker" token="33555177" />
+      <entry java-name="java/util/function/BiConsumer" managed-type-name="Java.Util.Functions.IBiConsumerInvoker" token="33555179" />
+      <entry java-name="java/util/function/BiFunction" managed-type-name="Java.Util.Functions.IBiFunctionInvoker" token="33555181" />
+      <entry java-name="java/util/function/BinaryOperator" managed-type-name="Java.Util.Functions.IBinaryOperatorInvoker" token="33555183" />
+      <entry java-name="java/util/function/Consumer" managed-type-name="Java.Util.Functions.IConsumerInvoker" token="33555185" />
+      <entry java-name="java/util/function/Function" managed-type-name="Java.Util.Functions.IFunctionInvoker" token="33555187" />
+      <entry java-name="java/util/function/IntConsumer" managed-type-name="Java.Util.Functions.IIntConsumerInvoker" token="33555189" />
+      <entry java-name="java/util/function/IntFunction" managed-type-name="Java.Util.Functions.IIntFunctionInvoker" token="33555191" />
+      <entry java-name="java/util/function/Predicate" managed-type-name="Java.Util.Functions.IPredicateInvoker" token="33555193" />
+      <entry java-name="java/util/function/Supplier" managed-type-name="Java.Util.Functions.ISupplierInvoker" token="33555195" />
+      <entry java-name="java/util/function/ToDoubleFunction" managed-type-name="Java.Util.Functions.IToDoubleFunctionInvoker" token="33555197" />
+      <entry java-name="java/util/function/ToIntFunction" managed-type-name="Java.Util.Functions.IToIntFunctionInvoker" token="33555199" />
+      <entry java-name="java/util/function/ToLongFunction" managed-type-name="Java.Util.Functions.IToLongFunctionInvoker" token="33555201" />
+      <entry java-name="java/util/function/UnaryOperator" managed-type-name="Java.Util.Functions.IUnaryOperatorInvoker" token="33555203" />
+      <entry java-name="java/util/concurrent/Executor" managed-type-name="Java.Util.Concurrent.IExecutorInvoker" token="33555205" />
+      <entry java-name="java/util/concurrent/Future" managed-type-name="Java.Util.Concurrent.IFutureInvoker" token="33555208" />
+      <entry java-name="java/lang/Thread$UncaughtExceptionHandler" managed-type-name="Java.Lang.Thread/IUncaughtExceptionHandlerInvoker" token="33555230" />
+      <entry java-name="java/lang/Enum" managed-type-name="Java.Lang.EnumInvoker" token="33555234" />
+      <entry java-name="java/lang/Appendable" managed-type-name="Java.Lang.IAppendableInvoker" token="33555237" />
+      <entry java-name="java/lang/CharSequence" managed-type-name="Java.Lang.ICharSequenceInvoker" token="33555238" />
+      <entry java-name="java/lang/Iterable" managed-type-name="Java.Lang.IIterableInvoker" token="33555241" />
+      <entry java-name="java/lang/Runnable" managed-type-name="Java.Lang.IRunnableInvoker" token="33555246" />
+      <entry java-name="java/lang/Number" managed-type-name="Java.Lang.NumberInvoker" token="33555251" />
     </duplicates>
     <types-scratch>
       <entry key="xamarin/android/net/ServerCertificateCustomValidator_TrustManager" java-name="xamarin/android/net/ServerCertificateCustomValidator_TrustManager" managed-type-name="Xamarin.Android.Net.ServerCertificateCustomValidator/TrustManager" token="33554593" />
@@ -262,255 +262,256 @@
       <entry key="android/media/MediaCodec" java-name="android/media/MediaCodec" managed-type-name="Android.Media.MediaCodec" token="33554775" />
       <entry key="android/media/MediaCodec$CryptoInfo" java-name="android/media/MediaCodec$CryptoInfo" managed-type-name="Android.Media.MediaCodec/CryptoInfo" token="33554776" />
       <entry key="android/media/MediaCodecInfo" java-name="android/media/MediaCodecInfo" managed-type-name="Android.Media.MediaCodecInfo" token="33554777" />
-      <entry key="android/media/MediaCodecList" java-name="android/media/MediaCodecList" managed-type-name="Android.Media.MediaCodecList" token="33554778" />
-      <entry key="android/media/MediaFormat" java-name="android/media/MediaFormat" managed-type-name="Android.Media.MediaFormat" token="33554781" />
-      <entry key="android/media/metrics/LogSessionId" java-name="android/media/metrics/LogSessionId" managed-type-name="Android.Media.Metrics.LogSessionId" token="33554785" />
-      <entry key="android/animation/TimeInterpolator" java-name="android/animation/TimeInterpolator" managed-type-name="Android.Animation.ITimeInterpolator" token="33554786" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowManager$LayoutParams" java-name="android/view/WindowManager$LayoutParams" managed-type-name="Android.Views.WindowManagerLayoutParams" token="33554788" />
-      <entry key="android/view/View" java-name="android/view/View" managed-type-name="Android.Views.View" token="33554789" />
-      <entry key="android/view/View$MeasureSpec" java-name="android/view/View$MeasureSpec" managed-type-name="Android.Views.View/MeasureSpec" token="33554790" />
-      <entry key="android/view/View$OnAttachStateChangeListener" java-name="android/view/View$OnAttachStateChangeListener" managed-type-name="Android.Views.View/IOnAttachStateChangeListener" token="33554791" skip-in-java-to-managed="True" />
-      <entry key="android/view/View$OnClickListener" java-name="android/view/View$OnClickListener" managed-type-name="Android.Views.View/IOnClickListener" token="33554793" skip-in-java-to-managed="True" />
-      <entry key="mono/android/view/View_OnClickListenerImplementor" java-name="mono/android/view/View_OnClickListenerImplementor" managed-type-name="Android.Views.View/IOnClickListenerImplementor" token="33554795" />
-      <entry key="android/view/View$OnFocusChangeListener" java-name="android/view/View$OnFocusChangeListener" managed-type-name="Android.Views.View/IOnFocusChangeListener" token="33554796" skip-in-java-to-managed="True" />
-      <entry key="mono/android/view/View_OnFocusChangeListenerImplementor" java-name="mono/android/view/View_OnFocusChangeListenerImplementor" managed-type-name="Android.Views.View/IOnFocusChangeListenerImplementor" token="33554799" />
-      <entry key="android/view/View$OnLayoutChangeListener" java-name="android/view/View$OnLayoutChangeListener" managed-type-name="Android.Views.View/IOnLayoutChangeListener" token="33554800" skip-in-java-to-managed="True" />
-      <entry key="mono/android/view/View_OnLayoutChangeListenerImplementor" java-name="mono/android/view/View_OnLayoutChangeListenerImplementor" managed-type-name="Android.Views.View/IOnLayoutChangeListenerImplementor" token="33554803" />
-      <entry key="android/view/View$OnLongClickListener" java-name="android/view/View$OnLongClickListener" managed-type-name="Android.Views.View/IOnLongClickListener" token="33554804" skip-in-java-to-managed="True" />
-      <entry key="mono/android/view/View_OnLongClickListenerImplementor" java-name="mono/android/view/View_OnLongClickListenerImplementor" managed-type-name="Android.Views.View/IOnLongClickListenerImplementor" token="33554808" />
-      <entry key="android/view/View$OnTouchListener" java-name="android/view/View$OnTouchListener" managed-type-name="Android.Views.View/IOnTouchListener" token="33554809" skip-in-java-to-managed="True" />
-      <entry key="mono/android/view/View_OnTouchListenerImplementor" java-name="mono/android/view/View_OnTouchListenerImplementor" managed-type-name="Android.Views.View/IOnTouchListenerImplementor" token="33554812" />
-      <entry key="android/view/KeyEvent" java-name="android/view/KeyEvent" managed-type-name="Android.Views.KeyEvent" token="33554824" />
-      <entry key="android/view/MotionEvent" java-name="android/view/MotionEvent" managed-type-name="Android.Views.MotionEvent" token="33554825" />
-      <entry key="android/view/Window" java-name="android/view/Window" managed-type-name="Android.Views.Window" token="33554826" />
-      <entry key="android/view/ActionMode" java-name="android/view/ActionMode" managed-type-name="Android.Views.ActionMode" token="33554827" />
-      <entry key="android/view/ActionMode$Callback" java-name="android/view/ActionMode$Callback" managed-type-name="Android.Views.ActionMode/ICallback" token="33554828" skip-in-java-to-managed="True" />
-      <entry key="android/view/ActionProvider" java-name="android/view/ActionProvider" managed-type-name="Android.Views.ActionProvider" token="33554832" />
-      <entry key="android/view/Choreographer" java-name="android/view/Choreographer" managed-type-name="Android.Views.Choreographer" token="33554834" />
-      <entry key="android/view/ContextThemeWrapper" java-name="android/view/ContextThemeWrapper" managed-type-name="Android.Views.ContextThemeWrapper" token="33554835" />
-      <entry key="android/view/Display" java-name="android/view/Display" managed-type-name="Android.Views.Display" token="33554836" />
-      <entry key="android/view/Display$HdrCapabilities" java-name="android/view/Display$HdrCapabilities" managed-type-name="Android.Views.Display/HdrCapabilities" token="33554837" />
-      <entry key="android/view/DisplayCutout" java-name="android/view/DisplayCutout" managed-type-name="Android.Views.DisplayCutout" token="33554838" />
-      <entry key="android/view/GestureDetector" java-name="android/view/GestureDetector" managed-type-name="Android.Views.GestureDetector" token="33554841" />
-      <entry key="android/view/GestureDetector$OnGestureListener" java-name="android/view/GestureDetector$OnGestureListener" managed-type-name="Android.Views.GestureDetector/IOnGestureListener" token="33554842" skip-in-java-to-managed="True" />
-      <entry key="android/view/GestureDetector$SimpleOnGestureListener" java-name="android/view/GestureDetector$SimpleOnGestureListener" managed-type-name="Android.Views.GestureDetector/SimpleOnGestureListener" token="33554844" />
-      <entry key="android/view/ContextMenu$ContextMenuInfo" java-name="android/view/ContextMenu$ContextMenuInfo" managed-type-name="Android.Views.IContextMenuContextMenuInfo" token="33554847" skip-in-java-to-managed="True" />
-      <entry key="android/view/ContextMenu" java-name="android/view/ContextMenu" managed-type-name="Android.Views.IContextMenu" token="33554849" skip-in-java-to-managed="True" />
-      <entry key="android/view/Menu" java-name="android/view/Menu" managed-type-name="Android.Views.IMenu" token="33554851" skip-in-java-to-managed="True" />
-      <entry key="android/view/MenuItem$OnActionExpandListener" java-name="android/view/MenuItem$OnActionExpandListener" managed-type-name="Android.Views.IMenuItemOnActionExpandListener" token="33554853" skip-in-java-to-managed="True" />
-      <entry key="android/view/MenuItem$OnMenuItemClickListener" java-name="android/view/MenuItem$OnMenuItemClickListener" managed-type-name="Android.Views.IMenuItemOnMenuItemClickListener" token="33554855" skip-in-java-to-managed="True" />
-      <entry key="android/view/MenuItem" java-name="android/view/MenuItem" managed-type-name="Android.Views.IMenuItem" token="33554857" skip-in-java-to-managed="True" />
-      <entry key="android/view/InputEvent" java-name="android/view/InputEvent" managed-type-name="Android.Views.InputEvent" token="33554859" />
-      <entry key="android/view/SubMenu" java-name="android/view/SubMenu" managed-type-name="Android.Views.ISubMenu" token="33554861" skip-in-java-to-managed="True" />
-      <entry key="android/view/SurfaceControlInputReceiver" java-name="android/view/SurfaceControlInputReceiver" managed-type-name="Android.Views.ISurfaceControlInputReceiver" token="33554863" skip-in-java-to-managed="True" />
-      <entry key="android/view/SurfaceHolder$Callback" java-name="android/view/SurfaceHolder$Callback" managed-type-name="Android.Views.ISurfaceHolderCallback" token="33554865" skip-in-java-to-managed="True" />
-      <entry key="android/view/SurfaceHolder" java-name="android/view/SurfaceHolder" managed-type-name="Android.Views.ISurfaceHolder" token="33554867" skip-in-java-to-managed="True" />
-      <entry key="android/view/ViewManager" java-name="android/view/ViewManager" managed-type-name="Android.Views.IViewManager" token="33554869" skip-in-java-to-managed="True" />
-      <entry key="android/view/ViewParent" java-name="android/view/ViewParent" managed-type-name="Android.Views.IViewParent" token="33554871" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowInsetsAnimationController" java-name="android/view/WindowInsetsAnimationController" managed-type-name="Android.Views.IWindowInsetsAnimationController" token="33554873" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowInsetsAnimationControlListener" java-name="android/view/WindowInsetsAnimationControlListener" managed-type-name="Android.Views.IWindowInsetsAnimationControlListener" token="33554875" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowInsetsController" java-name="android/view/WindowInsetsController" managed-type-name="Android.Views.IWindowInsetsController" token="33554877" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowInsetsController$OnControllableInsetsChangedListener" java-name="android/view/WindowInsetsController$OnControllableInsetsChangedListener" managed-type-name="Android.Views.IWindowInsetsController/IOnControllableInsetsChangedListener" token="33554878" skip-in-java-to-managed="True" />
-      <entry key="android/view/WindowManager" java-name="android/view/WindowManager" managed-type-name="Android.Views.IWindowManager" token="33554881" skip-in-java-to-managed="True" />
-      <entry key="android/view/RoundedCorner" java-name="android/view/RoundedCorner" managed-type-name="Android.Views.RoundedCorner" token="33554890" />
-      <entry key="android/view/Surface" java-name="android/view/Surface" managed-type-name="Android.Views.Surface" token="33554895" />
-      <entry key="android/view/SurfaceControl" java-name="android/view/SurfaceControl" managed-type-name="Android.Views.SurfaceControl" token="33554896" />
-      <entry key="android/view/SurfaceView" java-name="android/view/SurfaceView" managed-type-name="Android.Views.SurfaceView" token="33554898" />
-      <entry key="android/view/TextureView" java-name="android/view/TextureView" managed-type-name="Android.Views.TextureView" token="33554902" />
-      <entry key="android/view/TextureView$SurfaceTextureListener" java-name="android/view/TextureView$SurfaceTextureListener" managed-type-name="Android.Views.TextureView/ISurfaceTextureListener" token="33554903" skip-in-java-to-managed="True" />
-      <entry key="android/view/ViewGroup" java-name="android/view/ViewGroup" managed-type-name="Android.Views.ViewGroup" token="33554905" />
-      <entry key="android/view/ViewGroup$LayoutParams" java-name="android/view/ViewGroup$LayoutParams" managed-type-name="Android.Views.ViewGroup/LayoutParams" token="33554906" />
-      <entry key="android/view/ViewGroup$MarginLayoutParams" java-name="android/view/ViewGroup$MarginLayoutParams" managed-type-name="Android.Views.ViewGroup/MarginLayoutParams" token="33554907" />
-      <entry key="android/view/ViewPropertyAnimator" java-name="android/view/ViewPropertyAnimator" managed-type-name="Android.Views.ViewPropertyAnimator" token="33554909" />
-      <entry key="android/view/WindowInsets" java-name="android/view/WindowInsets" managed-type-name="Android.Views.WindowInsets" token="33554912" />
-      <entry key="android/view/WindowInsets$Type" java-name="android/view/WindowInsets$Type" managed-type-name="Android.Views.WindowInsets/Type" token="33554913" />
-      <entry key="android/view/WindowMetrics" java-name="android/view/WindowMetrics" managed-type-name="Android.Views.WindowMetrics" token="33554915" />
-      <entry key="android/view/animation/Animation" java-name="android/view/animation/Animation" managed-type-name="Android.Views.Animations.Animation" token="33554916" />
-      <entry key="android/view/animation/BaseInterpolator" java-name="android/view/animation/BaseInterpolator" managed-type-name="Android.Views.Animations.BaseInterpolator" token="33554918" />
-      <entry key="android/view/animation/DecelerateInterpolator" java-name="android/view/animation/DecelerateInterpolator" managed-type-name="Android.Views.Animations.DecelerateInterpolator" token="33554920" />
-      <entry key="android/view/animation/Interpolator" java-name="android/view/animation/Interpolator" managed-type-name="Android.Views.Animations.IInterpolator" token="33554921" skip-in-java-to-managed="True" />
-      <entry key="android/view/animation/TranslateAnimation" java-name="android/view/animation/TranslateAnimation" managed-type-name="Android.Views.Animations.TranslateAnimation" token="33554923" />
-      <entry key="android/view/accessibility/AccessibilityEvent" java-name="android/view/accessibility/AccessibilityEvent" managed-type-name="Android.Views.Accessibility.AccessibilityEvent" token="33554924" />
-      <entry key="android/view/accessibility/AccessibilityRecord" java-name="android/view/accessibility/AccessibilityRecord" managed-type-name="Android.Views.Accessibility.AccessibilityRecord" token="33554925" />
-      <entry key="mono/android/runtime/InputStreamAdapter" java-name="mono/android/runtime/InputStreamAdapter" managed-type-name="Android.Runtime.InputStreamAdapter" token="33554949" />
-      <entry key="mono/android/runtime/JavaArray" java-name="mono/android/runtime/JavaArray" managed-type-name="Android.Runtime.JavaArray`1" token="33554952" skip-in-java-to-managed="True" />
-      <entry key="java/util/Collection" java-name="java/util/Collection" managed-type-name="Android.Runtime.JavaCollection" token="33554954" />
-      <entry key="java/util/HashMap" java-name="java/util/HashMap" managed-type-name="Android.Runtime.JavaDictionary" token="33554956" />
-      <entry key="java/util/ArrayList" java-name="java/util/ArrayList" managed-type-name="Android.Runtime.JavaList" token="33554965" />
-      <entry key="mono/android/runtime/JavaObject" java-name="mono/android/runtime/JavaObject" managed-type-name="Android.Runtime.JavaObject" token="33554967" />
-      <entry key="android/runtime/JavaProxyThrowable" java-name="android/runtime/JavaProxyThrowable" managed-type-name="Android.Runtime.JavaProxyThrowable" token="33554968" />
-      <entry key="java/util/HashSet" java-name="java/util/HashSet" managed-type-name="Android.Runtime.JavaSet" token="33554969" />
-      <entry key="mono/android/runtime/OutputStreamAdapter" java-name="mono/android/runtime/OutputStreamAdapter" managed-type-name="Android.Runtime.OutputStreamAdapter" token="33554981" />
-      <entry key="android/net/ConnectivityManager" java-name="android/net/ConnectivityManager" managed-type-name="Android.Net.ConnectivityManager" token="33554991" />
-      <entry key="android/net/Network" java-name="android/net/Network" managed-type-name="Android.Net.Network" token="33554992" />
-      <entry key="android/net/NetworkCapabilities" java-name="android/net/NetworkCapabilities" managed-type-name="Android.Net.NetworkCapabilities" token="33554993" />
-      <entry key="android/net/Uri" java-name="android/net/Uri" managed-type-name="Android.Net.Uri" token="33554995" />
-      <entry key="android/net/http/X509TrustManagerExtensions" java-name="android/net/http/X509TrustManagerExtensions" managed-type-name="Android.Net.Http.X509TrustManagerExtensions" token="33554997" />
-      <entry key="android/graphics/Bitmap" java-name="android/graphics/Bitmap" managed-type-name="Android.Graphics.Bitmap" token="33554998" />
-      <entry key="android/graphics/Bitmap$Config" java-name="android/graphics/Bitmap$Config" managed-type-name="Android.Graphics.Bitmap/Config" token="33554999" />
-      <entry key="android/graphics/Canvas" java-name="android/graphics/Canvas" managed-type-name="Android.Graphics.Canvas" token="33555000" />
-      <entry key="android/graphics/BlendMode" java-name="android/graphics/BlendMode" managed-type-name="Android.Graphics.BlendMode" token="33555003" />
-      <entry key="android/graphics/ColorFilter" java-name="android/graphics/ColorFilter" managed-type-name="Android.Graphics.ColorFilter" token="33555004" />
-      <entry key="android/graphics/Color" java-name="android/graphics/Color" managed-type-name="Android.Graphics.ColorObject" token="33555005" />
-      <entry key="android/graphics/Insets" java-name="android/graphics/Insets" managed-type-name="Android.Graphics.Insets" token="33555007" />
-      <entry key="android/graphics/Paint" java-name="android/graphics/Paint" managed-type-name="Android.Graphics.Paint" token="33555008" />
-      <entry key="android/graphics/Paint$Align" java-name="android/graphics/Paint$Align" managed-type-name="Android.Graphics.Paint/Align" token="33555009" />
-      <entry key="android/graphics/Paint$Cap" java-name="android/graphics/Paint$Cap" managed-type-name="Android.Graphics.Paint/Cap" token="33555010" />
-      <entry key="android/graphics/Paint$FontMetrics" java-name="android/graphics/Paint$FontMetrics" managed-type-name="Android.Graphics.Paint/FontMetrics" token="33555011" />
-      <entry key="android/graphics/Paint$Join" java-name="android/graphics/Paint$Join" managed-type-name="Android.Graphics.Paint/Join" token="33555012" />
-      <entry key="android/graphics/Paint$Style" java-name="android/graphics/Paint$Style" managed-type-name="Android.Graphics.Paint/Style" token="33555013" />
-      <entry key="android/graphics/Path" java-name="android/graphics/Path" managed-type-name="Android.Graphics.Path" token="33555015" />
-      <entry key="android/graphics/Point" java-name="android/graphics/Point" managed-type-name="Android.Graphics.Point" token="33555016" />
-      <entry key="android/graphics/PorterDuff" java-name="android/graphics/PorterDuff" managed-type-name="Android.Graphics.PorterDuff" token="33555017" />
-      <entry key="android/graphics/PorterDuff$Mode" java-name="android/graphics/PorterDuff$Mode" managed-type-name="Android.Graphics.PorterDuff/Mode" token="33555018" />
-      <entry key="android/graphics/Rect" java-name="android/graphics/Rect" managed-type-name="Android.Graphics.Rect" token="33555019" />
-      <entry key="android/graphics/RectF" java-name="android/graphics/RectF" managed-type-name="Android.Graphics.RectF" token="33555020" />
-      <entry key="android/graphics/SurfaceTexture" java-name="android/graphics/SurfaceTexture" managed-type-name="Android.Graphics.SurfaceTexture" token="33555021" />
-      <entry key="android/graphics/Typeface" java-name="android/graphics/Typeface" managed-type-name="Android.Graphics.Typeface" token="33555022" />
-      <entry key="android/graphics/drawable/Drawable" java-name="android/graphics/drawable/Drawable" managed-type-name="Android.Graphics.Drawables.Drawable" token="33555024" />
-      <entry key="android/graphics/drawable/DrawableContainer" java-name="android/graphics/drawable/DrawableContainer" managed-type-name="Android.Graphics.Drawables.DrawableContainer" token="33555025" />
-      <entry key="android/graphics/drawable/InsetDrawable" java-name="android/graphics/drawable/InsetDrawable" managed-type-name="Android.Graphics.Drawables.InsetDrawable" token="33555026" />
-      <entry key="android/graphics/drawable/LayerDrawable" java-name="android/graphics/drawable/LayerDrawable" managed-type-name="Android.Graphics.Drawables.LayerDrawable" token="33555027" />
-      <entry key="android/graphics/drawable/ColorDrawable" java-name="android/graphics/drawable/ColorDrawable" managed-type-name="Android.Graphics.Drawables.ColorDrawable" token="33555028" />
-      <entry key="android/graphics/drawable/DrawableWrapper" java-name="android/graphics/drawable/DrawableWrapper" managed-type-name="Android.Graphics.Drawables.DrawableWrapper" token="33555030" />
-      <entry key="android/graphics/drawable/GradientDrawable" java-name="android/graphics/drawable/GradientDrawable" managed-type-name="Android.Graphics.Drawables.GradientDrawable" token="33555032" />
-      <entry key="android/graphics/drawable/GradientDrawable$Orientation" java-name="android/graphics/drawable/GradientDrawable$Orientation" managed-type-name="Android.Graphics.Drawables.GradientDrawable/Orientation" token="33555033" />
-      <entry key="android/graphics/drawable/StateListDrawable" java-name="android/graphics/drawable/StateListDrawable" managed-type-name="Android.Graphics.Drawables.StateListDrawable" token="33555035" />
-      <entry key="android/content/Context" java-name="android/content/Context" managed-type-name="Android.Content.Context" token="33555037" />
-      <entry key="android/content/Intent" java-name="android/content/Intent" managed-type-name="Android.Content.Intent" token="33555038" />
-      <entry key="android/content/BroadcastReceiver" java-name="android/content/BroadcastReceiver" managed-type-name="Android.Content.BroadcastReceiver" token="33555040" />
-      <entry key="android/content/ClipboardManager" java-name="android/content/ClipboardManager" managed-type-name="Android.Content.ClipboardManager" token="33555042" />
-      <entry key="android/content/ClipData" java-name="android/content/ClipData" managed-type-name="Android.Content.ClipData" token="33555043" />
-      <entry key="android/content/ComponentName" java-name="android/content/ComponentName" managed-type-name="Android.Content.ComponentName" token="33555044" />
-      <entry key="android/content/ContentResolver" java-name="android/content/ContentResolver" managed-type-name="Android.Content.ContentResolver" token="33555045" />
-      <entry key="android/content/ContextWrapper" java-name="android/content/ContextWrapper" managed-type-name="Android.Content.ContextWrapper" token="33555048" />
-      <entry key="android/content/SharedPreferences$Editor" java-name="android/content/SharedPreferences$Editor" managed-type-name="Android.Content.ISharedPreferencesEditor" token="33555050" skip-in-java-to-managed="True" />
-      <entry key="android/content/SharedPreferences$OnSharedPreferenceChangeListener" java-name="android/content/SharedPreferences$OnSharedPreferenceChangeListener" managed-type-name="Android.Content.ISharedPreferencesOnSharedPreferenceChangeListener" token="33555052" skip-in-java-to-managed="True" />
-      <entry key="android/content/SharedPreferences" java-name="android/content/SharedPreferences" managed-type-name="Android.Content.ISharedPreferences" token="33555054" skip-in-java-to-managed="True" />
-      <entry key="android/content/res/AssetManager" java-name="android/content/res/AssetManager" managed-type-name="Android.Content.Res.AssetManager" token="33555057" />
-      <entry key="android/content/res/ColorStateList" java-name="android/content/res/ColorStateList" managed-type-name="Android.Content.Res.ColorStateList" token="33555058" />
-      <entry key="android/content/res/Configuration" java-name="android/content/res/Configuration" managed-type-name="Android.Content.Res.Configuration" token="33555059" />
-      <entry key="android/content/res/Resources" java-name="android/content/res/Resources" managed-type-name="Android.Content.Res.Resources" token="33555061" />
-      <entry key="android/content/pm/PackageManager" java-name="android/content/pm/PackageManager" managed-type-name="Android.Content.PM.PackageManager" token="33555062" />
-      <entry key="android/content/pm/PackageInfo" java-name="android/content/pm/PackageInfo" managed-type-name="Android.Content.PM.PackageInfo" token="33555066" />
-      <entry key="android/app/Activity" java-name="android/app/Activity" managed-type-name="Android.App.Activity" token="33555073" />
-      <entry key="android/app/ActivityManager" java-name="android/app/ActivityManager" managed-type-name="Android.App.ActivityManager" token="33555074" />
-      <entry key="android/app/ActivityManager$MemoryInfo" java-name="android/app/ActivityManager$MemoryInfo" managed-type-name="Android.App.ActivityManager/MemoryInfo" token="33555075" />
-      <entry key="android/app/Application" java-name="android/app/Application" managed-type-name="Android.App.Application" token="33555076" />
-      <entry key="android/app/Notification" java-name="android/app/Notification" managed-type-name="Android.App.Notification" token="33555077" />
-      <entry key="android/app/Notification$Builder" java-name="android/app/Notification$Builder" managed-type-name="Android.App.Notification/Builder" token="33555078" />
-      <entry key="android/app/NotificationManager" java-name="android/app/NotificationManager" managed-type-name="Android.App.NotificationManager" token="33555079" />
-      <entry key="android/app/NotificationChannel" java-name="android/app/NotificationChannel" managed-type-name="Android.App.NotificationChannel" token="33555083" />
-      <entry key="android/app/PendingIntent" java-name="android/app/PendingIntent" managed-type-name="Android.App.PendingIntent" token="33555085" />
-      <entry key="android/app/Service" java-name="android/app/Service" managed-type-name="Android.App.Service" token="33555087" />
-      <entry key="java/net/ConnectException" java-name="java/net/ConnectException" managed-type-name="Java.Net.ConnectException" token="33555091" />
-      <entry key="java/net/HttpURLConnection" java-name="java/net/HttpURLConnection" managed-type-name="Java.Net.HttpURLConnection" token="33555093" />
-      <entry key="java/net/InetSocketAddress" java-name="java/net/InetSocketAddress" managed-type-name="Java.Net.InetSocketAddress" token="33555095" />
-      <entry key="java/net/ProtocolException" java-name="java/net/ProtocolException" managed-type-name="Java.Net.ProtocolException" token="33555096" />
-      <entry key="java/net/Proxy" java-name="java/net/Proxy" managed-type-name="Java.Net.Proxy" token="33555097" />
-      <entry key="java/net/Proxy$Type" java-name="java/net/Proxy$Type" managed-type-name="Java.Net.Proxy/Type" token="33555098" />
-      <entry key="java/net/Socket" java-name="java/net/Socket" managed-type-name="Java.Net.Socket" token="33555099" />
-      <entry key="java/net/SocketAddress" java-name="java/net/SocketAddress" managed-type-name="Java.Net.SocketAddress" token="33555100" />
-      <entry key="java/net/SocketException" java-name="java/net/SocketException" managed-type-name="Java.Net.SocketException" token="33555102" />
-      <entry key="java/net/SocketTimeoutException" java-name="java/net/SocketTimeoutException" managed-type-name="Java.Net.SocketTimeoutException" token="33555103" />
-      <entry key="java/net/UnknownServiceException" java-name="java/net/UnknownServiceException" managed-type-name="Java.Net.UnknownServiceException" token="33555104" />
-      <entry key="java/net/URL" java-name="java/net/URL" managed-type-name="Java.Net.URL" token="33555105" />
-      <entry key="java/net/URLConnection" java-name="java/net/URLConnection" managed-type-name="Java.Net.URLConnection" token="33555106" />
-      <entry key="java/security/GeneralSecurityException" java-name="java/security/GeneralSecurityException" managed-type-name="Java.Security.GeneralSecurityException" token="33555108" />
-      <entry key="java/security/Key" java-name="java/security/Key" managed-type-name="Java.Security.IKey" token="33555109" skip-in-java-to-managed="True" />
-      <entry key="java/security/Principal" java-name="java/security/Principal" managed-type-name="Java.Security.IPrincipal" token="33555111" skip-in-java-to-managed="True" />
-      <entry key="java/security/PrivateKey" java-name="java/security/PrivateKey" managed-type-name="Java.Security.IPrivateKey" token="33555113" skip-in-java-to-managed="True" />
-      <entry key="java/security/KeyFactory" java-name="java/security/KeyFactory" managed-type-name="Java.Security.KeyFactory" token="33555115" />
-      <entry key="java/security/KeyStore" java-name="java/security/KeyStore" managed-type-name="Java.Security.KeyStore" token="33555116" />
-      <entry key="java/security/SecureRandom" java-name="java/security/SecureRandom" managed-type-name="Java.Security.SecureRandom" token="33555117" />
-      <entry key="java/security/spec/EncodedKeySpec" java-name="java/security/spec/EncodedKeySpec" managed-type-name="Java.Security.Spec.EncodedKeySpec" token="33555118" />
-      <entry key="java/security/spec/KeySpec" java-name="java/security/spec/KeySpec" managed-type-name="Java.Security.Spec.IKeySpec" token="33555120" skip-in-java-to-managed="True" />
-      <entry key="java/security/spec/PKCS8EncodedKeySpec" java-name="java/security/spec/PKCS8EncodedKeySpec" managed-type-name="Java.Security.Spec.PKCS8EncodedKeySpec" token="33555122" />
-      <entry key="java/security/cert/Certificate" java-name="java/security/cert/Certificate" managed-type-name="Java.Security.Cert.Certificate" token="33555123" />
-      <entry key="java/security/cert/CertificateException" java-name="java/security/cert/CertificateException" managed-type-name="Java.Security.Cert.CertificateException" token="33555125" />
-      <entry key="java/security/cert/X509Certificate" java-name="java/security/cert/X509Certificate" managed-type-name="Java.Security.Cert.X509Certificate" token="33555126" />
-      <entry key="java/nio/Buffer" java-name="java/nio/Buffer" managed-type-name="Java.Nio.Buffer" token="33555128" />
-      <entry key="java/nio/ByteBuffer" java-name="java/nio/ByteBuffer" managed-type-name="Java.Nio.ByteBuffer" token="33555130" />
-      <entry key="java/nio/charset/Charset" java-name="java/nio/charset/Charset" managed-type-name="Java.Nio.Charset.Charset" token="33555132" />
-      <entry key="java/nio/channels/FileChannel" java-name="java/nio/channels/FileChannel" managed-type-name="Java.Nio.Channels.FileChannel" token="33555134" />
-      <entry key="java/nio/channels/spi/AbstractInterruptibleChannel" java-name="java/nio/channels/spi/AbstractInterruptibleChannel" managed-type-name="Java.Nio.Channels.Spi.AbstractInterruptibleChannel" token="33555136" />
-      <entry key="java/io/File" java-name="java/io/File" managed-type-name="Java.IO.File" token="33555138" />
-      <entry key="java/io/FileDescriptor" java-name="java/io/FileDescriptor" managed-type-name="Java.IO.FileDescriptor" token="33555139" />
-      <entry key="java/io/FileInputStream" java-name="java/io/FileInputStream" managed-type-name="Java.IO.FileInputStream" token="33555140" />
-      <entry key="java/io/InputStream" java-name="java/io/InputStream" managed-type-name="Java.IO.InputStream" token="33555141" />
-      <entry key="java/io/InterruptedIOException" java-name="java/io/InterruptedIOException" managed-type-name="Java.IO.InterruptedIOException" token="33555143" />
-      <entry key="java/io/IOException" java-name="java/io/IOException" managed-type-name="Java.IO.IOException" token="33555144" />
-      <entry key="java/io/Serializable" java-name="java/io/Serializable" managed-type-name="Java.IO.ISerializable" token="33555145" skip-in-java-to-managed="True" />
-      <entry key="java/io/OutputStream" java-name="java/io/OutputStream" managed-type-name="Java.IO.OutputStream" token="33555147" />
-      <entry key="java/util/List" java-name="java/util/List" managed-type-name="Java.Util.IList" token="33555149" skip-in-java-to-managed="True" />
-      <entry key="java/util/AbstractCollection" java-name="java/util/AbstractCollection" managed-type-name="Java.Util.AbstractCollection" token="33555150" />
-      <entry key="java/util/Comparator" java-name="java/util/Comparator" managed-type-name="Java.Util.IComparator" token="33555154" skip-in-java-to-managed="True" />
-      <entry key="java/util/Enumeration" java-name="java/util/Enumeration" managed-type-name="Java.Util.IEnumeration" token="33555156" skip-in-java-to-managed="True" />
-      <entry key="java/util/Iterator" java-name="java/util/Iterator" managed-type-name="Java.Util.IIterator" token="33555158" skip-in-java-to-managed="True" />
-      <entry key="java/util/ListIterator" java-name="java/util/ListIterator" managed-type-name="Java.Util.IListIterator" token="33555161" skip-in-java-to-managed="True" />
-      <entry key="java/util/Map$Entry" java-name="java/util/Map$Entry" managed-type-name="Java.Util.IMapEntry" token="33555163" skip-in-java-to-managed="True" />
-      <entry key="java/util/Map" java-name="java/util/Map" managed-type-name="Java.Util.IMap" token="33555165" skip-in-java-to-managed="True" />
-      <entry key="java/util/SequencedCollection" java-name="java/util/SequencedCollection" managed-type-name="Java.Util.ISequencedCollection" token="33555167" skip-in-java-to-managed="True" />
-      <entry key="java/util/Spliterator" java-name="java/util/Spliterator" managed-type-name="Java.Util.ISpliterator" token="33555169" skip-in-java-to-managed="True" />
-      <entry key="java/util/Random" java-name="java/util/Random" managed-type-name="Java.Util.Random" token="33555171" />
-      <entry key="java/util/UUID" java-name="java/util/UUID" managed-type-name="Java.Util.UUID" token="33555173" />
-      <entry key="java/util/stream/Collector$Characteristics" java-name="java/util/stream/Collector$Characteristics" managed-type-name="Java.Util.Streams.CollectorCharacteristics" token="33555174" />
-      <entry key="java/util/stream/Collector" java-name="java/util/stream/Collector" managed-type-name="Java.Util.Streams.ICollector" token="33555175" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/BiConsumer" java-name="java/util/function/BiConsumer" managed-type-name="Java.Util.Functions.IBiConsumer" token="33555177" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/BiFunction" java-name="java/util/function/BiFunction" managed-type-name="Java.Util.Functions.IBiFunction" token="33555179" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/BinaryOperator" java-name="java/util/function/BinaryOperator" managed-type-name="Java.Util.Functions.IBinaryOperator" token="33555181" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/Consumer" java-name="java/util/function/Consumer" managed-type-name="Java.Util.Functions.IConsumer" token="33555183" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/Function" java-name="java/util/function/Function" managed-type-name="Java.Util.Functions.IFunction" token="33555185" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/IntConsumer" java-name="java/util/function/IntConsumer" managed-type-name="Java.Util.Functions.IIntConsumer" token="33555187" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/IntFunction" java-name="java/util/function/IntFunction" managed-type-name="Java.Util.Functions.IIntFunction" token="33555189" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/Predicate" java-name="java/util/function/Predicate" managed-type-name="Java.Util.Functions.IPredicate" token="33555191" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/Supplier" java-name="java/util/function/Supplier" managed-type-name="Java.Util.Functions.ISupplier" token="33555193" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/ToDoubleFunction" java-name="java/util/function/ToDoubleFunction" managed-type-name="Java.Util.Functions.IToDoubleFunction" token="33555195" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/ToIntFunction" java-name="java/util/function/ToIntFunction" managed-type-name="Java.Util.Functions.IToIntFunction" token="33555197" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/ToLongFunction" java-name="java/util/function/ToLongFunction" managed-type-name="Java.Util.Functions.IToLongFunction" token="33555199" skip-in-java-to-managed="True" />
-      <entry key="java/util/function/UnaryOperator" java-name="java/util/function/UnaryOperator" managed-type-name="Java.Util.Functions.IUnaryOperator" token="33555201" skip-in-java-to-managed="True" />
-      <entry key="java/util/concurrent/Executor" java-name="java/util/concurrent/Executor" managed-type-name="Java.Util.Concurrent.IExecutor" token="33555203" skip-in-java-to-managed="True" />
-      <entry key="java/util/concurrent/Future" java-name="java/util/concurrent/Future" managed-type-name="Java.Util.Concurrent.IFuture" token="33555205" skip-in-java-to-managed="True" />
-      <entry key="java/util/concurrent/Future$State" java-name="java/util/concurrent/Future$State" managed-type-name="Java.Util.Concurrent.IFuture/State" token="33555206" />
-      <entry key="java/util/concurrent/TimeUnit" java-name="java/util/concurrent/TimeUnit" managed-type-name="Java.Util.Concurrent.TimeUnit" token="33555208" />
-      <entry key="java/lang/Boolean" java-name="java/lang/Boolean" managed-type-name="Java.Lang.Boolean" token="33555209" />
-      <entry key="java/lang/Byte" java-name="java/lang/Byte" managed-type-name="Java.Lang.Byte" token="33555210" />
-      <entry key="java/lang/Character" java-name="java/lang/Character" managed-type-name="Java.Lang.Character" token="33555211" />
-      <entry key="java/lang/Class" java-name="java/lang/Class" managed-type-name="Java.Lang.Class" token="33555212" />
-      <entry key="java/lang/ClassNotFoundException" java-name="java/lang/ClassNotFoundException" managed-type-name="Java.Lang.ClassNotFoundException" token="33555213" />
-      <entry key="java/lang/Double" java-name="java/lang/Double" managed-type-name="Java.Lang.Double" token="33555214" />
-      <entry key="java/lang/Exception" java-name="java/lang/Exception" managed-type-name="Java.Lang.Exception" token="33555215" />
-      <entry key="java/lang/Float" java-name="java/lang/Float" managed-type-name="Java.Lang.Float" token="33555216" />
-      <entry key="java/lang/CharSequence" java-name="java/lang/CharSequence" managed-type-name="Java.Lang.ICharSequence" token="33555217" skip-in-java-to-managed="True" />
-      <entry key="java/lang/Integer" java-name="java/lang/Integer" managed-type-name="Java.Lang.Integer" token="33555218" />
-      <entry key="java/lang/Long" java-name="java/lang/Long" managed-type-name="Java.Lang.Long" token="33555219" />
-      <entry key="java/lang/Object" java-name="java/lang/Object" managed-type-name="Java.Lang.Object" token="33555220" />
-      <entry key="mono/java/lang/Runnable" java-name="mono/java/lang/Runnable" managed-type-name="Java.Lang.Runnable" token="33555221" />
-      <entry key="java/lang/RuntimeException" java-name="java/lang/RuntimeException" managed-type-name="Java.Lang.RuntimeException" token="33555222" />
-      <entry key="java/lang/Short" java-name="java/lang/Short" managed-type-name="Java.Lang.Short" token="33555223" />
-      <entry key="java/lang/String" java-name="java/lang/String" managed-type-name="Java.Lang.String" token="33555224" />
-      <entry key="java/lang/Thread" java-name="java/lang/Thread" managed-type-name="Java.Lang.Thread" token="33555226" />
-      <entry key="mono/java/lang/RunnableImplementor" java-name="mono/java/lang/RunnableImplementor" managed-type-name="Java.Lang.Thread/RunnableImplementor" token="33555227" />
-      <entry key="java/lang/Thread$UncaughtExceptionHandler" java-name="java/lang/Thread$UncaughtExceptionHandler" managed-type-name="Java.Lang.Thread/IUncaughtExceptionHandler" token="33555228" skip-in-java-to-managed="True" />
-      <entry key="java/lang/Throwable" java-name="java/lang/Throwable" managed-type-name="Java.Lang.Throwable" token="33555230" />
-      <entry key="java/lang/ClassCastException" java-name="java/lang/ClassCastException" managed-type-name="Java.Lang.ClassCastException" token="33555231" />
-      <entry key="java/lang/Enum" java-name="java/lang/Enum" managed-type-name="Java.Lang.Enum" token="33555232" />
-      <entry key="java/lang/Error" java-name="java/lang/Error" managed-type-name="Java.Lang.Error" token="33555234" />
-      <entry key="java/lang/Appendable" java-name="java/lang/Appendable" managed-type-name="Java.Lang.IAppendable" token="33555235" skip-in-java-to-managed="True" />
-      <entry key="java/lang/Iterable" java-name="java/lang/Iterable" managed-type-name="Java.Lang.IIterable" token="33555239" skip-in-java-to-managed="True" />
-      <entry key="java/lang/IllegalArgumentException" java-name="java/lang/IllegalArgumentException" managed-type-name="Java.Lang.IllegalArgumentException" token="33555241" />
-      <entry key="java/lang/IllegalStateException" java-name="java/lang/IllegalStateException" managed-type-name="Java.Lang.IllegalStateException" token="33555242" />
-      <entry key="java/lang/IndexOutOfBoundsException" java-name="java/lang/IndexOutOfBoundsException" managed-type-name="Java.Lang.IndexOutOfBoundsException" token="33555243" />
-      <entry key="java/lang/Runnable" java-name="java/lang/Runnable" managed-type-name="Java.Lang.IRunnable" token="33555244" skip-in-java-to-managed="True" />
-      <entry key="java/lang/LinkageError" java-name="java/lang/LinkageError" managed-type-name="Java.Lang.LinkageError" token="33555246" />
-      <entry key="java/lang/NoClassDefFoundError" java-name="java/lang/NoClassDefFoundError" managed-type-name="Java.Lang.NoClassDefFoundError" token="33555247" />
-      <entry key="java/lang/NullPointerException" java-name="java/lang/NullPointerException" managed-type-name="Java.Lang.NullPointerException" token="33555248" />
-      <entry key="java/lang/Number" java-name="java/lang/Number" managed-type-name="Java.Lang.Number" token="33555249" />
-      <entry key="java/lang/ReflectiveOperationException" java-name="java/lang/ReflectiveOperationException" managed-type-name="Java.Lang.ReflectiveOperationException" token="33555251" />
-      <entry key="java/lang/SecurityException" java-name="java/lang/SecurityException" managed-type-name="Java.Lang.SecurityException" token="33555252" />
-      <entry key="java/lang/StackTraceElement" java-name="java/lang/StackTraceElement" managed-type-name="Java.Lang.StackTraceElement" token="33555253" />
-      <entry key="java/lang/UnsupportedOperationException" java-name="java/lang/UnsupportedOperationException" managed-type-name="Java.Lang.UnsupportedOperationException" token="33555254" />
-      <entry key="mono/android/TypeManager" java-name="mono/android/TypeManager" managed-type-name="Java.Interop.TypeManager/JavaTypeManager" token="33555270" />
+      <entry key="android/media/MediaCodecInfo$CodecCapabilities" java-name="android/media/MediaCodecInfo$CodecCapabilities" managed-type-name="Android.Media.MediaCodecInfo/CodecCapabilities" token="33554778" />
+      <entry key="android/media/MediaCodecList" java-name="android/media/MediaCodecList" managed-type-name="Android.Media.MediaCodecList" token="33554779" />
+      <entry key="android/media/MediaFormat" java-name="android/media/MediaFormat" managed-type-name="Android.Media.MediaFormat" token="33554782" />
+      <entry key="android/media/metrics/LogSessionId" java-name="android/media/metrics/LogSessionId" managed-type-name="Android.Media.Metrics.LogSessionId" token="33554786" />
+      <entry key="android/animation/TimeInterpolator" java-name="android/animation/TimeInterpolator" managed-type-name="Android.Animation.ITimeInterpolator" token="33554787" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowManager$LayoutParams" java-name="android/view/WindowManager$LayoutParams" managed-type-name="Android.Views.WindowManagerLayoutParams" token="33554789" />
+      <entry key="android/view/View" java-name="android/view/View" managed-type-name="Android.Views.View" token="33554790" />
+      <entry key="android/view/View$MeasureSpec" java-name="android/view/View$MeasureSpec" managed-type-name="Android.Views.View/MeasureSpec" token="33554791" />
+      <entry key="android/view/View$OnAttachStateChangeListener" java-name="android/view/View$OnAttachStateChangeListener" managed-type-name="Android.Views.View/IOnAttachStateChangeListener" token="33554792" skip-in-java-to-managed="True" />
+      <entry key="android/view/View$OnClickListener" java-name="android/view/View$OnClickListener" managed-type-name="Android.Views.View/IOnClickListener" token="33554794" skip-in-java-to-managed="True" />
+      <entry key="mono/android/view/View_OnClickListenerImplementor" java-name="mono/android/view/View_OnClickListenerImplementor" managed-type-name="Android.Views.View/IOnClickListenerImplementor" token="33554796" />
+      <entry key="android/view/View$OnFocusChangeListener" java-name="android/view/View$OnFocusChangeListener" managed-type-name="Android.Views.View/IOnFocusChangeListener" token="33554797" skip-in-java-to-managed="True" />
+      <entry key="mono/android/view/View_OnFocusChangeListenerImplementor" java-name="mono/android/view/View_OnFocusChangeListenerImplementor" managed-type-name="Android.Views.View/IOnFocusChangeListenerImplementor" token="33554800" />
+      <entry key="android/view/View$OnLayoutChangeListener" java-name="android/view/View$OnLayoutChangeListener" managed-type-name="Android.Views.View/IOnLayoutChangeListener" token="33554801" skip-in-java-to-managed="True" />
+      <entry key="mono/android/view/View_OnLayoutChangeListenerImplementor" java-name="mono/android/view/View_OnLayoutChangeListenerImplementor" managed-type-name="Android.Views.View/IOnLayoutChangeListenerImplementor" token="33554804" />
+      <entry key="android/view/View$OnLongClickListener" java-name="android/view/View$OnLongClickListener" managed-type-name="Android.Views.View/IOnLongClickListener" token="33554805" skip-in-java-to-managed="True" />
+      <entry key="mono/android/view/View_OnLongClickListenerImplementor" java-name="mono/android/view/View_OnLongClickListenerImplementor" managed-type-name="Android.Views.View/IOnLongClickListenerImplementor" token="33554809" />
+      <entry key="android/view/View$OnTouchListener" java-name="android/view/View$OnTouchListener" managed-type-name="Android.Views.View/IOnTouchListener" token="33554810" skip-in-java-to-managed="True" />
+      <entry key="mono/android/view/View_OnTouchListenerImplementor" java-name="mono/android/view/View_OnTouchListenerImplementor" managed-type-name="Android.Views.View/IOnTouchListenerImplementor" token="33554813" />
+      <entry key="android/view/KeyEvent" java-name="android/view/KeyEvent" managed-type-name="Android.Views.KeyEvent" token="33554825" />
+      <entry key="android/view/MotionEvent" java-name="android/view/MotionEvent" managed-type-name="Android.Views.MotionEvent" token="33554826" />
+      <entry key="android/view/Window" java-name="android/view/Window" managed-type-name="Android.Views.Window" token="33554827" />
+      <entry key="android/view/ActionMode" java-name="android/view/ActionMode" managed-type-name="Android.Views.ActionMode" token="33554828" />
+      <entry key="android/view/ActionMode$Callback" java-name="android/view/ActionMode$Callback" managed-type-name="Android.Views.ActionMode/ICallback" token="33554829" skip-in-java-to-managed="True" />
+      <entry key="android/view/ActionProvider" java-name="android/view/ActionProvider" managed-type-name="Android.Views.ActionProvider" token="33554833" />
+      <entry key="android/view/Choreographer" java-name="android/view/Choreographer" managed-type-name="Android.Views.Choreographer" token="33554835" />
+      <entry key="android/view/ContextThemeWrapper" java-name="android/view/ContextThemeWrapper" managed-type-name="Android.Views.ContextThemeWrapper" token="33554836" />
+      <entry key="android/view/Display" java-name="android/view/Display" managed-type-name="Android.Views.Display" token="33554837" />
+      <entry key="android/view/Display$HdrCapabilities" java-name="android/view/Display$HdrCapabilities" managed-type-name="Android.Views.Display/HdrCapabilities" token="33554838" />
+      <entry key="android/view/DisplayCutout" java-name="android/view/DisplayCutout" managed-type-name="Android.Views.DisplayCutout" token="33554839" />
+      <entry key="android/view/GestureDetector" java-name="android/view/GestureDetector" managed-type-name="Android.Views.GestureDetector" token="33554842" />
+      <entry key="android/view/GestureDetector$OnGestureListener" java-name="android/view/GestureDetector$OnGestureListener" managed-type-name="Android.Views.GestureDetector/IOnGestureListener" token="33554843" skip-in-java-to-managed="True" />
+      <entry key="android/view/GestureDetector$SimpleOnGestureListener" java-name="android/view/GestureDetector$SimpleOnGestureListener" managed-type-name="Android.Views.GestureDetector/SimpleOnGestureListener" token="33554845" />
+      <entry key="android/view/ContextMenu$ContextMenuInfo" java-name="android/view/ContextMenu$ContextMenuInfo" managed-type-name="Android.Views.IContextMenuContextMenuInfo" token="33554848" skip-in-java-to-managed="True" />
+      <entry key="android/view/ContextMenu" java-name="android/view/ContextMenu" managed-type-name="Android.Views.IContextMenu" token="33554850" skip-in-java-to-managed="True" />
+      <entry key="android/view/Menu" java-name="android/view/Menu" managed-type-name="Android.Views.IMenu" token="33554852" skip-in-java-to-managed="True" />
+      <entry key="android/view/MenuItem$OnActionExpandListener" java-name="android/view/MenuItem$OnActionExpandListener" managed-type-name="Android.Views.IMenuItemOnActionExpandListener" token="33554854" skip-in-java-to-managed="True" />
+      <entry key="android/view/MenuItem$OnMenuItemClickListener" java-name="android/view/MenuItem$OnMenuItemClickListener" managed-type-name="Android.Views.IMenuItemOnMenuItemClickListener" token="33554856" skip-in-java-to-managed="True" />
+      <entry key="android/view/MenuItem" java-name="android/view/MenuItem" managed-type-name="Android.Views.IMenuItem" token="33554858" skip-in-java-to-managed="True" />
+      <entry key="android/view/InputEvent" java-name="android/view/InputEvent" managed-type-name="Android.Views.InputEvent" token="33554860" />
+      <entry key="android/view/SubMenu" java-name="android/view/SubMenu" managed-type-name="Android.Views.ISubMenu" token="33554862" skip-in-java-to-managed="True" />
+      <entry key="android/view/SurfaceControlInputReceiver" java-name="android/view/SurfaceControlInputReceiver" managed-type-name="Android.Views.ISurfaceControlInputReceiver" token="33554864" skip-in-java-to-managed="True" />
+      <entry key="android/view/SurfaceHolder$Callback" java-name="android/view/SurfaceHolder$Callback" managed-type-name="Android.Views.ISurfaceHolderCallback" token="33554866" skip-in-java-to-managed="True" />
+      <entry key="android/view/SurfaceHolder" java-name="android/view/SurfaceHolder" managed-type-name="Android.Views.ISurfaceHolder" token="33554868" skip-in-java-to-managed="True" />
+      <entry key="android/view/ViewManager" java-name="android/view/ViewManager" managed-type-name="Android.Views.IViewManager" token="33554870" skip-in-java-to-managed="True" />
+      <entry key="android/view/ViewParent" java-name="android/view/ViewParent" managed-type-name="Android.Views.IViewParent" token="33554872" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowInsetsAnimationController" java-name="android/view/WindowInsetsAnimationController" managed-type-name="Android.Views.IWindowInsetsAnimationController" token="33554874" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowInsetsAnimationControlListener" java-name="android/view/WindowInsetsAnimationControlListener" managed-type-name="Android.Views.IWindowInsetsAnimationControlListener" token="33554876" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowInsetsController" java-name="android/view/WindowInsetsController" managed-type-name="Android.Views.IWindowInsetsController" token="33554878" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowInsetsController$OnControllableInsetsChangedListener" java-name="android/view/WindowInsetsController$OnControllableInsetsChangedListener" managed-type-name="Android.Views.IWindowInsetsController/IOnControllableInsetsChangedListener" token="33554879" skip-in-java-to-managed="True" />
+      <entry key="android/view/WindowManager" java-name="android/view/WindowManager" managed-type-name="Android.Views.IWindowManager" token="33554882" skip-in-java-to-managed="True" />
+      <entry key="android/view/RoundedCorner" java-name="android/view/RoundedCorner" managed-type-name="Android.Views.RoundedCorner" token="33554891" />
+      <entry key="android/view/Surface" java-name="android/view/Surface" managed-type-name="Android.Views.Surface" token="33554896" />
+      <entry key="android/view/SurfaceControl" java-name="android/view/SurfaceControl" managed-type-name="Android.Views.SurfaceControl" token="33554897" />
+      <entry key="android/view/SurfaceView" java-name="android/view/SurfaceView" managed-type-name="Android.Views.SurfaceView" token="33554899" />
+      <entry key="android/view/TextureView" java-name="android/view/TextureView" managed-type-name="Android.Views.TextureView" token="33554903" />
+      <entry key="android/view/TextureView$SurfaceTextureListener" java-name="android/view/TextureView$SurfaceTextureListener" managed-type-name="Android.Views.TextureView/ISurfaceTextureListener" token="33554904" skip-in-java-to-managed="True" />
+      <entry key="android/view/ViewGroup" java-name="android/view/ViewGroup" managed-type-name="Android.Views.ViewGroup" token="33554906" />
+      <entry key="android/view/ViewGroup$LayoutParams" java-name="android/view/ViewGroup$LayoutParams" managed-type-name="Android.Views.ViewGroup/LayoutParams" token="33554907" />
+      <entry key="android/view/ViewGroup$MarginLayoutParams" java-name="android/view/ViewGroup$MarginLayoutParams" managed-type-name="Android.Views.ViewGroup/MarginLayoutParams" token="33554908" />
+      <entry key="android/view/ViewPropertyAnimator" java-name="android/view/ViewPropertyAnimator" managed-type-name="Android.Views.ViewPropertyAnimator" token="33554910" />
+      <entry key="android/view/WindowInsets" java-name="android/view/WindowInsets" managed-type-name="Android.Views.WindowInsets" token="33554913" />
+      <entry key="android/view/WindowInsets$Type" java-name="android/view/WindowInsets$Type" managed-type-name="Android.Views.WindowInsets/Type" token="33554914" />
+      <entry key="android/view/WindowMetrics" java-name="android/view/WindowMetrics" managed-type-name="Android.Views.WindowMetrics" token="33554916" />
+      <entry key="android/view/animation/Animation" java-name="android/view/animation/Animation" managed-type-name="Android.Views.Animations.Animation" token="33554917" />
+      <entry key="android/view/animation/BaseInterpolator" java-name="android/view/animation/BaseInterpolator" managed-type-name="Android.Views.Animations.BaseInterpolator" token="33554919" />
+      <entry key="android/view/animation/DecelerateInterpolator" java-name="android/view/animation/DecelerateInterpolator" managed-type-name="Android.Views.Animations.DecelerateInterpolator" token="33554921" />
+      <entry key="android/view/animation/Interpolator" java-name="android/view/animation/Interpolator" managed-type-name="Android.Views.Animations.IInterpolator" token="33554922" skip-in-java-to-managed="True" />
+      <entry key="android/view/animation/TranslateAnimation" java-name="android/view/animation/TranslateAnimation" managed-type-name="Android.Views.Animations.TranslateAnimation" token="33554924" />
+      <entry key="android/view/accessibility/AccessibilityEvent" java-name="android/view/accessibility/AccessibilityEvent" managed-type-name="Android.Views.Accessibility.AccessibilityEvent" token="33554925" />
+      <entry key="android/view/accessibility/AccessibilityRecord" java-name="android/view/accessibility/AccessibilityRecord" managed-type-name="Android.Views.Accessibility.AccessibilityRecord" token="33554926" />
+      <entry key="mono/android/runtime/InputStreamAdapter" java-name="mono/android/runtime/InputStreamAdapter" managed-type-name="Android.Runtime.InputStreamAdapter" token="33554950" />
+      <entry key="mono/android/runtime/JavaArray" java-name="mono/android/runtime/JavaArray" managed-type-name="Android.Runtime.JavaArray`1" token="33554953" skip-in-java-to-managed="True" />
+      <entry key="java/util/Collection" java-name="java/util/Collection" managed-type-name="Android.Runtime.JavaCollection" token="33554955" />
+      <entry key="java/util/HashMap" java-name="java/util/HashMap" managed-type-name="Android.Runtime.JavaDictionary" token="33554957" />
+      <entry key="java/util/ArrayList" java-name="java/util/ArrayList" managed-type-name="Android.Runtime.JavaList" token="33554966" />
+      <entry key="mono/android/runtime/JavaObject" java-name="mono/android/runtime/JavaObject" managed-type-name="Android.Runtime.JavaObject" token="33554968" />
+      <entry key="android/runtime/JavaProxyThrowable" java-name="android/runtime/JavaProxyThrowable" managed-type-name="Android.Runtime.JavaProxyThrowable" token="33554969" />
+      <entry key="java/util/HashSet" java-name="java/util/HashSet" managed-type-name="Android.Runtime.JavaSet" token="33554970" />
+      <entry key="mono/android/runtime/OutputStreamAdapter" java-name="mono/android/runtime/OutputStreamAdapter" managed-type-name="Android.Runtime.OutputStreamAdapter" token="33554982" />
+      <entry key="android/net/ConnectivityManager" java-name="android/net/ConnectivityManager" managed-type-name="Android.Net.ConnectivityManager" token="33554992" />
+      <entry key="android/net/Network" java-name="android/net/Network" managed-type-name="Android.Net.Network" token="33554993" />
+      <entry key="android/net/NetworkCapabilities" java-name="android/net/NetworkCapabilities" managed-type-name="Android.Net.NetworkCapabilities" token="33554994" />
+      <entry key="android/net/Uri" java-name="android/net/Uri" managed-type-name="Android.Net.Uri" token="33554996" />
+      <entry key="android/net/http/X509TrustManagerExtensions" java-name="android/net/http/X509TrustManagerExtensions" managed-type-name="Android.Net.Http.X509TrustManagerExtensions" token="33554998" />
+      <entry key="android/graphics/Bitmap" java-name="android/graphics/Bitmap" managed-type-name="Android.Graphics.Bitmap" token="33554999" />
+      <entry key="android/graphics/Bitmap$Config" java-name="android/graphics/Bitmap$Config" managed-type-name="Android.Graphics.Bitmap/Config" token="33555000" />
+      <entry key="android/graphics/Canvas" java-name="android/graphics/Canvas" managed-type-name="Android.Graphics.Canvas" token="33555001" />
+      <entry key="android/graphics/BlendMode" java-name="android/graphics/BlendMode" managed-type-name="Android.Graphics.BlendMode" token="33555004" />
+      <entry key="android/graphics/ColorFilter" java-name="android/graphics/ColorFilter" managed-type-name="Android.Graphics.ColorFilter" token="33555005" />
+      <entry key="android/graphics/Color" java-name="android/graphics/Color" managed-type-name="Android.Graphics.ColorObject" token="33555006" />
+      <entry key="android/graphics/Insets" java-name="android/graphics/Insets" managed-type-name="Android.Graphics.Insets" token="33555008" />
+      <entry key="android/graphics/Paint" java-name="android/graphics/Paint" managed-type-name="Android.Graphics.Paint" token="33555009" />
+      <entry key="android/graphics/Paint$Align" java-name="android/graphics/Paint$Align" managed-type-name="Android.Graphics.Paint/Align" token="33555010" />
+      <entry key="android/graphics/Paint$Cap" java-name="android/graphics/Paint$Cap" managed-type-name="Android.Graphics.Paint/Cap" token="33555011" />
+      <entry key="android/graphics/Paint$FontMetrics" java-name="android/graphics/Paint$FontMetrics" managed-type-name="Android.Graphics.Paint/FontMetrics" token="33555012" />
+      <entry key="android/graphics/Paint$Join" java-name="android/graphics/Paint$Join" managed-type-name="Android.Graphics.Paint/Join" token="33555013" />
+      <entry key="android/graphics/Paint$Style" java-name="android/graphics/Paint$Style" managed-type-name="Android.Graphics.Paint/Style" token="33555014" />
+      <entry key="android/graphics/Path" java-name="android/graphics/Path" managed-type-name="Android.Graphics.Path" token="33555016" />
+      <entry key="android/graphics/Point" java-name="android/graphics/Point" managed-type-name="Android.Graphics.Point" token="33555017" />
+      <entry key="android/graphics/PorterDuff" java-name="android/graphics/PorterDuff" managed-type-name="Android.Graphics.PorterDuff" token="33555018" />
+      <entry key="android/graphics/PorterDuff$Mode" java-name="android/graphics/PorterDuff$Mode" managed-type-name="Android.Graphics.PorterDuff/Mode" token="33555019" />
+      <entry key="android/graphics/Rect" java-name="android/graphics/Rect" managed-type-name="Android.Graphics.Rect" token="33555020" />
+      <entry key="android/graphics/RectF" java-name="android/graphics/RectF" managed-type-name="Android.Graphics.RectF" token="33555021" />
+      <entry key="android/graphics/SurfaceTexture" java-name="android/graphics/SurfaceTexture" managed-type-name="Android.Graphics.SurfaceTexture" token="33555022" />
+      <entry key="android/graphics/Typeface" java-name="android/graphics/Typeface" managed-type-name="Android.Graphics.Typeface" token="33555023" />
+      <entry key="android/graphics/drawable/Drawable" java-name="android/graphics/drawable/Drawable" managed-type-name="Android.Graphics.Drawables.Drawable" token="33555025" />
+      <entry key="android/graphics/drawable/DrawableContainer" java-name="android/graphics/drawable/DrawableContainer" managed-type-name="Android.Graphics.Drawables.DrawableContainer" token="33555026" />
+      <entry key="android/graphics/drawable/InsetDrawable" java-name="android/graphics/drawable/InsetDrawable" managed-type-name="Android.Graphics.Drawables.InsetDrawable" token="33555027" />
+      <entry key="android/graphics/drawable/LayerDrawable" java-name="android/graphics/drawable/LayerDrawable" managed-type-name="Android.Graphics.Drawables.LayerDrawable" token="33555028" />
+      <entry key="android/graphics/drawable/ColorDrawable" java-name="android/graphics/drawable/ColorDrawable" managed-type-name="Android.Graphics.Drawables.ColorDrawable" token="33555029" />
+      <entry key="android/graphics/drawable/DrawableWrapper" java-name="android/graphics/drawable/DrawableWrapper" managed-type-name="Android.Graphics.Drawables.DrawableWrapper" token="33555031" />
+      <entry key="android/graphics/drawable/GradientDrawable" java-name="android/graphics/drawable/GradientDrawable" managed-type-name="Android.Graphics.Drawables.GradientDrawable" token="33555033" />
+      <entry key="android/graphics/drawable/GradientDrawable$Orientation" java-name="android/graphics/drawable/GradientDrawable$Orientation" managed-type-name="Android.Graphics.Drawables.GradientDrawable/Orientation" token="33555034" />
+      <entry key="android/graphics/drawable/StateListDrawable" java-name="android/graphics/drawable/StateListDrawable" managed-type-name="Android.Graphics.Drawables.StateListDrawable" token="33555036" />
+      <entry key="android/content/Context" java-name="android/content/Context" managed-type-name="Android.Content.Context" token="33555038" />
+      <entry key="android/content/Intent" java-name="android/content/Intent" managed-type-name="Android.Content.Intent" token="33555039" />
+      <entry key="android/content/BroadcastReceiver" java-name="android/content/BroadcastReceiver" managed-type-name="Android.Content.BroadcastReceiver" token="33555041" />
+      <entry key="android/content/ClipboardManager" java-name="android/content/ClipboardManager" managed-type-name="Android.Content.ClipboardManager" token="33555043" />
+      <entry key="android/content/ClipData" java-name="android/content/ClipData" managed-type-name="Android.Content.ClipData" token="33555044" />
+      <entry key="android/content/ComponentName" java-name="android/content/ComponentName" managed-type-name="Android.Content.ComponentName" token="33555045" />
+      <entry key="android/content/ContentResolver" java-name="android/content/ContentResolver" managed-type-name="Android.Content.ContentResolver" token="33555046" />
+      <entry key="android/content/ContextWrapper" java-name="android/content/ContextWrapper" managed-type-name="Android.Content.ContextWrapper" token="33555049" />
+      <entry key="android/content/SharedPreferences$Editor" java-name="android/content/SharedPreferences$Editor" managed-type-name="Android.Content.ISharedPreferencesEditor" token="33555051" skip-in-java-to-managed="True" />
+      <entry key="android/content/SharedPreferences$OnSharedPreferenceChangeListener" java-name="android/content/SharedPreferences$OnSharedPreferenceChangeListener" managed-type-name="Android.Content.ISharedPreferencesOnSharedPreferenceChangeListener" token="33555053" skip-in-java-to-managed="True" />
+      <entry key="android/content/SharedPreferences" java-name="android/content/SharedPreferences" managed-type-name="Android.Content.ISharedPreferences" token="33555055" skip-in-java-to-managed="True" />
+      <entry key="android/content/res/AssetManager" java-name="android/content/res/AssetManager" managed-type-name="Android.Content.Res.AssetManager" token="33555058" />
+      <entry key="android/content/res/ColorStateList" java-name="android/content/res/ColorStateList" managed-type-name="Android.Content.Res.ColorStateList" token="33555059" />
+      <entry key="android/content/res/Configuration" java-name="android/content/res/Configuration" managed-type-name="Android.Content.Res.Configuration" token="33555060" />
+      <entry key="android/content/res/Resources" java-name="android/content/res/Resources" managed-type-name="Android.Content.Res.Resources" token="33555062" />
+      <entry key="android/content/pm/PackageManager" java-name="android/content/pm/PackageManager" managed-type-name="Android.Content.PM.PackageManager" token="33555063" />
+      <entry key="android/content/pm/PackageInfo" java-name="android/content/pm/PackageInfo" managed-type-name="Android.Content.PM.PackageInfo" token="33555067" />
+      <entry key="android/app/Activity" java-name="android/app/Activity" managed-type-name="Android.App.Activity" token="33555074" />
+      <entry key="android/app/ActivityManager" java-name="android/app/ActivityManager" managed-type-name="Android.App.ActivityManager" token="33555075" />
+      <entry key="android/app/ActivityManager$MemoryInfo" java-name="android/app/ActivityManager$MemoryInfo" managed-type-name="Android.App.ActivityManager/MemoryInfo" token="33555076" />
+      <entry key="android/app/Application" java-name="android/app/Application" managed-type-name="Android.App.Application" token="33555077" />
+      <entry key="android/app/Notification" java-name="android/app/Notification" managed-type-name="Android.App.Notification" token="33555078" />
+      <entry key="android/app/Notification$Builder" java-name="android/app/Notification$Builder" managed-type-name="Android.App.Notification/Builder" token="33555079" />
+      <entry key="android/app/NotificationManager" java-name="android/app/NotificationManager" managed-type-name="Android.App.NotificationManager" token="33555080" />
+      <entry key="android/app/NotificationChannel" java-name="android/app/NotificationChannel" managed-type-name="Android.App.NotificationChannel" token="33555084" />
+      <entry key="android/app/PendingIntent" java-name="android/app/PendingIntent" managed-type-name="Android.App.PendingIntent" token="33555086" />
+      <entry key="android/app/Service" java-name="android/app/Service" managed-type-name="Android.App.Service" token="33555088" />
+      <entry key="java/net/ConnectException" java-name="java/net/ConnectException" managed-type-name="Java.Net.ConnectException" token="33555092" />
+      <entry key="java/net/HttpURLConnection" java-name="java/net/HttpURLConnection" managed-type-name="Java.Net.HttpURLConnection" token="33555094" />
+      <entry key="java/net/InetSocketAddress" java-name="java/net/InetSocketAddress" managed-type-name="Java.Net.InetSocketAddress" token="33555096" />
+      <entry key="java/net/ProtocolException" java-name="java/net/ProtocolException" managed-type-name="Java.Net.ProtocolException" token="33555097" />
+      <entry key="java/net/Proxy" java-name="java/net/Proxy" managed-type-name="Java.Net.Proxy" token="33555098" />
+      <entry key="java/net/Proxy$Type" java-name="java/net/Proxy$Type" managed-type-name="Java.Net.Proxy/Type" token="33555099" />
+      <entry key="java/net/Socket" java-name="java/net/Socket" managed-type-name="Java.Net.Socket" token="33555100" />
+      <entry key="java/net/SocketAddress" java-name="java/net/SocketAddress" managed-type-name="Java.Net.SocketAddress" token="33555101" />
+      <entry key="java/net/SocketException" java-name="java/net/SocketException" managed-type-name="Java.Net.SocketException" token="33555103" />
+      <entry key="java/net/SocketTimeoutException" java-name="java/net/SocketTimeoutException" managed-type-name="Java.Net.SocketTimeoutException" token="33555104" />
+      <entry key="java/net/UnknownServiceException" java-name="java/net/UnknownServiceException" managed-type-name="Java.Net.UnknownServiceException" token="33555105" />
+      <entry key="java/net/URL" java-name="java/net/URL" managed-type-name="Java.Net.URL" token="33555106" />
+      <entry key="java/net/URLConnection" java-name="java/net/URLConnection" managed-type-name="Java.Net.URLConnection" token="33555107" />
+      <entry key="java/security/GeneralSecurityException" java-name="java/security/GeneralSecurityException" managed-type-name="Java.Security.GeneralSecurityException" token="33555109" />
+      <entry key="java/security/Key" java-name="java/security/Key" managed-type-name="Java.Security.IKey" token="33555110" skip-in-java-to-managed="True" />
+      <entry key="java/security/Principal" java-name="java/security/Principal" managed-type-name="Java.Security.IPrincipal" token="33555112" skip-in-java-to-managed="True" />
+      <entry key="java/security/PrivateKey" java-name="java/security/PrivateKey" managed-type-name="Java.Security.IPrivateKey" token="33555114" skip-in-java-to-managed="True" />
+      <entry key="java/security/KeyFactory" java-name="java/security/KeyFactory" managed-type-name="Java.Security.KeyFactory" token="33555116" />
+      <entry key="java/security/KeyStore" java-name="java/security/KeyStore" managed-type-name="Java.Security.KeyStore" token="33555117" />
+      <entry key="java/security/SecureRandom" java-name="java/security/SecureRandom" managed-type-name="Java.Security.SecureRandom" token="33555118" />
+      <entry key="java/security/spec/EncodedKeySpec" java-name="java/security/spec/EncodedKeySpec" managed-type-name="Java.Security.Spec.EncodedKeySpec" token="33555119" />
+      <entry key="java/security/spec/KeySpec" java-name="java/security/spec/KeySpec" managed-type-name="Java.Security.Spec.IKeySpec" token="33555121" skip-in-java-to-managed="True" />
+      <entry key="java/security/spec/PKCS8EncodedKeySpec" java-name="java/security/spec/PKCS8EncodedKeySpec" managed-type-name="Java.Security.Spec.PKCS8EncodedKeySpec" token="33555123" />
+      <entry key="java/security/cert/Certificate" java-name="java/security/cert/Certificate" managed-type-name="Java.Security.Cert.Certificate" token="33555124" />
+      <entry key="java/security/cert/CertificateException" java-name="java/security/cert/CertificateException" managed-type-name="Java.Security.Cert.CertificateException" token="33555126" />
+      <entry key="java/security/cert/X509Certificate" java-name="java/security/cert/X509Certificate" managed-type-name="Java.Security.Cert.X509Certificate" token="33555127" />
+      <entry key="java/nio/Buffer" java-name="java/nio/Buffer" managed-type-name="Java.Nio.Buffer" token="33555129" />
+      <entry key="java/nio/ByteBuffer" java-name="java/nio/ByteBuffer" managed-type-name="Java.Nio.ByteBuffer" token="33555131" />
+      <entry key="java/nio/charset/Charset" java-name="java/nio/charset/Charset" managed-type-name="Java.Nio.Charset.Charset" token="33555133" />
+      <entry key="java/nio/channels/FileChannel" java-name="java/nio/channels/FileChannel" managed-type-name="Java.Nio.Channels.FileChannel" token="33555135" />
+      <entry key="java/nio/channels/spi/AbstractInterruptibleChannel" java-name="java/nio/channels/spi/AbstractInterruptibleChannel" managed-type-name="Java.Nio.Channels.Spi.AbstractInterruptibleChannel" token="33555137" />
+      <entry key="java/io/File" java-name="java/io/File" managed-type-name="Java.IO.File" token="33555139" />
+      <entry key="java/io/FileDescriptor" java-name="java/io/FileDescriptor" managed-type-name="Java.IO.FileDescriptor" token="33555140" />
+      <entry key="java/io/FileInputStream" java-name="java/io/FileInputStream" managed-type-name="Java.IO.FileInputStream" token="33555141" />
+      <entry key="java/io/InputStream" java-name="java/io/InputStream" managed-type-name="Java.IO.InputStream" token="33555142" />
+      <entry key="java/io/InterruptedIOException" java-name="java/io/InterruptedIOException" managed-type-name="Java.IO.InterruptedIOException" token="33555144" />
+      <entry key="java/io/IOException" java-name="java/io/IOException" managed-type-name="Java.IO.IOException" token="33555145" />
+      <entry key="java/io/Serializable" java-name="java/io/Serializable" managed-type-name="Java.IO.ISerializable" token="33555146" skip-in-java-to-managed="True" />
+      <entry key="java/io/OutputStream" java-name="java/io/OutputStream" managed-type-name="Java.IO.OutputStream" token="33555148" />
+      <entry key="java/util/List" java-name="java/util/List" managed-type-name="Java.Util.IList" token="33555150" skip-in-java-to-managed="True" />
+      <entry key="java/util/AbstractCollection" java-name="java/util/AbstractCollection" managed-type-name="Java.Util.AbstractCollection" token="33555151" />
+      <entry key="java/util/Comparator" java-name="java/util/Comparator" managed-type-name="Java.Util.IComparator" token="33555155" skip-in-java-to-managed="True" />
+      <entry key="java/util/Enumeration" java-name="java/util/Enumeration" managed-type-name="Java.Util.IEnumeration" token="33555157" skip-in-java-to-managed="True" />
+      <entry key="java/util/Iterator" java-name="java/util/Iterator" managed-type-name="Java.Util.IIterator" token="33555159" skip-in-java-to-managed="True" />
+      <entry key="java/util/ListIterator" java-name="java/util/ListIterator" managed-type-name="Java.Util.IListIterator" token="33555162" skip-in-java-to-managed="True" />
+      <entry key="java/util/Map$Entry" java-name="java/util/Map$Entry" managed-type-name="Java.Util.IMapEntry" token="33555164" skip-in-java-to-managed="True" />
+      <entry key="java/util/Map" java-name="java/util/Map" managed-type-name="Java.Util.IMap" token="33555166" skip-in-java-to-managed="True" />
+      <entry key="java/util/SequencedCollection" java-name="java/util/SequencedCollection" managed-type-name="Java.Util.ISequencedCollection" token="33555168" skip-in-java-to-managed="True" />
+      <entry key="java/util/Spliterator" java-name="java/util/Spliterator" managed-type-name="Java.Util.ISpliterator" token="33555170" skip-in-java-to-managed="True" />
+      <entry key="java/util/Random" java-name="java/util/Random" managed-type-name="Java.Util.Random" token="33555172" />
+      <entry key="java/util/UUID" java-name="java/util/UUID" managed-type-name="Java.Util.UUID" token="33555174" />
+      <entry key="java/util/stream/Collector$Characteristics" java-name="java/util/stream/Collector$Characteristics" managed-type-name="Java.Util.Streams.CollectorCharacteristics" token="33555175" />
+      <entry key="java/util/stream/Collector" java-name="java/util/stream/Collector" managed-type-name="Java.Util.Streams.ICollector" token="33555176" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/BiConsumer" java-name="java/util/function/BiConsumer" managed-type-name="Java.Util.Functions.IBiConsumer" token="33555178" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/BiFunction" java-name="java/util/function/BiFunction" managed-type-name="Java.Util.Functions.IBiFunction" token="33555180" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/BinaryOperator" java-name="java/util/function/BinaryOperator" managed-type-name="Java.Util.Functions.IBinaryOperator" token="33555182" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/Consumer" java-name="java/util/function/Consumer" managed-type-name="Java.Util.Functions.IConsumer" token="33555184" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/Function" java-name="java/util/function/Function" managed-type-name="Java.Util.Functions.IFunction" token="33555186" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/IntConsumer" java-name="java/util/function/IntConsumer" managed-type-name="Java.Util.Functions.IIntConsumer" token="33555188" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/IntFunction" java-name="java/util/function/IntFunction" managed-type-name="Java.Util.Functions.IIntFunction" token="33555190" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/Predicate" java-name="java/util/function/Predicate" managed-type-name="Java.Util.Functions.IPredicate" token="33555192" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/Supplier" java-name="java/util/function/Supplier" managed-type-name="Java.Util.Functions.ISupplier" token="33555194" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/ToDoubleFunction" java-name="java/util/function/ToDoubleFunction" managed-type-name="Java.Util.Functions.IToDoubleFunction" token="33555196" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/ToIntFunction" java-name="java/util/function/ToIntFunction" managed-type-name="Java.Util.Functions.IToIntFunction" token="33555198" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/ToLongFunction" java-name="java/util/function/ToLongFunction" managed-type-name="Java.Util.Functions.IToLongFunction" token="33555200" skip-in-java-to-managed="True" />
+      <entry key="java/util/function/UnaryOperator" java-name="java/util/function/UnaryOperator" managed-type-name="Java.Util.Functions.IUnaryOperator" token="33555202" skip-in-java-to-managed="True" />
+      <entry key="java/util/concurrent/Executor" java-name="java/util/concurrent/Executor" managed-type-name="Java.Util.Concurrent.IExecutor" token="33555204" skip-in-java-to-managed="True" />
+      <entry key="java/util/concurrent/Future" java-name="java/util/concurrent/Future" managed-type-name="Java.Util.Concurrent.IFuture" token="33555206" skip-in-java-to-managed="True" />
+      <entry key="java/util/concurrent/Future$State" java-name="java/util/concurrent/Future$State" managed-type-name="Java.Util.Concurrent.IFuture/State" token="33555207" />
+      <entry key="java/util/concurrent/TimeUnit" java-name="java/util/concurrent/TimeUnit" managed-type-name="Java.Util.Concurrent.TimeUnit" token="33555209" />
+      <entry key="java/lang/Boolean" java-name="java/lang/Boolean" managed-type-name="Java.Lang.Boolean" token="33555210" />
+      <entry key="java/lang/Byte" java-name="java/lang/Byte" managed-type-name="Java.Lang.Byte" token="33555211" />
+      <entry key="java/lang/Character" java-name="java/lang/Character" managed-type-name="Java.Lang.Character" token="33555212" />
+      <entry key="java/lang/Class" java-name="java/lang/Class" managed-type-name="Java.Lang.Class" token="33555213" />
+      <entry key="java/lang/ClassNotFoundException" java-name="java/lang/ClassNotFoundException" managed-type-name="Java.Lang.ClassNotFoundException" token="33555214" />
+      <entry key="java/lang/Double" java-name="java/lang/Double" managed-type-name="Java.Lang.Double" token="33555215" />
+      <entry key="java/lang/Exception" java-name="java/lang/Exception" managed-type-name="Java.Lang.Exception" token="33555216" />
+      <entry key="java/lang/Float" java-name="java/lang/Float" managed-type-name="Java.Lang.Float" token="33555217" />
+      <entry key="java/lang/CharSequence" java-name="java/lang/CharSequence" managed-type-name="Java.Lang.ICharSequence" token="33555218" skip-in-java-to-managed="True" />
+      <entry key="java/lang/Integer" java-name="java/lang/Integer" managed-type-name="Java.Lang.Integer" token="33555219" />
+      <entry key="java/lang/Long" java-name="java/lang/Long" managed-type-name="Java.Lang.Long" token="33555220" />
+      <entry key="java/lang/Object" java-name="java/lang/Object" managed-type-name="Java.Lang.Object" token="33555221" />
+      <entry key="mono/java/lang/Runnable" java-name="mono/java/lang/Runnable" managed-type-name="Java.Lang.Runnable" token="33555222" />
+      <entry key="java/lang/RuntimeException" java-name="java/lang/RuntimeException" managed-type-name="Java.Lang.RuntimeException" token="33555223" />
+      <entry key="java/lang/Short" java-name="java/lang/Short" managed-type-name="Java.Lang.Short" token="33555224" />
+      <entry key="java/lang/String" java-name="java/lang/String" managed-type-name="Java.Lang.String" token="33555225" />
+      <entry key="java/lang/Thread" java-name="java/lang/Thread" managed-type-name="Java.Lang.Thread" token="33555227" />
+      <entry key="mono/java/lang/RunnableImplementor" java-name="mono/java/lang/RunnableImplementor" managed-type-name="Java.Lang.Thread/RunnableImplementor" token="33555228" />
+      <entry key="java/lang/Thread$UncaughtExceptionHandler" java-name="java/lang/Thread$UncaughtExceptionHandler" managed-type-name="Java.Lang.Thread/IUncaughtExceptionHandler" token="33555229" skip-in-java-to-managed="True" />
+      <entry key="java/lang/Throwable" java-name="java/lang/Throwable" managed-type-name="Java.Lang.Throwable" token="33555231" />
+      <entry key="java/lang/ClassCastException" java-name="java/lang/ClassCastException" managed-type-name="Java.Lang.ClassCastException" token="33555232" />
+      <entry key="java/lang/Enum" java-name="java/lang/Enum" managed-type-name="Java.Lang.Enum" token="33555233" />
+      <entry key="java/lang/Error" java-name="java/lang/Error" managed-type-name="Java.Lang.Error" token="33555235" />
+      <entry key="java/lang/Appendable" java-name="java/lang/Appendable" managed-type-name="Java.Lang.IAppendable" token="33555236" skip-in-java-to-managed="True" />
+      <entry key="java/lang/Iterable" java-name="java/lang/Iterable" managed-type-name="Java.Lang.IIterable" token="33555240" skip-in-java-to-managed="True" />
+      <entry key="java/lang/IllegalArgumentException" java-name="java/lang/IllegalArgumentException" managed-type-name="Java.Lang.IllegalArgumentException" token="33555242" />
+      <entry key="java/lang/IllegalStateException" java-name="java/lang/IllegalStateException" managed-type-name="Java.Lang.IllegalStateException" token="33555243" />
+      <entry key="java/lang/IndexOutOfBoundsException" java-name="java/lang/IndexOutOfBoundsException" managed-type-name="Java.Lang.IndexOutOfBoundsException" token="33555244" />
+      <entry key="java/lang/Runnable" java-name="java/lang/Runnable" managed-type-name="Java.Lang.IRunnable" token="33555245" skip-in-java-to-managed="True" />
+      <entry key="java/lang/LinkageError" java-name="java/lang/LinkageError" managed-type-name="Java.Lang.LinkageError" token="33555247" />
+      <entry key="java/lang/NoClassDefFoundError" java-name="java/lang/NoClassDefFoundError" managed-type-name="Java.Lang.NoClassDefFoundError" token="33555248" />
+      <entry key="java/lang/NullPointerException" java-name="java/lang/NullPointerException" managed-type-name="Java.Lang.NullPointerException" token="33555249" />
+      <entry key="java/lang/Number" java-name="java/lang/Number" managed-type-name="Java.Lang.Number" token="33555250" />
+      <entry key="java/lang/ReflectiveOperationException" java-name="java/lang/ReflectiveOperationException" managed-type-name="Java.Lang.ReflectiveOperationException" token="33555252" />
+      <entry key="java/lang/SecurityException" java-name="java/lang/SecurityException" managed-type-name="Java.Lang.SecurityException" token="33555253" />
+      <entry key="java/lang/StackTraceElement" java-name="java/lang/StackTraceElement" managed-type-name="Java.Lang.StackTraceElement" token="33555254" />
+      <entry key="java/lang/UnsupportedOperationException" java-name="java/lang/UnsupportedOperationException" managed-type-name="Java.Lang.UnsupportedOperationException" token="33555255" />
+      <entry key="mono/android/TypeManager" java-name="mono/android/TypeManager" managed-type-name="Java.Interop.TypeManager/JavaTypeManager" token="33555271" />
     </types-scratch>
   </module>
 </api>

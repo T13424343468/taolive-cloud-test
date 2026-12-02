@@ -150,6 +150,32 @@
         <member name="F:TaoLive.Phone.InkTranslucency.TextSecondary">
             <summary>次要文字色：v1.0.9 第③项提亮（原 #7C8894 偏灰看不清）。</summary>
         </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeR">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeG">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeB">
+            <summary>暗包边色：墨色再深一档（釉口压边）。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeEdgeAlpha">
+            <summary>暗包边透明度。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.InkTranslucency.GlazeGlossAlpha">
+            <summary>釉面高光峰值透明度（极轻，只给有底元素；全透明皮不加，避免画面蒙白雾）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.Porcelainify(Android.Graphics.Drawables.Drawable,System.Single,System.Boolean)">
+            <summary>瓷釉皮：暗包边一圈 + 极轻釉面高光，叠在内层皮外；内层底色与透明度原样保留。
+            圆角半径按像素给（与内层皮同口径）；gloss=false 用于全透明皮（无底无体积，只包边）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.Porcelainify(Android.Graphics.Drawables.Drawable,System.Single[],System.Boolean)">
+            <summary>瓷釉皮（贴底面板专用）：底部两角自长圆角的同构暗包边——圆角数组逐角 +1px，
+            与 PanelBgWithBottomCorner 同构；gloss=false 用于全透明皮。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.InkTranslucency.GlossLayer(System.Single,System.Single[])">
+            <summary>釉面高光层：顶部极轻白渐变→透明（静态渐变，非实时模糊）。</summary>
+        </member>
         <member name="M:TaoLive.Phone.InkTranslucency.IsLowBrightness(Android.Content.Context)">
             <summary>亮度自适应（v1.0.9 第③项）：系统亮度 ≤ 30% 视为夜间/暗房，底色再加深一档。</summary>
         </member>
@@ -161,7 +187,8 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PanelBgWithBottomCorner(Android.Content.Context,System.Int32)">
             <summary>vc119 丝滑过渡令：贴底面板背景——同 PanelColor 底色，底部两角自长圆角（半径=系统圆角），
-            弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。</summary>
+            弧线贴合屏幕角落；内容不再整体上移避让，圆角处由背景顺过去。
+            瓷釉令（2026-12-02）：外包暗包边一圈+顶部釉面高光，底色透明度原样保留。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PanelSolidColor(Android.Content.Context)">
             <summary>近实色水墨面板底（手机版整改令 2026-11-27）：抽屉/设置面板在手机亮画面（台标）上
@@ -176,7 +203,8 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PillBackground(Android.Content.Context)">
             <summary>vc116 提示胶囊皮（界面元素统一皮口径）：全透明填充 + 胶囊描边（纸白 FocusStrokeAlpha），
-            去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。</summary>
+            去水墨实底——提示条不再自带深底，可读性由文字投影兜底。每次亮条重取。
+            瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.PillBackground(Android.Content.Context,System.Single)">
             <summary>提示胶囊皮（vc132 老板令「圆角弧度不用那么大」）：指定圆角半径（dp）的胶囊描边——
@@ -186,11 +214,13 @@
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.OutlineBox(Android.Content.Context,System.Single,System.Int32)">
             <summary>vc116 界面元素统一线框皮：全透明填充 + 圆角方形描边（纸白，透明度入参）——
-            控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。</summary>
+            控制条按钮/页头 ⟳✕ 钮/筛选框统一用皮；按压态传高透明度即强描边版。
+            瓷釉令（2026-12-02）：外圈暗包边一圈（无底无体积，不加釉光防画面蒙白雾）。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.HintBackground(Android.Content.Context)">
             <summary>信息条完整皮：自适应水墨底 + 纸白细边框圆角（同 FocusDrawable 效果层同构），
-            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。</summary>
+            #66 风格统一口径——画面上的提示与面板/焦点效果同一套水墨语言。每次亮条重取，亮度变化即生效。
+            瓷釉令（2026-12-02）：外圈暗包边+顶部釉面高光，水墨底透明度原样保留。</summary>
         </member>
         <member name="M:TaoLive.Phone.InkTranslucency.LoadingColor(Android.Content.Context)">
             <summary>自适应亮牌底色：暗屏时加深一档。</summary>
@@ -272,11 +302,21 @@
             只有「当前会话本台」的真渲染帧有资格撤——热备攒流/自救尾帧不掺；遮罩代数防快速连切串代。
             真机反馈批#16：真出画耗时进进程级指数均值，下一次「约还需X秒出画」倒计时拿它当基准。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.InitAppHostSafe(System.Func{TaoLive.Contracts.IPlayerKernel},System.String)">
+            <summary>组合根点火可诊断包装（vc3 真机修 2026-12-02，与 TV 同口径）：InitAsync 原为
+            fire-and-forget 裸调，建库/灌种子/清退任何异常都被静默吞掉——Initialized 永假、L3 永不接线、
+            换台静默丢失。包 try/catch 落崩溃日志，不吞异常事实。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.EnterByBootAsync">
             <summary>
-            开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
-            初值 15 秒，超时照常进；预检先焐热取票缓存，默认台随后起播（顺序定死）；预热超时/失败照常进，起播走既有重试。
+            开机链路（秒开即用 2026-12-02 令·五项之5）：等网与默认台预热并行——谁先好谁先走，
+            不再「等网 15 秒 → 预热 15 秒」串行最坏 30 秒黑屏；网就绪即进默认台（预热后台继续焐热，
+            不挡进台），断网时预热先败、等网照旧 ≤15 秒超时放行，起播走既有重试。
             </summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.WarmDefaultChannelAsync">
+            <summary>默认台焐热（老板令 2026-11-15「每次开机后台自动优先预热默认频道」）：
+            五项之5 改后台并行——失败静默不挡进台，结果只焐热取票缓存；预热拉流进 Preheat 道。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DefaultChannelIndex">
             <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
@@ -632,6 +672,12 @@
             ProbeScheduler.NetworkSample 进程级事件路由到当前壳——成功沿喂断网守卫，恢复沿自动重连失败终态台；
             替代退役的壳层探活喂点（ProbeChannelAsync 内 _netGuard 喂点）。</summary>
         </member>
+        <member name="M:TaoLive.Phone.MainActivity.AcquireOutboundAsync(TaoLive.Services.OutboundScheduler.Lane)">
+            <summary>统一发令处取号（老板 2026-12-02 拍板「预检收编/除当前播放外全部收编」）：后台出网动作按道排队——
+            播放优先、严格道序、饥饿提升。组合根未就绪（无发令处）返回 null 直通（测试桩兼容）。
+            弱网期四道挂起让路播放；弱网样本 10 分钟滑窗过期后 IsWeakNetwork 自动回正常、探测恢复，不会永久卡死。
+            断网守卫喂点（_netGuard）不进队列、不避让，保持直通。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.DebouncedSwitch(System.Int32)">
             <summary>换台去抖入口（W8 SwitchDebouncer 口径）：窗口内连按取末次按键，停稳才真切。</summary>
         </member>
@@ -816,7 +862,8 @@
             </summary>
         </member>
         <member name="T:TaoLive.Phone.MainActivity.MaxHeightScrollView">
-            <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。</summary>
+            <summary>内容高度封顶的 ScrollView——行多则滚动；滚动容器不截焦点（否则上下键变成滚动面板）。
+            2026-12-02 老板令「高度不够就自动出现滚动条」：纵向滚动条启用（默认淡出式），横向本就无横向内容保持关闭。</summary>
         </member>
         <member name="T:TaoLive.Phone.MainActivity.SwitchView">
             <summary>真实开关控件（vc113 原型对照令 03 节）：48×28 圆角轨道+白色圆形滑块，开=bam 绿、关=line 灰；点击翻转并重绘。</summary>
@@ -926,14 +973,25 @@
             与崩溃日志页「有内容」看似矛盾（实为同一文件同一账，纯显示口径）；改 KB 向上取整，空账明示「暂无日志」。
             </summary>
         </member>
-        <member name="F:TaoLive.Phone.MainActivity.AdvGateSteps">
-            <summary>旋钮档位（vc111 v10 原型：点行弹底部档位选择，点选即生效）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。</summary>
+        <member name="F:TaoLive.Phone.MainActivity.AdvLagSecSteps">
+            <summary>旋钮档位（vc111 v10 原型：点行弹底部档位选择，点选即生效）。改动即存偏好并即时生效（方案书收口令：ProxyPort 假旋钮已删）。
+            vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.MsSecText(System.Int64)">
             <summary>毫秒→秒文案：整秒不带小数，非整秒保留一位（1.2 秒口径）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.MaxBufText(System.Int64)">
             <summary>缓冲上限文案：哨兵 0 显「不限制」，其余按秒。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PushTuningToRuntime">
+            <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
+            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+            统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PushBufferToKernel">
+            <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02，与 TV 同口径）：原只在内核工厂创建时
+            下发一次，内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
+            内核落 _config，下次 LoadCore 重建（新开的台/换源）即生效；内核未就绪按工厂创建时下发走。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ShowGearSheet(System.String,System.Int32[],System.Func{System.Int32,System.String},System.Action{System.Int32},System.Func{System.Int32})">
             <summary>

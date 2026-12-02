@@ -77,7 +77,7 @@ $wxs = @"
                   ExeCommand="/f /im TaoLive.Win.exe"
                   Execute="immediate" Return="ignore" />
     <CustomAction Id="LaunchAppAfterInstall" FileRef="MainExeFile" ExeCommand=""
-                  Execute="deferred" Return="asyncNoWait" Impersonate="yes" />
+                  Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
     <InstallExecuteSequence>
       <Custom Action="SetKillCmd" After="InstallValidate" />
       <Custom Action="KillRunningApp" After="SetKillCmd" />

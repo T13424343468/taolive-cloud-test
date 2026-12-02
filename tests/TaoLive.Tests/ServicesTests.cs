@@ -535,6 +535,82 @@ public class ProbeSchedulerTests
     }
 
     [Fact]
+    public async Task 播放水位掉线测速开拉前让路_只缺样本()
+    {
+        var (svc, sources, queue, stats, handler, gate) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/busy.ts");
+        handler.Responses["http://src.example/busy.ts"] = (HttpStatusCode.OK, new string('x', 4096));
+        gate.PlaybackActive = true;   // 播放中
+        gate.WaterMs = 0;             // 水位掉线 → 播放不健康
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.True(stat.Success);               // 探活结论不受影响
+        Assert.Null(stat.SpeedKbps);             // 开拉前让路，只缺样本
+        Assert.Equal(0, handler.GetCalls);       // 实拉一次都没发，带宽全归播放
+        Assert.Equal(SourceStatus.Ok, src.Status);
+    }
+
+    [Fact]
+    public async Task 测速实拉中途播放掉线立即收手让路()
+    {
+        var gate = new FakeGate();
+        var sources = new FakeSourceRepo();
+        var queue = new FakeQueueRepo();
+        var stats = new FakeStatsRepo();
+        var handler = new GateCutOnReadHandler(gate);
+        var svc = new ProbeScheduler(sources, queue, stats, gate, new HttpClient(handler), reporter: gate);
+        var src = await AddSourceAsync(sources, queue, "http://src.example/mid.ts");
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.True(stat.Success);               // 探活结论不受影响
+        Assert.Null(stat.SpeedKbps);             // 中途收手，只缺样本
+        Assert.Equal(SourceStatus.Ok, src.Status);
+    }
+
+    /// <summary>测速 GET 返回大内容流，流首次被读时模拟播放水位掉线——验证逐块核闸中途收手。</summary>
+    private sealed class GateCutOnReadHandler : HttpMessageHandler
+    {
+        private readonly FakeGate _gate;
+        public GateCutOnReadHandler(FakeGate gate) => _gate = gate;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Method == HttpMethod.Head)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("") });
+            var resp = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new GateCutStream(_gate, 64 * 1024)) };
+            return Task.FromResult(resp);
+        }
+    }
+
+    /// <summary>定长假分片流：首次 Read 时把播放水位打到掉线，后续读继续供数。</summary>
+    private sealed class GateCutStream : Stream
+    {
+        private readonly FakeGate _gate;
+        private long _left;
+        public GateCutStream(FakeGate gate, long length) { _gate = gate; _left = length; }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => _left;
+        public override long Position { get => 0; set { } }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_left == 64 * 1024) { _gate.PlaybackActive = true; _gate.WaterMs = 0; }   // 首读即播放掉线
+            if (_left <= 0) return 0;
+            var n = (int)Math.Min(count, _left);
+            _left -= n;
+            return n;
+        }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
     public void 质量分_实测吞吐纳入评分()
     {
         var lat = new SourceStatsEntity { Success = true, LatencyMs = 100 };
@@ -548,6 +624,63 @@ public class ProbeSchedulerTests
         Assert.True(slow < noSpeed);   // 低速样本压分
         // 无样本维持原时延口径：成功率 60 + 时延分 40
         Assert.Equal(60 + Math.Clamp(1 - 100 / 3000.0, 0, 1) * 40, noSpeed, 6);
+    }
+
+    // ---------- 真直播判定（老板 2026-12-02 竞品机制拍板：ENDLIST 假直播清退）----------
+
+    [Fact]
+    public async Task ENDLIST假直播改判失败清退()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        svc.MinGapPerOrigin = TimeSpan.Zero;
+        var src = await AddSourceAsync(sources, queue, "http://src.example/card.m3u8");
+        handler.Responses["http://src.example/card.m3u8"] =
+            (HttpStatusCode.OK, "#EXTM3U\n#EXTINF:-1,\ntestcard.ts\n#EXT-X-ENDLIST\n");
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.False(stat.Success);              // 连通再好也不算活源
+        Assert.Equal(FailReason.FakeLive, stat.FailReason);
+        Assert.Equal(SourceStatus.Dead, src.Status);
+        Assert.Equal(1, queue.Rows[src.SourceId].FailStreak);   // 永久类，连着 3 轮即拉黑
+        Assert.Null(stat.SpeedKbps);             // 假直播不测速
+    }
+
+    [Fact]
+    public async Task ENDLIST假直播连续三轮拉黑清退()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        svc.MinGapPerOrigin = TimeSpan.Zero;
+        var src = await AddSourceAsync(sources, queue, "http://src.example/vod.m3u8");
+        handler.Responses["http://src.example/vod.m3u8"] =
+            (HttpStatusCode.OK, "#EXTM3U\n#EXT-X-ENDLIST\n");
+
+        for (var i = 0; i < 3; i++)
+        {
+            await svc.RunDueAsync(CancellationToken.None);
+            if (queue.Rows.ContainsKey(src.SourceId))
+                queue.Rows[src.SourceId].DueAt = DateTimeOffset.UtcNow.AddMinutes(-1).ToString("O");
+        }
+
+        Assert.True(src.Blacklisted);            // 假直播按永久类清退
+        Assert.True(queue.Rows.ContainsKey(src.SourceId));   // 进复活队列低频重探
+    }
+
+    [Fact]
+    public async Task 无ENDLIST真直播清单不误杀()
+    {
+        var (svc, sources, queue, stats, handler, _) = Make();
+        var src = await AddSourceAsync(sources, queue, "http://src.example/real.m3u8");
+        handler.Responses["http://src.example/real.m3u8"] =
+            (HttpStatusCode.OK, "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:1024\n#EXTINF:-1,\nseg.ts\n");
+
+        await svc.RunDueAsync(CancellationToken.None);
+
+        var stat = Assert.Single(stats.Rows[src.SourceId]);
+        Assert.True(stat.Success);               // 真直播清单照常活
+        Assert.NotEqual(FailReason.FakeLive, stat.FailReason);
+        Assert.Equal(SourceStatus.Ok, src.Status);
     }
 }
 

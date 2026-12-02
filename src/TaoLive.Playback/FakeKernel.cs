@@ -6,7 +6,7 @@ namespace TaoLive.Playback;
 /// 可测试内核：不依赖平台解码器，按脚本模拟装载/出画/错误/缓冲，
 /// 供单元与集成测试注入（真实内核在端壳工程，真机编译）。
 /// </summary>
-public sealed class FakeKernel : KernelBase, IPlayerKernelExtensions
+public sealed class FakeKernel : KernelBase, IPlayerKernelExtensions, IDecoderCapacity
 {
     private KernelState _state = KernelState.Idle;
     private BufferStats _stats = new();
@@ -22,6 +22,12 @@ public sealed class FakeKernel : KernelBase, IPlayerKernelExtensions
     public string? LastLoadedUrl { get; private set; }
     public int LoadCount { get; private set; }
     public int StopCount { get; private set; }
+
+    /// <summary>读数注入口（三备弱灌判定测试）：HasReading=false 模拟未上报，水位 0=上报真实 0。</summary>
+    public BufferStats Stats { get => _stats; set => _stats = value; }
+
+    /// <summary>解码器并发实例上限（三备机型降级测试注入；探不到按 3 兜底口径）。</summary>
+    public int DecoderInstanceCap { get; set; } = 3;
 
     public override Task<KernelState> GetStateAsync(CancellationToken ct) => Task.FromResult(_state);
     public override Task<BufferStats> GetBufferStatsAsync(CancellationToken ct) => Task.FromResult(_stats);

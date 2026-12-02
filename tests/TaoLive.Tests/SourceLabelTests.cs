@@ -106,7 +106,7 @@ public class SourceLabelTests : IDisposable
     {
         // 断言：按 URL 换线命中第 2 路 → 当前源切到第 2 路。
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
-        await session.StartAsync(CancellationToken.None);
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
         await session.SwitchToUrlAsync("http://s.example/b", CancellationToken.None);
 
         Assert.Equal("http://s.example/b", session.CurrentSource?.Url);
@@ -117,7 +117,7 @@ public class SourceLabelTests : IDisposable
     {
         // 断言：URL 不在源列表 → 不动当前源，不重装载。
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
-        await session.StartAsync(CancellationToken.None);
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
         await session.SwitchToUrlAsync("http://s.example/none", CancellationToken.None);
 
         Assert.Equal(1, kernel.LoadCount);

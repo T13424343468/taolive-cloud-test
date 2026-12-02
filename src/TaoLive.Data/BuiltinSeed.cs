@@ -38,6 +38,15 @@ public static class BuiltinSeed
     public static string NormalizeName(string name)
         => name.Trim().ToUpperInvariant().Replace(" ", "");
 
+    /// <summary>源名限长（老板令 12-02：源名限 8 字，界面不截断不变形）：种子与回补统一钳到 8 字。</summary>
+    public const int LabelMaxLength = 8;
+    public static string ClampLabel(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label)) return "";
+        var t = label.Trim();
+        return t.Length <= LabelMaxLength ? t : t[..LabelMaxLength];
+    }
+
     public static async Task ApplyAsync(Db db, string seedJson, CancellationToken ct)
     {
         var seed = JsonSerializer.Deserialize<SeedFile>(seedJson,
@@ -95,9 +104,9 @@ public static class BuiltinSeed
                     if (!string.IsNullOrWhiteSpace(ss.TicketKind)
                         && (string.IsNullOrWhiteSpace(src.TicketKind) || src.TicketKind == "direct"))
                         await sources.SetTicketKindAsync(sourceId, ss.TicketKind, ct);
-                    // 源名字回补（老板令 12-02 19:2x）：种子带名且库内未取名才回补，用户改过名不覆盖。
+                    // 源名字回补（老板令 12-02 19:2x）：种子带名且库内未取名才回补，用户改过名不覆盖；落库前钳 8 字。
                     if (!string.IsNullOrWhiteSpace(ss.Label) && string.IsNullOrWhiteSpace(src.Label))
-                        await sources.SetLabelAsync(sourceId, ss.Label, ct);
+                        await sources.SetLabelAsync(sourceId, ClampLabel(ss.Label), ct);
                 }
                 else
                 {
@@ -107,7 +116,7 @@ public static class BuiltinSeed
                         SourceType = ss.Type,
                         Status = SourceStatus.Unknown,
                         TicketKind = string.IsNullOrWhiteSpace(ss.TicketKind) ? "direct" : ss.TicketKind,
-                        Label = ss.Label,
+                        Label = string.IsNullOrWhiteSpace(ss.Label) ? null : ClampLabel(ss.Label),
                     }, ct);
                 }
                 seedSourceIds.Add(sourceId);

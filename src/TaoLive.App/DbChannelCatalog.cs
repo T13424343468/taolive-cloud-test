@@ -40,11 +40,22 @@ public static class DbChannelCatalog
                 if (!e.Enabled) continue;
                 var links = await hub.ChannelSources.GetByChannelAsync(e.ChannelId, ct).ConfigureAwait(false);
                 if (links.Count == 0) continue;
-                var endpoints = new List<SourceEndpoint>(links.Count);
-                foreach (var link in links.OrderBy(l => l.Priority))
+                var loaded = new List<(ChannelSourceEntity Link, SourceEntity Src)>(links.Count);
+                foreach (var link in links)
                 {
                     var src = await hub.Sources.GetByIdAsync(link.SourceId, ct).ConfigureAwait(false);
                     if (src is null || string.IsNullOrWhiteSpace(src.Url)) continue;
+                    loaded.Add((link, src));
+                }
+                // 排序三键（老板令 12-02「源列表排序三键」）：①健康档——死源/不可用源沉底；②优先级；
+                // ③收录先后（source_id 递增=入库次序）。与 SourceService.GetSourcesAsync 同口径，
+                // 界面「第X路」序号稳定，不随测速抖动。
+                var endpoints = new List<SourceEndpoint>(loaded.Count);
+                foreach (var (link, src) in loaded
+                    .OrderBy(x => x.Src.Status is SourceStatus.Dead or SourceStatus.Unsupported ? 1 : 0)
+                    .ThenBy(x => x.Link.Priority)
+                    .ThenBy(x => x.Src.SourceId))
+                {
                     if (!Uri.TryCreate(src.Url, UriKind.Absolute, out var u)
                         || (u.Scheme != Uri.UriSchemeHttp && u.Scheme != Uri.UriSchemeHttps)) continue;
                     endpoints.Add(new SourceEndpoint(

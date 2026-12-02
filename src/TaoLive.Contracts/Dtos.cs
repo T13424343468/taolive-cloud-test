@@ -64,6 +64,9 @@ public sealed class BufferStats
     public long BufferedBytes { get; set; }
     /// <summary>近期吞吐率（字节/秒，滑动窗口）。</summary>
     public double ThroughputBytesPerSecond { get; set; }
+    /// <summary>读数通道是否真实上报（三备弱灌判定口径，老板 12-02 令）：false=内核无读数（未就绪/已释放），
+    /// 会话层未上报不判弱灌；true 且水位 0=上报真实 0，判弱灌（半死源不报错但没水）。</summary>
+    public bool HasReading { get; set; } = true;
 }
 
 public sealed class BufferConfig

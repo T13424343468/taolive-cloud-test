@@ -20,7 +20,9 @@
         </member>
         <member name="T:TaoLive.Tv.ChannelLogoMap">
             <summary>
-            内置台标资源映射（B 包第 12 项，v4 同源 63 枚 PNG，零网络依赖真机必现）。
+            内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 = 95 枚 PNG，零网络依赖真机必现）。
+            台标清查批（2026-12-02）：17 路新增真台标（贵州系 6/CETV-4/国学/内蒙古系 7/呼和浩特/包头/广西新闻/延边），
+            10 路地方台水墨文字标升级为抽帧实裁真台标（图换名不变）。
             key = 台名去空格后精确匹配——不用前缀匹配，杜绝「CCTV5+ 误配 CCTV5」一类传染；
             映射外的台返回 null，界面降级为首字占位（与 v4 ChannelLogo 口径一致）。
             </summary>
@@ -32,7 +34,7 @@
             <summary>台名（内部已做去空格）→ 资源名；无内置台标返回 null。</summary>
         </member>
         <member name="P:TaoLive.Tv.ChannelLogoMap.Count">
-            <summary>映射表条数（测试断言：与搬运的 63 枚 PNG 一一对应）。</summary>
+            <summary>映射表条数（测试断言：与搬运的 95 枚 PNG 一一对应）。</summary>
         </member>
         <member name="T:TaoLive.Tv.CrashNet">
             <summary>
@@ -240,9 +242,14 @@
         </member>
         <member name="M:TaoLive.Tv.MainActivity.EnterByBootAsync">
             <summary>
-            开机链路（方案书收口批②⑤⑥）：等网就绪再进默认台——轻量 TCP 连通探测（非 Wi-Fi 状态位，防假在线），
-            初值 15 秒，超时照常进；预检先焐热取票缓存，默认台随后起播（顺序定死）；预热超时/失败照常进，起播走既有重试。
+            开机链路（秒开即用 2026-12-02 令·五项之5）：等网与默认台预热并行——谁先好谁先走，
+            不再「等网 15 秒 → 预热 15 秒」串行最坏 30 秒黑屏；网就绪即进默认台（预热后台继续焐热，
+            不挡进台），断网时预热先败、等网照旧 ≤15 秒超时放行，起播走既有重试。
             </summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.WarmDefaultChannelAsync">
+            <summary>默认台焐热（老板令 2026-11-15「每次开机后台自动优先预热默认频道」）：
+            五项之5 改后台并行——失败静默不挡进台，结果只焐热取票缓存；预热拉流进 Preheat 道。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.DefaultChannelIndex">
             <summary>默认台来源（老板 2026-12-02 定稿：默认台=常看 TOP1）：观看账本总额第一的台优先；
@@ -398,10 +405,12 @@
             判稳期间偷拉主源由 StealthPipeline 让路闸同尺暂停（F3 修：防 15s 线振荡活锁）。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.EnsureWaterPump">
-            <summary>水位独立秒泵（vc85 水位跟手令，老板拍板「每秒都能看到最新变化」）：
-            从 3 秒自救泵摘出，1 秒一拍跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
+            <summary>水位独立泵（vc85 水位跟手令，老板拍板「每秒都能看到最新变化」）：
+            从 3 秒自救泵摘出跟刷水位；只在抽屉开着时干活，收抽屉空转一拍即歇。
             vc86：同一拍驱动水位稳闸（放行口径），UI 与车道读同一把尺。
-            停泵跟自救泵同一旗（OnDestroy 后不泄漏）。</summary>
+            停泵跟自救泵同一旗（OnDestroy 后不泄漏）。
+            老板令 12-02 21:57「读数跟 250ms 泵同步更新」：拍频 1 秒→250ms，读数（页头/节目单条）
+            每拍跟刷与手机同口径；稳闸账保留 1 秒拍（稳闸窗=15 秒，拍频不变口径不变）。</summary>
         </member>
         <member name="P:TaoLive.Tv.MainActivity.BitrateCaps">
             <summary>按源记账存取（懒建）：同一份偏好落盘，键=源 URL 摘要，不落明文长 URL。</summary>

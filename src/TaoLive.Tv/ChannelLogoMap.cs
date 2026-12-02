@@ -4,7 +4,9 @@ using System.Collections.Generic;
 namespace TaoLive.Tv;
 
 /// <summary>
-/// 内置台标资源映射（B 包第 12 项，v4 同源 63 枚 PNG，零网络依赖真机必现）。
+/// 内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 = 95 枚 PNG，零网络依赖真机必现）。
+/// 台标清查批（2026-12-02）：17 路新增真台标（贵州系 6/CETV-4/国学/内蒙古系 7/呼和浩特/包头/广西新闻/延边），
+/// 10 路地方台水墨文字标升级为抽帧实裁真台标（图换名不变）。
 /// key = 台名去空格后精确匹配——不用前缀匹配，杜绝「CCTV5+ 误配 CCTV5」一类传染；
 /// 映射外的台返回 null，界面降级为首字占位（与 v4 ChannelLogo 口径一致）。
 /// </summary>
@@ -45,6 +47,16 @@ public static class ChannelLogoMap
         ["烟台经济科技"] = "logo_yantai", ["苏州社会经济"] = "logo_suzhou",
         ["东阳影视生活"] = "logo_dongyang", ["南宁影视娱乐"] = "logo_nanning",
         ["哈尔滨影视"] = "logo_haerbin", ["甘肃经济"] = "logo_gansu_jj", ["福建经济"] = "logo_fujian_jj",
+        // 台标清查批（2026-12-02）：抽帧实裁真台标新增 17 路
+        ["贵州公共"] = "logo_guizhou_gonggong", ["影视文艺"] = "logo_yingshi_wenyi",
+        ["大众生活"] = "logo_dazhong_shenghuo", ["生态乡村"] = "logo_shengtai_xiangcun",
+        ["科教健康"] = "logo_kejiao_jiankang", ["贵州移动电视"] = "logo_guizhou_yidong",
+        ["中国教育电视台CETV-4频道"] = "logo_cetv4", ["国学频道"] = "logo_guoxue",
+        ["内蒙古蒙古语卫视"] = "logo_nmg_mengyu_ws", ["少儿频道"] = "logo_nmg_shaoer",
+        ["文体娱乐"] = "logo_nmg_wenti", ["农牧频道"] = "logo_nmg_nongmu",
+        ["内蒙古蒙古语文化频道"] = "logo_nmg_mengyu_wh",
+        ["呼和浩特"] = "logo_hohhot", ["包头"] = "logo_baotou",
+        ["新闻频道"] = "logo_gx_xinwen", ["延边卫视"] = "logo_yanbian_ws",
     };
 
     /// <summary>台名（内部已做去空格）→ 资源名；无内置台标返回 null。</summary>
@@ -54,6 +66,6 @@ public static class ChannelLogoMap
         return Map.TryGetValue(key, out var res) ? res : null;
     }
 
-    /// <summary>映射表条数（测试断言：与搬运的 63 枚 PNG 一一对应）。</summary>
+    /// <summary>映射表条数（测试断言：与搬运的 95 枚 PNG 一一对应）。</summary>
     public static int Count => Map.Count;
 }

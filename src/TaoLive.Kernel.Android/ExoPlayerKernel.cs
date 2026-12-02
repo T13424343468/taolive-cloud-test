@@ -22,8 +22,10 @@ namespace TaoLive.Kernel.Android;
 /// 自定义请求头（Referer/UA）经 DefaultHttpDataSource.Factory 落地——MediaPlayer 的头通道缺口在此补齐。
 /// 线程口径（真机 2026-12-01 实锤）：ExoPlayer 全部操作必须在创建线程（主 Looper）调用，
 /// 会话层从后台线程进 LoadAsync——内核统一投递主线程执行，读数经主线程快照回传。
+/// 对帧切换（老板 12-02 令「所有内部机制切换都按对帧口径」）：第二实例离屏解码到首帧
+/// （解码器热、帧已到手）才激活换屏接棒——自动换备源与无感切回同走此路，不黑屏不转圈。
 /// </summary>
-public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions
+public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IDecoderCapacity
 {
     private readonly Context _context;
     private readonly Handler _main = new Handler(Looper.MainLooper!);
@@ -38,6 +40,14 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private IntPtr _surfaceHandle;
     private IReadOnlyDictionary<string, string>? _headers;
     private long _bufferedMsSnapshot; // 主线程快照：读数经主线程刷新，后台线程读缓存值
+    private bool _hasReadingSnapshot = true; // 读数通道账（三备弱灌判定口径）：快照是否来自真实读数
+
+    // 对帧切换预装载账（老板 12-02 令）：第二实例离屏解码，首帧到手才激活换屏
+    private IExoPlayer? _prePlayer;
+    private Forwarder? _preForwarder;
+    private global::Android.Graphics.SurfaceTexture? _preTexture;
+    private global::Android.Views.Surface? _preSurface;
+    private TaskCompletionSource<bool>? _preReadyTcs;   // 预装载就绪账：首帧=true / 失败=false
 
     public ExoPlayerKernel(Context context)
     {
@@ -53,48 +63,12 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         {
             try
             {
+                ReleasePreload();   // 换台/重装优先弃预装载：新装载取代在途切回，防双实例打架
                 ReleasePlayer();
                 var forwarder = new Forwarder(this);
                 _forwarder = forwarder;
 
-                // 步进式 setter（绑定空性标注下链式触发 CS8602，拆步落局部变量消除，同旧口径）
-                var httpFactory = new DefaultHttpDataSource.Factory();
-                httpFactory.SetAllowCrossProtocolRedirects(true);
-                if (headers is not null)
-                {
-                    if (headers.TryGetValue("User-Agent", out var ua) && !string.IsNullOrWhiteSpace(ua))
-                        httpFactory.SetUserAgent(ua);
-                    if (headers.TryGetValue("Referer", out var referer) && !string.IsNullOrWhiteSpace(referer))
-                        httpFactory.SetDefaultRequestProperties(new Dictionary<string, string> { ["Referer"] = referer });
-                }
-
-                var loadBuilder = new DefaultLoadControl.Builder();
-                // 「不限制」档（老板 2026-12-02 定稿）：上限哨兵 0 → LoadControl 上限放开 int.MaxValue，
-                // 另设内存软顶（约可用内存 1/4，setTargetBufferBytes）兜底防内存无界
-                var maxBufferMs = _config.MaxBufferMs == 0
-                    ? int.MaxValue
-                    : (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue);
-                loadBuilder.SetBufferDurationsMs(
-                    /* minBufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue),
-                    /* maxBufferMs */ maxBufferMs,
-                    /* bufferForPlaybackMs */ (int)System.Math.Min(_config.StartPlaybackWatermarkMs, int.MaxValue),
-                    /* bufferForPlaybackAfterRebufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue));
-                if (_config.MaxBufferMs == 0)
-                {
-                    var am = (global::Android.App.ActivityManager?)_context.GetSystemService(global::Android.Content.Context.ActivityService);
-                    if (am is not null)
-                    {
-                        var mi = new global::Android.App.ActivityManager.MemoryInfo();
-                        am.GetMemoryInfo(mi);
-                        var softCapBytes = (int)System.Math.Min(mi.TotalMem / 4, int.MaxValue); // 内存软顶：约可用内存 1/4
-                        loadBuilder.SetTargetBufferBytes(softCapBytes);
-                    }
-                }
-
-                var builder = new ExoPlayerBuilder(_context);
-                builder.SetLoadControl(loadBuilder.Build()!);
-                builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
-                var player = builder.Build()!;
+                var player = BuildConfiguredPlayer(headers);
                 player.AddListener(forwarder);
                 // 逐片爬升接线（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：媒体块取完即上报端壳，
                 // 端壳过闸尝试升一档（下一片生效）；清单/密钥等非媒体装载不上报
@@ -110,15 +84,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 }
                 _player = player;
 
-                var mediaItemBuilder = new MediaItem.Builder();
-                mediaItemBuilder.SetUri(url);
-                mediaItemBuilder.SetLiveConfiguration(new MediaItemLiveConfiguration.Builder().Build());
-                // HLS 显式 MIME（旧线 vc183 纪律）：清单地址以 .m3u8 结尾时不再依赖嗅探，
-                // 避免 CDN 返回非典型 Content-Type 时误判容器格式
-                if (url.EndsWith(".m3u8", System.StringComparison.OrdinalIgnoreCase))
-                    mediaItemBuilder.SetMimeType(MimeTypes.ApplicationM3u8);
-                var item = mediaItemBuilder.Build() ?? throw new InvalidOperationException("MediaItem build returned null");
-                player.SetMediaItem(item);
+                player.SetMediaItem(BuildMediaItem(url));
                 player.Prepare();
                 SetState(KernelState.Buffering);
             }
@@ -129,6 +95,169 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             }
         });
         return Task.CompletedTask;
+    }
+
+    /// <summary>按当前配置建播放器实例（主实例/预装载第二实例共用一套口径）：
+    /// 请求头通道+缓冲三档+内存软顶，与 LoadCoreAsync 原实现逐行同口径。</summary>
+    private IExoPlayer BuildConfiguredPlayer(IReadOnlyDictionary<string, string>? headers)
+    {
+        // 步进式 setter（绑定空性标注下链式触发 CS8602，拆步落局部变量消除，同旧口径）
+        var httpFactory = new DefaultHttpDataSource.Factory();
+        httpFactory.SetAllowCrossProtocolRedirects(true);
+        if (headers is not null)
+        {
+            if (headers.TryGetValue("User-Agent", out var ua) && !string.IsNullOrWhiteSpace(ua))
+                httpFactory.SetUserAgent(ua);
+            if (headers.TryGetValue("Referer", out var referer) && !string.IsNullOrWhiteSpace(referer))
+                httpFactory.SetDefaultRequestProperties(new Dictionary<string, string> { ["Referer"] = referer });
+        }
+
+        var loadBuilder = new DefaultLoadControl.Builder();
+        // 「不限制」档（老板 2026-12-02 定稿）：上限哨兵 0 → LoadControl 上限放开 int.MaxValue，
+        // 另设内存软顶（约可用内存 1/4，setTargetBufferBytes）兜底防内存无界
+        var maxBufferMs = _config.MaxBufferMs == 0
+            ? int.MaxValue
+            : (int)System.Math.Min(_config.MaxBufferMs, int.MaxValue);
+        loadBuilder.SetBufferDurationsMs(
+            /* minBufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue),
+            /* maxBufferMs */ maxBufferMs,
+            /* bufferForPlaybackMs */ (int)System.Math.Min(_config.StartPlaybackWatermarkMs, int.MaxValue),
+            /* bufferForPlaybackAfterRebufferMs */ (int)System.Math.Min(_config.OngoingWatermarkMs, int.MaxValue));
+        if (_config.MaxBufferMs == 0)
+        {
+            var am = (global::Android.App.ActivityManager?)_context.GetSystemService(global::Android.Content.Context.ActivityService);
+            if (am is not null)
+            {
+                var mi = new global::Android.App.ActivityManager.MemoryInfo();
+                am.GetMemoryInfo(mi);
+                var softCapBytes = (int)System.Math.Min(mi.TotalMem / 4, int.MaxValue); // 内存软顶：约可用内存 1/4
+                loadBuilder.SetTargetBufferBytes(softCapBytes);
+            }
+        }
+
+        var builder = new ExoPlayerBuilder(_context);
+        builder.SetLoadControl(loadBuilder.Build()!);
+        builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
+        return builder.Build()!;
+    }
+
+    /// <summary>按流地址建 MediaItem（HLS 显式 MIME，旧线 vc183 纪律）：主装载/预装载共用。</summary>
+    private static MediaItem BuildMediaItem(string url)
+    {
+        var mediaItemBuilder = new MediaItem.Builder();
+        mediaItemBuilder.SetUri(url);
+        mediaItemBuilder.SetLiveConfiguration(new MediaItemLiveConfiguration.Builder().Build());
+        // HLS 显式 MIME（旧线 vc183 纪律）：清单地址以 .m3u8 结尾时不再依赖嗅探，
+        // 避免 CDN 返回非典型 Content-Type 时误判容器格式
+        if (url.EndsWith(".m3u8", System.StringComparison.OrdinalIgnoreCase))
+            mediaItemBuilder.SetMimeType(MimeTypes.ApplicationM3u8);
+        return mediaItemBuilder.Build() ?? throw new InvalidOperationException("MediaItem build returned null");
+    }
+
+    // ============ 对帧切换预装载（老板 12-02 令「所有内部机制切换都按对帧口径」） ============
+
+    /// <summary>后台预装载：第二实例挂离屏解码面（SurfaceTexture）装载到首帧——解码器热、帧已到手，
+    /// 不占真输出面、不向会话层报事件（Forwarder.IsPreload 改道）。返回 true=已取到画可激活。</summary>
+    public Task<bool> PreloadAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
+    {
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ct.Register(() => tcs.TrySetResult(false));
+        _main.Post(() =>
+        {
+            try
+            {
+                ReleasePreload();   // 幂等：在途预装载先弃
+                _preReadyTcs = tcs;
+                var forwarder = new Forwarder(this) { IsPreload = true };
+                _preForwarder = forwarder;
+
+                var player = BuildConfiguredPlayer(headers);
+                player.AddListener(forwarder);
+                // 离屏解码面：帧渲染进 SurfaceTexture 证明「已取到画」，真输出面仍归主实例
+                var texture = new global::Android.Graphics.SurfaceTexture(0);
+                var surface = new global::Android.Views.Surface(texture);
+                player.SetVideoSurface(surface);
+                player.SetMediaItem(BuildMediaItem(url));
+                player.Prepare();
+                _prePlayer = player;
+                _preTexture = texture;
+                _preSurface = surface;
+            }
+            catch (System.Exception)
+            {
+                tcs.TrySetResult(false);   // 建实例失败：预装载不成立，交会话层降级
+            }
+        });
+        return tcs.Task;
+    }
+
+    /// <summary>激活预装载实例（对帧换屏）：新实例接真输出面接棒，旧实例随后退——
+    /// 解码器已热，画面无缝续上。无在途预装载返回 false。</summary>
+    public Task<bool> ActivatePreloadedAsync(CancellationToken ct)
+    {
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _main.Post(() =>
+        {
+            try
+            {
+                var pre = _prePlayer;
+                if (pre is null) { tcs.TrySetResult(false); return; }
+                // 旧实例先退场（摘面→释放，防旧实例错误沿进会话）；随后新实例接真面
+                ReleasePlayer();
+                if (_surfaceHandle != IntPtr.Zero)
+                {
+                    var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
+                    try { if (surface is not null) pre.SetVideoSurface(surface); } catch { }
+                }
+                pre.Play();
+                _player = pre;
+                _forwarder = _preForwarder;
+                if (_preForwarder is { } f) f.IsPreload = false;   // 转正：事件恢复进会话
+                _prePlayer = null;
+                _preForwarder = null;
+                _preReadyTcs = null;
+                DisposePreSurface();
+                SetState(KernelState.Playing);
+                tcs.TrySetResult(true);
+            }
+            catch (System.Exception)
+            {
+                tcs.TrySetResult(false);
+            }
+        });
+        return tcs.Task;
+    }
+
+    /// <summary>弃预装载：切回取消/超时/换台时释放第二实例，幂等无害。</summary>
+    public Task DiscardPreloadedAsync()
+    {
+        _main.Post(() => { try { ReleasePreload(); } catch { } });
+        return Task.CompletedTask;
+    }
+
+    /// <summary>预装载首帧沿（Forwarder 改道入口）：帧已到手，就绪账置真。</summary>
+    internal void OnPreloadFirstFrame() => _preReadyTcs?.TrySetResult(true);
+
+    /// <summary>预装载失败沿（Forwarder 改道入口）：装载/解码失败，就绪账置假，会话层降级。</summary>
+    internal void OnPreloadFailed() => _preReadyTcs?.TrySetResult(false);
+
+    private void DisposePreSurface()
+    {
+        try { _preSurface?.Release(); } catch { }
+        try { _preTexture?.Release(); } catch { }
+        _preSurface = null;
+        _preTexture = null;
+    }
+
+    /// <summary>释放预装载实例（幂等）：预装载期事件已改道，释放不进会话。</summary>
+    private void ReleasePreload()
+    {
+        if (_prePlayer is null) return;
+        try { _prePlayer.Release(); } catch { }
+        _prePlayer = null;
+        _preForwarder = null;
+        _preReadyTcs = null;
+        DisposePreSurface();
     }
 
     public override Task PlayAsync(CancellationToken ct)
@@ -152,12 +281,57 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     public override Task<KernelState> GetStateAsync(CancellationToken ct) => Task.FromResult(_state);
 
     public override Task<BufferStats> GetBufferStatsAsync(CancellationToken ct)
-        => Task.FromResult(new BufferStats
+    {
+        // 老板令 12-02 21:52「读数要真的」：快照每次取数实时刷新，稳态播放不再冻结旧值。
+        // Player 须主线程访问：派主线程同步刷新后回读快照（超时按旧快照走，不阻塞取数）。
+        if (!ct.IsCancellationRequested)
         {
-            BufferedDurationMs = Volatile.Read(ref _bufferedMsSnapshot),
-            BufferedBytes = 0, // Media3 不直接给字节数；抖动检测走毫秒水位
-            ThroughputBytesPerSecond = -1,
-        });
+            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _main.Post(() =>
+            {
+                try { RefreshBufferedSnapshot(); }
+                catch { /* 刷新失败按旧快照走 */ }
+                finally { done.TrySetResult(true); }
+            });
+            try { done.Task.Wait(TimeSpan.FromMilliseconds(50)); }
+            catch { /* 等待失败按旧快照走 */ }
+        }
+        return Task.FromResult(SnapshotStats());
+    }
+
+    private BufferStats SnapshotStats() => new()
+    {
+        BufferedDurationMs = Volatile.Read(ref _bufferedMsSnapshot),
+        BufferedBytes = 0, // Media3 不直接给字节数；抖动检测走毫秒水位
+        ThroughputBytesPerSecond = -1,
+        HasReading = Volatile.Read(ref _hasReadingSnapshot),   // 三备弱灌判定：未上报不判，上报真实 0 判
+    };
+
+    /// <summary>解码器并发上限（三备机型降级判据）：系统视频解码器 maxSupportedInstances 探得；
+    /// 探不到按 3 兜底（方案档五.4 口径）。</summary>
+    public int DecoderInstanceCap
+    {
+        get
+        {
+            try
+            {
+                var list = new global::Android.Media.MediaCodecList(global::Android.Media.MediaCodecListKind.RegularCodecs);
+                int cap = 0;
+                foreach (var info in list.GetCodecInfos() ?? Array.Empty<global::Android.Media.MediaCodecInfo>())
+                {
+                    if (info.IsEncoder) continue;
+                    var types = info.GetSupportedTypes() ?? Array.Empty<string>();
+                    var key = types.FirstOrDefault(t => string.Equals(t, "video/avc", StringComparison.OrdinalIgnoreCase))
+                        ?? types.FirstOrDefault(t => string.Equals(t, "video/hevc", StringComparison.OrdinalIgnoreCase));
+                    if (key is null) continue;
+                    var c = info.GetCapabilitiesForType(key)?.MaxSupportedInstances ?? 0;
+                    if (c > cap) cap = c;
+                }
+                return cap > 0 ? cap : 3;
+            }
+            catch { return 3; }   // 探不到按三备兜底，运行时创建失败再降级
+        }
+    }
 
     public Task SetBufferConfigAsync(BufferConfig config, CancellationToken ct)
     {
@@ -264,30 +438,49 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         RaiseFrameTick(now);
     }
 
-    /// <summary>播放点之后的存货毫秒（主线程刷新快照）：未就绪/位置异常按 0=无读数，防误判趋势。</summary>
+    /// <summary>播放点之后的存货毫秒（主线程刷新快照）：未就绪/位置异常按 0=无读数，防误判趋势。
+    /// 三备弱灌判定口径：无读数（player 空/TIME_UNSET/异常）置 HasReading=false，与上报真实 0 区分。</summary>
     private void RefreshBufferedSnapshot()
     {
         try
         {
-            if (_player is null) { Volatile.Write(ref _bufferedMsSnapshot, 0L); return; }
+            if (_player is null)
+            {
+                Volatile.Write(ref _bufferedMsSnapshot, 0L);
+                Volatile.Write(ref _hasReadingSnapshot, false);
+                return;
+            }
             long buffered = _player.BufferedPosition;
             long position = _player.CurrentPosition;
-            if (buffered < 0 || position < 0) { Volatile.Write(ref _bufferedMsSnapshot, 0L); return; } // TIME_UNSET=未就绪
+            if (buffered < 0 || position < 0)
+            {
+                Volatile.Write(ref _bufferedMsSnapshot, 0L);
+                Volatile.Write(ref _hasReadingSnapshot, false);   // TIME_UNSET=未就绪：无读数
+                return;
+            }
             Volatile.Write(ref _bufferedMsSnapshot, System.Math.Max(0, buffered - position));
+            Volatile.Write(ref _hasReadingSnapshot, true);
         }
-        catch { Volatile.Write(ref _bufferedMsSnapshot, 0L); } // 内核已释放等边界：按无读数
+        catch
+        {
+            Volatile.Write(ref _bufferedMsSnapshot, 0L);   // 内核已释放等边界：按无读数
+            Volatile.Write(ref _hasReadingSnapshot, false);
+        }
     }
 
     /// <summary>内核事件桥：Media3 Player.Listener 绑定接口（全默认方法，只重写契约需要的回调）。
     /// 回调在主线程到达；OnPlaybackStateChanged 映射 Buffering/Ready/Ended 三态；OnRenderedFirstFrame=出画量点；
-    /// OnPlayerError 归因（错误名含解码类字样归为解码能力问题，HEVC 场景不与网络故障混报）。</summary>
+    /// OnPlayerError 归因（错误名含解码类字样归为解码能力问题，HEVC 场景不与网络故障混报）。
+    /// IsPreload=预装载实例桥：首帧/错误改道预装载账，不进会话（激活时转正恢复直通）。</summary>
     private sealed class Forwarder : Java.Lang.Object, IPlayerListener
     {
         private readonly ExoPlayerKernel _owner;
+        public bool IsPreload;   // 预装载期改道账：首帧→OnPreloadFirstFrame，错误→OnPreloadFailed
         public Forwarder(ExoPlayerKernel owner) => _owner = owner;
 
         public void OnPlaybackStateChanged(int playbackState)
         {
+            if (IsPreload) return;   // 预装载期状态不进会话：主实例状态机不受第二实例扰动
             _owner.RefreshBufferedSnapshot();
             switch (playbackState)
             {
@@ -309,6 +502,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
 
         public void OnRenderedFirstFrame()
         {
+            if (IsPreload) { _owner.OnPreloadFirstFrame(); return; }   // 预装载首帧=就绪信号，不进出画账
             _owner.RaiseFirstFrame();
             _owner.RaiseVideoSizeFallback(); // 首帧兜底查询（老板 2026-12-02 令）：防 OnVideoSizeChanged 漏报
         }
@@ -316,6 +510,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         /// <summary>视频真实宽高回调（老板 2026-12-02 令接线）：Media3 探得流宽高即上报端壳。</summary>
         public void OnVideoSizeChanged(VideoSize? videoSize)
         {
+            if (IsPreload) return;
             if (videoSize is null) return;
             var w = videoSize.Width;
             var h = videoSize.Height;
@@ -328,6 +523,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             // 解码类错误归因：错误名含解码字样归为解码能力问题（HEVC 场景），不与网络故障混报
             bool decoderIssue = code.Contains("DECODING", StringComparison.OrdinalIgnoreCase)
                 || code.Contains("CODEC", StringComparison.OrdinalIgnoreCase);
+            if (IsPreload) { _owner.OnPreloadFailed(); return; }   // 预装载失败只记账，不进会话自救
             _owner.SetState(KernelState.Error);
             _owner.RaiseError(Contracts.ErrorCode.Internal, $"ExoPlayer error: {code}", decoderIssue);
         }

@@ -18,6 +18,7 @@ public class SessionCoreTests
     {
         public int LoadCount;
         public int StopCount;
+        public BufferStats Stats = new();   // 水位读数可设：弱灌/健康场景构造
         public event EventHandler<FirstFrameEventArgs>? FirstFrameRendered;
         public event EventHandler<KernelErrorEventArgs>? ErrorOccurred;
 #pragma warning disable CS0067 // 测试替身不触发：缓冲事件保契约形状
@@ -30,7 +31,7 @@ public class SessionCoreTests
         public Task PauseAsync(CancellationToken ct) => Task.CompletedTask;
         public Task StopAsync(CancellationToken ct) { StopCount++; return Task.CompletedTask; }
         public Task<KernelState> GetStateAsync(CancellationToken ct) => Task.FromResult(KernelState.Idle);
-        public Task<BufferStats> GetBufferStatsAsync(CancellationToken ct) => Task.FromResult(new BufferStats());
+        public Task<BufferStats> GetBufferStatsAsync(CancellationToken ct) => Task.FromResult(Stats);
 
         public void EmitFirstFrame() => FirstFrameRendered?.Invoke(this, new FirstFrameEventArgs { RenderLatencyMs = 100 });
         public void EmitError(string message) => ErrorOccurred?.Invoke(this, new KernelErrorEventArgs { Code = ErrorCode.Internal, Message = message });
@@ -58,6 +59,21 @@ public class SessionCoreTests
     private static SourceInfo Src(long id, string url) =>
         new(id, url, SourceType.Hls, null, SourceStatus.Ok, 50, 0);
 
+    private static SourceInfo Src(long id, string url, double score) =>
+        new(id, url, SourceType.Hls, null, SourceStatus.Ok, score, 0);
+
+    /// <summary>轮询等待条件成立（换线走后台任务，固定 Delay 在全测负载下时序不稳）。</summary>
+    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline)
+                return;   // 超时放行，交给断言给出实际值
+            await Task.Delay(10);
+        }
+    }
+
     private static (L3PlaybackSession Session, FakeKernel Kernel, FakeSourceService Sources) MakeSession(params string[] urls)
     {
         var kernel = new FakeKernel();
@@ -72,10 +88,11 @@ public class SessionCoreTests
     public async Task 起播阶段错误_换下一线_备源试尽才收口()
     {
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
-        await session.StartAsync(CancellationToken.None);
+        // 三备竞速起播后旧断言走顺序装载口径：点名源起播（生产=手动选源路径）保持确定性
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
 
         kernel.EmitError("起播失败");
-        await Task.Delay(50);   // 换线走后台任务，等一拍
+        await WaitUntilAsync(() => kernel.LoadCount >= 2);   // 换线走后台任务，轮询等到位
 
         Assert.Equal(2, kernel.LoadCount);   // vc10 修「秒断」根子②：起播一错换下一线，不整台收口（老板 12-02 真机令「问题大概率在链接过程和判断」）
         Assert.Equal("http://s.example/b", session.CurrentSource?.Url);
@@ -88,7 +105,7 @@ public class SessionCoreTests
         await session.StartAsync(CancellationToken.None);
 
         kernel.EmitError("起播失败");
-        await Task.Delay(50);
+        await WaitUntilAsync(() => session.State == PlaybackState.Error);
 
         Assert.Equal(PlaybackState.Error, session.State);   // 无备源：仍报错收口，不空转
         Assert.Equal(1, kernel.LoadCount);
@@ -98,12 +115,12 @@ public class SessionCoreTests
     public async Task 出画后错误_升级换线不断链()
     {
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
-        await session.StartAsync(CancellationToken.None);
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
         kernel.EmitFirstFrame();
         Assert.Equal(PlaybackState.Playing, session.State);
 
         kernel.EmitError("断流");
-        await Task.Delay(50);
+        await WaitUntilAsync(() => kernel.LoadCount >= 2);
 
         Assert.Equal(2, kernel.LoadCount);   // 备源接续
         Assert.Equal("http://s.example/b", session.CurrentSource?.Url);
@@ -117,12 +134,12 @@ public class SessionCoreTests
             "http://s.example/d", "http://s.example/e", "http://s.example/f",
             "http://s.example/g", "http://s.example/h");
         session.FailoverCapPerMin = 3;   // 测试口径收紧
-        await session.StartAsync(CancellationToken.None);
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
         kernel.EmitFirstFrame();
 
         for (var i = 0; i < 5; i++)
             kernel.EmitError("断流");
-        await Task.Delay(100);   // 换线走后台 Task.Run，等一拍
+        await WaitUntilAsync(() => kernel.LoadCount >= 2);   // 换线走后台 Task.Run，轮询等至少一线切换到位
 
         Assert.True(kernel.LoadCount <= 1 + 3);   // 起播 1 次 + 闸内最多 3 次真实换线
     }
@@ -131,20 +148,118 @@ public class SessionCoreTests
     public async Task 备源试尽_收口报错不冻帧假活()
     {
         var (session, kernel, _) = MakeSession("http://s.example/a");
+        var reasons = new List<string>();
+        session.StateChanged += (_, e) => { if (e.NewState == PlaybackState.Error) reasons.Add(e.Reason); };
         await session.StartAsync(CancellationToken.None);
         kernel.EmitFirstFrame();
 
         kernel.EmitError("断流");
-        await Task.Delay(50);
+        await WaitUntilAsync(() => session.State == PlaybackState.Error);
 
         Assert.Equal(PlaybackState.Error, session.State);
+        Assert.Contains(reasons, r => r.Contains("last_error=Internal:断流"));   // 错误提示带码（老板 12-02 拍板②）
+    }
+
+    [Fact]
+    public async Task 断流硬上限_出画连击5次收口带码不再换线()
+    {
+        // 老板 12-02 拍板③：出画后连续 5 次致命错误停止重试，终态收口提示，不走 ForceFailover 空转
+        var (session, kernel, _) = MakeSession(
+            "http://s.example/a", "http://s.example/b", "http://s.example/c",
+            "http://s.example/d", "http://s.example/e", "http://s.example/f");
+        var reasons = new List<string>();
+        session.StateChanged += (_, e) => { if (e.NewState == PlaybackState.Error) reasons.Add(e.Reason); };
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
+        kernel.EmitFirstFrame();
+
+        for (var i = 2; i <= 5; i++)   // 前 4 错各换一线，第 5 错触发硬上限
+        {
+            kernel.EmitError("断流");
+            await WaitUntilAsync(() => kernel.LoadCount >= i);
+            await Task.Delay(50);   // 等换线任务收尾放守卫，避免第 5 错与在途换线交叉
+        }
+
+        kernel.EmitError("断流");
+        await WaitUntilAsync(() => session.State == PlaybackState.Error);
+
+        Assert.Equal(PlaybackState.Error, session.State);
+        Assert.Contains(reasons, r => r.StartsWith("fatal_error_cap"));   // 硬上限收口原因
+        Assert.Contains(reasons, r => r.Contains("last_error=Internal:断流"));   // 错误提示带码（拍板②）
+        Assert.Equal(5, kernel.LoadCount);   // 第 5 错收口，不再装载换线
+    }
+
+    [Fact]
+    public async Task 断流硬上限_首帧恢复清零重计()
+    {
+        // 拍板③口径：恢复出画即清连击账重新计，不累积历史断流
+        var (session, kernel, _) = MakeSession(Enumerable.Range(0, 12)
+            .Select(i => $"http://s.example/{(char)('a' + i)}").ToArray());
+        session.FailoverCapPerMin = 20;   // 测试口径放开：8 次换线不触闸
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
+        kernel.EmitFirstFrame();
+
+        for (var i = 2; i <= 5; i++)   // 连击 4（未达上限）
+        {
+            kernel.EmitError("断流");
+            await WaitUntilAsync(() => kernel.LoadCount >= i);
+            await Task.Delay(50);
+        }
+        kernel.EmitFirstFrame();   // 恢复出画：清零重计
+        for (var i = 6; i <= 9; i++)   // 再连击 4，仍未达上限
+        {
+            kernel.EmitError("断流");
+            await WaitUntilAsync(() => kernel.LoadCount >= i);
+            await Task.Delay(50);
+        }
+
+        Assert.NotEqual(PlaybackState.Error, session.State);   // 未收口：连击账已清
+        Assert.Equal(9, kernel.LoadCount);
+    }
+
+    [Fact]
+    public async Task 弱灌_上报真实0判弱灌()
+    {
+        // 三备弱灌判定口径（老板 12-02 令）：上报真实 0 判弱灌（半死源不报错但没水）
+        var kernel = new FakeKernel();
+        var sources = new FakeSourceService();
+        sources.Rows.Add(Src(1, "http://s.example/a", 90));
+        var session = new L3PlaybackSession(42, kernel, sources, new FakeWatchStats(), TimeProvider.System);
+        await session.StartAsync(CancellationToken.None);
+        kernel.EmitFirstFrame();
+
+        SourceInfo? weakSource = null;
+        session.WeakFillDetected += (_, s) => weakSource = s;
+        kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = true };   // 上报真实 0
+        await session.CheckProactiveFailoverAsync();
+
+        Assert.NotNull(weakSource);   // 判弱灌
+        Assert.Equal("http://s.example/a", weakSource?.Url);
+    }
+
+    [Fact]
+    public async Task 弱灌_未上报不判弱灌()
+    {
+        // 三备弱灌判定口径：未上报（HasReading=false）不判，防坏数据误报
+        var kernel = new FakeKernel();
+        var sources = new FakeSourceService();
+        sources.Rows.Add(Src(1, "http://s.example/a", 90));
+        var session = new L3PlaybackSession(42, kernel, sources, new FakeWatchStats(), TimeProvider.System);
+        await session.StartAsync(CancellationToken.None);
+        kernel.EmitFirstFrame();
+
+        var fired = false;
+        session.WeakFillDetected += (_, _) => fired = true;
+        kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = false };   // 未上报
+        await session.CheckProactiveFailoverAsync();
+
+        Assert.False(fired);   // 不判弱灌
     }
 
     [Fact]
     public async Task 手动重试_当前源原样重连不推进队列()
     {
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
-        await session.StartAsync(CancellationToken.None);
+        await session.StartAsync(CancellationToken.None, "http://s.example/a");
         kernel.EmitFirstFrame();
 
         await session.RebuildSameSourceAsync(CancellationToken.None);
@@ -189,7 +304,7 @@ public class SessionCoreTests
         session.StateChanged += (_, e) => events.Add((e.OldState, e.NewState));
 
         var start = session.StartAsync(CancellationToken.None);   // 装载挂起：Idle→Loading 沿先落
-        await Task.Delay(50);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1);
         kernel.Release();
         await start;
 
@@ -209,12 +324,12 @@ public class SessionCoreTests
         sources.Rows.Add(Src(3, "http://s.example/c"));
         var session = new L3PlaybackSession(42, kernel, sources, new FakeWatchStats(), TimeProvider.System);
 
-        var start = session.StartAsync(CancellationToken.None);   // 装载 a 挂起
-        await Task.Delay(50);
+        var start = session.StartAsync(CancellationToken.None, "http://s.example/a");   // 点名源起播：装载 a 挂起
+        await WaitUntilAsync(() => kernel.LoadCount >= 1);
         kernel.EmitError("第一错");   // 换线任务拿守卫→装载 b 挂起（守卫在途）
-        await Task.Delay(100);
+        await WaitUntilAsync(() => kernel.LoadCount >= 2);
         kernel.EmitError("第二错");   // 守卫在途：被按住，不交叉推进
-        await Task.Delay(100);
+        await Task.Delay(100);   // 给第二错一拍处理窗口（守卫按住与否由断言判定）
         kernel.Release();
         await start;
 

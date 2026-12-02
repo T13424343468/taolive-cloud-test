@@ -504,7 +504,9 @@ public sealed class WebTicketDesk
         var raw = Regex.Match(body, "\"playurl\"\\s*:\\s*\"([^\"]+)\"");
         if (code.Success && int.Parse(code.Groups[1].Value) == 0 && raw.Success)
         {
-            var playurl = UpgradeHttps(raw.Groups[1].Value.Replace("\\/", "/"));
+            // \u0026 清洗（2026-12-03 探针实锤）：ysp playurl JSON 转义的 & 未解码会让内核当普通
+            // 字符拼进 query，鉴权参数断裂 403。与探针同款清洗，\/ 转义同口处理。
+            var playurl = UpgradeHttps(raw.Groups[1].Value.Replace("\\/", "/").Replace("\\u0026", "&"));
             Reporter?.Invoke("[取票] bkliveinfo.ysp.cctv.cn 成功（cKey 本地签名）");
             return playurl;
         }

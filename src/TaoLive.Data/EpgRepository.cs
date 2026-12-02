@@ -33,6 +33,10 @@ public sealed class EpgRepository(Db db) : IEpgRepository
     public Task ReplaceChannelAsync(long channelId, IReadOnlyList<EpgEntity> programs, CancellationToken ct)
         => db.WriteAsync(c =>
         {
+            // 增量更新（竞品对标批②，2026-12-02）：先比后写——节目单无变化不落库，消灭每次
+            // 订阅同步的删+插空转（对齐「有变化才提交」口径）；有变化才整频道替换。
+            if (SamePrograms(ReadChannelRows(c, channelId), programs))
+                return;
             // 整频道替换（幂等）：先清该频道，再批量插入；随后滚动清理——仅保留当前时刻之后及最近 24 小时内条目。
             using var tx = c.BeginTransaction();
             using (var del = c.CreateCommand())
@@ -78,6 +82,28 @@ VALUES(@ch,@st,@et,@title,@desc,@up)";
         Description = r.IsDBNull(5) ? null : r.GetString(5),
         UpdatedAt = r.GetString(6),
     };
+
+    /// <summary>读整频道现有节目行（增量比对用，不含时间窗过滤）。</summary>
+    private static List<EpgEntity> ReadChannelRows(SqliteConnection c, long channelId)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = $"SELECT {Col} FROM epg_programs WHERE channel_id=@ch";
+        cmd.Parameters.AddWithValue("@ch", channelId);
+        using var r = cmd.ExecuteReader();
+        List<EpgEntity> list = [];
+        while (r.Read()) list.Add(Map(r));
+        return list;
+    }
+
+    /// <summary>节目单无变化判定：条目数与（起止/标题/简介）多重集全等（忽略 epg_id/updated_at 账面字段）。</summary>
+    private static bool SamePrograms(IReadOnlyList<EpgEntity> existing, IReadOnlyList<EpgEntity> incoming)
+    {
+        if (existing.Count != incoming.Count)
+            return false;
+        static (string, string, string, string?) Key(EpgEntity e) => (e.StartTime, e.EndTime, e.Title, e.Description);
+        return existing.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item3)
+            .SequenceEqual(incoming.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item3));
+    }
 
     internal static IReadOnlyList<EpgEntity> ReadList(SqliteCommand cmd)
     {

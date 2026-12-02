@@ -218,6 +218,8 @@ public partial class MainActivity : Activity
         // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；开关默认关，开了才拉合集
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
+        // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
+        SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
         _subEnabled = _prefs.GetBoolean("sub_enabled", false);
         // 启动错峰（老板令「拉源避开播放」）：开机先让预热/断点回看跑稳，90s 后再拉源；届时若在播照旧挂起
         if (_subEnabled)
@@ -1359,7 +1361,7 @@ public partial class MainActivity : Activity
         _list.SetClipToPadding(false);
         // 全局透明化（v1.0.8 第15项）：焦点效果=低透明度细边框+极淡底色，不复用实色高亮
         _list.Selector = InkTranslucency.FocusDrawable();
-        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _healthBoard.MarkOf(ch.Name), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers, currentUrlOf: () => _manager.Current?.CurrentEndpoint?.Url);
+        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _healthBoard.MarkOf(ch.Name), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers, currentUrlOf: () => _manager.Current?.CurrentEndpoint?.Url, playSource: PlayPinned);
         _list.ItemClick += (_, e) =>
         {
             var row = ((ChannelListAdapter)_list.Adapter!).RowAt(e.Position);
@@ -1373,6 +1375,14 @@ public partial class MainActivity : Activity
             }
             var channel = row.Channel;
             if (channel is null) return;
+            // 已展开台再点频道行=直接出画播放（老板令 12-02：不收起、不进双击窗口）；死台不发播（v1.0.8 口径不变）
+            if (((ChannelListAdapter)_list.Adapter!).IsExpanded(channel.Id))
+            {
+                CancelPendingListTap();
+                if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead) return;
+                PlayUserAt(_channels.ToList().FindIndex(c => c.Id == channel.Id));
+                return;
+            }
             // 台行（老板令 12-02 19:2x）：双击=选台，单击=展开/收起源列表；死台双击不发播、单击可展开
             long now = System.Environment.TickCount64;
             if (_pendingListTap is { } p && p.chId == channel.Id && now - p.atMs <= 400)
@@ -2219,7 +2229,29 @@ public partial class MainActivity : Activity
         if (session is null) return 0; // 无会话按 0 计（原口径）
         long kernel = Math.Max(0, session.BufferedStockMs); // 内核读不出按 0 计（IPlayer 契约：无数≠见底）
         if (kernel <= 0) return null; // 内核读不出：保持上一拍，不闪归零
-        return kernel; // vc172 刀一：磁盘半截废除，不再同源加两遍
+        return SmoothAheadMs(session, kernel); // vc172 刀一：磁盘半截废除，不再同源加两遍
+    }
+
+    // 轻量滑动平均（老板令 12-02 21:57）：4 拍≈1 秒窗压毛刺，跳变不直接上屏；换会话（换台）清账重计
+    private readonly long[] _aheadSmooth = new long[4];
+    private int _aheadSmoothIdx;
+    private int _aheadSmoothFill;
+    private object? _aheadSmoothSession;
+
+    private long SmoothAheadMs(object session, long kernelMs)
+    {
+        if (!ReferenceEquals(session, _aheadSmoothSession))
+        {
+            _aheadSmoothSession = session;
+            _aheadSmoothIdx = 0;
+            _aheadSmoothFill = 0;
+        }
+        _aheadSmooth[_aheadSmoothIdx] = kernelMs;
+        _aheadSmoothIdx = (_aheadSmoothIdx + 1) % _aheadSmooth.Length;
+        if (_aheadSmoothFill < _aheadSmooth.Length) _aheadSmoothFill++;
+        long sum = 0;
+        for (var i = 0; i < _aheadSmoothFill; i++) sum += _aheadSmooth[i];
+        return sum / _aheadSmoothFill;
     }
 
     /// <summary>列表页头第二行（vc85 施工包5；vc146 刀④ 老板 2026-11-28 20:23 批「可以」）：「实时水位：XX秒 · 画面时刻：XX:XX:XX」。
@@ -2585,13 +2617,15 @@ public partial class MainActivity : Activity
                 if (_watchdogStopped) return; // OnDestroy 后停泵：不泄漏 Activity
                 _waterPumpBeats++;
                 PumpFrameJudge(); // vc160 刀④：250ms 拍评估帧停/卡顿（开关关=静默）
-                if (_waterPumpBeats % 4 == 0) // vc160 刀③：1 秒节流拍——UI 与稳闸账读写分离
+                // 老板令 12-02 21:57「读数跟 250ms 泵同步更新」：页头/常驻读数每拍跟刷，
+                // 1 秒节流（vc160 刀③ %4）废除；轻量滑动平均压毛刺（FaithfulAheadMs 单点）。
+                if (_listOpen) UpdateWaterLevel();
+                UpdatePersistentReadout(); // 常驻读数随拍跟刷（与页头同源同拍）
+                UpdatePersistentReadoutVisibility(); // 显隐每拍兜底重判（浮层开关漏钩时一拍内回正）
+                if (_waterPumpBeats % 4 == 0) // 1 秒拍：稳闸账/节目钟/热备打点（非读数，拍频不变）
                 {
                     UpdateWaterStable(); // vc86：每拍驱动放行闸（在 UI 刷数之前，车道先知稳不稳）
-                    if (_listOpen) UpdateWaterLevel();
-                    else UpdateEpgClock(); // 控制条节目名行秒级跟刷（2026-11-27 第10条：底部节目单条已拆）
-                    UpdatePersistentReadout(); // vc153：常驻读数秒级跟刷（与页头/控制条同源同拍）
-                    UpdatePersistentReadoutVisibility(); // vc153：显隐每拍兜底重判（浮层开关漏钩时一秒内回正）
+                    if (!_listOpen) UpdateEpgClock(); // 控制条节目名行秒级跟刷（2026-11-27 第10条：底部节目单条已拆）
                     PumpStandbyWater(); // vc160 刀③：热备 1 秒拍读数（状态变化才打点）
                 }
                 PumpWater();
@@ -4265,9 +4299,11 @@ public partial class MainActivity : Activity
         public bool IsNote;         // 空态行（次色平铺，不作分组标题渲染）
         public Channel? Channel;    // 频道行归属台
         public bool DeadOnly;       // 连不上置底组内台（只能看不能切）
-        public SourceEndpoint? SourceEp; // 源子行（老板令 12-02 19:2x 展开选源）：展开台下的单条源
-        public int SourceOrdinal;   // 源子行序号（1 起，显示「第几路」用）
-        public int SourceTotal;     // 该台源总路数（源子行显示用）
+        public SourceEndpoint? SourceEp; // 源子行左格（老板令 12-02：两列网格，一行两个源从左到右流式）
+        public int SourceOrdinal;   // 左格序号（1 起，显示「第几路」用）
+        public SourceEndpoint? SourceEp2; // 源子行右格（可空：奇数路末行只有左格）
+        public int SourceOrdinal2;  // 右格序号
+        public int SourceTotal;     // 该台源总路数（路数胶囊同口径）
     }
 
     private sealed class ChannelListAdapter : BaseAdapter
@@ -4284,13 +4320,15 @@ public partial class MainActivity : Activity
         private IReadOnlyList<int> _favOrder; // 收藏顺序（vc53 排序口径：收藏页签按此顺序铺开）
         private Channel? _dragChannel; // vc146 拖动排序：被拖台的原行淡显留缺口，其余行让位
         private readonly HashSet<string> _expanded = new(); // 展开台（老板令 12-02 19:2x 展开选源）：默认全隐藏
+        private readonly Action<Channel, SourceEndpoint>? _playSource; // 源格点击=选该源出画（老板令 12-02 两列网格）
 
         /// <summary>拖动中的台（vc146 拖动排序）：其行淡显占位；null=无拖动。</summary>
         public Channel? DragChannel { get => _dragChannel; set { _dragChannel = value; NotifyDataSetChanged(); } }
 
         public ChannelListAdapter(Context ctx, IReadOnlyList<Channel> channels, HashSet<string> favorites,
             Func<Channel, ChannelHealth> markOf, Func<string?> currentId, ListTabs.Tab tab = ListTabs.Tab.All,
-            IReadOnlyList<int>? favoriteOrder = null, Func<string?>? currentUrlOf = null)
+            IReadOnlyList<int>? favoriteOrder = null, Func<string?>? currentUrlOf = null,
+            Action<Channel, SourceEndpoint>? playSource = null)
         {
             _ctx = ctx;
             _channels = channels;
@@ -4298,36 +4336,54 @@ public partial class MainActivity : Activity
             _markOf = markOf;
             _currentId = currentId;
             _currentUrlOf = currentUrlOf ?? (() => null);
+            _playSource = playSource;
             _tab = tab;
             _favOrder = favoriteOrder ?? Array.Empty<int>();
             RebuildRows();
         }
 
-        /// <summary>行装配（含展开源子行）：BuildRows 装台行后，展开台在台行下逐路铺源子行（默认全隐藏）。</summary>
+        /// <summary>行装配（含展开源子行）：BuildRows 装台行后，展开台在台行下按两列网格铺源子行
+        /// （老板令 12-02：一行两个源，从左到右流式；3 源=两行 2+1，4 源=两行 2+2；默认全隐藏）。</summary>
         private void RebuildRows()
         {
             _rows = BuildRows(_channels, _favorites, _tab, _markOf, _favOrder, _filter);
-            // 从尾向头插：源子行插在台行后，不影响未处理行的下标
+            // 外层从尾向头扫（插行不影响未处理行下标）；台内源子行按行主序升装配（老板令 12-02：
+            // 一行两个源从左到右流式——3 源=[1,2]/[3] 即 2+1，4 源=[1,2]/[3,4] 即 2+2）；
+            // SourceEp=左格（低序号）、SourceEp2=右格（可空），与 Row 注释同口径
+            int pos = 0;
             for (int i = _rows.Count - 1; i >= 0; i--)
             {
                 var ch = _rows[i].Channel;
                 if (ch is null || !_expanded.Contains(ch.Id)) continue;
                 var eps = ch.Sources;
-                for (int j = eps.Count - 1; j >= 0; j--)
-                    _rows.Insert(i + 1, new Row { Channel = ch, SourceEp = eps[j], SourceOrdinal = j + 1, SourceTotal = eps.Count });
+                pos = i + 1;
+                for (int j = 0; j < eps.Count; j += 2)
+                {
+                    var r = new Row { Channel = ch, SourceEp = eps[j], SourceOrdinal = j + 1, SourceTotal = eps.Count };
+                    if (j + 1 < eps.Count) { r.SourceEp2 = eps[j + 1]; r.SourceOrdinal2 = j + 2; }
+                    _rows.Insert(pos++, r);
+                }
             }
         }
 
         /// <summary>指定位置的行（源子行判别用；越界返回 null）。</summary>
         public Row? RowAt(int position) => position >= 0 && position < _rows.Count ? _rows[position] : null;
 
-        /// <summary>台行展开/收起（老板令 12-02 19:2x）：单击切换，展开态跨刷新保留。</summary>
+        /// <summary>台行展开/收起（老板令 12-02 19:2x）：单击切换，展开态跨刷新保留；
+        /// 全局单展开（老板令 12-02）：展开新的自动收起上一个，页面永远只有一个展开。</summary>
         public void ToggleExpand(string channelId)
         {
-            if (!_expanded.Remove(channelId)) _expanded.Add(channelId);
+            if (!_expanded.Remove(channelId))
+            {
+                _expanded.Clear(); // 全局单展开：先收起已展开的台
+                _expanded.Add(channelId);
+            }
             RebuildRows();
             NotifyDataSetChanged();
         }
+
+        /// <summary>该台当前是否处于展开态（老板令 12-02：已展开台再点频道行=直接出画播放）。</summary>
+        public bool IsExpanded(string channelId) => _expanded.Contains(channelId);
 
         /// <summary>当前装配的行（宽度随内容重算用）。</summary>
         public IReadOnlyList<Row> Rows => _rows;
@@ -4480,6 +4536,13 @@ public partial class MainActivity : Activity
             public TextView Sub = null!;  // 行副标题：当前台「正在看」/其余「直播频道」
             public TextView Pill = null!; // 路源标（老板 2026-11-27 20:2x 拍板「元素肯定都要」）：每台显示源路数
             public TextView Dot = null!;
+            public LinearLayout SourceGrid = null!; // 源两列网格（老板令 12-02）：一行两个源格
+            public TextView SrcA = null!;  // 左格：源名 · 第X路（一行化）
+            public TextView SrcB = null!;  // 右格：可空（奇数路末行只有左格）
+            // 源格点击载荷（老板令 12-02 点格=选该源出画）：BindRow 只换账，Click 接线在 BuildRowHolder 一次性挂
+            // （复用件 BindRow 里 Click += 会逐次叠handler，旧端点残留误播——载荷走 holder 字段不走 View.Tag，Tag 只收 Java 对象）
+            public (Channel ch, SourceEndpoint ep)? SrcAPayload;
+            public (Channel ch, SourceEndpoint ep)? SrcBPayload;
         }
 
         private void Style(TextView tv, string color, float size)
@@ -4563,7 +4626,61 @@ public partial class MainActivity : Activity
             h.Dot.SetPadding(UiScale.Px(24), 0, 0, 0);
             InkTranslucency.ApplyReadabilityShadow(h.Dot);
             h.Line.AddView(h.Dot, new LinearLayout.LayoutParams(-2, -2) { Gravity = GravityFlags.CenterVertical }); // vc120：布局重力修正（原误挂视图重力仍顶对齐）
+
+            // 源两列网格（老板令 12-02：一行两个源，从左到右流式；格子内容一行化=源名+第X路）。
+            // 两格各占半宽，点格=选该源出画；在播源格描边高亮（同当前台描边口径）。
+            h.SourceGrid = new LinearLayout(ctx) { Orientation = Orientation.Horizontal };
+            h.SrcA = BuildSourceCell(ctx);
+            h.SrcB = BuildSourceCell(ctx);
+            h.SourceGrid.AddView(h.SrcA, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = UiScale.Px(8) });
+            h.SourceGrid.AddView(h.SrcB, new LinearLayout.LayoutParams(0, -2, 1f) { LeftMargin = UiScale.Px(8) });
+            h.SourceGrid.Visibility = ViewStates.Gone;
+            h.Line.AddView(h.SourceGrid, new LinearLayout.LayoutParams(-1, -2));
+            // 源格点击一次性挂（老板令 12-02 点格=选该源出画）：BindRow 只换 SrcA/SrcBPayload 账
+            h.SrcA.Click += (_, _) => { if (_playSource is { } play && h.SrcAPayload is { } p) play(p.ch, p.ep); };
+            h.SrcB.Click += (_, _) => { if (_playSource is { } play && h.SrcBPayload is { } p) play(p.ch, p.ep); };
             return h;
+        }
+
+        /// <summary>源格视图（老板令 12-02 两列网格）：单行文本「源名 · 第X路」，点击=选该源出画。</summary>
+        private TextView BuildSourceCell(Context ctx)
+        {
+            var cell = new TextView(ctx) { Gravity = GravityFlags.CenterVertical };
+            cell.Ellipsize = TextUtils.TruncateAt.End; // 仅极端场景安全网；取名环节已限长（老板令：界面不截断不变形）
+            cell.SetSingleLine(true);
+            InkTranslucency.ApplyReadabilityShadow(cell);
+            cell.SetPadding(UiScale.Px(12), UiScale.Px(8), UiScale.Px(12), UiScale.Px(8));
+            return cell;
+        }
+
+        /// <summary>源格绑定（老板令 12-02 两列网格）：一行化「源名 · 第X路」（删「共Y路」）；
+        /// 在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；空格 Invisible 占位保半宽。</summary>
+        private void BindSourceCell(TextView cell, SourceEndpoint? ep, int ordinal, string? curUrl)
+        {
+            if (ep is null)
+            {
+                cell.Visibility = ViewStates.Invisible; // 占位保半宽（右格空时左格仍居半宽）
+                cell.Background = null;
+                return;
+            }
+            cell.Visibility = ViewStates.Visible;
+            bool epCur = curUrl is { } u && u == ep.Url;
+            cell.Text = $"{SourceLabels.Of(ep)} · 第 {ordinal} 路";
+            Style(cell, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption);
+            cell.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置，防上一行粗体残留
+            if (epCur)
+            {
+                var cellBg = new Android.Graphics.Drawables.GradientDrawable();
+                cellBg.SetShape(Android.Graphics.Drawables.ShapeType.Rectangle);
+                cellBg.SetColor(Color.Transparent);
+                cellBg.SetStroke(UiScale.Px(1), Color.ParseColor("#3D6E9E"));
+                cellBg.SetCornerRadius(UiScale.Px(12));
+                cell.Background = cellBg;
+            }
+            else
+            {
+                cell.Background = null;
+            }
         }
 
         private void BindRow(RowHolder h, Row row)
@@ -4584,14 +4701,13 @@ public partial class MainActivity : Activity
                 h.Num.Visibility = ViewStates.Gone;
                 h.Star.Visibility = ViewStates.Gone;
                 h.Meta.Visibility = ViewStates.Gone;
-                h.Pill.Visibility = ViewStates.Gone;
-                h.Dot.Visibility = ViewStates.Gone;
+                h.SourceGrid.Visibility = ViewStates.Gone; // 复用回置：分组行不残留源格
                 h.Line.SetBackgroundColor(Color.Transparent);
                 return;
             }
 
-            // 源子行（老板令 12-02 19:2x 展开选源）：└ 源名 + 「第 X 路 · 共 Y 路」；
-            // 当前会话在播源整行高亮（同当前台描边口径），其余源行平铺
+            // 源子行（老板令 12-02 两列网格）：隐藏 Meta 等全部频道元素，显示 SourceGrid；
+            // 左格=SourceEp（低序号）、右格=SourceEp2（可空）；在播源格白字加粗+格级描边（不占整行）
             if (row.SourceEp is { } ep)
             {
                 h.Header.Visibility = ViewStates.Gone;
@@ -4602,26 +4718,14 @@ public partial class MainActivity : Activity
                 h.Star.Visibility = ViewStates.Gone;
                 h.Pill.Visibility = ViewStates.Gone;
                 h.Dot.Visibility = ViewStates.Gone;
-                h.Meta.Visibility = ViewStates.Visible;
-                bool epCur = _currentUrlOf() is { } curUrl && curUrl == ep.Url;
-                h.Name.Text = $"└ {SourceLabels.Of(ep)}";
-                Style(h.Name, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption); // 源名次级一档，不抢台名
-                h.Name.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!;
-                h.Sub.Text = $"第 {row.SourceOrdinal} 路 · 共 {row.SourceTotal} 路";
-                Style(h.Sub, epCur ? "#F0C563" : InkTranslucency.TextSecondary, UiScale.Caption);
-                if (epCur)
-                {
-                    var epBg = new Android.Graphics.Drawables.GradientDrawable();
-                    epBg.SetShape(Android.Graphics.Drawables.ShapeType.Rectangle);
-                    epBg.SetColor(Color.Transparent);
-                    epBg.SetStroke(UiScale.Px(1), Color.ParseColor("#3D6E9E"));
-                    epBg.SetCornerRadius(UiScale.Px(12));
-                    h.Line.Background = epBg;
-                }
-                else
-                {
-                    h.Line.SetBackgroundColor(Color.Transparent);
-                }
+                h.Meta.Visibility = ViewStates.Gone;
+                h.Line.SetBackgroundColor(Color.Transparent); // 源子行不画整行描边，高亮改画在格上
+                h.SourceGrid.Visibility = ViewStates.Visible;
+                var curUrl = _currentUrlOf();
+                BindSourceCell(h.SrcA, ep, row.SourceOrdinal, curUrl);
+                BindSourceCell(h.SrcB, row.SourceEp2, row.SourceOrdinal2, curUrl);
+                h.SrcAPayload = row.Channel is { } chA ? (chA, ep) : null;
+                h.SrcBPayload = row.Channel is { } chB && row.SourceEp2 is { } ep2 ? (chB, ep2) : null;
                 return;
             }
 
@@ -4629,6 +4733,7 @@ public partial class MainActivity : Activity
             // vc75 审查清零 P1：ViewHolder 复用回置——频道行分支此前不收分组标题，
             // header 行复用进频道行时残留上一行标题叠字（旧实现逐行重建无此病，vc73 重构引入）。
             h.Header.Visibility = ViewStates.Gone;
+            h.SourceGrid.Visibility = ViewStates.Gone; // 复用回置：频道行不残留源格（防叠字/误点）
             // B 包第 12 项：行首真实台标（vc53 同源内置资源）；无内置台标→首字占位；无信号行不放台标
             var logoRes = ChannelLogoMap.ResourceName(ch.Name);
             bool logoResolved = false;

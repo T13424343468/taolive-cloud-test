@@ -34,6 +34,33 @@ public interface IPlayerKernelExtensions
     Task DetachSurfaceAsync();
 }
 
+/// <summary>
+/// 预装载能力（对帧切回，老板 2026-12-02 拍板①口径）：主源在后台第二实例装载到
+/// 「已取到画」（解码器热、首帧已解码），激活时才对帧换屏——不黑屏不转圈。
+/// 内核不支持此能力时会话层走降级路径（探活+同步换线）。
+/// </summary>
+public interface IPreloadCapableKernel
+{
+    /// <summary>后台预装载：第二实例离屏解码到首帧即返回 true；装载失败/流不可用返回 false。
+    /// 预装载期间不占真输出面、不向会话层报事件（首帧/错误都改道预装载账）。</summary>
+    Task<bool> PreloadAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct);
+    /// <summary>激活预装载实例：对帧换屏（新实例接真输出面接棒，旧实例随后退）。
+    /// 无在途预装载或激活失败返回 false。</summary>
+    Task<bool> ActivatePreloadedAsync(CancellationToken ct);
+    /// <summary>弃预装载：切回取消/超时/换台时释放第二实例，幂等无害。</summary>
+    Task DiscardPreloadedAsync();
+}
+
+/// <summary>
+/// 解码器并发能力（三备机型降级判据，方案档五.4）：按系统解码器并发上限定档（三备/双备/单路）。
+/// 内核不支持此能力时会话层按三备起步，运行时创建解码实例失败自动再降一级。
+/// </summary>
+public interface IDecoderCapacity
+{
+    /// <summary>视频解码器并发实例上限（系统探得；探不到按 3 兜底）。</summary>
+    int DecoderInstanceCap { get; }
+}
+
 // ============ L2 会话层接口（内部层接口，不对界面暴露） ============
 // L2 只经 L3 只读快照拿源列表，紧急换源走申请（由 L3 执行写），杜绝两处写竞争。
 

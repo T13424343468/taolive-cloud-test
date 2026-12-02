@@ -387,9 +387,11 @@ public sealed class PlaybackSession : IPlaybackSession
             _ = Task.Run(() => ForceFailoverAsync(e.Message, CancellationToken.None));
             return;
         }
-        // 起播阶段（未出画）内核错误：直接报错收口（老板 2026-12-01 令「不用了 直接报错」），
-        // 不自动连环换源重试（同秒「起播失败→Failed→Buffering」死循环形态，真机 18:08 实锤）
-        _ = FailAllSourcesAsync("startup_error");
+        // 起播阶段（未出画）内核错误：换下一线再试（vc10 修「秒断」根子②，老板 12-02 真机令
+        // 「问题大概率在链接过程和判断」）——12-01 令「直接报错」治的是同源死循环（同秒起播失败
+        // →Failed→Buffering 原地打转），不是叫一台只错一线就整台收口；换线走既有单飞守卫+防快切闸，
+        // 备源试尽才收口，界面上仍是失败终态不空转。
+        _ = AdvanceToNextSourceAsync("startup_error", CancellationToken.None);
     }
 
     /// <summary>坏票轮换资格：清单 4xx（票失效/防盗链拒绝）或直播流提前结束——都按「票死了」处理换新票。</summary>

@@ -28,8 +28,10 @@ public static class AppHost
         Hub = new DataHub(Path.Combine(dbDir, "taolive.db"));
 
         // 建库 + 首灌内置台单（素材逐字口径在 Shim.ChannelTable，转种子 JSON 走幂等灌库通道）
-        if (await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false))
-            await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
+        await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false);
+        // 内置台单灌库无条件执行（vc10 修「秒断」根子①）：幂等按 URL 去重，升级装机存量库
+        // 也要补票种（此前仅首库灌一次且不带 ticket_kind，央视频等 Web 取票口被当直连秒断全线路）
+        await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
         await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
         await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
         await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
@@ -180,7 +182,8 @@ public static class AppHost
         await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
     }
 
-    /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。</summary>
+    /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。
+    /// vc10 修「秒断」根子①：票种随种子落库（ysp_ckey/cztv_page/…），Web 取票口不再被当直连。</summary>
     private static async Task SeedBuiltinChannelsAsync(CancellationToken ct)
     {
         var channels = global::TaoLive.Catalog.ChannelTable.Build();
@@ -194,9 +197,23 @@ public static class AppHost
                 {
                     url = e.Url,
                     type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
+                    ticket_kind = TicketKindOf(e.Ticket),
                 }).ToList(),
             }).ToList(),
         };
         await BuiltinSeed.ApplyAsync(Hub.Db, JsonSerializer.Serialize(seed), ct).ConfigureAwait(false);
     }
+
+    /// <summary>端点票种枚举 → 种子字符串（口径同 TicketGateAdapter.ParseTicketKind；直连/未登记落空=直连）。</summary>
+    private static string? TicketKindOf(global::TaoLive.Model.SourceTicketKind kind) => kind switch
+    {
+        global::TaoLive.Model.SourceTicketKind.YspCkey => "ysp_ckey",
+        global::TaoLive.Model.SourceTicketKind.CztvPage => "cztv_page",
+        global::TaoLive.Model.SourceTicketKind.GzstvReferer => "gzstv_referer",
+        global::TaoLive.Model.SourceTicketKind.KankanSign => "kankan_sign",
+        global::TaoLive.Model.SourceTicketKind.NmtvTable => "nmtv_table",
+        global::TaoLive.Model.SourceTicketKind.GxtvTable => "gxtv_table",
+        global::TaoLive.Model.SourceTicketKind.JstvSign => "jstv_sign",
+        _ => null,
+    };
 }

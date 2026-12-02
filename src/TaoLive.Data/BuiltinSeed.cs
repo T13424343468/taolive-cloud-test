@@ -14,6 +14,9 @@ public static class BuiltinSeed
     {
         public string Url { get; set; } = "";
         public string Type { get; set; } = "hls";
+        /// <summary>取票方式（vc10 修「秒断」根子①）：内置台单的 Web 取票口（央视频 cKey/浙江/贵州/…）
+        /// 必须随种子落库——此前种子不带票种，库内 NULL 被当直连放行，API 地址直喂内核秒断全线路。</summary>
+        public string? TicketKind { get; set; }
     }
 
     private sealed class SeedChannel
@@ -77,6 +80,11 @@ public static class BuiltinSeed
                 if (src is not null)
                 {
                     sourceId = src.SourceId;
+                    // 存量源票种回补（vc10 修「秒断」根子①续）：升级装机存量库的内置 Web 取票源
+                    // 此前落库 ticket_kind 为空被当直连——种子带票种且库内为空才回补，不碰探活复核改判。
+                    if (!string.IsNullOrWhiteSpace(ss.TicketKind)
+                        && string.IsNullOrWhiteSpace(src.TicketKind))
+                        await sources.SetTicketKindAsync(sourceId, ss.TicketKind, ct);
                 }
                 else
                 {
@@ -85,6 +93,7 @@ public static class BuiltinSeed
                         Url = ss.Url,
                         SourceType = ss.Type,
                         Status = SourceStatus.Unknown,
+                        TicketKind = string.IsNullOrWhiteSpace(ss.TicketKind) ? "direct" : ss.TicketKind,
                     }, ct);
                 }
                 await links.LinkAsync(channelId, sourceId, priority++, ct);

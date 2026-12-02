@@ -65,9 +65,11 @@ public static class DbChannelCatalog
         _snapshot = list.ToArray();
     }
 
-    /// <summary>取票方式字符串 → 壳层枚举（口径同 TicketKindClassifier 主机族归类；未知一律 PendingFix 不放行）。</summary>
+    /// <summary>取票方式字符串 → 壳层枚举（口径同 TicketGateAdapter.ParseTicketKind）：
+    /// 空=直连（探源班直连源落库即空，口径同供给侧「未登记按 direct」）；登记外字符串一律 PendingFix 不放行。</summary>
     private static SourceTicketKind TicketOf(string? kind) => kind switch
     {
+        null or "" => SourceTicketKind.Direct,
         "direct" => SourceTicketKind.Direct,
         "ysp_ckey" => SourceTicketKind.YspCkey,
         "cztv_page" => SourceTicketKind.CztvPage,

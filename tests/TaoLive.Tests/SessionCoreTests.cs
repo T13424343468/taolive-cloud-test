@@ -69,16 +69,29 @@ public class SessionCoreTests
     }
 
     [Fact]
-    public async Task 起播阶段错误_报错收口不换线()
+    public async Task 起播阶段错误_换下一线_备源试尽才收口()
     {
         var (session, kernel, _) = MakeSession("http://s.example/a", "http://s.example/b");
         await session.StartAsync(CancellationToken.None);
 
         kernel.EmitError("起播失败");
-        await Task.Delay(50);   // 收口走后台任务，等一拍
+        await Task.Delay(50);   // 换线走后台任务，等一拍
 
-        Assert.Equal(PlaybackState.Error, session.State);
-        Assert.Equal(1, kernel.LoadCount);   // 不自动连环换线（真机 18:08 死循环实锤口径）
+        Assert.Equal(2, kernel.LoadCount);   // vc10 修「秒断」根子②：起播一错换下一线，不整台收口（老板 12-02 真机令「问题大概率在链接过程和判断」）
+        Assert.Equal("http://s.example/b", session.CurrentSource?.Url);
+    }
+
+    [Fact]
+    public async Task 起播阶段错误_无备源仍收口()
+    {
+        var (session, kernel, _) = MakeSession("http://s.example/a");
+        await session.StartAsync(CancellationToken.None);
+
+        kernel.EmitError("起播失败");
+        await Task.Delay(50);
+
+        Assert.Equal(PlaybackState.Error, session.State);   // 无备源：仍报错收口，不空转
+        Assert.Equal(1, kernel.LoadCount);
     }
 
     [Fact]

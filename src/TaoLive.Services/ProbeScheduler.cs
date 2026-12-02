@@ -28,6 +28,14 @@ public sealed class ProbeScheduler : IProbeScheduler
     private readonly Dictionary<string, long> _lastProbeMsByOrigin = new();
     private readonly object _paceLock = new();
 
+    /// <summary>探活批次完成通知（vc8 旧预检链退役接位）：每轮 RunDueAsync 收尾触发一次，
+    /// 端壳健康板凭此从库刷新读数。无订阅者零开销。</summary>
+    public event Action? BatchCompleted;
+
+    /// <summary>网络采样通知（断网监测数据源）：每次探活回执 success+时延；
+    /// 端壳断网守卫凭此判网络恢复沿，替代退役的壳层探活喂点。</summary>
+    public event Action<bool, int>? NetworkSample;
+
     private readonly ISourceRepository _sources;
     private readonly ISourceProbeQueueRepository _queue;
     private readonly ISourceStatsRepository _stats;
@@ -62,28 +70,35 @@ public sealed class ProbeScheduler : IProbeScheduler
 
     public async Task RunDueAsync(CancellationToken ct)
     {
-        var due = await _queue.GetDueAsync(Now().UtcDateTime, BatchLimit, ct);
-        foreach (var item in due)
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            // 同源拉开（老板 2026-12-02 令）：同一 origin（主机）探活间隔 ≥ MinGapPerOrigin，
-            // 不齐射；本轮跳过的源队列原样保留，下轮（60 秒拍）再探
-            var source = await _sources.GetByIdAsync(item.SourceId, ct);
-            if (source is null)
+            var due = await _queue.GetDueAsync(Now().UtcDateTime, BatchLimit, ct);
+            foreach (var item in due)
             {
-                await _queue.DequeueAsync(item.SourceId, ct);
-                continue;
+                ct.ThrowIfCancellationRequested();
+                // 同源拉开（老板 2026-12-02 令）：同一 origin（主机）探活间隔 ≥ MinGapPerOrigin，
+                // 不齐射；本轮跳过的源队列原样保留，下轮（60 秒拍）再探
+                var source = await _sources.GetByIdAsync(item.SourceId, ct);
+                if (source is null)
+                {
+                    await _queue.DequeueAsync(item.SourceId, ct);
+                    continue;
+                }
+                if (OriginProbedTooSoon(source.Url))
+                    continue;
+                // 播放优先：拿不到闸就整轮退出，队列原样保留（下轮再探）
+                if (!_gate.TryAcquire("probe", out var lease))
+                    return;
+                using (lease)
+                {
+                    MarkOriginProbed(source.Url);
+                    await ProbeOneAsync(item.SourceId, item.FailStreak, ct);
+                }
             }
-            if (OriginProbedTooSoon(source.Url))
-                continue;
-            // 播放优先：拿不到闸就整轮退出，队列原样保留（下轮再探）
-            if (!_gate.TryAcquire("probe", out var lease))
-                return;
-            using (lease)
-            {
-                MarkOriginProbed(source.Url);
-                await ProbeOneAsync(item.SourceId, item.FailStreak, ct);
-            }
+        }
+        finally
+        {
+            BatchCompleted?.Invoke();
         }
     }
 
@@ -144,6 +159,7 @@ public sealed class ProbeScheduler : IProbeScheduler
 
         var (success, latencyMs, failReason, contentType) = await ProbeHttpAsync(source, ct);
         _reporter?.Report(success, latencyMs ?? SlowLatencyMs);
+        NetworkSample?.Invoke(success, latencyMs ?? SlowLatencyMs);
 
         var stat = new SourceStatsEntity
         {

@@ -1,0 +1,81 @@
+using TaoLive.Catalog;
+using TaoLive.Contracts;
+using TaoLive.Data;
+using TaoLive.Model;
+
+namespace TaoLive.App;
+
+/// <summary>
+/// 壳层频道表从库灌入（vc8 数据层进主链收尾，2026-12-02）。
+/// 唯一事实源=库内频道+源（内置种子/订阅同步/探活账全在库）；静态 ChannelTable 只作
+/// 首启兜底与 ID 连续性锚——收藏/断点台 ID（"c_cctv1" 等）按台名归一保持原字符串不变，
+/// 库内新增台（订阅同步收录等）落 "db_{ChannelId}" 新 ID。
+/// 加载零网络：只读库；探活/订阅同步各自落库后由端壳重灌本表。
+/// </summary>
+public static class DbChannelCatalog
+{
+    private static volatile Channel[]? _snapshot;
+
+    /// <summary>当前壳层频道表：库灌快照优先；库未就绪/灌入失败回落静态表（首启兜底，不挡起播）。</summary>
+    public static IReadOnlyList<Channel> Snapshot => _snapshot ?? (IReadOnlyList<Channel>)ChannelTable.Build();
+
+    private static string Key(string name) => name.Trim().ToUpperInvariant().Replace(" ", "");
+
+    /// <summary>从库重建壳层频道表（启动/订阅同步/探活批量落账后调用）：库序即列表序，编号顺延。</summary>
+    public static async Task ReloadAsync(DataHub hub, CancellationToken ct)
+    {
+        // 静态表 ID 锚：台名归一 → 原字符串 ID（收藏/断点/节目单键全按它连续）
+        var staticIds = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var c in ChannelTable.Build())
+            staticIds[Key(c.Name)] = c.Id;
+
+        var list = new List<Channel>(128);
+        int offset = 0;
+        while (true)
+        {
+            var page = await hub.Channels.GetPageAsync(offset, 500, ct).ConfigureAwait(false);
+            if (page.Count == 0) break;
+            foreach (var e in page)
+            {
+                if (!e.Enabled) continue;
+                var links = await hub.ChannelSources.GetByChannelAsync(e.ChannelId, ct).ConfigureAwait(false);
+                if (links.Count == 0) continue;
+                var endpoints = new List<SourceEndpoint>(links.Count);
+                foreach (var link in links.OrderBy(l => l.Priority))
+                {
+                    var src = await hub.Sources.GetByIdAsync(link.SourceId, ct).ConfigureAwait(false);
+                    if (src is null || string.IsNullOrWhiteSpace(src.Url)) continue;
+                    if (!Uri.TryCreate(src.Url, UriKind.Absolute, out var u)
+                        || (u.Scheme != Uri.UriSchemeHttp && u.Scheme != Uri.UriSchemeHttps)) continue;
+                    endpoints.Add(new SourceEndpoint(
+                        src.Url,
+                        u.HostNameType == UriHostNameType.IPv4 ? SourceKind.PureIp
+                            : (src.TicketKind == "direct" ? SourceKind.Cdn : SourceKind.Web),
+                        link.Priority + 1,
+                        TicketOf(src.TicketKind)));
+                }
+                if (endpoints.Count == 0) continue;
+                var id = staticIds.TryGetValue(Key(e.Name), out var sid) ? sid : $"db_{e.ChannelId}";
+                list.Add(new Channel(id, e.Name, e.Category, endpoints) { EpgKey = id });
+            }
+            offset += page.Count;
+            if (page.Count < 500) break;
+        }
+        for (int i = 0; i < list.Count; i++) list[i].Number = i + 1; // 库序即列表序，编号顺延不变号
+        _snapshot = list.ToArray();
+    }
+
+    /// <summary>取票方式字符串 → 壳层枚举（口径同 TicketKindClassifier 主机族归类；未知一律 PendingFix 不放行）。</summary>
+    private static SourceTicketKind TicketOf(string? kind) => kind switch
+    {
+        "direct" => SourceTicketKind.Direct,
+        "ysp_ckey" => SourceTicketKind.YspCkey,
+        "cztv_page" => SourceTicketKind.CztvPage,
+        "gzstv_referer" => SourceTicketKind.GzstvReferer,
+        "kankan_sign" => SourceTicketKind.KankanSign,
+        "nmtv_table" => SourceTicketKind.NmtvTable,
+        "gxtv_table" => SourceTicketKind.GxtvTable,
+        "jstv_sign" => SourceTicketKind.JstvSign,
+        _ => SourceTicketKind.PendingFix,
+    };
+}

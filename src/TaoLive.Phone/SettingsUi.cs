@@ -878,14 +878,13 @@ public partial class MainActivity
     /// <summary>长按自启行跳系统自启管理（照 vc53 三级降级口径，遥控器放行入口）。</summary>
     private void OpenAutoStartSettings() => OpenSystemSettings();
 
-    /// <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化，
-    /// 开=常驻循环预检+预热（共车道同起同停）随启停。</summary>
+    /// <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化。
+    /// vc8 旧预检链退役（老板令 2026-12-02）：常驻循环预检整体退役，本开关现只管预热备货
+    /// （开机全表备货/上次台预热随启停重登，邻台预取即时生效）；探活供血归 L3 调度器不随开关走。</summary>
     private void TogglePrecheck()
     {
         _precheckEnabled = !_precheckEnabled;
         _prefs.Edit()?.PutBoolean("precheck_enabled", _precheckEnabled)?.Apply();
-        if (_precheckEnabled) StartPrecheckLoop();
-        else StopPrecheckLoop();
         RefreshSettingsRows();
         ShowToast(_precheckEnabled ? "预检握手：开" : "预检握手：关");
     }

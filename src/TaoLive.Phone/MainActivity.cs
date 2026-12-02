@@ -39,7 +39,7 @@ public partial class MainActivity : Activity
     private MainPlaybackManager _manager = default!;
     private static MainPlaybackManager? _processManager;
     private static TaoLive.Contracts.IPlayerKernel? _processKernel;
-    private IReadOnlyList<Channel> _channels = ChannelTable.Build(); // 订阅新收录频道并入后整体替换（表尾追加，编号顺延不变号）
+    private IReadOnlyList<Channel> _channels = DbChannelCatalog.Snapshot; // 库灌快照优先；库未就绪回落静态表（订阅新收录频道并入后整体替换，表尾追加，编号顺延不变号）
 
     private FrameLayout _root = default!;
     private LinearLayout _listPage = default!;
@@ -99,9 +99,6 @@ public partial class MainActivity : Activity
     private long _emptyStateAtMs;               // 空态起点（单调钟，分钟级即可）
     private readonly CntvEpgClient _epg = new();
     private HashSet<string> _favorites = new();
-    // 收藏账跨线程快照（vc84 首轮交叉审查修）：PrecheckQueue 在调度泵线程读收藏，
-    // HashSet 非线程安全——主线程变更后重发布不可变快照，泵线程只读快照引用，不碰工作集。
-    private volatile HashSet<string> _favoritesView = new();
     private readonly FavoriteStore _favStore = new(); // 收藏顺序（vc53 排序模式口径）
     private bool _sortMode;      // 收藏排序状态机（v1.0.8 第14项）：列表内长按确认进入，退出恢复默认键位
     private Channel? _sortChannel;
@@ -123,13 +120,14 @@ public partial class MainActivity : Activity
     private const int BootWarmAllGraceMs = 3 * 60 * 1000;
     private const int BootWarmLastGraceMs = 2 * 1000; // 刀四：上次台开机预热延后（先让首帧/首批绿点落，共车道让路）
     // #15 改静态：进程级 once-block 里的换台预取闭包读它，不能钉在首个壳上
-    private ChannelPrecheck _precheck = default!;
+    // vc8 旧预检链退役（老板令 2026-12-02：主链切 L3、Shim 预检不留双链）：健康点唯一事实源=库内源状态
+    // （L3 探活调度器写入），端上健康板只做读数缓存（进程级订阅见 once-block），板不发起任何网络请求。
+    private readonly ChannelHealthBoard _healthBoard = ChannelHealthBoard.Shared;
     private QualityHealthStore _qualityBook = default!; // 实测账（vc85 两本账之二）：排序合成与微卡/盲区记账同源
     private TicketResolver _resolver = default!;
     private WatchTimeLedger _watchLedger = default!;         // 观看时长账本（刀三）：进程级实例，每壳接回
     private long? _watchSinceMs;                             // 在看起算点（TickCount64）：Playing 起算，封账即记
     private string? _watchEpgKey;                            // 在看台 EpgKey（账本一格一台）
-    private System.Threading.CancellationTokenSource? _precheckCts;
 
     // ---- 真机反馈批#15：显示大小换档原地换皮 —— 服务图/会话/内核进程级常驻，Recreate 不再断流 ----
     // 换档旧路径 Recreate() 整个 Activity 推倒重建，播放会话跟着销毁重建、重新取流（真机实锤「切尺寸重连」）。
@@ -433,9 +431,9 @@ public partial class MainActivity : Activity
             },
             async host => { try { await System.Net.Dns.GetHostAddressesAsync(host); } catch { /* 预解析失败不挡预取 */ } });
 
-        // #15：换台预取闭包是进程级一次性的，频道表用静态快照（ChannelTable.Build 静态数据无状态），
-        // 不引用实例 _channels——否则闭包把第一个壳连整个视图树钉死到进程结束（内存泄漏）
-        var channels = ChannelTable.Build();
+        // #15：换台预取闭包是进程级一次性的，频道表读库灌快照（DbChannelCatalog 进程级无状态），
+        // 不引用实例 _channels——否则闭包把第一个壳连整个视图树钉死到进程结束（内存泄漏）；
+        // 快照在 Work 执行时现读（库灌完成后即库账，预热/预取不再吃静态旧表）
         // vc82 收编②：邻台预取自起 Task.Run 圈外飞退役，登记进统一调度器（常规档一次性活，跑完即退役）。
         // 15 秒起播稳定窗+换代校验留在 Work 内（外层不占车道，内层逐邻台自过车道）；再换台先重登记重置一次性旗标再触发
         var neighborPrefetchJob = new TaoLive.Scheduler.BackgroundScheduler.Job
@@ -452,14 +450,17 @@ public partial class MainActivity : Activity
                     int seq = System.Threading.Volatile.Read(ref _prefetchSeq);
                     await Task.Delay(TimeSpan.FromSeconds(15));
                     if (seq != System.Threading.Volatile.Read(ref _prefetchSeq)) return; // 已换台：旧代预取作废
-                    if (target is not null)
+                    if (target is null) return;
+                    // 避让闸（老板 2026-12-02 令③）：预取过资源闸——播放期水位中线以上才可开始/继续
+                    await RunGatedAsync("neighbor-prefetch", async () =>
                     {
-                        await prefetcher.PrefetchNeighborsAsync(target, channels);
+                        var table = DbChannelCatalog.Snapshot; // Work 执行时现读库灌快照（不吃静态旧表）
+                        await prefetcher.PrefetchNeighborsAsync(target, table);
                         // 刀三（老板 2026-11-25 九件套定稿）：预取圈扩到「最近看过的台」——直接消费观看时长
                         // 账本快照（进程级一本账，读静态引用不钉壳）；邻台已覆盖者自动跳过
                         if (_processWatchLedger is { } ledger)
-                            await prefetcher.PrefetchRecentAsync(target, channels, ledger.Snapshot());
-                    }
+                            await prefetcher.PrefetchRecentAsync(target, table, ledger.Snapshot());
+                    }).ConfigureAwait(false);
                 }
                 catch { /* 预取失败不影响播放 */ }
             },
@@ -504,7 +505,7 @@ public partial class MainActivity : Activity
                 MainPlaybackManager.ChannelResolver = id =>
                 {
                     var name = MainPlaybackManager.ChannelIdMap.ResolveName(id);
-                    return name is null ? null : channels.FirstOrDefault(c => c.Name == name);
+                    return name is null ? null : DbChannelCatalog.Snapshot.FirstOrDefault(c => c.Name == name);
                 };
                 _manager.Ready(); // 挂起换台冲账（L3 未就绪期间的换台请求补执行）
             }
@@ -513,7 +514,7 @@ public partial class MainActivity : Activity
         // vc82 统一调度器接线：执行口子=直调（调度器只管排班先后——档位升序、同档最久未跑优先、轮次串行）；
         // 车道纪律在每路活内部逐请求自过（预检探活/预热取票/邻台预取全如此），执行口子绝不再包一层——
         // 整轮过闸=整轮占住全局并发1（播放链救助全堵死），且内部再进车道=嵌套等自己死锁。
-        // 调度器进程级一个脑子，各路活 Register 登记，StopPrecheckLoop 等负责退役旧路
+        // 调度器进程级一个脑子，各路活 Register 登记，各登记路自带退役口（Unregister 同名覆盖）
         _scheduler = new TaoLive.Scheduler.BackgroundScheduler((tier, work, ct) => work(ct));
         _ = Task.Run(() => _scheduler!.RunAsync(CancellationToken.None)); // 进程级常驻：随进程生死
         // 埋点补充（真机反馈批 2026-11-15）：会话/管理器/取票/预热/内核各层台账出口统一接 CrashNet——
@@ -523,7 +524,37 @@ public partial class MainActivity : Activity
         TaoLive.Catalog.TicketResolver.Reporter = m => CrashNet.Record(m);
         TaoLive.Catalog.ChannelWarmer.Reporter = m => CrashNet.Record(m);
         TaoLive.Players.ExoPlayerPlayer.Reporter = m => CrashNet.Record(m); // 方案A首版：诊断出口随内核换装
-        TaoLive.Session.ChannelPrecheck.Reporter = m => CrashNet.Record(m); // 预检既有 Reporter 此前未接线，一并接通
+        // vc8 旧预检链退役（老板令 2026-12-02：主链切 L3、Shim 预检不留双链）：健康点唯一事实源=库内源状态
+        // （L3 探活调度器写入：同源 ≥30 秒拉开、活源 5 分钟复探、播放优先让路），端上 ChannelHealthBoard
+        // 只做读数缓存。进程级订阅一次（#15 口径：每壳重复订阅会让事件翻倍收），回调经静态壳路由当前实例：
+        // 启动/探活批次完成→从库重灌板；探活网络采样→喂断网守卫（替代退役的壳层探活喂点）；板账变→节流刷新列表。
+        ChannelHealthBoard.Shared.Changed += () => Shell?.OnHealthBoardChanged();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (!TaoLive.App.AppHost.Initialized) await Task.Delay(100);
+                var hub = TaoLive.App.AppHost.Hub;
+                // 壳层频道表从库灌入（vc8 数据层进主链收尾）：库账即台单，静态表只作首启兜底；
+                // 灌完即换壳层表（主线程换，当前台按名重定位，收藏/断点 ID 按台名归一保持不变）
+                await DbChannelCatalog.ReloadAsync(hub, CancellationToken.None).ConfigureAwait(false);
+                Shell?.ApplyDbChannelTable();
+                await ChannelHealthBoard.Shared.LoadFromDbAsync(hub.Channels, hub.ChannelSources, hub.Sources,
+                    CancellationToken.None).ConfigureAwait(false);
+                if (TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>()
+                    is TaoLive.Services.ProbeScheduler probe)
+                {
+                    probe.BatchCompleted += () =>
+                    {
+                        // 批次收尾重灌板（板内 Changed 自带壳层节流刷新）；失败下批次再灌，不挡探活
+                        _ = ChannelHealthBoard.Shared.LoadFromDbAsync(hub.Channels, hub.ChannelSources, hub.Sources,
+                            CancellationToken.None);
+                    };
+                    probe.NetworkSample += (ok, _) => Shell?.OnProbeNetworkSample(ok);
+                }
+            }
+            catch { /* 健康板接线失败不挡起播：读数回落 Unknown */ }
+        });
         // 备源耗尽提示（一期口径：全源不可达时明确提示，不静默装死；OK 键重试）
         // 只收当前会话事件（热备攒流/换台竞速不掺内部，画面不受热备起播影响——方案书 v5 口径）
         // #15：进程级只订阅一次，回调经静态壳路由到当前实例——每个壳重复订阅会让事件翻倍收
@@ -544,7 +575,6 @@ public partial class MainActivity : Activity
         _manager.RetainedCapacity = MainPlaybackManager.CapacityFor(activityManager?.MemoryClass ?? 0);
         _favorites = GetSharedPreferences("favorites", FileCreationMode.Private)!
             .GetStringSet("ids", new List<string>())!.ToHashSet();
-        _favoritesView = new HashSet<string>(_favorites); // 发布快照（跨线程读者只读此份）
         // 收藏顺序（vc53 v1.0.8 第14项：顺序跨启动记忆；逗号编号串，坏段忽略）
         _favStore.Restore(GetSharedPreferences("favorites", FileCreationMode.Private)!.GetString("order", null));
         // 探活调度器进统一调度（vc8 全量接线令 2026-12-02）：60 秒一拍消费到期探活队列，
@@ -587,7 +617,8 @@ public partial class MainActivity : Activity
                 Interval = TimeSpan.FromHours(1),
                 OneShot = true,
                 Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Standard,
-                Work = async _ => { await new ChannelWarmer(resolver).WarmAllAsync(ChannelTable.Build()).ConfigureAwait(false); },
+                Work = async _ => { await RunGatedAsync("boot-warm-all",
+                    () => new ChannelWarmer(resolver).WarmAllAsync(DbChannelCatalog.Snapshot)).ConfigureAwait(false); },
             });
             // 老板批 2026-11-16 第③条·避让（后半场）：备货延后 3 分钟再上路——备货取票与预检探活
             // 共用全局单车道，且调度器整轮串行（先跑的整轮占泵），开机即跑会把默认台/收藏台的
@@ -618,7 +649,7 @@ public partial class MainActivity : Activity
                     {
                         var lastId = _prefs.GetString("last_channel", null);
                         if (string.IsNullOrEmpty(lastId)) return;
-                        var last = ChannelTable.Build().FirstOrDefault(c => string.Equals(c.Id, lastId, StringComparison.Ordinal));
+                        var last = DbChannelCatalog.Snapshot.FirstOrDefault(c => string.Equals(c.Id, lastId, StringComparison.Ordinal));
                         if (last is null) return;
                         // DNS 预解析（首条流域名，IP 字面量免解析；失败静默——取流链路自带系统解析兜底），过车道让路播放
                         var stream = last.Sources.FirstOrDefault()?.Url ?? last.EntryUrl;
@@ -632,7 +663,9 @@ public partial class MainActivity : Activity
                                 catch { /* 预解析失败不挡预热 */ }
                             }).ConfigureAwait(false);
                         }
-                        await new ChannelWarmer(resolver).WarmChannelAsync(last).ConfigureAwait(false); // 预取票（内部自过车道）
+                        // 避让闸（老板 2026-12-02 令③）：预热过资源闸——播放期水位中线以上才可开始
+                        await RunGatedAsync("boot-warm-last",
+                            () => new ChannelWarmer(resolver).WarmChannelAsync(last)).ConfigureAwait(false); // 预取票（内部自过车道）
                     }
                     catch { /* 上次台预热失败不挡启动 */ }
                 },
@@ -649,19 +682,13 @@ public partial class MainActivity : Activity
             });
         }
 
-        // 开机预检握手（vc53 v1.0.8 一比一，常驻后台轮）：全台按序轻探——Web 取票口换票成功=服务器可达
-        // （顺手焐热取票缓存，换台零等待）；直连源只取几 KB 头数据验证，不建视频传输。600ms/台限速
-        // 防判异常流量；探测结果落健康账（持久化，跨启动可比）。开关关=循环同停，不留死旋钮。
-        // #15：预检器随壳重建（重探一轮可接受），健康账落盘进程级共享，跨壳账不丢
-        _precheck = new ChannelPrecheck(ProbeChannelAsync, 600);
-        try { _precheck.AttachHealthStore(new SourceHealthStore(FilesDir!.AbsolutePath)); }
-        catch { /* 账本初始化失败按账空跑，预检不挡启动 */ }
-        // 实测账（vc85 蓝本 v2.1 健康账两本之二）：微卡上账/盲区标记/实测成功，管「好不好」；
-        // 与探活账（管「通不通」）在排序里合成。vc8 主链切换：实测账/仲裁器/健康线/偷拉管道/
+        // vc8 旧预检链退役（老板令 2026-12-02：主链切 L3、Shim 预检不留双链）：壳层 20 秒一轮逐台真拉流
+        // 预检整体退役（真机日志实锤一秒一台齐射取票口=断流根子）——健康点唯一事实源=库内源状态，
+        // L3 探活调度器统一供血（同源 ≥30 秒拉开、活源 5 分钟复探、播放优先让路），端上健康板读数缓存
+        // 进程级订阅见 once-block。实测账（vc85 蓝本 v2.1 健康账两本之二）保留：微卡上账/盲区标记/实测成功，
+        // 管「好不好」；与探活账（管「通不通」）在排序里合成。vc8 主链切换：实测账/仲裁器/健康线/偷拉管道/
         // 竞速探针/队列排序全归 L3 会话层自带（读库快照+质量分排序），壳层委托退役
         _qualityBook = new QualityHealthStore();
-        if (_precheckEnabled) StartPrecheckLoop();
-        _precheck.StateChanged += OnPrecheckHealthChanged; // ④列表健康点：读账刷新展示（5 秒节流）
 
         Window!.AddFlags(WindowManagerFlags.KeepScreenOn);
         // vc113 第④单：允许绘制延伸进挖孔区（shortEdges）——提示胶囊要包住摄像头孔，不申请则孔区被系统留白、胶囊包不上
@@ -676,7 +703,7 @@ public partial class MainActivity : Activity
         // vc124 老板令（2026-11-28「进软件第一屏要么默认不开列表页」）：首屏直接进播放画面，
         // 开机链路照常自动进默认台；列表页只在用户主动呼出时出现
         ShowPlayer();
-        MergeSubscriptionChannels(silent: true); // 启动并入落盘档案里的订阅新收录频道（_precheck/_list 此刻均已就绪）
+        MergeSubscriptionChannels(silent: true); // 启动并入落盘档案里的订阅新收录频道（_channels/_list 此刻均已就绪）
 
         // #15 原地换皮：会话跨壳存活（换显示尺寸 Recreate 到此）——回播放页对准当前台即可，
         // 不重进不重取流（重进=「切尺寸重连」实锤复发）；进程首启无会话才走开机链路（#17：收藏第一个）
@@ -751,7 +778,7 @@ public partial class MainActivity : Activity
             // 时间戳=Unix 毫秒（真机日志镜修 2026-11-15：CheckedAtMs 契约为跨启动可比的 Unix 时基，
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
-                _precheck.ReportSourceResult(failCh, false, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), playback: true);
+                _healthBoard.ReportPlayback(failCh.Name, false); // 播放实测写穿（仅内存读数；库账归探活调度器统一落）
             // 失败终态驻留空态（方案书 v77，白屏镜红②）：重连耗尽转空态文案，不再用瞬时 Toast；
             // 键位引导按树内真实键位：OK 重试（退避账管节奏）· 菜单键选台（呼列表）。
             // 真机反馈批#11 修 2026-11-15：失败终态此前只撤遮罩露旧台冻结帧（TextureView 停帧后
@@ -815,9 +842,8 @@ public partial class MainActivity : Activity
             {
                 _prefs.Edit()!.PutString("last_channel", playingChannel.Id)!.Apply();
                 // 播放实测回写（真机反馈批#4 修 2026-11-15）：首帧真出画=强证据直接点亮圆点——
-                // 此前播放正常的台健康账零回写，圆点只能等预检慢慢滚（真机「看过的台也不绿」实锤）；
-                // 时间戳=Unix 毫秒（真机日志镜修：时基契约同上）
-                _precheck.ReportSourceResult(playingChannel, true, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), playback: true);
+                // 写穿端上健康板（仅内存读数；库账归 L3 探活调度器统一落，不留双写链）
+                _healthBoard.ReportPlayback(playingChannel.Name, true);
             }
             // 首帧撤遮罩由 HideSwitchVeil 承担（真机反馈批#2 修），载体不再显隐切换
         }
@@ -1010,7 +1036,6 @@ public partial class MainActivity : Activity
         _main.RemoveCallbacks(_digitCommit!);
         _digitCommit?.Dispose();
         _main.RemoveCallbacks(_emptyHintTick); // R1 审查红项修（闪退镜黄⑦同族）：Recreate 后旧壳退级提示节拍不得自续
-        StopPrecheckLoop();
         StopVeilCountdown(); // #16：换壳必停倒计时（新壳起自己的）
         if (IsFinishing)
         {
@@ -1290,7 +1315,7 @@ public partial class MainActivity : Activity
         _list.SetClipToPadding(false);
         // 全局透明化（v1.0.8 第15项）：焦点效果=低透明度细边框+极淡底色，不复用实色高亮
         _list.Selector = InkTranslucency.FocusDrawable();
-        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _precheck.MarkOf(ch), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers);
+        _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _healthBoard.MarkOf(ch.Name), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers);
         _list.ItemClick += (_, e) =>
         {
             // 行→频道→列表索引（收藏组行也指向同一频道，编号直达语义不变）
@@ -1298,7 +1323,7 @@ public partial class MainActivity : Activity
             if (channel is null) return;
             // 连不上的台只能看不能切（v1.0.8，用户拍板）：确认键不发起播放
             // 方案⑨胶囊静默化：死台点击不再弹「暂无信号」提示，静默不发起
-            if (_precheck.MarkOf(channel) == ChannelHealth.Dead)
+            if (_healthBoard.MarkOf(channel.Name) == ChannelHealth.Dead)
             {
                 return;
             }
@@ -1436,105 +1461,6 @@ public partial class MainActivity : Activity
         PlayAt(index);
     }
 
-    /// <summary>预检真拉流（vc142 老板令「健康点真拉流」）：只测取票口=假绿根因（票通≠流通）。
-    /// Web 源取票成功后真拉一次流（拉清单+拉一片分片，StreamProbe），拉不动判死落下一源；
-    /// 直连源同口径真拉（清单→分片/直连流首块验通+广告壳判死）。探测结果回灌断网监测（方案书 v82）。</summary>
-    private async Task<bool> ProbeChannelAsync(Channel ch)
-    {
-        var ok = await ProbeChannelCoreAsync(ch).ConfigureAwait(false);
-        if (ok)
-        {
-            if (_netGuard.OnSuccess()) HandleNetRecovered();
-        }
-        else
-        {
-            _netGuard.OnFailure();
-        }
-        return ok;
-    }
-
-    private async Task<bool> ProbeChannelCoreAsync(Channel ch)
-    {
-        // 热备保温（老板 2026-11-25 九件套定稿·Top4-B）：探活首通后不急着收工，把同台备援取票口的票
-        // 顺手焐热（ResolveAsync 自落 5 分钟缓存）——真断流切备援时票已在手，省一次完整换票来回。
-        // 封顶 2 张备援票：够断流切换零等待，不把探活轮变成取票风暴；缓存命中轮零网络（5 分钟内复用）。
-        // 探活降载（方案⑦）：频道账还热（Alive 且账龄<复探间隔）时首通即收，不做备援焐票——最小拉流量。
-        var freshAlive = _precheck.SourceHealthOf(ch) is { State: ChannelHealth.Alive, CheckedAtMs: > 0 } hot
-            && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - hot.CheckedAtMs < _precheck.AliveRecheckIntervalMs;
-        var ok = false;
-        var warmed = 0;
-        foreach (var ep in ch.Sources)
-        {
-            if (!ep.IsValid) continue;
-            try
-            {
-                if (ep.Ticket != SourceTicketKind.Direct)
-                {
-                    var url = await _resolver.ResolveAsync(ep, ch.Id, ch.Name).ConfigureAwait(false);
-                    if (!string.IsNullOrEmpty(url))
-                    {
-                        // vc142 真拉流：票通≠流通——真拉一次（清单+一片分片），拉不动判死落下一源
-                        if (await StreamProbe.PullAsync(url, Catalog.TicketResolver.ClientUserAgent).ConfigureAwait(false))
-                        {
-                            if (!ok)
-                            {
-                                ok = true;
-                                if (freshAlive) break; // 方案⑦最小拉流量：账还热的台首通即收，不做备援焐票
-                                continue; // 首通：继续走剩余备援焐票
-                            }
-                            if (++warmed >= 2) break;         // 备援票封顶，焐够即收
-                            continue;
-                        }
-                        CrashNet.Record($"[探活] {ch.Name} 取票成功但真拉流失败（{HostOf(ep)}），判死");
-                    }
-                    // 探活失败明细（埋点补充 2026-11-15）：此前单源失败静默落下一源，全断才判死——补失败源与原因明细
-                    if (!ok) CrashNet.Record($"[探活] {ch.Name} 取票口失败（{HostOf(ep)}，返回空）");
-                }
-                else
-                {
-                    if (ok) break; // 已有通路：直连无票可焐，不再多连（保温只对取票口端点）
-                    // vc142 真拉流：直连同口径真拉（清单→分片/直连流首块验通+广告壳判死），不再只测头
-                    if (await StreamProbe.PullAsync(ep.Url, Catalog.TicketResolver.ClientUserAgent).ConfigureAwait(false))
-                    {
-                        ok = true; // 首通：继续走剩余取票口备援焐票
-                        continue;
-                    }
-                    CrashNet.Record($"[探活] {ch.Name} 直连真拉流失败（{HostOf(ep)}），判死");
-                }
-            }
-            catch (Exception ex)
-            {
-                if (!ok) CrashNet.Record($"[探活] {ch.Name} 源探活异常（{HostOf(ep)}）：{ex.Message}"); // 单源失败落下一源；全断才判死
-            }
-        }
-        // vc146 刀①（老板令 2026-11-28「这三点你先落」）：官方源全死≠整台死——备源注册表真拉一遍，
-        // 备源活=整台不判死（健康点不落❌）。封顶 2 路防探活轮变备源风暴；官方源缓过来下一轮自动回正。
-        if (!ok)
-        {
-            var tried = 0;
-            foreach (var fb in FallbackSourceRegistry.GetAll(ch.Name))
-            {
-                if (tried >= 2) break;
-                tried++;
-                try
-                {
-                    if (await StreamProbe.PullAsync(fb.Url, Catalog.TicketResolver.ClientUserAgent).ConfigureAwait(false))
-                    {
-                        ok = true;
-                        CrashNet.Record($"[探活] {ch.Name} 官方源死但备源活（{HostOf(fb.Url)}），整台不判死（备源可用）");
-                        break;
-                    }
-                    CrashNet.Record($"[探活] {ch.Name} 备源真拉流失败（{HostOf(fb.Url)}）");
-                }
-                catch (Exception ex)
-                {
-                    CrashNet.Record($"[探活] {ch.Name} 备源探活异常（{HostOf(fb.Url)}）：{ex.Message}");
-                }
-            }
-        }
-        return ok;
-    }
-
     /// <summary>台账端点主机（埋点补充 2026-11-15）：URL 原文太长不进台账，只记主机；解析失败记原串截尾。</summary>
     private static string HostOf(SourceEndpoint ep)
     {
@@ -1564,60 +1490,6 @@ public partial class MainActivity : Activity
         });
     }
 
-    /// <summary>常驻循环预检（vc53 口径）：保态复测列表不闪烁；轮间歇 20 秒；单轮失败下一轮再来。
-    /// vc82 收编③：自跑 while 循环退役，登记进统一调度器（慢探档、20 秒一轮、轮次串行）——
-    /// 探活仍逐台自过全局单车道（ChannelPrecheck 内部口径不变），取消账（CTS）保留：停预检即在途轮收场。</summary>
-    private void StartPrecheckLoop()
-    {
-        StopPrecheckLoop();
-        _precheckCts = new System.Threading.CancellationTokenSource();
-        var ct = _precheckCts.Token;
-        _scheduler?.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
-        {
-            Name = "precheck-round",
-            Interval = TimeSpan.FromSeconds(20),
-            Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Scout,
-            Work = async _ =>
-            {
-                try { await _precheck.RunAsync(PrecheckQueue(), ct, keepKnownState: true).ConfigureAwait(false); }
-                catch (System.OperationCanceledException) { /* 停预检：在途轮收场 */ }
-                catch { /* 单轮失败下轮再来 */ }
-            },
-        });
-    }
-
-    /// <summary>预检轮次序（老板批 2026-11-16 第③条：体检顺序重排）——默认台与收藏台排最前、其余原序垫后：
-    /// 装上后第一批绿点先落在用户马上要看的台上，不再陪全表慢慢排队。同台变体由 RunAsync 按首现位置归组，
-    /// 健康账按 SourceId:EpgKey 记账，归并重复变体不重复计账。
-    /// 收藏走快照 _favoritesView（vc84 首轮交叉审查修）：本方法跑在调度泵线程，
-    /// HashSet 工作集只许主线程摸——这里只读快照，不碰工作集。</summary>
-    private List<Channel> PrecheckQueue()
-    {
-        var rest = new List<Channel>(_channels.Count);
-        var favorites = new List<Channel>();
-        Channel? def = null;
-        var fav = _favoritesView; // 取一次快照引用，整轮口径一致
-        int defIdx = DefaultChannelIndex(fav);
-        for (int i = 0; i < _channels.Count; i++)
-        {
-            var ch = _channels[i];
-            if (i == defIdx) def = ch; // 默认台（收藏第一个/列表首位）置顶
-            else if (fav.Contains(ch.Id)) favorites.Add(ch); // 收藏台次之
-            else rest.Add(ch);
-        }
-        var ordered = new List<Channel>(_channels.Count);
-        if (def is { } d) ordered.Add(d);
-        ordered.AddRange(favorites);
-        ordered.AddRange(rest);
-        return ordered;
-    }
-
-    private void StopPrecheckLoop()
-    {
-        _precheckCts?.Cancel();
-        _precheckCts = null;
-        _scheduler?.Unregister("precheck-round"); // 收编③：登记路一并退役（调度器跑完当前轮自然收口）
-    }
 
     /// <summary>备援候选健康提示（收口批①轻排序只读账，不写账）：
     /// 候选 URL 对上台目录内来源变体（同址匹配），取健康账结论——活源带核验时间（账新者在前，越旧权重越低）；
@@ -1635,9 +1507,9 @@ public partial class MainActivity : Activity
                 if (string.Equals(s.Url, endpoint.Url, StringComparison.Ordinal)) { hasUrl = true; break; }
             }
             if (!hasUrl) continue;
-            var entry = _precheck.SourceHealthOf(ch);
+            var entry = _healthBoard.HealthOf(ch.Name); // vc8 旧预检链退役：读端上健康板（库账聚合+播放写穿）
             if (entry is null) continue;
-            if (entry.CheckedAtMs > bestAt) { bestAt = entry.CheckedAtMs; best = entry.State; }
+            if (entry.Value.CheckedAtMs > bestAt) { bestAt = entry.Value.CheckedAtMs; best = entry.Value.State; }
         }
         return best == ChannelHealth.Unknown ? null : new FallbackQueueSource.FallbackHealthHint(best == ChannelHealth.Alive, bestAt);
     }
@@ -2981,7 +2853,6 @@ public partial class MainActivity : Activity
             nowFav = false;
         }
         else nowFav = true;
-        _favoritesView = new HashSet<string>(_favorites); // 变更后重发布快照（跨线程读者只读此份）
         if (_favStore.IsFavorite(ch.Number) != nowFav) _favStore.Toggle(ch.Number);
     }
 
@@ -3450,6 +3321,49 @@ public partial class MainActivity : Activity
         }
     }
 
+    /// <summary>壳层频道表从库灌入换表（vc8 数据层进主链收尾）：库灌快照整体替换静态表——
+    /// 收藏/断点台 ID 按台名归一保持原字符串（静态 ID 锚在 DbChannelCatalog），收藏集与断点档无需迁移；
+    /// 当前播放台按名重定位（不在新表回列表首位）；换表后重跑订阅并入（落盘档案新收录频道照常表尾追加）。</summary>
+    private void ApplyDbChannelTable()
+    {
+        _main.Post(() =>
+        {
+            try
+            {
+                var fresh = DbChannelCatalog.Snapshot;
+                if (fresh.Count == 0) return; // 库空不换表：静态兜底仍在位（首启库未灌完不挡起播）
+                var liveName = _manager.Current?.CurrentChannel?.Name;
+                _channels = fresh;
+                MergeSubscriptionChannels(silent: true); // 落盘档案新收录频道重并入（表尾追加，编号顺延）
+                // 当前台重定位：按台名对新表（ID 锚保证同名同 ID，索引随表序重排）
+                int idx = liveName is null ? -1 : _channels.ToList().FindIndex(c => c.Name == liveName);
+                _currentIndex = idx >= 0 ? idx : 0;
+                if (_list?.Adapter is ChannelListAdapter adapter) adapter.ReplaceChannels(_channels);
+                ApplyListWidth(_channels);
+            }
+            catch { /* 换表失败不挡播放：静态表/旧表继续在位 */ }
+        });
+    }
+
+    /// <summary>后台动作过资源闸（老板 2026-12-02 令③「所有后台行为无条件避让当前播放」）：
+    /// 闸放行才上路——无播放放行，播放期仅水位中线（目标一半）以上放行；弱网一律让路。
+    /// 闸不放行即本轮弃做（预热/预取全幂等，错过等下轮/下次换台再补，不排队不等闸=不占车道）；
+    /// 组合根未就绪（无闸可过）按直跑兜底，不挡启动。</summary>
+    private static async Task RunGatedAsync(string purpose, Func<Task> work)
+    {
+        var gate = TaoLive.App.AppHost.Initialized
+            ? TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IResourceGate>()
+            : null;
+        if (gate is null)
+        {
+            await work().ConfigureAwait(false);
+            return;
+        }
+        if (!gate.TryAcquire(purpose, out var lease)) return; // 播放优先：闸不放行即弃做
+        try { await work().ConfigureAwait(false); }
+        finally { lease.Dispose(); }
+    }
+
     /// <summary>订阅新收录频道并入频道列表（老板 2026-11-26 令「最好还能有新收录」）：
     /// 目录外主流台（省级卫视/CCTV/CGTN，IsMainstreamNewChannel 口径，订阅库已限额）接在表尾，编号顺延不变号；
     /// 列表已建则原适配器换表重建行（ItemClick 接线不动）。返回本次并入的新频道数。</summary>
@@ -3656,11 +3570,12 @@ public partial class MainActivity : Activity
     // 系统忽略 OnBackInvokedCallback、停预测式动画，手势回落 OnBackPressed/KEYCODE_BACK 原路——
     // 滑一次=关层/回上级，画两次只留给系统退出。收口逻辑并入 OnBackPressed（见上方）。
 
-    /// <summary>健康点刷新节流（方案书收口批②：更新节流 5 秒）。只读账刷新展示，不写账。
-    /// 真机反馈批#4 打点（2026-11-15）：状态沿逐条落运行日志（不节流），圆点转绿口径按日志对账。</summary>
-    private void OnPrecheckHealthChanged(string epgKey, ChannelHealth state)
+    /// <summary>健康板账变刷新节流（方案书收口批②：更新节流 5 秒）。只读账刷新展示，不写账。
+    /// vc8 旧预检链退役接位：账变源=端上健康板 Changed（探活批次重灌/播放写穿触发），进程级订阅经 Shell 路由。
+    /// 打点（2026-11-15 口径保留）：账变沿落运行日志（不节流），圆点转绿口径按日志对账。</summary>
+    private void OnHealthBoardChanged()
     {
-        CrashNet.Record($"[健康点] {epgKey} → {state}");
+        CrashNet.Record("[健康点] 健康板账变（库账聚合/播放写穿）");
         if (_onPlayerPage) return; // 抽屉未开不见列表
         var now = System.Environment.TickCount64;
         if (now - _healthLastAtMs < 5000) return;
@@ -3671,6 +3586,21 @@ public partial class MainActivity : Activity
             adapter.Refresh(_favorites, _tab);
             ApplyListWidth(_channels); // vc65：同上恒定口径（健康账刷新不再带动宽度漂移）
         });
+    }
+
+    /// <summary>探活网络采样喂点（vc8 旧预检链退役接位，方案书 v82 断网监测）：L3 探活回执经
+    /// ProbeScheduler.NetworkSample 进程级事件路由到当前壳——成功沿喂断网守卫，恢复沿自动重连失败终态台；
+    /// 替代退役的壳层探活喂点（ProbeChannelAsync 内 _netGuard 喂点）。</summary>
+    private void OnProbeNetworkSample(bool ok)
+    {
+        if (ok)
+        {
+            if (_netGuard.OnSuccess()) HandleNetRecovered();
+        }
+        else
+        {
+            _netGuard.OnFailure();
+        }
     }
 
     /// <summary>换台去抖入口（W8 SwitchDebouncer 口径）：窗口内连按取末次按键，停稳才真切。</summary>

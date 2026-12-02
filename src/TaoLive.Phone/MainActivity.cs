@@ -82,6 +82,8 @@ public partial class MainActivity : Activity
     private long _lastVideoFrameAtMs;   // #75 音画同出兜底：最近一次视频帧单调时刻（0=尚未出过帧）
     private int _stallRebuildCount;     // #75：同源快速重建连续计数（有帧即清账，2 次封顶切线路）
     private int _zeroFrameWaterDetaches; // vc172：零帧兜底水位闸摘引擎计数（有帧/换台清账，2 次封顶交回重建）
+    private int _silentReviveCount;     // 断流终态静默续命计数（老板令 2026-12-03：出画后有水断流内部代点「立即重试」；Playing/换台清账，封顶对齐「断流重试次数」旋钮）
+    private static int SilentReviveCap => MainPlaybackManager.SelfHealMaxAttempts; // 与判据/提示同账：断流重试次数旋钮（出厂 6）
     private long? _zeroFrameSinceMs;    // vc160 刀②⑤：开画放行后从未出帧的首帧宽限账起点（有帧/递进/换台/过渡/挂面即清）
     private readonly FrameStopJudge _frameJudge = new(); // vc160 刀④：帧停/卡顿分判器（基线静态账跨壳存活）
     private long? _failoverAtMs; // 换源黑屏埋点账（黑屏镜黄④）：换源起点 → Playing 出画恢复时长落运行台账
@@ -271,7 +273,7 @@ public partial class MainActivity : Activity
             () =>
             {
                 var kernel = new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!);
-                // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/8s/30s，进阶调优可调；
+                // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/30s/120s，进阶调优可调；
                 // 内核装载（LoadCore）建播放器时读配置，首播前落值即全程生效
                 kernel.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
                 {
@@ -803,6 +805,17 @@ public partial class MainActivity : Activity
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
                 _healthBoard.ReportPlayback(failCh.Name, false); // 播放实测写穿（仅内存读数；库账归探活调度器统一落）
+            // 断流终态静默续命（老板令 2026-12-03）：出过画且仍有缓存水的断流，不铺黑底不弹提示，
+            // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账），画面保持
+            // 最后一帧直到新流就绪——真机实锤「出现信号中断后大多点一下就又能正常播」，点的那一下
+            // 由内部代劳。静默续命连败 3 次仍败（救不回）或无水/未出过画（换台/起播起不来），按原样铺底+空态。
+            if (e.Session.StartupGateOpened && e.Session.BufferedStockMs > 0 && _silentReviveCount < SilentReviveCap)
+            {
+                _silentReviveCount++;
+                if (_manager.TryManualRetry(e.Session.CurrentChannel?.Id ?? string.Empty, out _))
+                    return; // 静默重连已发起：不铺遮罩不进空态，等状态机回 Playing（清账）或再败再判
+            }
+            _silentReviveCount = 0;
             // 失败终态驻留空态（方案书 v77，白屏镜红②）：重连耗尽转空态文案，不再用瞬时 Toast；
             // 键位引导按树内真实键位：OK 重试（退避账管节奏）· 菜单键选台（呼列表）。
             // 真机反馈批#11 修 2026-11-15：失败终态此前只撤遮罩露旧台冻结帧（TextureView 停帧后
@@ -836,6 +849,7 @@ public partial class MainActivity : Activity
         else if (e.State == PlaybackState.Playing)
         {
             HideEmptyState();
+            _silentReviveCount = 0; // 静默续命成功（或正常播放）：清续命账，下次断流重新起算
             // 真机反馈批#16 修 2026-11-15：此前此处 HideLoading()——Playing=内核 Ready 但首帧未真渲染，
             // 提示先于画面消失（老板令：文字要亮到真出画）。改由 VeilFrameTick 真出画一并撤字撤底。
             // 真机反馈批#11 续修 2026-11-15：Playing=内核 Ready（音视频齐），但新流首帧尚未真渲染，
@@ -1616,6 +1630,7 @@ public partial class MainActivity : Activity
         _lastVideoFrameAtMs = System.Environment.TickCount64; // #75：换台即续账，防旧台陈帧误触只出声兜底
         _zeroFrameSinceMs = null; // vc160 刀②⑤：换台清首帧宽限账，新台重新起算
         _stallRebuildCount = 0;
+        _silentReviveCount = 0; // 换台清静默续命账（新台重新起算，旧台续命账不带入）
         _zeroFrameWaterDetaches = 0; // vc172：换台清水位闸账
         _videoW = 0; _videoH = 0; // 换台清视频宽高账（老板 2026-12-02 令）：新台探得前回落 16:9
         _gateDot = GateDotState.Accumulating; // 换台圆点回灰（攒流中），首帧到沿变绿

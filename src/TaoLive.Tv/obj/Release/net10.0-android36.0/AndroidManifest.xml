@@ -16,7 +16,9 @@
   <!-- 电视口径照搬 vc55：明文直播源放行 + 电视设备兼容声明 + 桌面横幅 + 全屏主题 -->
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-  <application android:label="TaoLive" android:icon="@mipmap/ic_launcher" android:banner="@drawable/tv_banner" android:theme="@style/TaoLiveTheme" android:usesCleartextTraffic="true" android:name="android.app.Application" android:allowBackup="true" android:extractNativeLibs="true">
+  <!-- 备份还原闸（老板 2026-12-03 00:4x 真机截图令，与手机版同口径）：allowBackup 默认开，
+       卸载重装时系统还原旧库，清退批移出的错挂源随之复活、预置库落不了位——整机关备份。 -->
+  <application android:label="TaoLive" android:icon="@mipmap/ic_launcher" android:banner="@drawable/tv_banner" android:theme="@style/TaoLiveTheme" android:allowBackup="false" android:usesCleartextTraffic="true" android:name="android.app.Application" android:extractNativeLibs="true">
     <!-- 主入口 Activity 不在清单声明（vc53 口径）：MainLauncher 特性已在壳层注册，
          清单再声明一次=两个启动器入口=桌面出两个图标（真机 11-15 老板镜实锤） -->
     <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="com.taolive.tv.BootReceiver" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">

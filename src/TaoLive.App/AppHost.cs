@@ -86,7 +86,13 @@ public static class AppHost
         var http = new HttpClient();
         var gate = new ResourceGate();
         // 统一发令处（老板 2026-12-02 拍板）：后台取票＞探活＞预热＞订阅，全局并发 1，播放无条件优先
-        var scheduler = new OutboundScheduler(gate);
+        // 饥饿阈值旋钮启动落值（老板 12-03 令「旋钮值处处吃真实设置变量」）：端壳 PushTuningToRuntime
+        // 在服务图建成前执行会落空（Scheduler 尚为 null），此处创建即从 AdvancedTuning 取档，启动读档必达。
+        var scheduler = new OutboundScheduler(gate)
+        {
+            StarveProbeMs = TaoLive.Foundation.AdvancedTuning.StarveProbeSec * 1000,
+            StarvePreheatMs = TaoLive.Foundation.AdvancedTuning.StarvePreheatSec * 1000,
+        };
         Scheduler = scheduler;
         services.AddSingleton(scheduler);
         services.AddSingleton(http);

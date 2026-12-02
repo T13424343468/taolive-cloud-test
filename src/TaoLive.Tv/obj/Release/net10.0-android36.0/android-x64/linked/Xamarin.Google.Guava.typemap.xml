@@ -1,0 +1,21 @@
+<api type="release" assembly-name="Xamarin.Google.Guava" mvid="8390dc983618498a8add35d1a1cfe91b">
+  <module assembly-name="Xamarin.Google.Guava" mvid="8390dc983618498a8add35d1a1cfe91b" mvid-bytes="mNyQgxg2ikmK3TXRoc/pGw==">
+    <duplicates>
+      <entry java-name="com/google/common/collect/ImmutableCollection$Builder" managed-type-name="Google.Common.Collect.ImmutableCollection/BuilderInvoker" token="33554444" />
+      <entry java-name="com/google/common/collect/ImmutableCollection" managed-type-name="Google.Common.Collect.ImmutableCollectionInvoker" token="33554451" />
+      <entry java-name="com/google/common/collect/ImmutableList" managed-type-name="Google.Common.Collect.ImmutableListInvoker" token="33554452" />
+      <entry java-name="com/google/common/collect/ImmutableMap" managed-type-name="Google.Common.Collect.ImmutableMapInvoker" token="33554453" />
+      <entry java-name="com/google/common/collect/ImmutableSet" managed-type-name="Google.Common.Collect.ImmutableSetInvoker" token="33554454" />
+    </duplicates>
+    <types-scratch>
+      <entry key="com/google/common/collect/ImmutableCollection" java-name="com/google/common/collect/ImmutableCollection" managed-type-name="Google.Common.Collect.ImmutableCollection" token="33554442" />
+      <entry key="com/google/common/collect/ImmutableCollection$Builder" java-name="com/google/common/collect/ImmutableCollection$Builder" managed-type-name="Google.Common.Collect.ImmutableCollection/Builder" token="33554443" />
+      <entry key="com/google/common/collect/ImmutableSet" java-name="com/google/common/collect/ImmutableSet" managed-type-name="Google.Common.Collect.ImmutableSet" token="33554445" />
+      <entry key="com/google/common/collect/ImmutableSet$Builder" java-name="com/google/common/collect/ImmutableSet$Builder" managed-type-name="Google.Common.Collect.ImmutableSet/Builder" token="33554446" />
+      <entry key="com/google/common/collect/ImmutableList" java-name="com/google/common/collect/ImmutableList" managed-type-name="Google.Common.Collect.ImmutableList" token="33554447" />
+      <entry key="com/google/common/collect/ImmutableList$Builder" java-name="com/google/common/collect/ImmutableList$Builder" managed-type-name="Google.Common.Collect.ImmutableList/Builder" token="33554448" />
+      <entry key="com/google/common/collect/ImmutableMap" java-name="com/google/common/collect/ImmutableMap" managed-type-name="Google.Common.Collect.ImmutableMap" token="33554449" />
+      <entry key="com/google/common/collect/ImmutableMap$Builder" java-name="com/google/common/collect/ImmutableMap$Builder" managed-type-name="Google.Common.Collect.ImmutableMap/Builder" token="33554450" />
+    </types-scratch>
+  </module>
+</api>

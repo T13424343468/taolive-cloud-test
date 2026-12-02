@@ -34,8 +34,12 @@ public sealed class PlaybackSession : IPlaybackSession
     private const long ResumeRebuildThresholdMs = 10_000;
     /// <summary>源冷却窗（毫秒）：内核报错后此时长内视为源已知断供（vc177 断粮快切口径）。</summary>
     private const long SourceCoolingWindowMs = 30_000;
-    /// <summary>断流硬上限：出画后连续致命错误达此数停止重试、终态收口提示（老板 12-02 拍板③）。</summary>
-    internal const int FatalErrorStreakCap = 5;
+    /// <summary>断流硬上限（老板 12-03 令「判据与提示同吃一个真实设置变量，不写死」）：
+    /// 出画后连续致命错误达此数停止重试、终态收口提示。端壳经 PushTuningToRuntime 下发
+    /// 「断流重试次数」旋钮（AdvancedTuning.SelfHealFailGate，出厂 6）；未下发按出厂值。</summary>
+    public static int? FatalErrorStreakCapOverride { get; set; }
+    public static int FatalErrorStreakCap => FatalErrorStreakCapOverride ?? DefaultFatalErrorStreakCap;
+    internal const int DefaultFatalErrorStreakCap = 6;
 
     private readonly IPlayerKernel _kernel;
     private readonly ISourceService _sourceReader;
@@ -413,7 +417,7 @@ public sealed class PlaybackSession : IPlaybackSession
         {
             while (_failoverTickMs.Count > 0 && nowMs - _failoverTickMs.Peek() >= (long)FailoverThrottleWindow.TotalMilliseconds)
                 _failoverTickMs.Dequeue();
-            if (_everDrawn && _failoverTickMs.Count >= FailoverCapPerMin) return false;
+            if (_everDrawn && _failoverTickMs.Count >= (FailoverCapOverride ?? FailoverCapPerMin)) return false;
             _failoverTickMs.Enqueue(nowMs);
             return true;
         }
@@ -432,7 +436,7 @@ public sealed class PlaybackSession : IPlaybackSession
             {
                 while (_failoverTickMs.Count > 0 && nowMs - _failoverTickMs.Peek() >= (long)FailoverThrottleWindow.TotalMilliseconds)
                     _failoverTickMs.Dequeue();
-                if (_failoverTickMs.Count >= FailoverCapPerMin)
+                if (_failoverTickMs.Count >= (FailoverCapOverride ?? FailoverCapPerMin))
                     return;   // 按住不切：守卫泵下一拍重入
             }
         }

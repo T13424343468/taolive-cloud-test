@@ -136,3 +136,6 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/TaoLive.Shim.dll
 /root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/TaoLive.Shim.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/Microsoft.Extensions.DependencyInjection.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/TaoLive.App.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/bin/Release/net10.0/TaoLive.App.pdb

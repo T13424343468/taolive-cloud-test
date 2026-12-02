@@ -1548,6 +1548,7 @@ public partial class MainActivity
     /// vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
     private static readonly int[] AdvLagSecSteps = { 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 }; // 落后目标 5 秒一档（老板令 2026-11-16）
     private static readonly int[] AdvFailoverCapSteps = { 1, 2, 3, 4, 5, 6, 8, 10 }; // 防快切闸：下限 1 次/分钟全局钳死（蓝图 v2.5），上限 10
+    private static readonly int[] AdvFailGateSteps = { 3, 4, 5, 6, 8, 10 }; // 断流重试次数：出画后连续致命错误判死档（老板 12-03 令接回旋钮，判据与提示同账）
     private static readonly int[] AdvStarveProbeSteps = { 30, 60, 120, 300 }; // 统一发令处探活道饥饿阈值（老板 2026-12-02 拍板加旋钮）
     private static readonly int[] AdvStarvePreheatSteps = { 60, 120, 300, 600 }; // 预热/订阅道饥饿阈值
     // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s+不限制；毫秒存档，界面按秒展示）
@@ -1562,12 +1563,13 @@ public partial class MainActivity
     private static string MaxBufText(long ms) => ms == 0 ? "不限制" : $"{MsSecText(ms)} 秒";
 
     /// <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
-    /// 防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+    /// 防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）、断流重试次数进 PlaybackSession 覆盖档；
     /// 统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
     internal static void PushTuningToRuntime()
     {
         PlaybackSession.FailoverCapOverride = AdvancedTuning.FailoverCapPerMin;
         PlaybackSession.WeakFillFloorOverride = Math.Min(7000, AdvancedTuning.LiveLagSec * 500);
+        PlaybackSession.FatalErrorStreakCapOverride = AdvancedTuning.SelfHealFailGate; // 断流重试次数（老板 12-03 令：判据与提示同吃真实设置变量）
         if (AppHost.Scheduler is { } sched)
         {
             sched.StarveProbeMs = AdvancedTuning.StarveProbeSec * 1000;
@@ -1665,6 +1667,14 @@ public partial class MainActivity
                 v => $"防快切闸：{v} 次/分钟",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, v); PushTuningToRuntime(); },
                 () => AdvancedTuning.FailoverCapPerMin);
+            // 断流重试次数（老板 12-03 令接回旋钮）：出画后连续致命错误判死档——判据（会话层停止重试收口）
+            // 与提示（空态「自动重试中（X/N）」分母）同吃这一个真实设置变量，不写死（vc12 拆的是死旋钮，本行有现役消费点）。
+            AddTuningRow("出画后断流连续重试多少次才判死收口——调低死线来得快不空耗，调高更顽强救得回更多；空态提示「自动重试中（X/N）」的分母同此档（默认 6）",
+                AdvFailGateSteps,
+                () => $"断流重试次数：{AdvancedTuning.SelfHealFailGate} 次",
+                v => $"断流重试次数：{v} 次",
+                v => { AdvancedTuning.Apply(v, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, AdvancedTuning.StarvePreheatSec); PushTuningToRuntime(); },
+                () => AdvancedTuning.SelfHealFailGate);
             // 统一发令处饥饿阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：
             // 后台四车道（取票＞探活＞预热＞订阅）排队超过阈值即提到最高后台道插队，防高道常满饿死低道
             AddTuningRow("后台探活排队多久算饿：探活在统一队列排队超过此时长就提到队头插队——调低探活更跟手，调高更让路给取票（默认 60 秒）",

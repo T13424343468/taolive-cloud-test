@@ -108,7 +108,7 @@ public static class BufferPolicy
 /// <summary>进阶调参（界面层设置页旋钮落点；出厂值即口径）。</summary>
 public static class AdvancedTuning
 {
-    public const int DefaultFailGate = 3;
+    public const int DefaultFailGate = 6; // 断流重试次数出厂 6：对齐空态提示「自动重试中（X/6）」现口径（老板 12-03 令判据与提示同账）
     public const long DefaultReprobeMs = 30_000;
     public const int DefaultListCacheSec = 300;
     public const long DefaultRetryBaseMs = 120_000; // 出厂 120 秒：与端壳旋钮默认档（adv_retry_base_sec=120）同源

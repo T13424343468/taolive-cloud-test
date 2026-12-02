@@ -216,7 +216,7 @@ public partial class MainActivity : Activity
             () =>
             {
                 var kernel = new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!);
-                // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/8s/30s，进阶调优可调；
+                // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/30s/120s，进阶调优可调；
                 // 内核装载（LoadCore）建播放器时读配置，首播前落值即全程生效
                 kernel.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
                 {

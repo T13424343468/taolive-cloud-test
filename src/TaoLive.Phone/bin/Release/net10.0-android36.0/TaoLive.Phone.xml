@@ -790,11 +790,16 @@
             派生 Java.Lang.Object：View.Tag 收 Java 对象，普通 CLR 对象挂 Tag 会炸。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.BuildSourceCell(Android.Content.Context)">
-            <summary>源格视图（老板令 12-02 两列网格）：单行文本「源名 · 第X路」，点击=选该源出画。</summary>
+            <summary>源格视图（老板令 12-02 两列网格；2026-12-03 两行化）：上行源名、下行「第X路」，
+            点击=选该源出画。样式照原来的两行样子（源名主视觉在上、路序次色在下）。</summary>
         </member>
-        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.BindSourceCell(Android.Widget.TextView,TaoLive.Model.SourceEndpoint,System.Int32,System.String)">
-            <summary>源格绑定（老板令 12-02 两列网格）：一行化「源名 · 第X路」（删「共Y路」）；
-            在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；空格 Invisible 占位保半宽。</summary>
+        <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.BindSourceCell(TaoLive.Phone.MainActivity.ChannelListAdapter.SourceCell,TaoLive.Model.SourceEndpoint,System.Int32,System.String)">
+            <summary>源格绑定（老板令 12-02 两列网格；2026-12-03 两行化）：上行源名、下行「第X路」
+            （删「共Y路」）；在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；
+            空格 Invisible 占位保半宽。</summary>
+        </member>
+        <member name="T:TaoLive.Phone.MainActivity.ChannelListAdapter.SourceCell">
+            <summary>源格子件（2026-12-03 两行化）：Root=竖排容器，Name=上行源名，Ord=下行第X路。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
             <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>
@@ -1016,7 +1021,7 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.PushTuningToRuntime">
             <summary>旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：进阶调优改档与启动读档后统一推送——
-            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）进 PlaybackSession 覆盖档；
+            防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）、断流重试次数进 PlaybackSession 覆盖档；
             统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.PushBufferToKernel">

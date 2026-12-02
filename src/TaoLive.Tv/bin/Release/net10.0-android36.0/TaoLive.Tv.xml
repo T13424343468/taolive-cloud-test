@@ -278,6 +278,10 @@
         <member name="M:TaoLive.Tv.MainActivity.ListNav(System.Int32)">
             <summary>vc53 口径：播放页左右键=列表翻页/呼出——列表没开就呼出，开了整页翻，长按连滚。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.PlayPinned(TaoLive.Model.Channel,TaoLive.Model.SourceEndpoint)">
+            <summary>点名源播放（老板令 12-02 展开选源，电视版同步改 2026-12-03，与手机版一比一）：
+            点源格=手动选源。同台在播→原地切到该线（不重起会话）；否则按台起播并钉住该线。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.PlayUserAt(System.Int32)">
             <summary>用户发起的切台入口（vc151 对齐手机 vc146 老板令：切的就是当前台=不做任何处理——
             不重起播、不亮牌、不刷信息条，只回播放页收列表）。会话已挂/在连该台才免动；
@@ -486,6 +490,20 @@
             <summary>失败终态驻留空态（v77）：显示至离开失败态；样式照 vc53 水墨面板口径。
             文案矩阵（方案书 v2.4 §25）单点：空态文案=常量，退级提示按等待时长叠加，不另开文案源。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.RebuildRows">
+            <summary>行装配（含展开源子行，与手机版一比一）：BuildRows 装台行后，展开台在台行下按两列网格铺源子行
+            （一行两个源，从左到右流式；3 源=两行 2+1，4 源=两行 2+2；默认全隐藏）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.RowAt(System.Int32)">
+            <summary>指定位置的行（源子行判别用；越界返回 null）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.ToggleExpand(System.String)">
+            <summary>台行展开/收起（与手机版同口径）：确认键切换，展开态跨刷新保留；
+            全局单展开：展开新的自动收起上一个，页面永远只有一个展开。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.IsExpanded(System.String)">
+            <summary>该台当前是否处于展开态（已展开台再按确认=直接出画播放）。</summary>
+        </member>
         <member name="P:TaoLive.Tv.MainActivity.ChannelListAdapter.Rows">
             <summary>当前装配的行（宽度随内容重算用）。</summary>
         </member>
@@ -511,6 +529,18 @@
             旧实现每次 GetView 都 RemoveAllViews 并 new 全套子视图，低配 TV 快速滚动 GC 压力大、掉帧。
             header 行与频道行同一张布局，按行型切可见性（GONE 不占位），视觉与旧逐项一致。
             派生 Java.Lang.Object：View.Tag 收 Java 对象，普通 CLR 对象挂 Tag 会炸。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.MainActivity.ChannelListAdapter.SourceCell">
+            <summary>源格子件（2026-12-03 两行化，与手机版一比一）：Root=竖排容器，Name=上行源名，Ord=下行第X路。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.BuildSourceCell(Android.Content.Context)">
+            <summary>源格视图（电视版同步改 2026-12-03，与手机版一比一）：上行源名、下行「第X路」，
+            点击=选该源出画。样式照原来的两行样子（源名主视觉在上、路序次色在下）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.BindSourceCell(TaoLive.Tv.MainActivity.ChannelListAdapter.SourceCell,TaoLive.Model.SourceEndpoint,System.Int32,System.String)">
+            <summary>源格绑定（电视版同步改 2026-12-03，与手机版一比一）：上行源名、下行「第X路」；
+            在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；
+            空格 Invisible 占位保半宽。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
             <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>

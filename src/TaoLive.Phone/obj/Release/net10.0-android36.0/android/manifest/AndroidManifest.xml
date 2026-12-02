@@ -5,7 +5,7 @@
     Changes to this file may cause incorrect behavior and will be lost if
     the contents are regenerated.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.taolive.phone" android:versionCode="22" android:versionName="2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.taolive.phone" android:versionCode="24" android:versionName="2.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -27,7 +27,12 @@
        OnBackInvokedCallback、不跑返回动画，手势回落 OnBackPressed/KEYCODE_BACK 原路），
        滑一次=关层/回上级，画两次只留给系统退出。
     -->
-  <application android:name="android.app.Application" android:allowBackup="true" android:enableOnBackInvokedCallback="false" android:extractNativeLibs="true" android:icon="@mipmap/ic_launcher" android:label="TaoLive" android:theme="@style/TaoLiveTheme" android:usesCleartextTraffic="true">
+  <!--
+ 备份还原闸（老板 2026-12-03 00:4x 真机截图令）：allowBackup 默认开，卸载重装时系统把
+       旧库 taolive.db 原样还原，清退批移出的央1错挂源随之复活、预置库永远落不了位——
+       直播台单无云备份价值，整机关备份（含 D2D 与 OEM 侧通道），库随卸载真清零。
+    -->
+  <application android:name="android.app.Application" android:allowBackup="false" android:enableOnBackInvokedCallback="false" android:extractNativeLibs="true" android:icon="@mipmap/ic_launcher" android:label="TaoLive" android:theme="@style/TaoLiveTheme" android:usesCleartextTraffic="true">
     <!-- 后台保活前台服务（老板令 2026-11-27 #20）：切后台起、回前台撤 -->
     <service android:name="com.taolive.phone.KeepAliveService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     <receiver android:name="com.taolive.phone.BootReceiver" android:directBootAware="false" android:enabled="true" android:exported="true" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">

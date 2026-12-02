@@ -17,8 +17,9 @@ public sealed class MainPlaybackManager
 {
     /// <summary>回主源最小连续健康数（端壳预检读数口径，Shim 常量归位）。</summary>
     public const int ReturnToPrimaryMinConsecutiveOks = 3;
-    /// <summary>自愈尝试上限（端壳守卫递进读数口径，Shim 常量归位）。</summary>
-    public const int SelfHealMaxAttempts = 6;
+    /// <summary>自愈尝试上限（端壳守卫递进读数口径）：老板 12-03 令「判据与提示同吃一个真实设置变量」——
+    /// 不再写死，读会话层断流硬上限（端壳「断流重试次数」旋钮经 PushTuningToRuntime 下发，出厂 6）。</summary>
+    public static int SelfHealMaxAttempts => L3Session.FatalErrorStreakCap;
     /// <summary>后台恢复重接阈值（毫秒）：后台超过此时长重接直播边缘（Shim 口径）。</summary>
     public const int BackgroundResyncThresholdMs = 10_000;
     public const int MaxRetainedSessions = 8;

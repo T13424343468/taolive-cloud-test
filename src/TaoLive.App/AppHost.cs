@@ -33,17 +33,25 @@ public static class AppHost
 
         // 建库 + 首灌内置台单（素材逐字口径在 Shim.ChannelTable，转种子 JSON 走幂等灌库通道）
         await Hub.Initializer.EnsureDatabaseAsync(ct).ConfigureAwait(false);
-        // 内置台单灌库无条件执行（vc10 修「秒断」根子①）：幂等按 URL 去重，升级装机存量库
-        // 也要补票种（此前仅首库灌一次且不带 ticket_kind，央视频等 Web 取票口被当直连秒断全线路）
-        await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
-        await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
-        await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
-        await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
-        // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
-        // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
-        await BuiltinSeed.PurgeBlockedAsync(Hub.Db, ct).ConfigureAwait(false);
-        // 错挂备源清退（2026-12-02 vc17 归并回归实锤）：西语台官方流错挂阿语/法语台，只拆错挂不删源。
-        await BuiltinSeed.PurgeMismatchedLanguageLinksAsync(Hub.Db, ct).ConfigureAwait(false);
+        // 灌台条件化（秒开即用 2026-12-02 令·五项之2）：种子指纹没变就整段跳过——
+        // 此前每次启动无条件跑四路灌种+两路清退（vc10 修「秒断」改无条件，幂等但每次都全表扫），
+        // 升级装机/首库指纹不匹配才补灌一次，灌完落指纹；日常启动零灌种零清退，直接装配服务图。
+        // 指纹覆盖：内置台单种子+备源种子+订阅合集+黑名单与清退口径（任一变化自动重灌）。
+        var fingerprint = SeedFingerprint();
+        var stored = await Hub.Settings.GetAsync(SeedFingerprintKey, ct).ConfigureAwait(false);
+        if (stored != fingerprint)
+        {
+            await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
+            await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
+            await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
+            await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
+            // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
+            // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
+            await BuiltinSeed.PurgeBlockedAsync(Hub.Db, ct).ConfigureAwait(false);
+            // 错挂备源清退（2026-12-02 vc17 归并回归实锤）：西语台官方流错挂阿语/法语台，只拆错挂不删源。
+            await BuiltinSeed.PurgeMismatchedLanguageLinksAsync(Hub.Db, ct).ConfigureAwait(false);
+            await Hub.Settings.SetAsync(SeedFingerprintKey, fingerprint, ct).ConfigureAwait(false);
+        }
 
         var services = new ServiceCollection();
 
@@ -152,18 +160,37 @@ public static class AppHost
     private const int HabitPreheatDelaySec = 90;
     private const int HabitPreheatTopN = 5;
 
-    /// <summary>内置订阅合集登记（2026-12-01 落码，老板 11-26 拍板「只做内置订阅」）：
-    /// 旧线沿用地址登记成内置 feed（Kind=Builtin，不可删），幂等按 URL 去重。
-    /// 同步节奏由 FeedSyncService 指数退避管理，探活与坏票轮换兜底上游源质量。</summary>
+    // —— 灌台条件化（秒开即用 2026-12-02 令·五项之2）——
+    private const string SeedFingerprintKey = "seed_fingerprint";
+    /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。</summary>
+    private const int SeedLogicVersion = 1;
+    /// <summary>内置订阅合集（老板 11-26 拍板「只做内置订阅」）：旧线沿用地址登记成内置 feed。</summary>
+    private static readonly (string Name, string Url)[] BuiltinFeedList =
+    [
+        ("IPTV4 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
+        ("IPTV6 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u"),
+        ("高清典藏合集（suxuang）", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
+    ];
+
+    /// <summary>种子指纹：内置台单种子+备源种子+订阅合集+黑名单与错挂清退口径逐项入_hash，
+    /// 任一变化即换指纹触发一次全量补灌（首库/升级装机 settings 无指纹=必灌，vc10 修「秒断」口径保持）。</summary>
+    private static string SeedFingerprint()
+    {
+        var payload = string.Join("\n",
+            SeedLogicVersion,
+            BuildChannelsSeedJson(),
+            ReadBackupSeedJson() ?? "",
+            string.Join("|", BuiltinFeedList.Select(f => f.Url)),
+            string.Join("|", BuiltinSeed.BlockedSourceHosts),
+            BuiltinSeed.CgtnEspanolHost + "|" + BuiltinSeed.CgtnEspanolChannel);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(payload)));
+    }
+
+    /// <summary>内置订阅合集登记：幂等按 URL 去重。同步节奏由 FeedSyncService 指数退避管理，
+    /// 探活与坏票轮换兜底上游源质量。</summary>
     private static async Task SeedBuiltinFeedsAsync(CancellationToken ct)
     {
-        var feeds = new (string Name, string Url)[]
-        {
-            ("IPTV4 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
-            ("IPTV6 合集（vbskycn）", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u"),
-            ("高清典藏合集（suxuang）", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
-        };
-        foreach (var (name, url) in feeds)
+        foreach (var (name, url) in BuiltinFeedList)
         {
             if (await Hub.Feeds.FindByUrlAsync(url, ct).ConfigureAwait(false) is not null)
                 continue; // 已登记（含用户侧同名地址），不重复入库
@@ -182,65 +209,51 @@ public static class AppHost
     /// <summary>探源班备源种子灌库（2026-12-02 老板令「把新的种子数据更新进去」）：
     /// 嵌入资源 BuiltinBackupSeed.json（探源班四仓库聚合探活产物：33 台补源 + 5 新台 46 条活源），
     /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台。
-    /// 无条件执行（区别于首灌台单）：覆盖装升级时存量库也能补进新源。
-    /// vc17：返回本路种子「台名归一 → URL 集」，供对账清退取并集。</summary>
-    private static async Task<Dictionary<string, HashSet<string>>> SeedBackupSourcesAsync(CancellationToken ct)
+    /// 条件化后仅在种子指纹变化时执行（覆盖装升级也能补进新源）。</summary>
+    private static async Task SeedBackupSourcesAsync(CancellationToken ct)
+    {
+        var json = ReadBackupSeedJson();
+        if (json is null) return;
+        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>读嵌入资源 BuiltinBackupSeed.json（纯读取不落库；指纹计算与灌库共用）。</summary>
+    private static string? ReadBackupSeedJson()
     {
         var asm = typeof(AppHost).Assembly;
         var name = asm.GetManifestResourceNames()
             .FirstOrDefault(n => n.EndsWith("BuiltinBackupSeed.json", StringComparison.Ordinal));
-        var allowed = new Dictionary<string, HashSet<string>>();
-        if (name is null) return allowed;
+        if (name is null) return null;
         using var stream = asm.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(stream);
-        var json = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
-        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
-
-        using var doc = JsonDocument.Parse(json);
-        foreach (var chEl in doc.RootElement.GetProperty("channels").EnumerateArray())
-        {
-            var chName = chEl.GetProperty("name").GetString() ?? "";
-            if (string.IsNullOrWhiteSpace(chName)) continue;
-            var key = BuiltinSeed.NormalizeName(chName);
-            if (!allowed.TryGetValue(key, out var urls))
-                allowed[key] = urls = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var srcEl in chEl.GetProperty("sources").EnumerateArray())
-            {
-                var url = srcEl.GetProperty("url").GetString();
-                if (!string.IsNullOrWhiteSpace(url)) urls.Add(url);
-            }
-        }
-        return allowed;
+        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
     }
 
     /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。
     /// vc10 修「秒断」根子①：票种随种子落库（ysp_ckey/cztv_page/…），Web 取票口不再被当直连。
-    /// vc17：返回本路种子「台名归一 → URL 集」，供对账清退取并集。</summary>
-    private static async Task<Dictionary<string, HashSet<string>>> SeedBuiltinChannelsAsync(CancellationToken ct)
+    /// 条件化后仅在种子指纹变化时执行（首库/升级装机必灌，票种回补口径保持）。</summary>
+    private static async Task SeedBuiltinChannelsAsync(CancellationToken ct)
+        => await BuiltinSeed.ApplyAsync(Hub.Db, BuildChannelsSeedJson(), ct).ConfigureAwait(false);
+
+    /// <summary>内置台单种子 JSON 构建（纯构建不落库；指纹计算与灌库共用）。</summary>
+    private static string BuildChannelsSeedJson()
     {
         var channels = global::TaoLive.Catalog.ChannelTable.Build();
-        var allowed = new Dictionary<string, HashSet<string>>();
         var seed = new
         {
-            channels = channels.Select(c =>
+            channels = channels.Select(c => new
             {
-                var urls = c.SourceEndpoints.Select(e => e.Url).ToHashSet(StringComparer.Ordinal);
-                allowed[BuiltinSeed.NormalizeName(c.Name)] = urls;
-                return new
+                name = c.Name,
+                category = c.CategoryName,
+                sources = c.SourceEndpoints.Select(e => new
                 {
-                    name = c.Name,
-                    category = c.CategoryName,
-                    sources = c.SourceEndpoints.Select(e => new
-                    {
-                        url = e.Url,
-                        type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
-                        ticket_kind = TicketKindOf(e.Ticket),
-                    }).ToList(),
-                };
+                    url = e.Url,
+                    type = e.Kind == global::TaoLive.Model.SourceKind.Web ? "web" : "hls",
+                    ticket_kind = TicketKindOf(e.Ticket),
+                }).ToList(),
             }).ToList(),
         };
-        await BuiltinSeed.ApplyAsync(Hub.Db, JsonSerializer.Serialize(seed), ct).ConfigureAwait(false);
-        return allowed;
+        return JsonSerializer.Serialize(seed);
     }
 
     /// <summary>端点票种枚举 → 种子字符串（口径同 TicketGateAdapter.ParseTicketKind；直连/未登记落空=直连）。</summary>

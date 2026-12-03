@@ -193,6 +193,30 @@ jobs:
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
 
+      - name: Page-by-page state walkthrough (九.9 全面覆盖：逐页逐状态截图，跑完逐帧亲看留痕)
+        run: |
+          shot() { adb shell screencap -p /sdcard/w.png && adb pull /sdcard/w.png "$1" >/dev/null 2>&1; echo "shot: $1"; }
+          # 主菜单（Menu 键）与焦点移动各状态
+          adb shell input keyevent 82; sleep 2; shot page-menu-open.png
+          adb shell input keyevent 20; sleep 1; shot page-menu-focus1.png
+          adb shell input keyevent 20; sleep 1; shot page-menu-focus2.png
+          adb shell input keyevent 20; sleep 1; shot page-menu-focus3.png
+          adb shell input keyevent 23; sleep 2; shot page-menu-enter.png
+          adb shell input keyevent 4;  sleep 2; shot page-back-from-enter.png
+          # 数字键频道号胶囊
+          adb shell input keyevent 8;  sleep 1; shot page-numcapsule-1.png
+          adb shell input keyevent 9;  sleep 1; shot page-numcapsule-2.png
+          adb shell input keyevent 4;  sleep 1; shot page-numcapsule-cleared.png
+          # 设置页进出与档位切换
+          adb shell input keyevent 82; sleep 2
+          adb shell input keyevent 20; sleep 1; adb shell input keyevent 23; sleep 2; shot page-settings-attempt.png
+          adb shell input keyevent 19; sleep 1; shot page-settings-nav.png
+          adb shell input keyevent 23; sleep 2; shot page-settings-toggle.png
+          adb shell input keyevent 4;  sleep 2; shot page-settings-back.png
+          adb shell input keyevent 4;  sleep 2; shot page-final.png
+          adb shell "ps -A | grep taolive" > proc-after-walk.txt || true
+          if [ -s proc-after-walk.txt ]; then echo "WALKTHROUGH_APP_ALIVE"; else echo "WALKTHROUGH_APP_DEAD"; fi
+
       - name: Stability watch (5min alive check)
         run: |
           sleep 300
@@ -209,6 +233,8 @@ jobs:
           path: |
             launch-*.png
             switch-*.png
+            page-*.png
+            proc-after-walk.txt
             logcat-full.txt
             logcat-continuous.txt
             proc-info.txt

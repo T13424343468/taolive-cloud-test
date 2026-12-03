@@ -337,6 +337,16 @@ jobs:
           Snap "soak-final.png"
           Get-Content $log
           Write-Host "SOAK_PASS: 32分钟存活，内存曲线落账"
+      - name: Soak crash evidence (四.7 失败即取证)
+        if: failure()
+        shell: pwsh
+        run: |
+          $clog = Join-Path $env:LOCALAPPDATA 'TaoLive/crash.log'
+          if (Test-Path $clog) { Write-Host '=== crash.log ==='; Get-Content $clog } else { Write-Host 'no crash.log' }
+          $since = (Get-Date).AddMinutes(-40)
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since} -MaxEvents 300 -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -match '\.NET|Application Error|Windows Error|TaoLive' } |
+            ForEach-Object { "=== $($_.TimeCreated) [$($_.ProviderName)]"; $_.Message } | Select-Object -First 200
       - name: Upload soak evidence
         uses: actions/upload-artifact@v4
         if: always()

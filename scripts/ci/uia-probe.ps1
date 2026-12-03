@@ -71,6 +71,22 @@ function FindBtn([string]$name) {
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)))
   return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
 }
+function InvokeEl($el) {
+  if (-not $el) { return }
+  try { $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+  catch {
+    # 无 InvokePattern 的元素（如 ListItem）走 SelectionItem 或点击中心点
+    try { $el.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
+    catch {
+      $r = $el.Current.BoundingRectangle
+      if ($r.Width -gt 0) {
+        Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, int e);' -Name U -Namespace Win32
+        [Win32.U]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+        [Win32.U]::mouse_event(2, 0, 0, 0, 0); [Win32.U]::mouse_event(4, 0, 0, 0, 0)
+      }
+    }
+  }
+}
 
 # 3. 固定剧本：导航栏三入口
 foreach ($n in @('频道总览', '播放页', '设置')) {
@@ -81,7 +97,7 @@ foreach ($n in @('频道总览', '播放页', '设置')) {
 # 4. 打开频道总览抽屉 → 页签与频道列表
 $btnOverview = FindBtn '频道总览'
 if ($btnOverview) {
-  $btnOverview.Invoke()
+  InvokeEl $btnOverview
   Start-Sleep -Seconds 2
   Snap 'uia-01-overview-open.png'
   $tabNames = @('全部', '央视', '卫视', '地方', '纪录', '少儿', '收藏')
@@ -93,7 +109,7 @@ if ($btnOverview) {
 
   # 点卫视页签 → 频道列表出条目
   if ($found['卫视']) {
-    $found['卫视'].Invoke()
+    InvokeEl $found["卫视"]
     Start-Sleep -Seconds 2
     $listCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::List)
     $lists = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $listCond)
@@ -111,7 +127,7 @@ if ($btnOverview) {
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)))
       if ($first) {
         $chName = $first.Current.Name
-        try { $first.Invoke() } catch { $inv = $first.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $inv.Invoke() }
+        InvokeEl $first
         Start-Sleep -Seconds 6
         Snap 'uia-02-channel-clicked.png'
         Assert 'channel_click_no_crash' ($null -ne (Get-Process -Name $ProcName -ErrorAction SilentlyContinue)) "clicked=$chName"
@@ -120,7 +136,7 @@ if ($btnOverview) {
   }
   # 关抽屉回播放页
   $btnNow = FindBtn '播放页'
-  if ($btnNow) { $btnNow.Invoke(); Start-Sleep -Seconds 1 }
+  if ($btnNow) { InvokeEl $btnNow; Start-Sleep -Seconds 1 }
 }
 
 # 5. 播放控制条：按钮在位 + 播放状态语义（播放中=停止）
@@ -136,13 +152,33 @@ $muteBtn = FindBtn '静音 M'
 if (-not $muteBtn) { $muteBtn = FindBtn '取消静音 M' }
 if ($muteBtn) {
   $before = $muteBtn.Current.Name
-  $muteBtn.Invoke()
+  InvokeEl $muteBtn
   Start-Sleep -Seconds 2
   $after = $null
   foreach ($n in @('静音 M', '取消静音 M')) { $after = FindBtn $n; if ($after) { break } }
   Assert 'mute_toggle_effective' ($after -and $after.Current.Name -ne $before) "before=$before after=$($after.Current.Name)"
 }
 Snap 'uia-03-final.png'
+
+# 6. 管道级实效断言（出画归因定谳）：读 KPI 水位/状态灯/首帧/连播/台名
+#    水位>0s 且首帧有值 = 数据流入且解码在走，出画问题在渲染/截屏层；全 "—" = 数据未进来（风控归因成立）
+Start-Sleep -Seconds 55   # 等起播与水位泵刷新
+function FindText([string]$id) {
+  $cond = New-Object System.Windows.Automation.AndCondition(
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)),
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)))
+  $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if ($el) { return $el.Current.Name }
+  # AutomationId 不可用时按树 JSON 兜底：遍历 Text 找近似
+  return $null
+}
+$water = FindText 'KpiWater'; $first = FindText 'KpiFirstFrame'; $dur = FindText 'KpiDuration'
+$now = FindText 'NowPlayingText'
+Write-Host "PIPELINE KpiWater=$water KpiFirstFrame=$first KpiDuration=$dur NowPlaying=$now"
+$waterSec = if ($water -match '(\d+(?:\.\d+)?)') { [double]$Matches[1] } else { -1 }
+Assert 'pipeline_water_positive' ($waterSec -gt 0) "KpiWater=$water"
+Assert 'pipeline_firstframe_present' ($first -and $first -ne '—') "KpiFirstFrame=$first"
+Assert 'pipeline_nowplaying_set' ($now -and $now.Trim() -ne '' -and $now -ne 'TaoLive') "NowPlaying=$now"
 
 Write-Host "UIA_DONE fail=$script:fail"
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }

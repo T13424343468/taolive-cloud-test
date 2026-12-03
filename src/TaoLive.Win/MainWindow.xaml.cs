@@ -74,8 +74,9 @@ public sealed partial class MainWindow : Window
         _clockTimer.Start();
 
         // 弱灌检测泵（静默重连极致化批，老板 2026-12-03 拍板 D）：PC 端此前未跑会话 Tick，
-        // 弱灌检测/热备预热/变速追帧全空转；1 秒拍与手机/电视同口径
-        _sessions = (TaoLive.Session.SessionManager)TaoLive.App.AppHost.Services.GetService(typeof(TaoLive.Session.SessionManager))!;
+        // 弱灌检测/热备预热/变速追帧全空转；1 秒拍与手机/电视同口径。
+        // 会话管理器在 OnHostReady 装配（组合根 InitHostAsync 完成前 Services 为空，云测 NRE 实修），
+        // 泵先空转，_sessions 就绪即自然接上。
         _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _sessionTimer.Tick += (_, _) =>
         {
@@ -107,6 +108,7 @@ public sealed partial class MainWindow : Window
         _epg = (IUserEpgService)sp.GetService(typeof(IUserEpgService))!;
         _settings = (IUserSettingsService)sp.GetService(typeof(IUserSettingsService))!;
         _watchStats = (IWatchStatsService)sp.GetService(typeof(IWatchStatsService))!;
+        _sessions = (TaoLive.Session.SessionManager)sp.GetService(typeof(TaoLive.Session.SessionManager))!;
 
         _playback.StateChanged += OnStateChanged;
         _playback.SourceSwitched += OnSourceSwitched;

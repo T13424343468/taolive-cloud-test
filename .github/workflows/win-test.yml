@@ -418,7 +418,7 @@ jobs:
       - name: Full-function matrix (W01-W18 全功能全机制实弹)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem "src/TaoLive.Win/bin/Release" -Recurse -Filter "TaoLive.Win.exe" | Select-Object -First 1
+          $exe = Get-ChildItem "src/TaoLive.Win/bin" -Recurse -Filter "TaoLive.Win.exe" | Select-Object -First 1
           if (-not $exe) { Write-Host "WIN_EXE_NOT_FOUND"; exit 1 }
           Write-Host "EXE: $($exe.FullName)"
           python tests/cloud/matrix/run_matrix.py "$($exe.FullName)" win

@@ -176,6 +176,10 @@ public partial class MainActivity : Activity
         // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
         SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
         _subEnabled = _prefs.GetBoolean("sub_enabled", false);
+        // 引擎装配（电视版 AI 落地批 2026-12-04，老板令「电视版Ai版落地，功能全面对齐手机端」）：
+        // TaoAura 引擎（含 AI 优化站）接电视版播放链路，一比一对齐手机端 vc27 口径（默认开+R1 后台装载）；
+        // 装配任何异常只落日志不挡启动，播放稳定性红线
+        AuraWiring.Attach(this, _prefs!);
         // 启动错峰（老板令「拉源避开播放」）：开机先让预热/断点回看跑稳，90s 后再拉源；届时若在播照旧挂起
         if (_subEnabled)
             new Handler(Looper.MainLooper!).PostDelayed(

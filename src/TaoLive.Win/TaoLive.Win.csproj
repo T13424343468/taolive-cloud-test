@@ -21,6 +21,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DefaultLanguage>zh-CN</DefaultLanguage>
+    <!-- 云测实锤（run 47181838955 soak 0xc0000005）：.NET 10 默认 DATAS 动态适配 GC 在 WinUI3 XAML
+         启动阶段 DisconnectUnusedReferenceSources 崩（GC PInvoke 栈，非确定性复现）。
+         禁 DATAS 回落普通工作站 GC，WinUI3 启动路径稳定。 -->
+    <GarbageCollectionAdaptationMode>0</GarbageCollectionAdaptationMode>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

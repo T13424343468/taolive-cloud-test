@@ -314,6 +314,9 @@ public partial class MainActivity
         // 共享水代理，几路进水叠着喂画面；关=回单链路。蜂窝辅助为手机特有，不搬；流量引导询问框为手机特有，不弹。
         AddRow($"多源叠加加速：{(_prefs.GetBoolean("multisource_boost", false) ? "开" : "关")}（网线主路+WiFi 辅路双通道）",
             ToggleMultiSourceBoost, "#F7F5EE");
+        // 音画质增强（电视版 AI 落地批 2026-12-04，老板令「电视版Ai版落地，功能全面对齐手机端」）：
+        // 对齐手机端 vc27 设置页口径——AI 优化 + 画质增强，默认开（老板 2026-12-04 00:54 令全线默认开）
+        AddRow($"音画质增强：{(AuraWiring.Enabled ? "开" : "关")}（AI 优化 + 画质增强，默认开）", ToggleAura, "#F7F5EE");
         AddRow($"显示大小：{DisplaySizeLabel()}", CycleDisplaySize, "#F7F5EE");
         // 画质档位（接线4，老板 2026-12-02 令「按源设置」）：点按循环换档，按当前源记账落盘即时生效
         AddRow($"画质：{QualityLabel()}（点按换档）", CycleQuality, "#F7F5EE");
@@ -407,6 +410,16 @@ public partial class MainActivity
         if (!next) SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
         RefreshSettingsRows();
         ShowToast(next ? "多源叠加加速：开（网线+WiFi 双通道）" : "多源叠加加速：关");
+    }
+
+    /// <summary>音画质增强开关（电视版 AI 落地批 2026-12-04，老板令「电视版Ai版落地，功能全面对齐手机端」）：
+    /// 对齐手机端 ToggleAura 口径——切换并持久化，经 AuraWiring 同步引擎开关与挂点工厂；
+    /// 引擎/AI 任何异常只关站回直出，播放不受影响。</summary>
+    private void ToggleAura()
+    {
+        AuraWiring.SetEnabled(_prefs!, !AuraWiring.Enabled);
+        RefreshSettingsRows();
+        ShowToast(AuraWiring.Enabled ? "音画质增强：开" : "音画质增强：关");
     }
 
     // —— 内置订阅源（老板 2026-11-26 拍板「只做内置订阅」）：拉公开免费合集→按台名匹配→查重→试活→入库垫底 ——

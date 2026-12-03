@@ -26,6 +26,7 @@ public sealed class WifiAssist : IAsyncDisposable
     private readonly object _lock = new();
     private StandbyWater? _route;                          // WiFi 攒水路（0 或 1 条）
     private SourceInfo? _routeSource;                      // 路所挂源（换源重建）
+    private System.Net.Http.HttpClient? _routeHttp;        // 路所配 HTTP 客户端（退下随路回收，防换源泄漏）
     private bool _disposed;
 
     public WifiAssist(Func<SourceInfo?> sourceReader, SharedSegmentLibrary library)
@@ -119,7 +120,7 @@ public sealed class WifiAssist : IAsyncDisposable
             StopRouteLocked();
             try
             {
-                var fetcher = CreateWifiFetcher();
+                var (fetcher, http) = CreateWifiFetcher();
                 var route = new StandbyWater(source, fetcher, options: new StandbyWaterOptions
                 {
                     Library = _library,             // 辅路进水进共享段库喂主画面（定稿条 6）
@@ -127,6 +128,7 @@ public sealed class WifiAssist : IAsyncDisposable
                 });
                 _ = route.StartAsync(CancellationToken.None);
                 _route = route;
+                _routeHttp = http;
                 _routeSource = source;
                 CrashNet.Record($"[WiFi辅路] 双通道出手（水位不足，网线主路口径）：{source.Url}");
             }
@@ -143,20 +145,23 @@ public sealed class WifiAssist : IAsyncDisposable
     private void StopRouteLocked()
     {
         var route = _route;
+        var http = _routeHttp;
         _route = null;
+        _routeHttp = null;
         _routeSource = null;
         if (route is null) return;
         _ = Task.Run(async () =>
         {
             try { await route.DisposeAsync().ConfigureAwait(false); }
             catch (Exception ex) { CrashNet.Record($"[WiFi辅路] 辅助路退下异常不致命：{ex.Message}"); }
+            try { http?.Dispose(); } catch { /* 客户端回收异常不致命（修红自查 2026-12-04：换源重建不再泄漏，对齐 Win NetAssist 口径） */ }
         });
     }
 
     /// <summary>WiFi 绑定抓取器：套接字绑 WiFi 网（Network.BindSocket(Java.Net.Socket)，绑定只收 Java 系套接字，
     /// 托管套接字拿不到 Java 文件描述符——走 Java 套接字+双工流包装），流量走 WiFi 道不蹭默认路由；
-    /// WiFi 网不在了抛异常，攒水路按失败自判。</summary>
-    private SegmentFetcher CreateWifiFetcher()
+    /// WiFi 网不在了抛异常，攒水路按失败自判。返回客户端随路回收（StopRouteLocked，修红自查 2026-12-04）。</summary>
+    private (SegmentFetcher Fetcher, System.Net.Http.HttpClient Http) CreateWifiFetcher()
     {
         var network = Volatile.Read(ref _wifiNetwork) ?? throw new InvalidOperationException("wifi network unavailable");
         var handler = new System.Net.Http.SocketsHttpHandler
@@ -173,7 +178,7 @@ public sealed class WifiAssist : IAsyncDisposable
             },
         };
         var http = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
-        return async (url, headers, ct) =>
+        SegmentFetcher fetcher = async (url, headers, ct) =>
         {
             using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
             if (headers is not null)
@@ -182,6 +187,7 @@ public sealed class WifiAssist : IAsyncDisposable
             resp.EnsureSuccessStatusCode();
             return await resp.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         };
+        return (fetcher, http);
     }
 
     /// <summary>Java 套接字双工流包装：读走输入流、写走输出流（Mono.Android 把 java 流绑成托管 Stream），

@@ -2,6 +2,11 @@ name: ai-ab-pixel-test
 
 on:
   workflow_dispatch:
+    inputs:
+      slot:
+        description: '通道号（0=默认台，N=下切N个台），多开并行各占一台云机'
+        required: false
+        default: '0'
   push:
     branches: [main]
     paths:
@@ -184,7 +189,12 @@ jobs:
           adb logcat -c
           (adb logcat -v time > logcat-phaseA.txt 2>&1 &) || true
           adb shell monkey -p com.taolive.phone -c android.intent.category.LAUNCHER 1 || true
-          sleep 100
+          sleep 40
+          # 多开通道（老板2026-12-04令「可以多开几台真机通道没必要排队」）：按 slot 下切 N 个台，各通道不同台并行取证
+          SLOT=${{ github.event.inputs.slot || '0' }}
+          i=0; while [ "$i" -lt "$SLOT" ] 2>/dev/null; do adb shell input keyevent 20; sleep 35; i=$((i+1)); done
+          echo "CHANNEL_SLOT=$SLOT"
+          sleep 60
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-on-1.png || true
           sleep 20
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-on-2.png || true
@@ -211,7 +221,10 @@ jobs:
           [ -n "$APP_UID" ] && adb shell chown $APP_UID:$APP_UID /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
           adb shell chmod 660 /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || true
           adb shell monkey -p com.taolive.phone -c android.intent.category.LAUNCHER 1 || true
-          sleep 100
+          sleep 40
+          SLOT=${{ github.event.inputs.slot || '0' }}
+          i=0; while [ "$i" -lt "$SLOT" ] 2>/dev/null; do adb shell input keyevent 20; sleep 35; i=$((i+1)); done
+          sleep 60
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-off-1.png || true
           sleep 20
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-off-2.png || true

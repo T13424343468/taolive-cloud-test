@@ -2,6 +2,11 @@ name: next-phone-emulator-test
 
 on:
   workflow_dispatch:
+    inputs:
+      matrix_range:
+        description: '矩阵分段（如 1-17 / 18-34），多开并行各占一台云机；留空跑全量'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths:
@@ -251,7 +256,7 @@ jobs:
       - name: Full-function matrix (P01-P34 全功能全机制实弹)
         run: |
           pip3 install --quiet pillow numpy || true
-          python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
+          MATRIX_RANGE="${ github.event.inputs.matrix_range }" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()

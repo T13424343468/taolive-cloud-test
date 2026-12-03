@@ -1496,8 +1496,17 @@ public partial class MainActivity : Activity
         double target = _videoW > 0 && _videoH > 0 ? (double)_videoW / _videoH : 16.0 / 9.0;
         double vw = Math.Max(cw, chh * target); // 等比放大到盖满：短边方向必满，另一向按真实比例外溢
         double vh = Math.Max(chh, cw / target);
-        _videoView.LayoutParameters = new FrameLayout.LayoutParams((int)vw, (int)vh)
-        { Gravity = GravityFlags.Center }; // 居中，FrameLayout 默认裁掉溢出（cover 裁切）
+        // 布局风暴断根（云测 47190309682 手机端 ANR 实锤，两端同款）：本方法挂 _videoView.LayoutChange，
+        // 回调内无条件赋新 LayoutParameters=requestLayout during layout→置 LAYOUT_REQUIRED→下一拍
+        // LayoutChange 必发→vsync 级无限 relayout，主线程被灌满、输入 5 秒超时 ANR。尺寸未变不赋参。
+        int tw = (int)vw, th = (int)vh;
+        if (!(_videoView.LayoutParameters is FrameLayout.LayoutParams clp
+              && clp.Width == tw && clp.Height == th
+              && clp.Gravity == GravityFlags.Center))
+        {
+            _videoView.LayoutParameters = new FrameLayout.LayoutParams(tw, th)
+            { Gravity = GravityFlags.Center }; // 居中，FrameLayout 默认裁掉溢出（cover 裁切）
+        }
     }
 
     private void SwitchToCurrent(string? pinUrl = null)

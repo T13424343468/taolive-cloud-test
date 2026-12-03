@@ -1927,8 +1927,17 @@ public partial class MainActivity : Activity
         double vw, vh;
         if (w >= h) { vh = h; vw = h * target; }   // 横屏：满高，宽按比例外溢（左右裁切）
         else { vw = w; vh = w / target; }          // 竖屏：满宽，高按比例（上下留边）
-        _videoView.LayoutParameters = new FrameLayout.LayoutParams((int)vw, (int)vh)
-        { Gravity = GravityFlags.Center };
+        // 布局风暴断根（云测 47190309682 ANR 实锤）：本方法挂 LayoutChange 回调，回调内无条件赋新
+        // LayoutParameters=requestLayout during layout→置 LAYOUT_REQUIRED→下一拍 LayoutChange 必发
+        // →vsync 级无限 relayout，主线程被灌满、输入 5 秒超时 ANR。尺寸未变不赋参，风暴断根。
+        int tw = (int)vw, th = (int)vh;
+        if (!(_videoView.LayoutParameters is FrameLayout.LayoutParams clp
+              && clp.Width == tw && clp.Height == th
+              && clp.Gravity == GravityFlags.Center))
+        {
+            _videoView.LayoutParameters = new FrameLayout.LayoutParams(tw, th)
+            { Gravity = GravityFlags.Center };
+        }
         PositionPersistentReadout(); // vc153：常驻读数黑区落位随画面区域变化重算（竖屏顶黑区/横屏左黑区）
     }
 
@@ -2533,13 +2542,19 @@ public partial class MainActivity : Activity
             lp.Height = ViewGroup.LayoutParams.MatchParent;
             lp.Gravity = GravityFlags.Left;
             lp.LeftMargin = 0; lp.TopMargin = 0;
-            _persistentReadout.SetPadding(safeLeft, 0, 0, 0);
+            // 布局风暴断根（同 ApplyVideoAspect）：SetPadding 恒发 requestLayout，值未变不调
+            if (_persistentReadout.PaddingLeft != safeLeft || _persistentReadout.PaddingTop != 0
+                || _persistentReadout.PaddingRight != 0 || _persistentReadout.PaddingBottom != 0)
+                _persistentReadout.SetPadding(safeLeft, 0, 0, 0);
             // 老板 12-02 令「往左一点」：两列改贴左安全边排（原水平居中会把整块往右推、第二列溢进画面区）
             // vc15：Gravity 调整挪到外层栈（_readoutColumns 已嵌进 _readoutStack，其参数是 LinearLayout.LayoutParams）
             if (_readoutStack is { } stackL && stackL.LayoutParameters is FrameLayout.LayoutParams stackLpL)
             {
-                stackLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
-                stackL.LayoutParameters = stackLpL;
+                if (stackLpL.Gravity != (GravityFlags.Left | GravityFlags.CenterVertical))
+                {
+                    stackLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
+                    stackL.LayoutParameters = stackLpL;
+                }
             }
             // 字号定档缩小（vc154 老板令「字体没必要这么大」）：0.7×基准，两列后仍放不下再缩，下限 9dp 物理字号
             if (_persistentReadoutText is { } tv)
@@ -2567,16 +2582,28 @@ public partial class MainActivity : Activity
             lp.Height = videoTop > 0 ? videoTop : ViewGroup.LayoutParams.WrapContent;
             lp.Gravity = GravityFlags.Top | GravityFlags.CenterHorizontal;
             lp.LeftMargin = 0; lp.TopMargin = 0;
-            _persistentReadout.SetPadding(0, safeTop, 0, 0);
+            // 布局风暴断根（同 ApplyVideoAspect）：SetPadding 恒发 requestLayout，值未变不调
+            if (_persistentReadout.PaddingLeft != 0 || _persistentReadout.PaddingTop != safeTop
+                || _persistentReadout.PaddingRight != 0 || _persistentReadout.PaddingBottom != 0)
+                _persistentReadout.SetPadding(0, safeTop, 0, 0);
             // 转回竖屏：两列恢复水平居中（横屏改贴左，转屏回位）；vc15 同步改外层栈
             if (_readoutStack is { } stackP && stackP.LayoutParameters is FrameLayout.LayoutParams stackLpP)
             {
-                stackLpP.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
-                stackP.LayoutParameters = stackLpP;
+                if (stackLpP.Gravity != (GravityFlags.CenterHorizontal | GravityFlags.CenterVertical))
+                {
+                    stackLpP.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
+                    stackP.LayoutParameters = stackLpP;
+                }
             }
             if (_persistentReadoutText is { } tv) tv.TextSize = baseSp; // 单行固定档
         }
-        _persistentReadout.LayoutParameters = lp;
+        // 布局风暴断根（同 ApplyVideoAspect）：参数逐项比对，未变不赋（赋新/重赋同对象均发 requestLayout）
+        if (_persistentReadout.LayoutParameters is not FrameLayout.LayoutParams olp
+            || olp.Width != lp.Width || olp.Height != lp.Height
+            || olp.Gravity != lp.Gravity || olp.LeftMargin != lp.LeftMargin || olp.TopMargin != lp.TopMargin)
+        {
+            _persistentReadout.LayoutParameters = lp;
+        }
         // vc156 挖孔覆盖可判定证据（老板令「不能计算判断有没有覆盖到」）：落位后实测读数列屏上左缘
         // vs 挖孔左安全区，重叠打 covered=true，走查脚本按此硬断言（无挖孔设备 cutout=0 恒不重叠）
         if (landscape && _readoutColumns is { } cols)

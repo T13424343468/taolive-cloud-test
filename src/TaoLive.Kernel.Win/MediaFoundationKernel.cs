@@ -62,13 +62,27 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
         // CreateFromUri 直连，起播链路不因预建失败中断。
         try
         {
-            var ams = await AdaptiveMediaSource.CreateFromUriAsync(new Uri(url));
-            lock (_lock)
+            // CreateFromUriAsync 返回 CreationResult（Status+MediaSource），云测 CS0029 实修。
+            var result = await AdaptiveMediaSource.CreateFromUriAsync(new Uri(url));
+            if (result.Status == AdaptiveMediaSourceCreationStatus.Success && result.MediaSource is not null)
             {
-                if (!ReferenceEquals(_player, player)) return; // 等待期间已被换源/停止清场
-                _adaptiveSource = ams;
-                if (_pendingCapBps is { } cap) ApplyCapCore(ams, cap);
-                player.Source = MediaSource.CreateFromAdaptiveMediaSource(ams);
+                var ams = result.MediaSource;
+                lock (_lock)
+                {
+                    if (!ReferenceEquals(_player, player)) return; // 等待期间已被换源/停止清场
+                    _adaptiveSource = ams;
+                    if (_pendingCapBps is { } cap) ApplyCapCore(ams, cap);
+                    player.Source = MediaSource.CreateFromAdaptiveMediaSource(ams);
+                }
+            }
+            else
+            {
+                lock (_lock)
+                {
+                    if (!ReferenceEquals(_player, player)) return;
+                    _adaptiveSource = null;
+                    player.Source = MediaSource.CreateFromUri(new Uri(url));
+                }
             }
         }
         catch

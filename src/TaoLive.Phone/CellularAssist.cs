@@ -38,10 +38,22 @@ public sealed class CellularAssist : IAsyncDisposable
     /// <summary>设备有无蜂窝能力（探一次账）：电视/平板 ROM 无蜂窝=假，整条链路旁路。</summary>
     public static bool HasCellular { get; } = ProbeCellularCapability();
 
-    /// <summary>系统移动数据当前是否可用（蜂窝网在线且可上网）：总闸在系统手里，应用无权代扳。
-    /// 走网络回调账（GetAllNetworks 在 API 31+ 已废弃，CA1422 零警口径）：注册一次常驻监听，
-    /// 蜂窝网在/失沿更新快照，读数零开销。</summary>
+    /// <summary>系统移动数据总闸当前是否开着（设置页询问框判据）：先看蜂窝网回调账（在线即算开）；
+    /// 快照不在再同步探系统总闸开关（IsDataEnabled）——回调是注册后才异步沿到，刚注册那一刻账还是空的，
+    /// 只认快照会把「实际开着」误判成没开弹询问框（真机反馈 2026-12-03：实际开了仍弹框，完全没必要）。</summary>
     public static bool MobileDataOn
+    {
+        get
+        {
+            if (!HasCellular) return false;
+            EnsureCellularWatch();
+            if (Volatile.Read(ref _cellularNetwork) is not null) return true;
+            return ProbeDataSwitchOn(); // 回调账还没沿到（刚注册/蜂窝网慢沿）：同步探总闸开关
+        }
+    }
+
+    /// <summary>蜂窝网实际在线（回调账快照，泵判据）：只认真实网络——总闸开着但无信号/无网时不误起路。</summary>
+    public static bool CellularNetworkOnline
     {
         get
         {
@@ -49,6 +61,17 @@ public sealed class CellularAssist : IAsyncDisposable
             EnsureCellularWatch();
             return Volatile.Read(ref _cellularNetwork) is not null;
         }
+    }
+
+    /// <summary>同步探系统移动数据总闸开关（IsDataEnabled，无公开权限要求，异常按没开走）。</summary>
+    private static bool ProbeDataSwitchOn()
+    {
+        try
+        {
+            var tm = (Android.Telephony.TelephonyManager?)(Android.App.Application.Context.GetSystemService(Context.TelephonyService));
+            return tm is not null && OperatingSystem.IsAndroidVersionAtLeast(26) && tm.DataEnabled;
+        }
+        catch { return false; } // 探测失败按没开走：走询问框引导兜底
     }
 
     private static Network? _cellularNetwork;          // 蜂窝网快照（回调沿更新）
@@ -111,8 +134,8 @@ public sealed class CellularAssist : IAsyncDisposable
         var water = waterMs ?? AssistOffWaterMs;   // 读不出按有水走：不因读数缺口误开流量
         if (water >= AssistOffWaterMs) { StopRoute(); return; }   // WiFi 缓过来了，退下
         if (water >= AssistOnWaterMs) return;                      // 带内观察：不动
-        // 供水不足：蜂窝出手（系统移动数据没开时起不了路，静默等——跳系统页开流量由设置页引导）
-        if (!MobileDataOn) { StopRoute(); return; }
+        // 供水不足：蜂窝出手（蜂窝网实际不在线时起不了路，静默等——跳系统页开流量由设置页引导）
+        if (!CellularNetworkOnline) { StopRoute(); return; }
         _ = EnsureRouteAsync();   // 单飞：起路异常自吞（辅助不致命，下一拍重试）
     }
 

@@ -33,6 +33,9 @@ public partial class MainActivity
     private PipActionReceiver? _pipReceiver;
     private int _pipFullScreenWidth;   // 进小窗前的整屏宽（px）：读数等比缩放基准（真机反馈 2026-12-03）
     private float _pipReadoutScale = 1f; // 常驻读数当前缩放（1=原样；进小窗按小窗/整屏宽比缩小，退出恢复）
+    private int _pipReadoutPinnedWidth; // 进小窗前钉住的读数容器宽（px）：防小窗压窄→文字重排换行（真机反馈①二修 2026-12-03）
+    private ViewTreeObserver.IOnGlobalLayoutListener? _pipLayoutListener; // 小窗期窗口尺寸监听：调整小窗大小实时跟缩（老板 2026-12-03 令）
+    private int _pipLastAppliedPipWidth; // 上次已套缩放的小窗宽（px）：同尺寸不重算，防布局回调空转
 
     /// <summary>画中画入口可用性（定稿条目 1+7）：系统能力可用且 API>=26 才显示入口。</summary>
     private bool PipEntryAvailable =>
@@ -107,41 +110,114 @@ public partial class MainActivity
         }
     }
 
-    /// <summary>常驻读数小窗等比缩放（真机反馈① 2026-12-03，老板拍板缩放方案）：
-    /// 进小窗后左侧「实时水位」等常驻读数仍按整屏尺寸排版，被小窗裁掉半截——
-    /// 按小窗宽/整屏宽等比缩小（pivot 按落位边取：竖屏顶部黑区取顶中、横屏左黑区取左中），
-    /// 退出小窗恢复 1.0。主线程 Post 等系统把窗口缩到小窗尺寸后再量，量不到不缩（夹限防极端）。</summary>
+    /// <summary>常驻读数小窗等比缩放（真机反馈① 2026-12-03，老板拍板缩放方案；同日二修+持续跟窗令）：
+    /// 一修只做缩放但没防重排——进小窗窗口先压窄、文字先被挤成竖排再缩小，缩的是坏排版等于白缩
+    /// （老板 14:25 真机截图实锤）。二修：进小窗瞬间（窗口仍整屏）先把容器宽钉死在整屏宽，
+    /// 文字保持整屏行宽排版不换行；等窗口真缩到小窗尺寸后再整体等比缩小（重试量窗防竞态），
+    /// 退出小窗解钉恢复原样。持续跟窗（老板令：调整小窗大小应实时跟着变）：小窗期挂
+    /// DecorView 布局监听，窗口尺寸一变即重算缩放，退出时摘除。主线程 Post 等系统把窗口
+    /// 缩到小窗尺寸后再量，量不到重试（夹限防极端）。</summary>
     private void ApplyPipReadoutScale()
     {
         if (_persistentReadout is null) return;
-        // 此刻窗口仍是整屏（EnterPipMode 先置账后进小窗），先存整屏宽做缩放基准
-        if (_pipFullScreenWidth <= 0)
-            _pipFullScreenWidth = Resources?.DisplayMetrics?.WidthPixels ?? 0;
-        _main.Post(() =>
+        // 此刻窗口仍是整屏（EnterPipMode 先置账后进小窗）：先钉宽防重排，再记整屏宽做缩放基准
+        if (_pipReadoutPinnedWidth <= 0)
         {
-            if (!InPipMode || _persistentReadout is null) return;
-            int pipW = Window?.DecorView?.Width ?? 0; // 布局完成后窗口已缩到小窗宽
-            int fullW = _pipFullScreenWidth;
-            if (pipW <= 0 || fullW <= 0 || pipW >= fullW) return; // 量不到或未缩窗：不动读数
-            float scale = Math.Max(0.15f, Math.Min(1f, (float)pipW / fullW)); // 夹限防极端
-            _pipReadoutScale = scale;
-            bool landscape = Resources?.Configuration?.Orientation == Android.Content.Res.Orientation.Landscape;
-            _persistentReadout.PivotX = landscape ? 0f : _persistentReadout.Width / 2f;
-            _persistentReadout.PivotY = landscape ? _persistentReadout.Height / 2f : 0f;
-            _persistentReadout.ScaleX = scale;
-            _persistentReadout.ScaleY = scale;
-            CrashNet.Record($"[画中画] 常驻读数等比缩放 {scale:0.00}（小窗 {pipW}px / 整屏 {fullW}px）");
-        });
+            _pipReadoutPinnedWidth = _persistentReadout.Width;
+            if (_pipReadoutPinnedWidth <= 0)
+                _pipReadoutPinnedWidth = Resources?.DisplayMetrics?.WidthPixels ?? 0;
+            if (_persistentReadout.LayoutParameters is { } lpPin && _pipReadoutPinnedWidth > 0)
+            {
+                lpPin.Width = _pipReadoutPinnedWidth; // 钉宽：小窗里文字仍按整屏行宽排版，不换行
+                _persistentReadout.LayoutParameters = lpPin;
+            }
+            if (_pipFullScreenWidth <= 0)
+                _pipFullScreenWidth = Resources?.DisplayMetrics?.WidthPixels ?? 0;
+        }
+        _main.Post(() => TryApplyPipScale(0));
     }
 
-    /// <summary>退出小窗读数恢复原样（真机反馈①：退出小窗恢复原样）。</summary>
+    /// <summary>等窗口真缩到小窗尺寸后套等比缩放（量不到重试，最多 10 拍×50ms）；首进即挂布局监听，此后窗口尺寸一变实时跟缩。</summary>
+    private void TryApplyPipScale(int attempt)
+    {
+        if (!InPipMode || _persistentReadout is null) return;
+        AttachPipLayoutListener(); // 持续跟窗：小窗期窗口尺寸一变即重算（老板 2026-12-03 令）
+        int pipW = Window?.DecorView?.Width ?? 0; // 布局完成后窗口已缩到小窗宽
+        int fullW = _pipFullScreenWidth;
+        if (pipW <= 0 || fullW <= 0 || pipW >= fullW)
+        {
+            if (attempt < 10) _main.PostDelayed(() => TryApplyPipScale(attempt + 1), 50); // 窗口还没缩完：重试
+            return;
+        }
+        ApplyPipScaleNow(pipW, fullW);
+    }
+
+    /// <summary>按当前小窗宽套等比缩放（同尺寸且已缩过则跳过，防布局回调空转）。</summary>
+    private void ApplyPipScaleNow(int pipW, int fullW)
+    {
+        if (_persistentReadout is null) return;
+        if (pipW == _pipLastAppliedPipWidth && _pipReadoutScale < 1f) return; // 同尺寸且已缩过：跳过
+        float scale = Math.Max(0.15f, Math.Min(1f, (float)pipW / fullW)); // 夹限防极端
+        _pipReadoutScale = scale;
+        _pipLastAppliedPipWidth = pipW;
+        bool landscape = Resources?.Configuration?.Orientation == Android.Content.Res.Orientation.Landscape;
+        _persistentReadout.PivotX = landscape ? 0f : _persistentReadout.Width / 2f;
+        _persistentReadout.PivotY = landscape ? _persistentReadout.Height / 2f : 0f;
+        _persistentReadout.ScaleX = scale;
+        _persistentReadout.ScaleY = scale;
+        CrashNet.Record($"[画中画] 常驻读数等比缩放 {scale:0.00}（小窗 {pipW}px / 整屏 {fullW}px，钉宽 {_pipReadoutPinnedWidth}px）");
+    }
+
+    /// <summary>挂 DecorView 布局监听（小窗期）：窗口尺寸一变即重算缩放，实现调整小窗大小实时跟缩。</summary>
+    private void AttachPipLayoutListener()
+    {
+        if (_pipLayoutListener is not null) return;
+        var decor = Window?.DecorView;
+        if (decor is null) return;
+        _pipLayoutListener = new PipLayoutWatcher(this);
+        decor.ViewTreeObserver?.AddOnGlobalLayoutListener(_pipLayoutListener);
+    }
+
+    /// <summary>摘 DecorView 布局监听（退出小窗）：不留全局钩子。</summary>
+    private void DetachPipLayoutListener()
+    {
+        if (_pipLayoutListener is null) return;
+        Window?.DecorView?.ViewTreeObserver?.RemoveOnGlobalLayoutListener(_pipLayoutListener);
+        _pipLayoutListener = null;
+    }
+
+    /// <summary>小窗期窗口布局监听：每次布局完成量当前小窗宽，变了就重算缩放。</summary>
+    private sealed class PipLayoutWatcher : Java.Lang.Object, ViewTreeObserver.IOnGlobalLayoutListener
+    {
+        private readonly MainActivity _host;
+        public PipLayoutWatcher(MainActivity host) { _host = host; }
+        public void OnGlobalLayout()
+        {
+            if (!_host.InPipMode) return;
+            int pipW = _host.Window?.DecorView?.Width ?? 0;
+            int fullW = _host._pipFullScreenWidth;
+            if (pipW <= 0 || fullW <= 0 || pipW >= fullW) return; // 窗口还没缩到小窗：等下一拍
+            _host.ApplyPipScaleNow(pipW, fullW);
+        }
+    }
+
+    /// <summary>退出小窗读数恢复原样（真机反馈①：退出小窗恢复原样）：摘监听、解钉回自适应，几何交落位钩子重算。</summary>
     private void ResetPipReadoutScale()
     {
+        DetachPipLayoutListener();
         _pipReadoutScale = 1f;
         _pipFullScreenWidth = 0;
+        _pipReadoutPinnedWidth = 0;
+        _pipLastAppliedPipWidth = 0;
         if (_persistentReadout is null) return;
         _persistentReadout.ScaleX = 1f;
         _persistentReadout.ScaleY = 1f;
+        if (_persistentReadout.LayoutParameters is { } lpReset)
+        {
+            lpReset.Width = ViewGroup.LayoutParams.MatchParent; // 解钉：竖屏口径交落位钩子重算（横屏钩子按黑区重设）
+            _persistentReadout.LayoutParameters = lpReset;
+        }
+        PositionPersistentReadout(); // 退出即按当前窗口重算黑区几何（防吃旧钉宽账）
     }
 
     /// <summary>小窗 RemoteAction 接收器（定稿条目 4）：收到上一台/下一台广播走既有 SwitchChannel 链路。</summary>

@@ -1068,10 +1068,11 @@ public partial class MainActivity : Activity
     protected override void OnStop()
     {
         base.OnStop();
-        if (_pipExitPending)
+        if (_pipExitPending || _inPipMode) // 双账兜底：个别 ROM 先落 OnStop 后派发小窗模式回调，单靠退出账会放过（真机反馈②二修）
         {
+            CrashNet.Record($"[画中画] 小窗关闭判退出账（pending={_pipExitPending}，inPip={_inPipMode}），Finish 彻底退出");
             _pipExitPending = false;
-            CrashNet.Record("[画中画] 点 X 关小窗：OnStop 判退出账，Finish 彻底退出");
+            _inPipMode = false;
             Finish(); // IsFinishing=true 进 OnDestroy → _manager.Shutdown() 完整清场（幂等）
         }
     }
@@ -2481,6 +2482,7 @@ public partial class MainActivity : Activity
     private void PositionPersistentReadout()
     {
         if (_persistentReadout is null || _playerPage is null) return;
+        if (InPipMode && _pipReadoutPinnedWidth > 0) return; // 小窗期钉宽生效：不按小窗几何重设（防文字重排，真机反馈①二修）
         int w = _playerPage.Width, h = _playerPage.Height;
         if (w <= 0 || h <= 0) return;
         bool landscape = Resources!.Configuration!.Orientation == Android.Content.Res.Orientation.Landscape;

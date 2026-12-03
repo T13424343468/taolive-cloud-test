@@ -146,19 +146,21 @@ public static class AdvancedTuning
     public static bool KnifeZeroFrameGuard { get => _knifeZeroFrameGuard; set => _knifeZeroFrameGuard = value; }
     public static bool KnifeFrameJudge { get => _knifeFrameJudge; set => _knifeFrameJudge = value; }
 
+    // 短参重载一律「未提及的旋钮保持现值」——原链路落出厂默认，改 A 旋钮悄悄重置 C/D 旋钮
+    // （老板 12-03 真机排查令同类：调预防换源灵敏度/防快切闸，探活/预热插队阈值被静默回出厂）。
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs)
-        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, DefaultPrefetchWindowSec);
+        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, PrefetchWindowSec);
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec)
-        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, DefaultLiveLagSec);
+        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, LiveLagSec);
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec)
-        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, DefaultFailoverCapPerMin);
+        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, FailoverCapPerMin);
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin)
         => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, failoverCapPerMin,
-            DefaultStarveProbeSec, DefaultStarvePreheatSec);
+            StarveProbeSec, StarvePreheatSec);
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin,
         int starveProbeSec, int starvePreheatSec)

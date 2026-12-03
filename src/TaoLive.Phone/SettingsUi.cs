@@ -1940,6 +1940,7 @@ public partial class MainActivity
     private void SaveAdvancedTuning() // 旋钮写偏好（跨启动记忆；Apply 即生效）
     {
         _prefs.Edit()
+            ?.PutInt("adv_fail_gate", AdvancedTuning.SelfHealFailGate) // 断流重试次数（老板 12-03 令接回旋钮；原漏存档重启回默认，本轮补上）
             ?.PutInt("adv_live_lag_sec", AdvancedTuning.LiveLagSec) // 落后目标旋钮（老板令 2026-11-16）
             ?.PutInt("adv_failover_cap", AdvancedTuning.FailoverCapPerMin) // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
             ?.PutInt("adv_starve_probe_s", AdvancedTuning.StarveProbeSec) // 统一发令处饥饿阈值（老板 2026-12-02 拍板加旋钮）

@@ -18,6 +18,7 @@ using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Players;
 using TaoLive.Session;
+using TaoLive.Session.Standby;
 
 namespace TaoLive.Tv;
 
@@ -165,6 +166,13 @@ public partial class MainActivity : Activity
         // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；开关默认关，开了才拉合集
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
+        // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；同日电视端同步令）：开关默认关；
+        // 电视无蜂窝，接 WiFi 内多源竞速（会话层 ResolveFeedUrlAsync 按总闸路由共享水代理）
+        SharedSegmentLibrary.MasterEnabled = _prefs.GetBoolean("multisource_boost", false);
+        // 双通道竞速（老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：网线走系统默认路由不动，
+        // WiFi 辅路套接字显式绑 WiFi 网，两条物理通道一起拉流；进程级一份，守卫泵喂水位账
+        _wifiAssist = new WifiAssist(() => _manager.Current?.CurrentSource,
+            SharedSegmentLibrary.Shared);   // 进程级共享库：主画面取水、三备进水、WiFi 辅路进水同吃一本账
         // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
         SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
         _subEnabled = _prefs.GetBoolean("sub_enabled", false);
@@ -2002,6 +2010,17 @@ public partial class MainActivity : Activity
             ApplyKernelBitrateCap(_smartBitrate.CurrentCap, $"智能回升→{BitrateCapLadder.Names[_smartBitrate.Index]}（稳定满冷静期）");
     }
 
+    /// <summary>双通道竞速泵（守卫泵 3 秒一拍内调，老板 2026-12-03 拍板）：WiFi 辅路按水位档出手/退下
+    /// （滞回口径对齐手机蜂窝辅助定稿条 3）；网线与 WiFi 只在线一条时辅助路惰性旁路，单通道不白拉。</summary>
+    private void PumpWifiAssist()
+    {
+        if (_wifiAssist is null) return;
+        var cur = _manager.Current;
+        _wifiAssist.OnWaterSample(FaithfulAheadMs(), cur?.State == PlaybackState.Playing);
+    }
+
+    private WifiAssist? _wifiAssist; // WiFi 辅路（双通道竞速；OnCreate 建，进程级一份）
+
     private void EnsureWatchdog()
     {
         if (_watchdogRunning) return;
@@ -2017,6 +2036,7 @@ public partial class MainActivity : Activity
                 // 抽屉开着画面也在播：自救泵跟会话走，不跟面板键位走（vc53 画面常驻口径）
                 PumpAudioOnlyGuard(); // #75 音画同出兜底：播放中 5 秒零视频帧即介入（内核 READY 态看门狗覆盖不到）
                 PumpBitrateCap(); // 画质档位（接线4）：换源对账+智能档信号喂账（3 秒拍同口径）
+                PumpWifiAssist(); // 双通道竞速（老板 2026-12-03 拍板）：WiFi 辅路按水位档出手/退下
                 Pump();
             }, 3000);
         }

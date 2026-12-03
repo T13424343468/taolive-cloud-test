@@ -9,6 +9,7 @@ using TaoLive.App;
 using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Session;
+using TaoLive.Session.Standby;
 
 namespace TaoLive.Tv;
 
@@ -308,6 +309,11 @@ public partial class MainActivity
         AddRow($"预检握手：{(_precheckEnabled ? "开" : "关")}（预热同起同停）", TogglePrecheck, "#F7F5EE");
         // 内置订阅（老板 2026-11-26 拍板「只做内置订阅」）：开关默认关；长按=立即刷新合集
         AddRow($"源订阅：{(_subEnabled ? "开" : "关")}（自动收录公开源）", ToggleSubscription, "#F7F5EE", RefreshSubscriptionNow);
+        // 多源叠加加速（定稿六条，老板 2026-12-03 拍板；同日电视端同步令「跟手机版完全同步除特有功能」）：
+        // 电视无蜂窝，接 WiFi 内多源竞速+双通道（网线主路+WiFi 辅路，套接字绑 WiFi 网）——总闸开=主装载走
+        // 共享水代理，几路进水叠着喂画面；关=回单链路。蜂窝辅助为手机特有，不搬；流量引导询问框为手机特有，不弹。
+        AddRow($"多源叠加加速：{(_prefs.GetBoolean("multisource_boost", false) ? "开" : "关")}（网线主路+WiFi 辅路双通道）",
+            ToggleMultiSourceBoost, "#F7F5EE");
         AddRow($"显示大小：{DisplaySizeLabel()}", CycleDisplaySize, "#F7F5EE");
         // 画质档位（接线4，老板 2026-12-02 令「按源设置」）：点按循环换档，按当前源记账落盘即时生效
         AddRow($"画质：{QualityLabel()}（点按换档）", CycleQuality, "#F7F5EE");
@@ -388,6 +394,19 @@ public partial class MainActivity
         else StopPrecheckLoop();
         RefreshSettingsRows();
         ShowToast(_precheckEnabled ? "预检握手：开" : "预检握手：关");
+    }
+
+    /// <summary>多源叠加加速开关（定稿条 1/4，老板 2026-12-03 拍板；电视端同步 2026-12-03）：即时生效不打断
+    /// 播放——下一拍装载按新档位走（会话层 ResolveFeedUrlAsync 按总闸路由共享水代理）；关=库清账回单链路。
+    /// 双通道（老板同日拍板）：网线主路+WiFi 辅路，套接字绑 WiFi 网；电视无蜂窝不弹流量引导（手机特有）。</summary>
+    private void ToggleMultiSourceBoost()
+    {
+        var next = !_prefs.GetBoolean("multisource_boost", false);
+        _prefs.Edit()?.PutBoolean("multisource_boost", next)?.Apply();
+        SharedSegmentLibrary.MasterEnabled = next;
+        if (!next) SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
+        RefreshSettingsRows();
+        ShowToast(next ? "多源叠加加速：开（网线+WiFi 双通道）" : "多源叠加加速：关");
     }
 
     // —— 内置订阅源（老板 2026-11-26 拍板「只做内置订阅」）：拉公开免费合集→按台名匹配→查重→试活→入库垫底 ——
@@ -989,10 +1008,12 @@ public partial class MainActivity
         }
     }
 
-    /// <summary>档位比较秩（vc3 真机修 2026-12-02）：「不限制」哨兵 0 在档位表末位当最大档，
+    /// <summary>档位比较秩：「不限制」哨兵 0 在档位表末位当最大档（仅缓冲上限旋钮有此哨兵），
     /// 数值比较会把 0 当最小值——加减守卫、跳档、灰显全错位（+ 恒无效、− 跳档、到不限制全卡死）。
-    /// 统一走秩比较：0=不限制按最大档参与，其余按数值。</summary>
-    private static int Rank(int v) => v == 0 ? int.MaxValue : v;
+    /// vc3 全局秩修误伤第一旋钮（老板 12-03 真机「第一张加减调不到」实锤）：预防性换源灵敏度的 0
+    /// 是真实最小档（立即换）不是哨兵——0 档时 + 被灰死、60 档时 − 被灰死。改旋钮自账
+    /// zeroAsUnlimited：只有带「不限制」哨兵的旋钮把 0 当最大档，其余按数值比。</summary>
+    private static int Rank(int v, bool zeroAsUnlimited) => zeroAsUnlimited && v == 0 ? int.MaxValue : v;
 
     /// <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02）：原只在内核工厂创建时下发一次，
     /// 内核进程级单实例——改档后要重启才吃到，与「新开的台生效」文案不符。改档即重发，
@@ -1014,17 +1035,17 @@ public partial class MainActivity
         catch { /* 内核未就绪不挡改档存档 */ }
     }
 
-    private static int NextStep(int[] steps, int current)
+    private static int NextStep(int[] steps, int current, bool zeroAsUnlimited)
     {
         for (int i = 0; i < steps.Length; i++)
-            if (Rank(steps[i]) > Rank(current)) return steps[i];
+            if (Rank(steps[i], zeroAsUnlimited) > Rank(current, zeroAsUnlimited)) return steps[i];
         return steps[^1]; // 到最大档即停（边界限位，不回绕）
     }
 
-    private static int PrevStep(int[] steps, int current)
+    private static int PrevStep(int[] steps, int current, bool zeroAsUnlimited)
     {
         for (int i = steps.Length - 1; i >= 0; i--)
-            if (Rank(steps[i]) < Rank(current)) return steps[i];
+            if (Rank(steps[i], zeroAsUnlimited) < Rank(current, zeroAsUnlimited)) return steps[i];
         return steps[0]; // 到最小档即停
     }
 
@@ -1053,7 +1074,9 @@ public partial class MainActivity
 
             // 加减号交互：每项「− 当前值 +」——值纯展示不落光标，光标只在 −/+ 两个焦点位间移；
             // 加减真改值且有界：预设最大/最小档，到边界即停不回绕，边界处对应钮灰显。
-            void AddKnob(string desc, int[] steps, Func<string> valueText, Action<int> set, Func<int> cur)
+            // zeroAsUnlimited：仅「不限制」哨兵旋钮（缓冲上限）置真——0 当最大档参与秩比较；
+            // 其余旋钮 0 是真实最小档，按数值比（vc3 全局秩修误伤第一旋钮，老板 12-03 真机实锤）。
+            void AddKnob(string desc, int[] steps, Func<string> valueText, Action<int> set, Func<int> cur, bool zeroAsUnlimited = false)
             {
                 var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
                 row.SetPadding(Dp(24), Dp(12), Dp(24), Dp(2));
@@ -1076,8 +1099,8 @@ public partial class MainActivity
                 value.SetPadding(Dp(12), 0, Dp(12), 0);
                 InkTranslucency.ApplyReadabilityShadow(value);
 
-                minus.Click += (_, _) => { if (Rank(cur()) > Rank(steps[0])) { set(PrevStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
-                plus.Click += (_, _) => { if (Rank(cur()) < Rank(steps[^1])) { set(NextStep(steps, cur())); SaveAdvancedTuning(); Refresh(); } };
+                minus.Click += (_, _) => { if (Rank(cur(), zeroAsUnlimited) > Rank(steps[0], zeroAsUnlimited)) { set(PrevStep(steps, cur(), zeroAsUnlimited)); SaveAdvancedTuning(); Refresh(); } };
+                plus.Click += (_, _) => { if (Rank(cur(), zeroAsUnlimited) < Rank(steps[^1], zeroAsUnlimited)) { set(NextStep(steps, cur(), zeroAsUnlimited)); SaveAdvancedTuning(); Refresh(); } };
                 row.AddView(minus, new LinearLayout.LayoutParams(btn, btn));
                 row.AddView(value, new LinearLayout.LayoutParams(0, -2, 1f));
                 row.AddView(plus, new LinearLayout.LayoutParams(btn, btn));
@@ -1094,8 +1117,8 @@ public partial class MainActivity
                 void Refresh()
                 {
                     value.Text = valueText();
-                    minus.Alpha = Rank(cur()) <= Rank(steps[0]) ? 0.35f : 1f; // 边界灰显：到头即停（秩比较，「不限制」当最大档）
-                    plus.Alpha = Rank(cur()) >= Rank(steps[^1]) ? 0.35f : 1f;
+                    minus.Alpha = Rank(cur(), zeroAsUnlimited) <= Rank(steps[0], zeroAsUnlimited) ? 0.35f : 1f; // 边界灰显：到头即停（秩比较，「不限制」当最大档）
+                    plus.Alpha = Rank(cur(), zeroAsUnlimited) >= Rank(steps[^1], zeroAsUnlimited) ? 0.35f : 1f;
                 }
                 refreshers.Add(Refresh);
                 Refresh();
@@ -1151,7 +1174,8 @@ public partial class MainActivity
                 AdvBufMaxSteps,
                 () => $"缓冲上限：{MaxBufText(AdvancedTuning.MaxBufferMs)}",
                 v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v); PushBufferToKernel(); },
-                () => (int)AdvancedTuning.MaxBufferMs);
+                () => (int)AdvancedTuning.MaxBufferMs,
+                zeroAsUnlimited: true); // 本旋钮 0=「不限制」哨兵当最大档（其余旋钮 0 是真实最小档）
 
             var tip = new TextView(this)
             {
@@ -1247,6 +1271,7 @@ public partial class MainActivity
     private void SaveAdvancedTuning() // 旋钮写偏好（跨启动记忆；Apply 即生效）
     {
         _prefs.Edit()
+            ?.PutInt("adv_fail_gate", AdvancedTuning.SelfHealFailGate) // 断流重试次数（老板 12-03 令接回旋钮；原漏存档重启回默认，本轮补上）
             ?.PutInt("adv_live_lag_sec", AdvancedTuning.LiveLagSec) // 落后目标旋钮（老板令 2026-11-16）
             ?.PutInt("adv_failover_cap", AdvancedTuning.FailoverCapPerMin) // 防快切闸第 7 旋钮（老板 2026-11-17 拍板接通）
             ?.PutInt("adv_starve_probe_s", AdvancedTuning.StarveProbeSec) // 统一发令处饥饿阈值（老板 2026-12-02 拍板加旋钮）

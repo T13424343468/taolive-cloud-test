@@ -75,7 +75,7 @@ public sealed partial class MainWindow : Window
 
         // 弱灌检测泵（静默重连极致化批，老板 2026-12-03 拍板 D）：PC 端此前未跑会话 Tick，
         // 弱灌检测/热备预热/变速追帧全空转；1 秒拍与手机/电视同口径
-        _sessions = (TaoLive.Session.SessionManager)sp.GetService(typeof(TaoLive.Session.SessionManager))!;
+        _sessions = (TaoLive.Session.SessionManager)TaoLive.App.AppHost.Services.GetService(typeof(TaoLive.Session.SessionManager))!;
         _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _sessionTimer.Tick += (_, _) =>
         {
@@ -359,14 +359,14 @@ public sealed partial class MainWindow : Window
     /// 饥饿阈值进统一发令处。改档即时生效，不必重开台。</summary>
     private void PushTuningToRuntime()
     {
-        var at = TaoLive.Foundation.AdvancedTuning;
-        TaoLive.Session.PlaybackSession.FailoverCapOverride = at.FailoverCapPerMin;
-        TaoLive.Session.PlaybackSession.WeakFillFloorOverride = Math.Min(7000, at.LiveLagSec * 500);
-        TaoLive.Session.PlaybackSession.FatalErrorStreakCapOverride = at.SelfHealFailGate;
+        // AdvancedTuning 为静态类：直接按类型取值（云测 CS0119/CS0723/CS0176 实修）
+        TaoLive.Session.PlaybackSession.FailoverCapOverride = TaoLive.Foundation.AdvancedTuning.FailoverCapPerMin;
+        TaoLive.Session.PlaybackSession.WeakFillFloorOverride = Math.Min(7000, TaoLive.Foundation.AdvancedTuning.LiveLagSec * 500);
+        TaoLive.Session.PlaybackSession.FatalErrorStreakCapOverride = TaoLive.Foundation.AdvancedTuning.SelfHealFailGate;
         if (TaoLive.App.AppHost.Scheduler is { } sched)
         {
-            sched.StarveProbeMs = at.StarveProbeSec * 1000;
-            sched.StarvePreheatMs = at.StarvePreheatSec * 1000;
+            sched.StarveProbeMs = TaoLive.Foundation.AdvancedTuning.StarveProbeSec * 1000;
+            sched.StarvePreheatMs = TaoLive.Foundation.AdvancedTuning.StarvePreheatSec * 1000;
         }
     }
 

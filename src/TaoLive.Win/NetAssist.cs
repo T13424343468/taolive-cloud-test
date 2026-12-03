@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using TaoLive.Contracts;
 using TaoLive.Session.Standby;
@@ -48,7 +49,8 @@ public sealed class NetAssist : IAsyncDisposable
         {
             var now = Environment.TickCount64;
             if (now - _probedAtMs < ProbeRefreshMs) return _probeCache;
-            IPAddress? wifi = null, eth = null;
+            IPAddress? wifi = null;
+            IPAddress? eth = null;   // 分开声明：逗号连写时 eth 吃不到可空标注（云测 CS8619 实修）
             try
             {
                 foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())

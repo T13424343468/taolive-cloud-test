@@ -353,12 +353,12 @@ public static class StreamProbe
 /// <summary>列表页签（vc183 口径：全部/收藏/央视/卫视/地方台——收藏插第二位；左右键循环切标签）。</summary>
 public static class ListTabs
 {
-    public enum Tab { All, Favorite, Cctv, Satellite, Local }
+    public enum Tab { All, Favorite, Cctv, Satellite, Local, Overseas }
 
     public static string Label(Tab t) => t switch
     {
         Tab.All => "全部", Tab.Cctv => "央视", Tab.Satellite => "卫视",
-        Tab.Local => "地方台", Tab.Favorite => "收藏",
+        Tab.Local => "地方台", Tab.Favorite => "收藏", Tab.Overseas => "海外",
         _ => "",
     };
 
@@ -381,10 +381,12 @@ public static class ListTabs
         IEnumerable<Channel> q = tab switch
         {
             // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；专项随拍板并入央视口径
-            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn or ChannelCategory.Special),
-            Tab.Satellite => channels.Where(c => c.Category is ChannelCategory.Provincial or ChannelCategory.Overseas), // 并源批 2026-12-03（老板令「分类只允许加一个海外地区」）：海外归「卫视」页签
+            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn), // 老板 2026-12-03 20:0x 令：CGTN 归「央视」，专项移出
+            Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Provincial),
             // vc53 v22 第 7 项：「地方台」只放真城市台（City/自有源），不再兜杂烩
             Tab.Local => channels.Where(c => c.Category is ChannelCategory.City or ChannelCategory.UserSource),
+            // 老板 2026-12-03 20:1x 令：海外可以加，专项也放进海外——「海外」页签=海外台+专项台
+            Tab.Overseas => channels.Where(c => c.Category is ChannelCategory.Overseas or ChannelCategory.Special),
             Tab.Favorite => OrderFavorites(channels, isFavorite, favoriteOrder),
             _ => channels,
         };

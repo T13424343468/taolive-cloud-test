@@ -35,7 +35,9 @@ public static class AuraWiring
             if (context is Android.App.Activity activity)
                 AuraVideoEngine.Current.Initialize(activity);
             WireSinkFactory();
-            TryAttachAiKernel(context);
+            // R1 修复（2026-12-04 令）：AI 内核装载（模型落位+LoadLibrary+Init）是重 IO，挪后台线程——
+            // 主线程只装配挂点工厂，装载完成沿经 AiEnhancer.Initialize 重判开站，不挡启动首帧。
+            _ = System.Threading.Tasks.Task.Run(() => TryAttachAiKernel(context));
             TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] 引擎装配完成（含 AI 优化站）");
         }
         catch (System.Exception ex)

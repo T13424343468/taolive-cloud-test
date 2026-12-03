@@ -1,5 +1,6 @@
 using Windows.Media.Core;
 using Windows.Media.Playback;
+using Windows.Media.Streaming.Adaptive;
 using TaoLive.Contracts;
 using TaoLive.Playback;
 
@@ -18,6 +19,8 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 {
     private readonly object _lock = new();
     private MediaPlayer? _player;
+    private AdaptiveMediaSource? _adaptiveSource; // PC对齐批④：自适应源句柄（码率上限钳制挂此）
+    private long? _pendingCapBps;                 // PC对齐批④：待套码率上限（源未建时先记账，建源即套）
     private KernelState _state = KernelState.Idle;
     private BufferConfig _config = new();
 
@@ -29,12 +32,13 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
     /// </summary>
     public MediaPlayer? UnderlyingPlayer => _player;
 
-    public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
+    public override async Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
+        MediaPlayer player;
         lock (_lock)
         {
             ReleasePlayer();
-            var player = new MediaPlayer
+            player = new MediaPlayer
             {
                 AudioCategory = MediaPlayerAudioCategory.Media,
                 AutoPlay = false,
@@ -49,12 +53,49 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
             session.BufferingEnded += OnBufferingEnded;
             session.PlaybackStateChanged += OnPlaybackStateChanged;
 
-            // headers 缺口：MF 无请求头通道，见类注释（票类 URL 为完整地址不受影响）
-            player.Source = MediaSource.CreateFromUri(new Uri(url));
             SetState(KernelState.Buffering);
         }
-        return Task.CompletedTask;
+
+        // headers 缺口：MF 无请求头通道，见类注释（票类 URL 为完整地址不受影响）。
+        // PC对齐批④：优先走 AdaptiveMediaSource（支持 DesiredMaxBitrate 码率上限钳制，对齐电视版
+        // ExoPlayerKernel.ApplyMaxVideoBitrate 口径）；创建失败（非自适应流/网络异常）回退
+        // CreateFromUri 直连，起播链路不因预建失败中断。
+        try
+        {
+            var ams = await AdaptiveMediaSource.CreateFromUriAsync(new Uri(url));
+            lock (_lock)
+            {
+                if (!ReferenceEquals(_player, player)) return; // 等待期间已被换源/停止清场
+                _adaptiveSource = ams;
+                if (_pendingCapBps is { } cap) ApplyCapCore(ams, cap);
+                player.Source = MediaSource.CreateFromAdaptiveMediaSource(ams);
+            }
+        }
+        catch
+        {
+            lock (_lock)
+            {
+                if (!ReferenceEquals(_player, player)) return;
+                _adaptiveSource = null;
+                player.Source = MediaSource.CreateFromUri(new Uri(url));
+            }
+        }
     }
+
+    /// <summary>PC对齐批④：画质档码率上限口（对齐电视版 ExoPlayerKernel.ApplyMaxVideoBitrate）。
+    /// null=智能档不设限；源未建时先记账，LoadCoreAsync 建源即套；换源后由端壳重套当前档。</summary>
+    public void ApplyMaxVideoBitrate(long? capBps)
+    {
+        lock (_lock)
+        {
+            _pendingCapBps = capBps;
+            try { if (_adaptiveSource is not null) ApplyCapCore(_adaptiveSource, capBps); } catch { }
+        }
+    }
+
+    /// <summary>PC对齐批④：上限落点——手动档钳 bps；智能档置 uint.MaxValue（等效不设限，兼容 0=无限两种口径）。</summary>
+    private static void ApplyCapCore(AdaptiveMediaSource ams, long? capBps)
+        => ams.DesiredMaxBitrate = capBps is { } c && c > 0 ? (uint)Math.Min(c, int.MaxValue) : uint.MaxValue;
 
     public override Task PlayAsync(CancellationToken ct)
     {
@@ -233,5 +274,6 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
         }
         catch { }
         _player = null;
+        _adaptiveSource = null; // PC对齐批④：清场连自适应源句柄一并清，防旧源上限账串台
     }
 }

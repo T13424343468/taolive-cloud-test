@@ -1,0 +1,217 @@
+name: next-win-build-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'installer/**'
+      - '.github/workflows/win-test.yml'
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-win-${{ hashFiles('src/**/*.csproj','tests/**/*.csproj') }}
+          restore-keys: nuget-win-
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Run full test suite
+        run: dotnet test tests/TaoLive.Tests/TaoLive.Tests.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
+
+  build-win:
+    runs-on: windows-latest
+    needs: unit-tests
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-win-${{ hashFiles('src/**/*.csproj') }}
+          restore-keys: nuget-win-
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Build Win shell (x64, warnings-as-errors)
+        run: dotnet build src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false
+      - name: Build Win kernel (码率上限口编译核验)
+        run: dotnet build src/TaoLive.Kernel.Win/TaoLive.Kernel.Win.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taolive-win-x64
+          path: src/TaoLive.Win/bin/
+          if-no-files-found: error
+
+  package-msi:
+    runs-on: windows-latest
+    needs: build-win
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-win-${{ hashFiles('src/**/*.csproj') }}
+          restore-keys: nuget-win-
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Publish self-contained (x64)
+        run: dotnet publish src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false -o publish
+      - name: Install WiX 6.0.2
+        run: dotnet tool install --global wix --version 6.0.2
+      - name: Build MSI (package.ps1)
+        shell: pwsh
+        run: |
+          $wix = "$env:USERPROFILE\.dotnet\tools\wix.exe"
+          & installer/msi/package.ps1 -PublishDir publish -OutDir out -WixExe $wix
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem out | Format-Table Name,Length
+      - name: Silent install MSI
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem out -Filter *.msi | Select-Object -First 1
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name,Free
+          $p = Start-Process msiexec.exe -ArgumentList '/i',"`"$($msi.FullName)`"",'/qn','/norestart','/L*v',"`"$PWD\msi-install.log`"" -Wait -PassThru
+          Write-Host "msiexec exit=$($p.ExitCode)"
+          if ($p.ExitCode -ne 0) {
+            Write-Host "=== msi log: value 3 / errors ==="
+            Select-String -Path msi-install.log -Pattern 'value 3','Note: 1: 17','Note: 1: 28','error 2','error 1' | ForEach-Object { $_.Line } | Select-Object -Last 40
+            Write-Host "=== msi log: tail 200 ==="
+            Get-Content msi-install.log -Tail 200
+            Write-Host "INSTALL_FAIL"; exit 1
+          }
+          if (-not (Test-Path 'D:\Program Files\TaoLive\TaoLive.Win.exe')) { Write-Host "INSTALLED_EXE_NOT_FOUND"; exit 1 }
+          Write-Host "INSTALL_OK: D:\Program Files\TaoLive"
+      - name: Launch installed app and capture evidence
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          function Snap([string]$name) {
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save("$PWD\$name")
+            $g.Dispose(); $bmp.Dispose()
+            Write-Host "snap: $name"
+          }
+          Start-Process -FilePath 'D:\Program Files\TaoLive\TaoLive.Win.exe'
+          Start-Sleep -Seconds 30
+          Snap "installed-launch-030s.png"
+          $alive = Get-Process -Name 'TaoLive.Win' -ErrorAction SilentlyContinue
+          if (-not $alive) { Write-Host "INSTALLED_APP_NOT_RUNNING"; exit 1 }
+          Write-Host "INSTALLED_APP_RUNNING"
+          Start-Sleep -Seconds 30
+          Snap "installed-launch-060s.png"
+      - name: Uninstall and verify no residue
+        shell: pwsh
+        run: |
+          Get-Process -Name 'TaoLive.Win' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 3
+          $msi = Get-ChildItem out -Filter *.msi | Select-Object -First 1
+          $p = Start-Process msiexec.exe -ArgumentList '/x',"`"$($msi.FullName)`"",'/qn','/norestart','/L*v',"`"$PWD\msi-uninstall.log`"" -Wait -PassThru
+          Write-Host "uninstall exit=$($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Select-String -Path msi-uninstall.log -Pattern 'value 3' | ForEach-Object { $_.Line } | Select-Object -Last 20; Write-Host "UNINSTALL_FAIL"; exit 1 }
+          if (Test-Path 'D:\Program Files\TaoLive') { Write-Host "RESIDUE_DIR_LEFT"; exit 1 }
+          Write-Host "UNINSTALL_CLEAN"
+      - name: Upload MSI and installer evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taolive-win-msi
+          path: |
+            out/*.msi
+            installed-launch-*.png
+            msi-install.log
+            msi-uninstall.log
+          if-no-files-found: error
+
+  smoke-launch:
+    runs-on: windows-latest
+    needs: build-win
+    timeout-minutes: 25
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: taolive-win-x64
+          path: app
+      - name: Launch with autoplay and capture playback evidence
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path app -Recurse -Filter TaoLive.Win.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host "SMOKE_FAIL: 未找到 TaoLive.Win.exe"; exit 1 }
+          Write-Host "Launching $($exe.FullName) --autoplay 1"
+          $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -ArgumentList '--autoplay','1' -PassThru
+
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+
+          function Snap([string]$name) {
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save("$PWD\$name")
+            $g.Dispose(); $bmp.Dispose()
+            Write-Host "snap: $name"
+          }
+
+          function CenterDiff([string]$a, [string]$b) {
+            # 取画面中央 400x300 区域逐像素比对，量化出画变化（时钟/浮层在边缘，中央即播放区）
+            $ia = [System.Drawing.Image]::FromFile("$PWD\$a")
+            $ib = [System.Drawing.Image]::FromFile("$PWD\$b")
+            $ca = New-Object System.Drawing.Bitmap($ia)
+            $cb = New-Object System.Drawing.Bitmap($ib)
+            $ia.Dispose(); $ib.Dispose()
+            $x0 = [int](($ca.Width - 400) / 2); $y0 = [int](($ca.Height - 300) / 2)
+            $diff = 0
+            for ($y = $y0; $y -lt $y0 + 300; $y += 3) {
+              for ($x = $x0; $x -lt $x0 + 400; $x += 3) {
+                $pa = $ca.GetPixel($x, $y); $pb = $cb.GetPixel($x, $y)
+                $d = [Math]::Abs($pa.R - $pb.R) + [Math]::Abs($pa.G - $pb.G) + [Math]::Abs($pa.B - $pb.B)
+                if ($d -gt 30) { $diff++ }
+              }
+            }
+            $ca.Dispose(); $cb.Dispose()
+            return $diff
+          }
+
+          # 等初始化+起播，再分四拍取证：40/70/100/130 秒
+          Start-Sleep -Seconds 40;  Snap "win-frame-040s.png"
+          Start-Sleep -Seconds 30;  Snap "win-frame-070s.png"
+          Start-Sleep -Seconds 30;  Snap "win-frame-100s.png"
+          Start-Sleep -Seconds 30;  Snap "win-frame-130s.png"
+
+          $alive = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+          if (-not $alive) { Write-Host "SMOKE_FAIL: 进程在取证期间退出"; exit 1 }
+
+          $d1 = CenterDiff "win-frame-040s.png" "win-frame-070s.png"
+          $d2 = CenterDiff "win-frame-070s.png" "win-frame-100s.png"
+          $d3 = CenterDiff "win-frame-100s.png" "win-frame-130s.png"
+          Write-Host "CENTER_DIFF 040-070=$d1 070-100=$d2 100-130=$d3"
+          Write-Host "SMOKE_PASS: 进程存活且四帧取证完成"
+      - name: Upload playback evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: taolive-win-playback-evidence
+          path: |
+            win-frame-040s.png
+            win-frame-070s.png
+            win-frame-100s.png
+            win-frame-130s.png
+          if-no-files-found: error

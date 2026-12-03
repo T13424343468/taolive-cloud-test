@@ -27,6 +27,9 @@ public sealed partial class MainWindow : Window
     private IUserSettingsService? _settings;
     private IWatchStatsService? _watchStats;
 
+    private bool _precheckEnabled = true;  // PC对齐批⑱：预检车道运行时账（存档 precheck_enabled，默认开）
+    private string? _qualityTier;          // PC对齐批④：当前画质档名（换源重套码率上限用）
+
     private readonly ObservableCollection<string> _channelItems = new();
     private readonly ObservableCollection<string> _sourceItems = new();
     private readonly ObservableCollection<string> _epgItems = new();
@@ -172,7 +175,7 @@ public sealed partial class MainWindow : Window
     {
         // 死旋钮下发（PC对齐批③）：每个档位选择即落档并即时下发运行时（AdvancedTuning/内核/调度器）
         BuildSeg(SegBufTier, new[] { "1.2s", "30s", "120s", "不限制" }, "buf_tier", "30s", ApplyBufTier);
-        BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能");
+        BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能", ApplyQualityCap);
         BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6", ApplyCapPerMin);
         BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s", ApplyProbeHunger);
         BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s", ApplyPreheatHunger);
@@ -185,7 +188,28 @@ public sealed partial class MainWindow : Window
             SwAutostart.IsOn = v == "1";
             var pc = await _settings.GetSettingAsync("precheck_enabled", CancellationToken.None);
             SwPrecheck.IsOn = pc != "0"; // 预检开关（PC对齐批⑱）：对齐电视版口径默认开
+            _precheckEnabled = pc != "0";
+            var q = await _settings.GetSettingAsync("quality", CancellationToken.None);
+            ApplyQualityCap(q); // PC对齐批④：启动按存档画质档套码率上限
         }
+    }
+
+    // ============ 画质档→码率上限（PC对齐批④）：对齐电视版 ApplyKernelBitrateCap 口径 ============
+
+    /// <summary>档位→码率上限：智能=null 不设限，其余按 BitrateCapLadder 档位表钳制；选档即下发内核。</summary>
+    private void ApplyQualityCap(string? opt)
+    {
+        _qualityTier = opt;
+        long? cap = opt switch
+        {
+            "流畅" => TaoLive.Session.BitrateCapLadder.Fluent,
+            "标清" => TaoLive.Session.BitrateCapLadder.Sd,
+            "高清" => TaoLive.Session.BitrateCapLadder.Hd,
+            "超清" => TaoLive.Session.BitrateCapLadder.Fhd,
+            "蓝光" => TaoLive.Session.BitrateCapLadder.Bluray,
+            _ => null, // 智能或未知档：不设限
+        };
+        _kernel.ApplyMaxVideoBitrate(cap);
     }
 
     /// <summary>档位构建：选中即存档并回调下发（onPicked 可空=纯存档档位）。</summary>
@@ -484,7 +508,10 @@ public sealed partial class MainWindow : Window
     // ============ 预检开关（PC对齐批⑱）：对齐电视版口径存档（precheck_enabled，默认开） ============
 
     private void OnPrecheckToggled(object sender, RoutedEventArgs args)
-        => _ = _settings?.SetSettingAsync("precheck_enabled", ((ToggleSwitch)sender).IsOn ? "1" : "0", CancellationToken.None);
+    {
+        _precheckEnabled = ((ToggleSwitch)sender).IsOn; // PC对齐批⑱：开关即时生效，不等重启
+        _ = _settings?.SetSettingAsync("precheck_enabled", _precheckEnabled ? "1" : "0", CancellationToken.None);
+    }
 
     // ============ 画中画迷你操作条（PC对齐批⑬） ============
 
@@ -652,8 +679,56 @@ public sealed partial class MainWindow : Window
         DigitPill.Visibility = Visibility.Collapsed; // 起播即撤频道号胶囊（PC对齐批⑪）
         KpiFirstFrame.Text = "…";
         NowPlayingText.Text = ch.Name;
-        await _playback.PlayAsync(ch.ChannelId, CancellationToken.None);
+        await PlayWithPrecheckAsync(ch.ChannelId); // PC对齐批⑱：预检车道接管起播
         await LoadChannelDetailAsync(ch.ChannelId);
+    }
+
+    // ============ 预检握手车道（PC对齐批⑱）：开关开启时先探活再钉源起播 ============
+
+    /// <summary>预检车道：按优先级逐源轻探（GET Range 0-1023，4 秒超时），取第一条活源钉线起播；
+    /// 全源探死不钉（走默认链路，让会话层自救）；预检自身失败降级直起，不阻塞播放。
+    /// 直调会话层起播，事件仍由 SessionChanged 透传（PlaybackService 事件源在会话层）。</summary>
+    private async Task PlayWithPrecheckAsync(long channelId)
+    {
+        if (!_precheckEnabled || _sessions is null || _sources is null)
+        {
+            await _playback!.PlayAsync(channelId, CancellationToken.None);
+            return;
+        }
+        try
+        {
+            var sources = await _sources.GetSourcesAsync(channelId, CancellationToken.None);
+            string? pinUrl = null;
+            foreach (var s in sources)
+            {
+                if (await ProbeSourceAliveAsync(s.Url)) { pinUrl = s.Url; break; }
+            }
+            if (pinUrl is null)
+            {
+                // 全源探死：记账进诊断环形账，不钉源走默认链路（会话层自救）
+                _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 预检全源探死，走默认链路");
+                while (_errorRing.Count > 5) _errorRing.Dequeue();
+            }
+            await _sessions.StartOrSwitchAsync(channelId, CancellationToken.None, pinUrl);
+        }
+        catch
+        {
+            await _playback!.PlayAsync(channelId, CancellationToken.None); // 预检失败降级直起
+        }
+    }
+
+    /// <summary>单源探活：GET Range 0-1023，4 秒超时，2xx/3xx 视为活（对齐预检口径）。</summary>
+    private static async Task<bool> ProbeSourceAliveAsync(string url)
+    {
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMilliseconds(4000) };
+            using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
+            req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 1023);
+            using var resp = await http.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            return (int)resp.StatusCode < 400;
+        }
+        catch { return false; }
     }
 
     private async Task LoadChannelDetailAsync(long channelId)
@@ -725,6 +800,7 @@ public sealed partial class MainWindow : Window
         KpiQuality.Text = e.NewSource.QualityScore > 0
             ? e.NewSource.QualityScore.ToString("0.0", CultureInfo.InvariantCulture)
             : "自动";
+        ApplyQualityCap(_qualityTier); // PC对齐批④：换源后对新源重套当前画质档码率上限
     }
 
     private void OnPlaybackError(object? sender, PlaybackErrorEventArgs e)

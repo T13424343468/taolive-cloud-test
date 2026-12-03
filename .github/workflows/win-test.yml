@@ -223,7 +223,8 @@ jobs:
             win-frame-070s.png
             win-frame-100s.png
             win-frame-130s.png
-      - name: Crash evidence (event log)
+          if-no-files-found: error
+      - name: Crash evidence (event log + crash log)
         if: failure()
         shell: pwsh
         run: |
@@ -231,4 +232,5 @@ jobs:
           Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since} -MaxEvents 300 -ErrorAction SilentlyContinue |
             Where-Object { $_.ProviderName -match '\.NET|Application Error|Windows Error|TaoLive' } |
             ForEach-Object { "=== $($_.TimeCreated) [$($_.ProviderName)]"; $_.Message } | Select-Object -First 300
-          if-no-files-found: error
+          $clog = Join-Path $env:LOCALAPPDATA 'TaoLive/crash.log'
+          if (Test-Path $clog) { Write-Host '=== crash.log ==='; Get-Content $clog } else { Write-Host 'no crash.log' }

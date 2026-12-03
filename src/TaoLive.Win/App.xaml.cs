@@ -15,7 +15,42 @@ public partial class App : Application
     /// <summary>云测自动起播序号（--autoplay N，1 基），0 表示不自动播。</summary>
     public static int AutoplayIndex { get; private set; }
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        InitializeComponent();
+        HookCrashLog();
+    }
+
+    /// <summary>崩溃取证（云测 0xc000027b 实修）：XAML 未处理异常落盘 crash.log，
+    /// 云测失败时工作流回捞托管栈；XAML 异常标记 Handled 保进程，不让冒烟盲崩。</summary>
+    private static void HookCrashLog()
+    {
+        this.UnhandledException += (s, e) =>
+        {
+            LogCrash($"XAML UnhandledException: {e.Message}\n{e.Exception}");
+            e.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            LogCrash($"AppDomain UnhandledException: {e.ExceptionObject}");
+        TaskScheduler.UnobservedTaskException += (s, e) =>
+            LogCrash($"UnobservedTaskException: {e.Exception}");
+    }
+
+    private static void LogCrash(string message)
+    {
+        try
+        {
+            var dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TaoLive");
+            Directory.CreateDirectory(dir);
+            lock (typeof(App))
+            {
+                File.AppendAllText(Path.Combine(dir, "crash.log"),
+                    $"[{DateTime.Now:HH:mm:ss.fff}] {message}\n\n");
+            }
+        }
+        catch { /* 取证失败不再抛 */ }
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

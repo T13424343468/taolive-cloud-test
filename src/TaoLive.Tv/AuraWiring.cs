@@ -119,6 +119,23 @@ public static class AuraWiring
     {
         try
         {
+            // 模拟器环境门（云测实锤 2026-12-04：x86_64 云模拟器靠 ARM 翻译层跑 arm64 内核，
+            // ncnn 推理翻译执行极慢，AI 站开=CPU 打满=主线程饿死 ANR；真机不受影响）。
+            // 模拟器直接跳过 AI 装载，AI 站关帧直通引擎。
+            var abi = Android.OS.Build.SupportedAbis;
+            bool emulator = false;
+            if (abi != null)
+            {
+                foreach (var a in abi)
+                {
+                    if (a == "x86_64" || a == "x86") { emulator = true; break; }
+                }
+            }
+            if (emulator)
+            {
+                TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] 模拟器环境（x86 翻译层），AI 内核不装载，AI 站关帧直通引擎");
+                return;
+            }
             // 模型资产随包（老板 2026-12-03 令 1.1 批，电视端 2026-12-04 对齐）：Assets/taoai_models 首启落位 FilesDir 后装载内核
             var assetDir = System.IO.Path.Combine(context.FilesDir?.AbsolutePath ?? ".", "taoai_models");
             if (!TryExtractModelAssets(context, assetDir))

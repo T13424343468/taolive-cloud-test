@@ -220,15 +220,12 @@ public partial class MainActivity : Activity
         // 一律随 _precheckEnabled 同起同停——两个开关管同一条车道必出一个死开关（方案书收口批④原文）。
         // vc105 老板令：以 93 为基线——读盘复活恢复（默认开），vc101 硬关口径作废。
         _precheckEnabled = _prefs.GetBoolean("precheck_enabled", true);
-        // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；AI 版 vc27 老板 2026-12-03 令「所有开关都默认开」
+        // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；开关默认关，开了才拉合集
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
         // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
         SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
-        _subEnabled = _prefs.GetBoolean("sub_enabled", true); // AI 版 vc27（老板 2026-12-03 令「所有开关都默认开」）：默认开
-        // 引擎装配（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：TaoAura 引擎（含 AI 优化站）接回播放链路；
-        // 装配任何异常只落日志不挡启动，播放稳定性红线
-        AuraWiring.Attach(this, _prefs!);
+        _subEnabled = _prefs.GetBoolean("sub_enabled", false);
         // 启动错峰（老板令「拉源避开播放」）：开机先让预热/断点回看跑稳，90s 后再拉源；届时若在播照旧挂起
         if (_subEnabled)
             new Handler(Looper.MainLooper!).PostDelayed(

@@ -181,9 +181,6 @@ android.view.View$OnTouchListener;android.view.View$OnTouchListener
 Android.Views.View+IOnTouchListenerImplementor, Mono.Android;mono.android.view.View_OnTouchListenerImplementor
 Android.Views.View.IOnTouchListenerImplementor;mono.android.view.View_OnTouchListenerImplementor
 mono.android.view.View_OnTouchListenerImplementor;mono.android.view.View_OnTouchListenerImplementor
-Android.Views.ViewTreeObserver+IOnGlobalLayoutListener, Mono.Android;android.view.ViewTreeObserver$OnGlobalLayoutListener
-Android.Views.ViewTreeObserver.IOnGlobalLayoutListener;android.view.ViewTreeObserver$OnGlobalLayoutListener
-android.view.ViewTreeObserver$OnGlobalLayoutListener;android.view.ViewTreeObserver$OnGlobalLayoutListener
 Android.Widget.AdapterView+IOnItemClickListener, Mono.Android;android.widget.AdapterView$OnItemClickListener
 Android.Widget.AdapterView.IOnItemClickListener;android.widget.AdapterView$OnItemClickListener
 android.widget.AdapterView$OnItemClickListener;android.widget.AdapterView$OnItemClickListener
@@ -664,9 +661,6 @@ taolive.phone.MainActivity_PhoneGestureListener;crc64b53a6f6c1e1300c1.MainActivi
 TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone;com.taolive.phone.PipActionReceiver
 TaoLive.Phone.MainActivity.PipActionReceiver;com.taolive.phone.PipActionReceiver
 com.taolive.phone.PipActionReceiver;com.taolive.phone.PipActionReceiver
-TaoLive.Phone.MainActivity+PipLayoutWatcher, TaoLive.Phone;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
-TaoLive.Phone.MainActivity.PipLayoutWatcher;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
-taolive.phone.MainActivity_PipLayoutWatcher;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
 TaoLive.Phone.MainActivity+SortDragGesture, TaoLive.Phone;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture
 TaoLive.Phone.MainActivity.SortDragGesture;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture
 taolive.phone.MainActivity_SortDragGesture;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture

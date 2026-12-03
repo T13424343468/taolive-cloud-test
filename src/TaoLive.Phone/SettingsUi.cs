@@ -799,18 +799,15 @@ public partial class MainActivity
         // vc105 老板令：以 93 为基线——入口接回（vc101 撤除令被「以93为基线」覆盖）。
         var precheckRow = NewCardRow(toggleCard, "预检握手", "开播前先探活，预热同起同停", first: false);
         NewSwitch(precheckRow, _precheckEnabled, _ => TogglePrecheck());
-        // 内置订阅（老板 2026-11-26 拍板「只做内置订阅」；AI 版 vc27 老板 2026-12-03 令默认开）：长按=立即刷新合集
-        var subRow = NewCardRow(toggleCard, "源订阅", "自动收录公开源（默认开，长按立即刷新）", first: false);
+        // 内置订阅（老板 2026-11-26 拍板「只做内置订阅」）：开关默认关；长按=立即刷新合集
+        var subRow = NewCardRow(toggleCard, "源订阅", "自动收录公开源（默认关，长按立即刷新）", first: false);
         NewSwitch(subRow, _subEnabled, _ => ToggleSubscription());
         subRow.LongClick += (_, _) => RefreshSubscriptionNow();
         // 多源叠加加速（定稿六条，老板 2026-12-03 拍板）：开关默认关；蜂窝只做辅助（手机专属，
         // 无蜂窝能力设备整条流量链路旁路，兼容性：电视/电脑端没有蜂窝）
         var boostRow = NewCardRow(toggleCard, "多源叠加加速", BoostSubtitle(), first: false);
         NewSwitch(boostRow, _prefs.GetBoolean("multisource_boost", false), _ => ToggleMultiSourceBoost());
-        // 引擎接入班（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：音画质增强开关接回——
-        // 含 AI 优化 + 画质增强；AI 版 vc27 老板 2026-12-03 令「所有开关都默认开」：默认开。
-        var auraRow = NewCardRow(toggleCard, "音画质增强", "AI 优化 + 画质增强（默认开）", first: false);
-        NewSwitch(auraRow, AuraWiring.Enabled, _ => ToggleAura());
+        // vc180 重建（vc161 基线）：TaoAura 开关随换装期挂线剥离
         toggleCard.AddView(CardLine()); // vc119：底横线收组
 
         // —— 入口组卡片（逐级进入；vc113 原型 03 节：运行统计/诊断日志/进阶调优/关于，各自独立子页） ——
@@ -955,20 +952,11 @@ public partial class MainActivity
         ShowToast(_precheckEnabled ? "预检握手：开" : "预检握手：关");
     }
 
-    /// <summary>音画质增强开关（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：切换并持久化，
-    /// 经 AuraWiring 同步引擎开关与挂点工厂；引擎/AI 任何异常只关站回直出，播放不受影响。</summary>
-    private void ToggleAura()
-    {
-        AuraWiring.SetEnabled(_prefs!, !AuraWiring.Enabled);
-        RefreshSettingsRows();
-        ShowToast(AuraWiring.Enabled ? "音画质增强：开" : "音画质增强：关");
-    }
-
     // —— 内置订阅源（老板 2026-11-26 拍板「只做内置订阅」）：拉公开免费合集→按台名匹配→查重→试活→入库垫底 ——
     // 老板令 2026-11-26「拉源避开播放，不能影响播放」：播放/热备在跑一律暂缓，挂起待停播自动补跑；
     // 试活并发≤2、单次取样≤64KB，拉源流量绝不与播放抢道。
 
-    private static bool _subEnabled = true; // 源订阅开关（AI 版 vc27 老板 2026-12-03 令默认开；与偏好 sub_enabled 同步）
+    private static bool _subEnabled = false; // 源订阅开关（默认关；与偏好 sub_enabled 同步）
     private static bool _subRefreshPending = false; // 播放中挂起的刷新（停播后自动补跑）
     private static bool _subStartupPendingRun; // 启动延迟的首跑标记（补跑时静默不弹提示）
     private const long SubBusyRecheckMs = 30_000; // 挂起补跑轮询节拍

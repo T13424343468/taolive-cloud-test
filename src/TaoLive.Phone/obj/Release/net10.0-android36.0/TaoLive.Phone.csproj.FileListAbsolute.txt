@@ -266,4 +266,3 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/stamp/_GeneratePackageManagerJava.stamp
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/stamp/_ResolveLibraryProjectImports.stamp
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/android/src/crc64b53a6f6c1e1300c1/CellularAssist_CellularWatchCallback.java
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/obj/Release/net10.0-android36.0/android/src/crc64b53a6f6c1e1300c1/MainActivity_PipLayoutWatcher.java

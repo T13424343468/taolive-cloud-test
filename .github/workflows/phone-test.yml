@@ -265,9 +265,10 @@ jobs:
           [ -f logcat-continuous.txt ] && cp logcat-continuous.txt anr-logcat.txt || true
           adb root || true; sleep 2
           adb shell "ls -la /data/anr/ 2>/dev/null" > anr-dir.txt || true
-          adb shell "cat /data/anr/traces* 2>/dev/null" > anr-traces.txt || true
+          adb shell "cat /data/anr/anr_* /data/anr/traces* 2>/dev/null" > anr-traces.txt || true
           adb shell dumpsys activity ANR > anr-dumpsys.txt 2>&1 || true
-          adb shell dumpsys dropbox --print 2>/dev/null | grep -A 60 "data_app_anr\|system_app_anr" > anr-dropbox.txt || true
+          adb shell dumpsys dropbox --print 2>/dev/null > anr-dropbox-full.txt || true
+          grep -m1 -A200 "data_app_anr" anr-dropbox-full.txt > anr-dropbox.txt 2>/dev/null || true
           wc -c anr-*.txt 2>/dev/null || true
       - name: Upload ANR evidence
         uses: actions/upload-artifact@v4

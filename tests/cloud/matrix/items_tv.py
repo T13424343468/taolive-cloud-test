@@ -4,6 +4,7 @@
 屏幕基线：1920x1080 横屏；刺激以 Dpad 键为主（KEYCODE: 19上 20下 21左 22右 23中 4Back 82Menu 166Info）。
 """
 from harness import *  # noqa: F401,F403
+from harness import _nodes  # 下划线名不随 * 导入，显式补
 
 
 def _list_open():

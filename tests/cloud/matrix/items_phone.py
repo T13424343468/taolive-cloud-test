@@ -5,6 +5,7 @@
 屏幕基线：竖屏 1080x2400（tier2 720x1600 由 harness 按比例换算）。
 """
 from harness import *  # noqa: F401,F403
+from harness import _nodes  # 下划线名不随 * 导入，显式补
 
 
 def _w():
@@ -57,7 +58,7 @@ def i_P04():
     d = pixel_diff(a, b)
     if d is None:
         return "EVID", "PIL 缺失，降级证据走查", ["P04-before.png", "P04-after.png"]
-    return ("PASS", f"全屏像素差 {d:.2%}") if d > 0.01 else ("EVID", f"差 {d:.2%} 不显著，留走查", ["P04-before.png", "P04-after.png"])
+    return ("PASS", f"全屏像素差 {d:.2%}", ["P04-before.png", "P04-after.png"]) if d > 0.01 else ("EVID", f"差 {d:.2%} 不显著，留走查", ["P04-before.png", "P04-after.png"])
 
 
 def i_P05():

@@ -258,6 +258,25 @@ jobs:
         run: |
           pip3 install --quiet pillow numpy || true
           MATRIX_RANGE="${{ github.event.inputs.matrix_range }}" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
+      - name: ANR evidence (主线程卡死归因：持续logcat + /data/anr traces)
+        if: always()
+        run: |
+          pkill -f "adb logcat -v time" 2>/dev/null || true
+          [ -f logcat-continuous.txt ] && cp logcat-continuous.txt anr-logcat.txt || true
+          adb root || true; sleep 2
+          adb shell "ls -la /data/anr/ 2>/dev/null" > anr-dir.txt || true
+          adb shell "cat /data/anr/traces* 2>/dev/null" > anr-traces.txt || true
+          adb shell dumpsys activity ANR > anr-dumpsys.txt 2>&1 || true
+          adb shell dumpsys dropbox --print 2>/dev/null | grep -A 60 "data_app_anr\|system_app_anr" > anr-dropbox.txt || true
+          wc -c anr-*.txt 2>/dev/null || true
+      - name: Upload ANR evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anr-evidence-testavd
+          path: |
+            anr-*.txt
+          if-no-files-found: warn
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()

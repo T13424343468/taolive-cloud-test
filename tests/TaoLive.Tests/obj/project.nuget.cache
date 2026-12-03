@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "/1IEqUy/no0=",
+  "dgSpecHash": "I/pp6pMgpZI=",
   "success": true,
   "projectFilePath": "/root/workspace/projects/3222696/stage3/TaoLiveNext/tests/TaoLive.Tests/TaoLive.Tests.csproj",
   "expectedPackageFiles": [
+    "/root/workspace/.nuget/packages/coverlet.collector/6.0.4/coverlet.collector.6.0.4.nupkg.sha512",
     "/root/workspace/.nuget/packages/microsoft.codecoverage/17.12.0/microsoft.codecoverage.17.12.0.nupkg.sha512",
     "/root/workspace/.nuget/packages/microsoft.data.sqlite/10.0.0/microsoft.data.sqlite.10.0.0.nupkg.sha512",
     "/root/workspace/.nuget/packages/microsoft.data.sqlite.core/10.0.0/microsoft.data.sqlite.core.10.0.0.nupkg.sha512",

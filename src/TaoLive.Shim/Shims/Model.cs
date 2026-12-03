@@ -11,7 +11,8 @@ public enum ChannelCategory
     Special = 2,   // 专项（CETV/中国天气）31~36
     Provincial = 3,// 省台 37 起
     City = 4,      // 城市台
-    UserSource = 5 // 自有源（接在最后顺次编号）
+    UserSource = 5, // 自有源（接在最后顺次编号）
+    Overseas = 6   // 海外（并源批 2026-12-03 老板令：分类只允许加一个海外地区，港澳台/外语台归它）
 }
 
 public enum SourceKind
@@ -82,6 +83,7 @@ public class Channel
         ChannelCategory.Special => "专项",
         ChannelCategory.Provincial => "省台",
         ChannelCategory.City => "城市台",
+        ChannelCategory.Overseas => "海外",
         _ => "自有源",
     };
 
@@ -97,6 +99,7 @@ public class Channel
             "专项" => ChannelCategory.Special,
             "省台" => ChannelCategory.Provincial,
             "城市台" => ChannelCategory.City,
+            "海外" => ChannelCategory.Overseas,
             "自有源" => ChannelCategory.UserSource,
             _ => ChannelCategory.UserSource,
         };

@@ -50,6 +50,7 @@ public static class AppHost
             await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
             await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
             await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
+            await SeedAuditSourcesAsync(ct).ConfigureAwait(false); // 并源批种子（老板 12-03 令「落码」：258 组帧证认台 280 源，幂等只补源）
             await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
             // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
             // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
@@ -216,6 +217,7 @@ public static class AppHost
             SeedLogicVersion,
             BuildChannelsSeedJson(),
             ReadBackupSeedJson() ?? "",
+            ReadAuditSeedJson() ?? "",
             string.Join("|", BuiltinFeedList.Select(f => f.Url)),
             string.Join("|", BuiltinSeed.BlockedSourceHosts),
             BuiltinSeed.CgtnEspanolHost + "|" + BuiltinSeed.CgtnEspanolChannel);
@@ -259,6 +261,29 @@ public static class AppHost
         var asm = typeof(AppHost).Assembly;
         var name = asm.GetManifestResourceNames()
             .FirstOrDefault(n => n.EndsWith("BuiltinBackupSeed.json", StringComparison.Ordinal));
+        if (name is null) return null;
+        using var stream = asm.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
+    }
+
+    /// <summary>并源批种子灌库（老板 2026-12-03 令「落码去，出两个版本的手机版」）：
+    /// 嵌入资源 BuiltinAuditSeed1203.json（老订阅池 280 条探活源帧证认台产物：244 新台 + 8 现有台补源 13 条；
+    /// 分类按老板 12-03 19:56 令——只新增「海外」一类，其余并入央视/专项/省台/城市台），
+    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台；源名随种子落库（钳 8 字）。</summary>
+    private static async Task SeedAuditSourcesAsync(CancellationToken ct)
+    {
+        var json = ReadAuditSeedJson();
+        if (json is null) return;
+        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>读嵌入资源 BuiltinAuditSeed1203.json（纯读取不落库；指纹计算与灌库共用）。</summary>
+    private static string? ReadAuditSeedJson()
+    {
+        var asm = typeof(AppHost).Assembly;
+        var name = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("BuiltinAuditSeed1203.json", StringComparison.Ordinal));
         if (name is null) return null;
         using var stream = asm.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(stream);

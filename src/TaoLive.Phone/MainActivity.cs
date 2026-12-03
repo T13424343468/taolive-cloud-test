@@ -4536,7 +4536,7 @@ public partial class MainActivity : Activity
                 // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；专项随拍板并入央视口径；
                 // 「地方台」只放真城市台（City/自有源），不再兜杂烩
                 ListTabs.Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn or ChannelCategory.Special),
-                ListTabs.Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Provincial),
+                ListTabs.Tab.Satellite => channels.Where(c => c.Category is ChannelCategory.Provincial or ChannelCategory.Overseas), // 并源批 2026-12-03（老板令「分类只允许加一个海外地区」）：海外归「卫视」页签
                 ListTabs.Tab.Local => channels.Where(c => c.Category is ChannelCategory.City or ChannelCategory.UserSource),
                 _ => channels,
             };

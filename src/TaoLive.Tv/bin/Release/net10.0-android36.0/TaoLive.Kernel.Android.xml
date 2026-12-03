@@ -54,7 +54,8 @@
         </member>
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.ApplyMaxVideoBitrate(System.Nullable{System.Int64})">
             <summary>码率上限落内核（老板 2026-12-02 令「按源设置」）：TrackSelectionParameters.setMaxVideoBitrate；
-            null=回智能（清上限）。生效于下次轨道重选，装载后调用即全程有效。</summary>
+            null=回智能（清上限）。生效于下次轨道重选，装载后调用即全程有效。
+            上限同时记账（_appliedMaxBitrateBps），装载重建播放器实例时重放（老板 12-03 令）。</summary>
         </member>
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.RaiseVideoSizeFallback">
             <summary>首帧兜底查询（老板 2026-12-02 令）：OnVideoSizeChanged 漏报时首帧沿直接读播放器宽高补报。</summary>

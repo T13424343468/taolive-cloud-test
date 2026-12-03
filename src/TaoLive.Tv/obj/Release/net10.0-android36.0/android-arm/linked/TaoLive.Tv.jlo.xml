@@ -109,6 +109,16 @@
         <method name="onMeasure" method="n_onMeasure:(II)V:GetOnMeasure_IIHandler" jni_signature="(II)V" params="int p0, int p1" retval="void" super_call="p0, p1" activate_call="p0, p1" />
       </methods>
     </type>
+    <type name="WifiAssist_WatchCallback" package="crc64498e9bc45e39a552" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.net.ConnectivityManager.NetworkCallback" partial_assembly_qualified_name="TaoLive.Tv.WifiAssist+WatchCallback, TaoLive.Tv">
+      <constructors>
+        <constructor name="WifiAssist_WatchCallback" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+        <constructor name="WifiAssist_WatchCallback" method="n_.ctor:(I)V:" jni_signature="(I)V" managed_parameters="Android.Net.TransportType, Mono.Android" params="int p0" retval="void" is_dynamically_registered="True" super_call="" activate_call="p0" />
+      </constructors>
+      <methods>
+        <method name="onAvailable" method="n_onAvailable:(Landroid/net/Network;)V:GetOnAvailable_Landroid_net_Network_Handler" jni_signature="(Landroid/net/Network;)V" params="android.net.Network p0" retval="void" super_call="p0" activate_call="p0" />
+        <method name="onLost" method="n_onLost:(Landroid/net/Network;)V:GetOnLost_Landroid_net_Network_Handler" jni_signature="(Landroid/net/Network;)V" params="android.net.Network p0" retval="void" super_call="p0" activate_call="p0" />
+      </methods>
+    </type>
   </jcw-types>
   <acw-types partial-assembly-name="TaoLive.Tv" module-name="TaoLive.Tv.dll">
     <type assembly-qualified-name="TaoLive.Tv.BootReceiver, TaoLive.Tv, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="com.taolive.tv.BootReceiver" java-key="com.taolive.tv.BootReceiver" managed-key="TaoLive.Tv.BootReceiver" partial-assembly-qualified-name="TaoLive.Tv.BootReceiver, TaoLive.Tv" />
@@ -121,5 +131,6 @@
     <type assembly-qualified-name="TaoLive.Tv.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Tv, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.tv.MainActivity_ChannelListAdapter_RowHolder" java-key="crc64498e9bc45e39a552.MainActivity_ChannelListAdapter_RowHolder" managed-key="TaoLive.Tv.MainActivity.ChannelListAdapter.RowHolder" partial-assembly-qualified-name="TaoLive.Tv.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Tv" />
     <type assembly-qualified-name="TaoLive.Tv.MainActivity+FlowLayout, TaoLive.Tv, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.tv.MainActivity_FlowLayout" java-key="crc64498e9bc45e39a552.MainActivity_FlowLayout" managed-key="TaoLive.Tv.MainActivity.FlowLayout" partial-assembly-qualified-name="TaoLive.Tv.MainActivity+FlowLayout, TaoLive.Tv" />
     <type assembly-qualified-name="TaoLive.Tv.MainActivity+MaxHeightScrollView, TaoLive.Tv, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.tv.MainActivity_MaxHeightScrollView" java-key="crc64498e9bc45e39a552.MainActivity_MaxHeightScrollView" managed-key="TaoLive.Tv.MainActivity.MaxHeightScrollView" partial-assembly-qualified-name="TaoLive.Tv.MainActivity+MaxHeightScrollView, TaoLive.Tv" />
+    <type assembly-qualified-name="TaoLive.Tv.WifiAssist+WatchCallback, TaoLive.Tv, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.tv.WifiAssist_WatchCallback" java-key="crc64498e9bc45e39a552.WifiAssist_WatchCallback" managed-key="TaoLive.Tv.WifiAssist.WatchCallback" partial-assembly-qualified-name="TaoLive.Tv.WifiAssist+WatchCallback, TaoLive.Tv" />
   </acw-types>
 </api>

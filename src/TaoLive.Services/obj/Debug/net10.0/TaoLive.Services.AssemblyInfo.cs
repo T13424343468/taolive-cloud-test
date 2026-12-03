@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Services")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+113cb026fd47b28ec228c8569f64fa080f1c93cb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c92d914aed637122cd74c0829149b7e68313924a")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Services")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Services")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

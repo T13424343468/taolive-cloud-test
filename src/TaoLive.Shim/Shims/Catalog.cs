@@ -14,7 +14,7 @@ using TaoLive.Model;
 /// </summary>
 public static class ChannelTable
 {
-    public static readonly string[] CategoryOrder = { "央视", "CGTN", "专项", "省台", "城市台" };
+    public static readonly string[] CategoryOrder = { "央视", "CGTN", "专项", "省台", "城市台", "海外" }; // 并源批 2026-12-03：海外为唯一新增分类（老板令）
 
     public sealed record YsChannel(string Id, string Name, string Cnlid, string Livepid, string Defn, string Cat);
 

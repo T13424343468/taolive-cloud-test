@@ -437,6 +437,10 @@
             事前兆头=水位快跌/间歇断水与抖动疑点（帧脉记账沿）；事后兜底=内核报错（WireVideoFault 沿）；
             逐片爬升主沿=取片脉冲过智能闸（WireSegmentPulse），本泵 TickStable 只作脉冲缺失兜底（5 分钟一档）。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.PumpWifiAssist">
+            <summary>双通道竞速泵（守卫泵 3 秒一拍内调，老板 2026-12-03 拍板）：WiFi 辅路按水位档出手/退下
+            （滞回口径对齐手机蜂窝辅助定稿条 3）；网线与 WiFi 只在线一条时辅助路惰性旁路，单通道不白拉。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.ConfirmExit">
             <summary>退出确认弹窗（v1.0.9 用户拍板；vc22 水墨浮层样式整套搬运）：窗底透明+半透明水墨面板，
             「退出」=朱砂细边框+朱砂极淡底，「取消」=纸白细边框+极淡底；焦点导航、默认焦点落「取消」、
@@ -608,6 +612,11 @@
             <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化，
             开=常驻循环预检+预热（共车道同起同停）随启停。</summary>
         </member>
+        <member name="M:TaoLive.Tv.MainActivity.ToggleMultiSourceBoost">
+            <summary>多源叠加加速开关（定稿条 1/4，老板 2026-12-03 拍板；电视端同步 2026-12-03）：即时生效不打断
+            播放——下一拍装载按新档位走（会话层 ResolveFeedUrlAsync 按总闸路由共享水代理）；关=库清账回单链路。
+            双通道（老板同日拍板）：网线主路+WiFi 辅路，套接字绑 WiFi 网；电视无蜂窝不弹流量引导（手机特有）。</summary>
+        </member>
         <member name="M:TaoLive.Tv.MainActivity.IsPlaybackBusy">
             <summary>播放/热备是否在跑（拉源避让判据：任一在跑即让道）。</summary>
         </member>
@@ -690,10 +699,12 @@
             防快切闸档、预防换源灵敏度水线（弱灌线口径=min(7000, LiveLagSec×500)）、断流重试次数进 PlaybackSession 覆盖档；
             统一发令处饥饿提升阈值进 AppHost.Scheduler。改档即时生效，不必重开台。</summary>
         </member>
-        <member name="M:TaoLive.Tv.MainActivity.Rank(System.Int32)">
-            <summary>档位比较秩（vc3 真机修 2026-12-02）：「不限制」哨兵 0 在档位表末位当最大档，
+        <member name="M:TaoLive.Tv.MainActivity.Rank(System.Int32,System.Boolean)">
+            <summary>档位比较秩：「不限制」哨兵 0 在档位表末位当最大档（仅缓冲上限旋钮有此哨兵），
             数值比较会把 0 当最小值——加减守卫、跳档、灰显全错位（+ 恒无效、− 跳档、到不限制全卡死）。
-            统一走秩比较：0=不限制按最大档参与，其余按数值。</summary>
+            vc3 全局秩修误伤第一旋钮（老板 12-03 真机「第一张加减调不到」实锤）：预防性换源灵敏度的 0
+            是真实最小档（立即换）不是哨兵——0 档时 + 被灰死、60 档时 − 被灰死。改旋钮自账
+            zeroAsUnlimited：只有带「不限制」哨兵的旋钮把 0 当最大档，其余按数值比。</summary>
         </member>
         <member name="M:TaoLive.Tv.MainActivity.PushBufferToKernel">
             <summary>缓冲三档改档即时下发内核（vc3 真机修 2026-12-02）：原只在内核工厂创建时下发一次，
@@ -743,6 +754,47 @@
         </member>
         <member name="M:TaoLive.Tv.UiScale.Px(System.Single)">
             <summary>裸最终 px 尺寸随档缩放（#68 重定标同口径）：内边距/间距/行高等裸 px 值统一过这里。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.WifiAssist">
+            <summary>
+            WiFi 辅路（双通道竞速，老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：电视端网线走系统默认路由
+            （主路照旧不动），WiFi 网卡常被闲置——本类把辅助攒水路的套接字显式绑到 WiFi 网
+            （ConnectivityManager.Network.BindSocket，手机版蜂窝辅助同款机制），两条物理通道一起拉流。
+            - 出手/退下按水位滞回（对齐手机蜂窝辅助定稿条 3）：水位低于 8 秒出手、回到 15 秒退下；
+            - 攒水路只供水不换屏（ReadyWaterMs=long.MaxValue，永不「就绪」），进水进共享段库喂主画面；
+            - 双通道前提：网线与 WiFi 同时在线（只接一条时绑了也是同一条道，辅助路惰性旁路不白拉）；
+            - 部分 ROM 插网线自动断 WiFi：WiFi 网不在账即静默等，下一拍重试，不误拉不致命。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Tv.WifiAssist.AssistOnWaterMs">
+            <summary>出手线（毫秒）：水位低于此线 → WiFi 辅路补拉。</summary>
+        </member>
+        <member name="F:TaoLive.Tv.WifiAssist.AssistOffWaterMs">
+            <summary>退下线（毫秒）：水位回到此线以上 → 主路缓过来了，辅路退下。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.WifiAssist.EthernetOnline">
+            <summary>网线在线（回调账快照）：双通道前提之一——网线做主路。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.WifiAssist.WifiNetworkOnline">
+            <summary>WiFi 在线（回调账快照）：双通道前提之二——WiFi 做辅路；不在账即静默等（ROM 断 WiFi 口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.WifiAssist.EnsureNetworkWatch">
+            <summary>注册一次常驻网络监听（幂等）：WiFi 与网线各记各的账，OnLost 同网才清（防误清他网）。</summary>
+        </member>
+        <member name="P:TaoLive.Tv.WifiAssist.DualChannelOnline">
+            <summary>双通道就绪：网线与 WiFi 同时在线（缺一条=单通道，辅助路不起不白拉）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.WifiAssist.OnWaterSample(System.Nullable{System.Int64},System.Boolean)">
+            <summary>水位采样（守卫泵 3 秒一拍）：按水位档决定辅路出手/退下（滞回口径对齐手机蜂窝辅助）。</summary>
+        </member>
+        <member name="M:TaoLive.Tv.WifiAssist.CreateWifiFetcher">
+            <summary>WiFi 绑定抓取器：套接字绑 WiFi 网（Network.BindSocket(Java.Net.Socket)，绑定只收 Java 系套接字，
+            托管套接字拿不到 Java 文件描述符——走 Java 套接字+双工流包装），流量走 WiFi 道不蹭默认路由；
+            WiFi 网不在了抛异常，攒水路按失败自判。</summary>
+        </member>
+        <member name="T:TaoLive.Tv.WifiAssist.JavaSocketDuplexStream">
+            <summary>Java 套接字双工流包装：读走输入流、写走输出流（Mono.Android 把 java 流绑成托管 Stream），
+            HttpClient 连接回调用；释放即关套接字。（与手机版蜂窝辅助同款，端内各自持有一份。）</summary>
         </member>
         <member name="T:TaoLive.Tv.Resource">
             <summary>

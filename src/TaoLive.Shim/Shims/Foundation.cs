@@ -114,12 +114,14 @@ public static class AdvancedTuning
     public const long DefaultRetryBaseMs = 120_000; // 出厂 120 秒：与端壳旋钮默认档（adv_retry_base_sec=120）同源
     public const long DefaultRetryMaxMs = 60_000;
     public const int DefaultPrefetchWindowSec = 12;
-    public const int DefaultLiveLagSec = 6;
-    public const int DefaultFailoverCapPerMin = 6;
-    // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s；上限档含「不限制」哨兵 0，下发走 SetBufferConfigAsync）
-    public const long DefaultStartWatermarkMs = 1_200;
-    public const long DefaultOngoingWatermarkMs = 30_000;
-    public const long DefaultMaxBufferMs = 120_000;
+    // 出厂默认固化（老板 2026-12-03 令「设置页当前选中值固化为出厂默认，所有端统一」）：
+    // 灵敏度 0 / 防快切 10 次/分 / 起播 3s / 播放中 60s / 上限不限制；断流 6、探活 60、预热 120 维持原档
+    public const int DefaultLiveLagSec = 0;
+    public const int DefaultFailoverCapPerMin = 10;
+    // 缓冲三档（上限档含「不限制」哨兵 0，下发走 SetBufferConfigAsync）
+    public const long DefaultStartWatermarkMs = 3_000;
+    public const long DefaultOngoingWatermarkMs = 60_000;
+    public const long DefaultMaxBufferMs = MaxBufferUnlimitedSentinelMs;
     // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：探活道 60 秒、预热/订阅道 120 秒
     public const int DefaultStarveProbeSec = 60;
     public const int DefaultStarvePreheatSec = 120;

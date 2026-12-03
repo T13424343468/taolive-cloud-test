@@ -31,13 +31,22 @@ public sealed class ChannelRepository(Db db) : IChannelRepository
 
     public async Task<ChannelEntity?> FindByNameAsync(string normalizedName, CancellationToken ct)
     {
+        // 并源批 2026-12-03 修：调用方传入的是归一化名（BuiltinSeed.NormalizeName：去空格+大写），
+        // 原实现拿它对原始 name 列做 COLLATE NOCASE 等值匹配——带空格的台名（CCTV16 4K）永远查不中，
+        // 每次灌种都重复建台（预置库重建实测 CCTV16 4K 出现两行）。改为全表读出后按同一归一口径比对
+        // （入参也过一遍归一，大小写不敏感口径保持），频道表量级数百行、灌种每台一次，代价可忽略。
+        var wanted = BuiltinSeed.NormalizeName(normalizedName);
         return await db.ReadAsync(c =>
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels WHERE name=@n COLLATE NOCASE LIMIT 1";
-            cmd.Parameters.AddWithValue("@n", normalizedName);
+            cmd.CommandText = "SELECT channel_id,name,short_name,category,logo_path,origin,sort_order,enabled,created_at,updated_at FROM channels";
             using var r = cmd.ExecuteReader();
-            return r.Read() ? Map(r) : null;
+            while (r.Read())
+            {
+                var e = Map(r);
+                if (BuiltinSeed.NormalizeName(e.Name) == wanted) return e;
+            }
+            return null;
         }, ct);
     }
 

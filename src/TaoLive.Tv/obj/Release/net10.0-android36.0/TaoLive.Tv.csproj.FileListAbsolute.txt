@@ -241,3 +241,4 @@
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Tv/obj/Release/net10.0-android36.0/res/drawable/logo_shengtai_xiangcun.png
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Tv/obj/Release/net10.0-android36.0/res/drawable/logo_yanbian_ws.png
 /root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Tv/obj/Release/net10.0-android36.0/res/drawable/logo_yingshi_wenyi.png
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Tv/obj/Release/net10.0-android36.0/android/src/crc64498e9bc45e39a552/WifiAssist_WatchCallback.java

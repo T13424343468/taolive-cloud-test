@@ -66,7 +66,11 @@ public sealed partial class MainWindow : Window
         // 弱灌检测/热备预热/变速追帧全空转；1 秒拍与手机/电视同口径
         _sessions = (TaoLive.Session.SessionManager)sp.GetService(typeof(TaoLive.Session.SessionManager))!;
         _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _sessionTimer.Tick += (_, _) => { try { _sessions?.Tick(); } catch { } };
+        _sessionTimer.Tick += (_, _) =>
+        {
+            try { _sessions?.Tick(); } catch { }
+            PumpNetAssist(); // 双通道竞速（老板 2026-12-03 拍板）：WiFi 辅路按水位档出手/退下
+        };
         _sessionTimer.Start();
 
         HookChannelListScroll();
@@ -95,6 +99,13 @@ public sealed partial class MainWindow : Window
         _playback.SourceSwitched += OnSourceSwitched;
         _playback.ErrorOccurred += OnPlaybackError;
 
+        // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：开关默认关；
+        // 总闸开=主装载走共享水代理，几路进水叠着喂画面；关=回单链路
+        _ = ReadBoostGateAsync();
+        // 双通道竞速（老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：网线走系统默认路由不动，
+        // WiFi 辅路套接字绑 WiFi 网卡本地地址，两条物理通道一起拉流；进程级一份，会话泵喂水位账
+        _netAssist = new NetAssist(() => _sessions?.Current?.CurrentSource, TaoLive.Session.Standby.SharedSegmentLibrary.Shared);
+
         BuildCategoryTabs();
         BuildSettingsDrawer();
         _ = LoadChannelsAsync(reset: true);
@@ -102,6 +113,44 @@ public sealed partial class MainWindow : Window
     }
 
     // ============ 设置抽屉（原型同构：档位即选即存，跨启动记忆） ============
+
+    /// <summary>多源叠加加速总闸读档（PC 端对齐批）：设置档跨启动记忆，读档即生效并回填开关显示。</summary>
+    private async Task ReadBoostGateAsync()
+    {
+        if (_settings is null) return;
+        try
+        {
+            var v = await _settings.GetSettingAsync("multisource_boost", CancellationToken.None);
+            var on = v == "1";
+            TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
+            SwBoost.IsOn = on;   // 回填显示（触发 Toggled 写回同值，幂等无害）
+        }
+        catch { /* 读档失败按默认关走 */ }
+    }
+
+    /// <summary>多源叠加加速开关（PC 端对齐批，老板 2026-12-03 拍板）：即时生效不打断播放；
+    /// 关=库清账回单链路。双通道：网线主路+WiFi 辅路（NetAssist 按水位档出手/退下）。</summary>
+    private async void OnBoostToggled(object sender, RoutedEventArgs args)
+    {
+        var on = ((ToggleSwitch)sender).IsOn;
+        TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
+        if (!on) TaoLive.Session.Standby.SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
+        if (_settings is not null)
+            await _settings.SetSettingAsync("multisource_boost", on ? "1" : "0", CancellationToken.None);
+    }
+
+    /// <summary>双通道竞速泵（会话泵 1 秒拍内调）：WiFi 辅路按水位档出手/退下；
+    /// 网线与 WiFi 只在线一条时辅助路惰性旁路，单通道不白拉。</summary>
+    private void PumpNetAssist()
+    {
+        if (_netAssist is null) return;
+        var session = _sessions?.Current;
+        var concrete = session as TaoLive.Session.PlaybackSession;
+        long? water = concrete is null ? null : Math.Max(0, concrete.BufferedStockMs);
+        _netAssist.OnWaterSample(water, session?.State == PlaybackState.Playing);
+    }
+
+    private NetAssist? _netAssist; // WiFi 辅路（双通道竞速；OnHostReady 建，进程级一份）
 
     private async void BuildSettingsDrawer()
     {

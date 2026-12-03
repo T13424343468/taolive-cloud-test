@@ -117,6 +117,14 @@ jobs:
           Write-Host "INSTALLED_APP_RUNNING"
           Start-Sleep -Seconds 30
           Snap "installed-launch-060s.png"
+      - name: Crash evidence (event log)
+        if: failure()
+        shell: pwsh
+        run: |
+          $since = (Get-Date).AddMinutes(-15)
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since} -MaxEvents 300 -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -match '\.NET|Application Error|Windows Error|TaoLive' } |
+            ForEach-Object { "=== $($_.TimeCreated) [$($_.ProviderName)]"; $_.Message } | Select-Object -First 300
       - name: Uninstall and verify no residue
         shell: pwsh
         run: |
@@ -207,6 +215,7 @@ jobs:
           Write-Host "SMOKE_PASS: 进程存活且四帧取证完成"
       - name: Upload playback evidence
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: taolive-win-playback-evidence
           path: |
@@ -214,4 +223,12 @@ jobs:
             win-frame-070s.png
             win-frame-100s.png
             win-frame-130s.png
+      - name: Crash evidence (event log)
+        if: failure()
+        shell: pwsh
+        run: |
+          $since = (Get-Date).AddMinutes(-15)
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since} -MaxEvents 300 -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -match '\.NET|Application Error|Windows Error|TaoLive' } |
+            ForEach-Object { "=== $($_.TimeCreated) [$($_.ProviderName)]"; $_.Message } | Select-Object -First 300
           if-no-files-found: error

@@ -70,6 +70,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (TaoAura.Video 多目标 net10.0-android)
+        run: dotnet workload install android
       - name: Publish self-contained (x64)
         run: dotnet publish src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false -o publish
       - name: Install WiX 6.0.2
@@ -404,6 +406,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (TaoAura.Video 多目标 net10.0-android)
+        run: dotnet workload install android
       - name: Build Win shell (x64)
         run: dotnet build src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false
       - uses: actions/setup-python@v5

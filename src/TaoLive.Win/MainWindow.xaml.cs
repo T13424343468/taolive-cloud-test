@@ -455,12 +455,13 @@ public sealed partial class MainWindow : Window
 
     private async void OnSourceClicked(object sender, ItemClickEventArgs e)
     {
-        // 备源面板点击=手动触发该源探活（面板按序号对应 GetSourcesAsync 结果）
-        if (_sources is null || _currentChannelId == 0) return;
+        // 点源=手动选源（老板令 12-02 19:2x 展开选源，手机同批口径同步）：
+        // 同台在播原地切线，否则钉住该线起播；面板按序号对应 GetSourcesAsync 结果
+        if (_playback is null || _currentChannelId == 0) return;
         var idx = _sourceItems.IndexOf(e.ClickedItem as string ?? string.Empty);
         if (idx < 0) return;
-        var list = await _sources.GetSourcesAsync(_currentChannelId, CancellationToken.None);
-        if (idx < list.Count) await _sources.ProbeAsync(list[idx].SourceId, CancellationToken.None);
+        var list = await _sources!.GetSourcesAsync(_currentChannelId, CancellationToken.None);
+        if (idx < list.Count) await _playback.PlaySourceAsync(_currentChannelId, list[idx].SourceId, CancellationToken.None);
     }
 
     private void OnGlassLoaded(object sender, RoutedEventArgs e) => Glass.Apply((Border)sender);

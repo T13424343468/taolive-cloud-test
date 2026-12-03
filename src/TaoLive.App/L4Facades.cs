@@ -59,11 +59,30 @@ public sealed class ChannelService : IChannelService
 public sealed class PlaybackService : IPlaybackService
 {
     private readonly ISessionManager _sessions;
+    private readonly ISourceService _sources;
 
-    public PlaybackService(ISessionManager sessions) => _sessions = sessions;
+    public PlaybackService(ISessionManager sessions, ISourceService sources)
+    {
+        _sessions = sessions;
+        _sources = sources;
+    }
 
     public async Task PlayAsync(long channelId, CancellationToken ct)
         => await _sessions.StartOrSwitchAsync(channelId, ct).ConfigureAwait(false);
+
+    public async Task PlaySourceAsync(long channelId, long sourceId, CancellationToken ct)
+    {
+        // 点名源播放（老板令 12-02 19:2x 展开选源）：解析源 URL 后钉线起播/切线；
+        // 源不存在（已删/越权）回退自动选，不抛给界面层。
+        var list = await _sources.GetSourcesAsync(channelId, ct).ConfigureAwait(false);
+        var src = list.FirstOrDefault(s => s.SourceId == sourceId);
+        if (src is null)
+        {
+            await _sessions.StartOrSwitchAsync(channelId, ct).ConfigureAwait(false);
+            return;
+        }
+        await _sessions.StartOrSwitchAsync(channelId, ct, pinUrl: src.Url).ConfigureAwait(false);
+    }
 
     public Task StopAsync(CancellationToken ct) => _sessions.StopAsync(ct);
 

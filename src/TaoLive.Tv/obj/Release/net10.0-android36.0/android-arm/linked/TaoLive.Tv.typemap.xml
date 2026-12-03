@@ -1,5 +1,5 @@
-<api type="release" assembly-name="TaoLive.Tv" mvid="3f759ea0c2d74a0fa79aa69a72d87dc4">
-  <module assembly-name="TaoLive.Tv" mvid="3f759ea0c2d74a0fa79aa69a72d87dc4" mvid-bytes="oJ51P9fCD0qnmqaacth9xA==">
+<api type="release" assembly-name="TaoLive.Tv" mvid="5308871271704cd78e694bd2b924128d">
+  <module assembly-name="TaoLive.Tv" mvid="5308871271704cd78e694bd2b924128d" mvid-bytes="EocIU3Bx10yOaUvSuSQSjQ==">
     <types-scratch>
       <entry key="com/taolive/tv/BootReceiver" java-name="com/taolive/tv/BootReceiver" managed-type-name="TaoLive.Tv.BootReceiver" token="33554435" />
       <entry key="crc64498e9bc45e39a552/UncaughtCrashPeer" java-name="crc64498e9bc45e39a552/UncaughtCrashPeer" managed-type-name="TaoLive.Tv.UncaughtCrashPeer" token="33554438" />

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Shim")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a92fb56710f177450a1710fbdc2be8b9e1f0db32")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e0f03ae7b740630451f8e83e677f130a8d038d74")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Shim")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Shim")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

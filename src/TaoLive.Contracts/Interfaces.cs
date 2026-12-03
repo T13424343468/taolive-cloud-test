@@ -180,6 +180,8 @@ public interface IChannelService
 public interface IPlaybackService
 {
     Task PlayAsync(long channelId, CancellationToken ct);        // 换台/起播唯一入口
+    /// <summary>点名源播放（老板令 12-02 19:2x 展开选源）：点源行=手动选源，同台在播原地切线，否则钉住该线起播；源不存在回退自动选。</summary>
+    Task PlaySourceAsync(long channelId, long sourceId, CancellationToken ct);
     Task StopAsync(CancellationToken ct);
     Task<PlaybackState> GetStateAsync(CancellationToken ct);     // 状态可查
     /// <summary>主线程派发。</summary>

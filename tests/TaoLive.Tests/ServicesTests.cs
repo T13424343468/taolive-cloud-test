@@ -1,8 +1,10 @@
+extern alias app;
 using System.Net;
 using System.Text;
 using TaoLive.Contracts;
 using TaoLive.Services;
 using Xunit;
+using PlaybackService = app::TaoLive.App.PlaybackService;
 
 namespace TaoLive.Tests;
 
@@ -814,5 +816,89 @@ public class SettingsEpgTests
         var all = await svc.GetProgramsAsync(1, CancellationToken.None);
         Assert.Equal(2, all.Count);
         Assert.True(all[0].StartTime <= all[1].StartTime);   // 按开始时间排序
+    }
+}
+
+// ============ 点名源播放（老板令 12-02 19:2x 展开选源，PC 端同步批） ============
+
+internal sealed class FakeSessionManagerForPin : ISessionManager
+{
+    public List<(long ChannelId, string? PinUrl)> Calls = new();
+    public IPlaybackSession? Current { get; } = null;
+#pragma warning disable CS0067 // 桩件不派发会话事件，仅记录调用
+    public event EventHandler<SessionEventArgs>? SessionChanged;
+#pragma warning restore CS0067
+    public Task<IPlaybackSession> StartOrSwitchAsync(long channelId, CancellationToken ct, string? pinUrl = null)
+    {
+        Calls.Add((channelId, pinUrl));
+        return Task.FromResult<IPlaybackSession>(new FakePinSession());
+    }
+    public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
+
+    private sealed class FakePinSession : IPlaybackSession
+    {
+        public long ChannelId => 0;
+        public PlaybackState State => PlaybackState.Idle;
+        public SourceInfo? CurrentSource => null;
+        public Task RequestRecoveryAsync(RecoveryReason reason, CancellationToken ct) => Task.CompletedTask;
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}
+
+internal sealed class FakeSourceServiceForPin : ISourceService
+{
+    public List<SourceInfo> Rows = new();
+    public Task<IReadOnlyList<SourceInfo>> GetSourcesAsync(long channelId, CancellationToken ct) =>
+        Task.FromResult((IReadOnlyList<SourceInfo>)Rows.ToList());
+    public Task<SourceInfo> AddSourceAsync(long channelId, string url, string sourceType, CancellationToken ct) =>
+        Task.FromResult(Rows[0]);
+    public Task RemoveSourceAsync(long channelId, long sourceId, CancellationToken ct) => Task.CompletedTask;
+    public Task ProbeAsync(long sourceId, CancellationToken ct) => Task.CompletedTask;
+    public Task SetPriorityAsync(long channelId, long sourceId, int priority, CancellationToken ct) => Task.CompletedTask;
+}
+
+public class PlaybackSourcePinTests
+{
+    private static (PlaybackService Svc, FakeSessionManagerForPin Sessions, FakeSourceServiceForPin Sources) Make()
+    {
+        var sessions = new FakeSessionManagerForPin();
+        var sources = new FakeSourceServiceForPin
+        {
+            Rows =
+            {
+                new SourceInfo(11, "http://a/1.m3u8", "hls", null, "ok", 90, 1),
+                new SourceInfo(12, "http://b/2.m3u8", "hls", null, "ok", 80, 2),
+            }
+        };
+        return (new PlaybackService(sessions, sources), sessions, sources);
+    }
+
+    [Fact]
+    public async Task 点名存在的源_钉该源URL起播()
+    {
+        var (svc, sessions, _) = Make();
+        await svc.PlaySourceAsync(7, 12, CancellationToken.None);
+        var call = Assert.Single(sessions.Calls);
+        Assert.Equal(7, call.ChannelId);
+        Assert.Equal("http://b/2.m3u8", call.PinUrl);   // 钉住点名线
+    }
+
+    [Fact]
+    public async Task 点名不存在的源_回退自动选()
+    {
+        var (svc, sessions, _) = Make();
+        await svc.PlaySourceAsync(7, 999, CancellationToken.None);
+        var call = Assert.Single(sessions.Calls);
+        Assert.Equal(7, call.ChannelId);
+        Assert.Null(call.PinUrl);                        // 回退评分自动选，不抛给界面层
+    }
+
+    [Fact]
+    public async Task 普通换台_不带钉()
+    {
+        var (svc, sessions, _) = Make();
+        await svc.PlayAsync(7, CancellationToken.None);
+        var call = Assert.Single(sessions.Calls);
+        Assert.Null(call.PinUrl);
     }
 }

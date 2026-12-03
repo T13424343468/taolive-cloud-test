@@ -129,7 +129,9 @@ public static class AppHost
             (SessionManager)sp.GetRequiredService<ISessionManager>());
         services.AddSingleton<IPlaybackService>(sp =>
         {
-            var svc = new PlaybackService(sp.GetRequiredService<ISessionManager>());
+            var svc = new PlaybackService(
+                sp.GetRequiredService<ISessionManager>(),
+                sp.GetRequiredService<ISourceService>());
             svc.AttachSessionEvents(sp.GetRequiredService<IWatchStatsService>());
             return svc;
         });

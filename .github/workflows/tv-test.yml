@@ -217,6 +217,21 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-after-walk.txt || true
           if [ -s proc-after-walk.txt ]; then echo "WALKTHROUGH_APP_ALIVE"; else echo "WALKTHROUGH_APP_DEAD"; fi
 
+      - name: Full-function matrix (T01-T29 全功能全机制实弹)
+        run: |
+          pip3 install --quiet pillow numpy || true
+          python3 tests/cloud/matrix/run_matrix.py com.taolive.tv tv
+      - name: Upload matrix evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taolive-tv-matrix
+          path: |
+            对账表-tv.md
+            matrix-results.json
+            matrix-evidence/
+          if-no-files-found: warn
+
       - name: Stability watch (5min alive check)
         run: |
           sleep 300

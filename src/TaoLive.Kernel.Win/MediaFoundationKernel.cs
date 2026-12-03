@@ -14,7 +14,7 @@ namespace TaoLive.Kernel.Win;
 /// （DECODE 归为解码能力问题，与网络故障分账，不混报）；③逐帧脉冲/取片脉冲 MF 无对应回调，
 /// FrameTick/SegmentLoaded 不发（端壳零帧守卫退化为首帧+缓冲双信号，见壳层接线注释）。
 /// </summary>
-public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions
+public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPlaybackSpeedKernel
 {
     private readonly object _lock = new();
     private MediaPlayer? _player;
@@ -129,6 +129,23 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
     }
 
     public Task SetTrackAsync(TrackSelection selection, CancellationToken ct) => Task.CompletedTask; // 端特有音轨/字幕：直播场景暂无诉求
+
+    /// <summary>变速追帧口（静默重连极致化批，老板 2026-12-03 拍板 C）：MF PlaybackSession.PlaybackRate
+    /// 落地（音调随速率走为 MF 系统口径，追帧档 1.1x 听感可忽略）。无实例返回 false，会话层记账降级。</summary>
+    public Task<bool> SetSpeedAsync(float speed, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            try
+            {
+                var session = _player?.PlaybackSession;
+                if (session is null) return Task.FromResult(false);
+                session.PlaybackRate = speed;
+                return Task.FromResult(true);
+            }
+            catch { return Task.FromResult(false); }
+        }
+    }
 
     public Task AttachSurfaceAsync(IntPtr surfaceHandle) => Task.CompletedTask; // Win 渲染走 MediaPlayerElement 交换链，无需句柄挂面
 

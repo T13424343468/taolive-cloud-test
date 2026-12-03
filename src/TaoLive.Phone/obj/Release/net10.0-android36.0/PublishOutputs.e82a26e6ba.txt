@@ -1,4 +1,0 @@
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/bin/Release/net10.0-android36.0/publish/com.taolive.phone-Signed.aab
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/bin/Release/net10.0-android36.0/publish/com.taolive.phone.aab
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/bin/Release/net10.0-android36.0/publish/com.taolive.phone-Signed.apk
-/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Phone/bin/Release/net10.0-android36.0/publish/_Microsoft.Android.Resource.Designer.dll

@@ -8,6 +8,15 @@
         <method name="onReceive" method="n_onReceive:(Landroid/content/Context;Landroid/content/Intent;)V:GetOnReceive_Landroid_content_Context_Landroid_content_Intent_Handler" jni_signature="(Landroid/content/Context;Landroid/content/Intent;)V" params="android.content.Context p0, android.content.Intent p1" retval="void" super_call="p0, p1" activate_call="p0, p1" />
       </methods>
     </type>
+    <type name="CellularAssist_CellularWatchCallback" package="crc64b53a6f6c1e1300c1" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.net.ConnectivityManager.NetworkCallback" partial_assembly_qualified_name="TaoLive.Phone.CellularAssist+CellularWatchCallback, TaoLive.Phone">
+      <constructors>
+        <constructor name="CellularAssist_CellularWatchCallback" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+      </constructors>
+      <methods>
+        <method name="onAvailable" method="n_onAvailable:(Landroid/net/Network;)V:GetOnAvailable_Landroid_net_Network_Handler" jni_signature="(Landroid/net/Network;)V" params="android.net.Network p0" retval="void" super_call="p0" activate_call="p0" />
+        <method name="onLost" method="n_onLost:(Landroid/net/Network;)V:GetOnLost_Landroid_net_Network_Handler" jni_signature="(Landroid/net/Network;)V" params="android.net.Network p0" retval="void" super_call="p0" activate_call="p0" />
+      </methods>
+    </type>
     <type name="UncaughtCrashPeer" package="crc64b53a6f6c1e1300c1" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="TaoLive.Phone.UncaughtCrashPeer, TaoLive.Phone">
       <implemented_interfaces>
         <interface name="java.lang.Thread.UncaughtExceptionHandler" />
@@ -37,6 +46,8 @@
         <method name="onCreate" method="n_onCreate:(Landroid/os/Bundle;)V:GetOnCreate_Landroid_os_Bundle_Handler" jni_signature="(Landroid/os/Bundle;)V" params="android.os.Bundle p0" retval="void" super_call="p0" activate_call="p0" />
         <method name="onResume" method="n_onResume:()V:GetOnResumeHandler" jni_signature="()V" retval="void" />
         <method name="onPause" method="n_onPause:()V:GetOnPauseHandler" jni_signature="()V" retval="void" />
+        <method name="onPictureInPictureModeChanged" method="n_onPictureInPictureModeChanged:(ZLandroid/content/res/Configuration;)V:GetOnPictureInPictureModeChanged_ZLandroid_content_res_Configuration_Handler" jni_signature="(ZLandroid/content/res/Configuration;)V" params="boolean p0, android.content.res.Configuration p1" retval="void" super_call="p0, p1" activate_call="p0, p1" />
+        <method name="onStop" method="n_onStop:()V:GetOnStopHandler" jni_signature="()V" retval="void" />
         <method name="onTrimMemory" method="n_onTrimMemory:(I)V:GetOnTrimMemory_IHandler" jni_signature="(I)V" params="int p0" retval="void" super_call="p0" activate_call="p0" />
         <method name="onDestroy" method="n_onDestroy:()V:GetOnDestroyHandler" jni_signature="()V" retval="void" />
         <method name="onWindowFocusChanged" method="n_onWindowFocusChanged:(Z)V:GetOnWindowFocusChanged_ZHandler" jni_signature="(Z)V" params="boolean p0" retval="void" super_call="p0" activate_call="p0" />
@@ -145,6 +156,14 @@
         <constructor name="MainActivity_ChannelListAdapter_RowHolder" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
       </constructors>
     </type>
+    <type name="PipActionReceiver" package="com.taolive.phone" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.content.BroadcastReceiver" partial_assembly_qualified_name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone">
+      <constructors>
+        <constructor name="PipActionReceiver" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+      </constructors>
+      <methods>
+        <method name="onReceive" method="n_onReceive:(Landroid/content/Context;Landroid/content/Intent;)V:GetOnReceive_Landroid_content_Context_Landroid_content_Intent_Handler" jni_signature="(Landroid/content/Context;Landroid/content/Intent;)V" params="android.content.Context p0, android.content.Intent p1" retval="void" super_call="p0, p1" activate_call="p0, p1" />
+      </methods>
+    </type>
     <type name="MainActivity_TabIndicatorDrawable" package="crc64b53a6f6c1e1300c1" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.graphics.drawable.Drawable" partial_assembly_qualified_name="TaoLive.Phone.MainActivity+TabIndicatorDrawable, TaoLive.Phone">
       <constructors>
         <constructor name="MainActivity_TabIndicatorDrawable" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
@@ -247,6 +266,7 @@
   </jcw-types>
   <acw-types partial-assembly-name="TaoLive.Phone" module-name="TaoLive.Phone.dll">
     <type assembly-qualified-name="TaoLive.Phone.BootReceiver, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="com.taolive.phone.BootReceiver" java-key="com.taolive.phone.BootReceiver" managed-key="TaoLive.Phone.BootReceiver" partial-assembly-qualified-name="TaoLive.Phone.BootReceiver, TaoLive.Phone" />
+    <type assembly-qualified-name="TaoLive.Phone.CellularAssist+CellularWatchCallback, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.CellularAssist_CellularWatchCallback" java-key="crc64b53a6f6c1e1300c1.CellularAssist_CellularWatchCallback" managed-key="TaoLive.Phone.CellularAssist.CellularWatchCallback" partial-assembly-qualified-name="TaoLive.Phone.CellularAssist+CellularWatchCallback, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.UncaughtCrashPeer, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.UncaughtCrashPeer" java-key="crc64b53a6f6c1e1300c1.UncaughtCrashPeer" managed-key="TaoLive.Phone.UncaughtCrashPeer" partial-assembly-qualified-name="TaoLive.Phone.UncaughtCrashPeer, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.KeepAliveService, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="com.taolive.phone.KeepAliveService" java-key="com.taolive.phone.KeepAliveService" managed-key="TaoLive.Phone.KeepAliveService" partial-assembly-qualified-name="TaoLive.Phone.KeepAliveService, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity" java-key="crc64b53a6f6c1e1300c1.MainActivity" managed-key="TaoLive.Phone.MainActivity" partial-assembly-qualified-name="TaoLive.Phone.MainActivity, TaoLive.Phone" />
@@ -259,6 +279,7 @@
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+EmptyLinkSpan, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_EmptyLinkSpan" java-key="crc64b53a6f6c1e1300c1.MainActivity_EmptyLinkSpan" managed-key="TaoLive.Phone.MainActivity.EmptyLinkSpan" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+EmptyLinkSpan, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_ChannelListAdapter" java-key="crc64b53a6f6c1e1300c1.MainActivity_ChannelListAdapter" managed-key="TaoLive.Phone.MainActivity.ChannelListAdapter" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_ChannelListAdapter_RowHolder" java-key="crc64b53a6f6c1e1300c1.MainActivity_ChannelListAdapter_RowHolder" managed-key="TaoLive.Phone.MainActivity.ChannelListAdapter.RowHolder" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Phone" />
+    <type assembly-qualified-name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="com.taolive.phone.PipActionReceiver" java-key="com.taolive.phone.PipActionReceiver" managed-key="TaoLive.Phone.MainActivity.PipActionReceiver" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+TabIndicatorDrawable, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_TabIndicatorDrawable" java-key="crc64b53a6f6c1e1300c1.MainActivity_TabIndicatorDrawable" managed-key="TaoLive.Phone.MainActivity.TabIndicatorDrawable" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+TabIndicatorDrawable, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+FlowLayout, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_FlowLayout" java-key="crc64b53a6f6c1e1300c1.MainActivity_FlowLayout" managed-key="TaoLive.Phone.MainActivity.FlowLayout" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+FlowLayout, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+MaxHeightScrollView, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_MaxHeightScrollView" java-key="crc64b53a6f6c1e1300c1.MainActivity_MaxHeightScrollView" managed-key="TaoLive.Phone.MainActivity.MaxHeightScrollView" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+MaxHeightScrollView, TaoLive.Phone" />

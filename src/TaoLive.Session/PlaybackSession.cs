@@ -40,6 +40,15 @@ public sealed class PlaybackSession : IPlaybackSession
     public static int? FatalErrorStreakCapOverride { get; set; }
     public static int FatalErrorStreakCap => FatalErrorStreakCapOverride ?? DefaultFatalErrorStreakCap;
     internal const int DefaultFatalErrorStreakCap = 6;
+    /// <summary>弱灌预警线（毫秒，静默重连极致化拍板 D，老板 2026-12-03 令）：水位低于此线即预热
+    /// 热备（第二实例解码到首帧待命），真换屏时激活零等待——介入动作从「检测后才开始」变「提前备好」。</summary>
+    public const int PreWarnFloorMs = 3_000;
+    /// <summary>深追线（毫秒，拍板 C）：水位超此线=深落后直播头，1.1x 慢追；短距不追不跳免顿挫。</summary>
+    public const int ChaseHighMs = 20_000;
+    /// <summary>追平回带线（毫秒，拍板 C）：水位回到此线以下回 1.0 原速。</summary>
+    public const int ChaseRestoreMs = 8_000;
+    /// <summary>追帧速率（拍板 C）：1.1x 慢追，音调不变口径，听感可忽略。</summary>
+    public const float ChaseSpeed = 1.1f;
 
     private readonly IPlayerKernel _kernel;
     private readonly ISourceService _sourceReader;
@@ -60,6 +69,10 @@ public sealed class PlaybackSession : IPlaybackSession
     private int _failoverCount;
     private readonly object _stateLock = new();
     private int _failoverInFlight;                 // 自救单飞守卫（对账清单#2）：并发错误只放一条换线路
+    private StandbyWater? _preloadedRoute;         // 预热账（拍板 D）：已预装载到首帧的热备路
+    private int _prewarmInFlight;                  // 预热单飞守卫：预热中不叠加
+    private bool _chasing;                         // 追帧账（拍板 C）：true=1.1x 追帧中
+    private bool _speedUnsupported;                // 内核变速不支持账：记后不再尝试
     private int _reissueInFlight;                  // 坏票轮换单飞守卫：轮换中不再叠加
     private string? _lastLoadedUrl;                // 最近喂内核的流地址（坏票轮换反查锚点）
     private IReadOnlyDictionary<string, string>? _lastHeaders;   // 装载请求头（轮换重装同头）
@@ -72,6 +85,8 @@ public sealed class PlaybackSession : IPlaybackSession
     private TripleStandbyPool? _pool;              // 三备池（多源台竞速+热备保水；单源台为 null 走重装载兜底）
     private int _raceLoadInFlight;                 // 竞速冠军装载单飞守卫
     private bool _raceLoaded;                      // 竞速冠军已装载账（超时后补就绪仍可上屏的判据）
+    private SharedWaterProxy? _sharedProxy;        // 共享水代理（多源叠加加速定稿条 6）：主画面取水口
+    private long? _sharedProxySourceId;            // 代理所挂源（同源重装复用，换源重建）
     private readonly Func<SourceInfo, SegmentFetcher> _fetcherFactory;   // 热备分片抓取口（测试注入）
     private readonly StandbyWaterOptions? _standbyOptions;               // 攒水旋钮覆盖（测试注入短窗；null=出厂档）
 
@@ -164,8 +179,9 @@ public sealed class PlaybackSession : IPlaybackSession
     private async Task StartTripleStandbyRaceAsync(CancellationToken ct)
     {
         var cap = _kernel is IDecoderCapacity dc ? dc.DecoderInstanceCap : TripleStandbyPool.MaxCap;
-        var pool = new TripleStandbyPool(_sources, [], cap, _fetcherFactory, _clock,
-            _standbyOptions ?? new StandbyWaterOptions());
+        var standbyOpts = _standbyOptions ?? new StandbyWaterOptions();
+        standbyOpts.Library ??= SharedSegmentLibrary.Shared;   // 定稿条 6：备道进水入共享段库
+        var pool = new TripleStandbyPool(_sources, [], cap, _fetcherFactory, _clock, standbyOpts);
         pool.WinnerReady += OnRaceWinnerReady;
         pool.RaceTimedOut += OnRaceTimedOut;
         pool.PoolExhausted += OnPoolExhausted;
@@ -202,6 +218,8 @@ public sealed class PlaybackSession : IPlaybackSession
             _lastHeaders = BuildLoadHeaders(source, _lastLoadedUrl);
             _reissueCount = 0;
             _lastKernelErrorAtMs = 0;
+            _preloadedRoute = null;   // 新装载即弃预热账（内核 Load 已释放预装载实例）
+            _chasing = false;
             await _kernel.LoadAsync(_lastLoadedUrl, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
         }
@@ -303,8 +321,52 @@ public sealed class PlaybackSession : IPlaybackSession
         _lastHeaders = BuildLoadHeaders(_currentSource, url);
         _reissueCount = 0;                          // 新一次装载重置轮换账
         _lastKernelErrorAtMs = 0;                   // 新装载清冷却账：新源按未断供起算
-        await _kernel.LoadAsync(url, _lastHeaders, ct).ConfigureAwait(false);
+        _preloadedRoute = null;                     // 新装载即弃预热账（内核 Load 已释放预装载实例）
+        _chasing = false;
+        var feedUrl = await ResolveFeedUrlAsync(_currentSource, url, ct).ConfigureAwait(false);
+        await _kernel.LoadAsync(feedUrl, _lastHeaders, ct).ConfigureAwait(false);
         await _kernel.PlayAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>多源叠加加速喂水口（定稿条 1/6，老板 2026-12-03 拍板）：总闸开且源为 HLS 时，
+    /// 主装载改指共享水代理——主画面按段序从共享段库取水，几路进水叠起来喂主画面；总闸关或
+    /// 非 HLS（直连流）回直连原址。代理起不起得来都不挡起播（起失败回直连），正在播的画面
+    /// 不打断：开关即时生效=下一拍装载按新档位走。</summary>
+    private async Task<string> ResolveFeedUrlAsync(SourceInfo source, string url, CancellationToken ct)
+    {
+        if (!SharedSegmentLibrary.MasterEnabled
+            || !source.SourceType.Equals(SourceType.Hls, StringComparison.OrdinalIgnoreCase))
+            return url;
+        try
+        {
+            if (_sharedProxy is not null && _sharedProxySourceId == source.SourceId
+                && _sharedProxy.ProxyUrl is { } existing)
+                return existing;   // 同源重装：复用已起代理
+            await DisposeSharedProxyAsync().ConfigureAwait(false);
+            var proxy = new SharedWaterProxy(url, BuildLoadHeaders(source, url),
+                SharedSegmentLibrary.Shared, _fetcherFactory(source));
+            await proxy.StartAsync(ct).ConfigureAwait(false);
+            _sharedProxy = proxy;
+            _sharedProxySourceId = source.SourceId;
+            SessionTrace.Emit($"[叠加] 共享水代理起 {proxy.ProxyUrl}");
+            return proxy.ProxyUrl!;
+        }
+        catch (Exception _ex)
+        {
+            SessionTrace.Emit($"[叠加] 共享水代理起失败回直连：{_ex.Message}");
+            await DisposeSharedProxyAsync().ConfigureAwait(false);
+            return url;
+        }
+    }
+
+    private async Task DisposeSharedProxyAsync()
+    {
+        var proxy = _sharedProxy;
+        _sharedProxy = null;
+        _sharedProxySourceId = null;
+        if (proxy is null) return;
+        try { await proxy.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception _ex) { SessionTrace.Emit($"[叠加] 共享水代理弃装失败不阻断：{_ex.Message}"); }
     }
 
     /// <summary>
@@ -373,9 +435,11 @@ public sealed class PlaybackSession : IPlaybackSession
     }
 
     /// <summary>
-    /// 换屏（三备铁律 8/9）：装载水最多的就绪热备——同内核重装载，Surface 不摘，旧画面保持末帧继续显示，
-    /// 本地水数百毫秒出首帧，对帧无感。热备没出画不换（返回 false，不占防快切闸额度）；
-    /// 换屏计闸账（方案四「计换屏与补位」）；旧源处置：活着转热备收编入池（幂等），死了交池补位。
+    /// 换屏（三备铁律 8/9 + 静默重连极致化拍板 A/B，老板 2026-12-03 令）：装载水最多的就绪热备。
+    /// 对帧原子切换：热备第二实例后台解码到首帧才激活换屏接棒，旧画面播到最后一刻，零冻结零空窗；
+    /// 内核不支持预装载降级先停后建（原路）。喂水窗口按旧播放深度对齐（拍板 B），起播位置≈旧播放
+    /// 位置，消除内容跳变。热备没出画不换（返回 false，不占防快切闸额度）；换屏计闸账（方案四
+    /// 「计换屏与补位」）；旧源处置：活着转热备收编入池（幂等），死了交池补位。
     /// </summary>
     internal async Task<bool> SwitchToStandbyAsync(string reason, CancellationToken ct)
     {
@@ -397,9 +461,26 @@ public sealed class PlaybackSession : IPlaybackSession
             _lastKernelErrorAtMs = 0;
             _failoverCount++;
             RaiseLineAdvanced(from, newSource, _failoverCount, reason);
+            // 喂水窗口对齐（拍板 B）：旧水位=落后直播头深度，新会话起播位置≈旧播放位置
+            target.SetFeedWindowMs(Interlocked.Read(ref _bufferedStockMs));
+            var feedUrl = target.TakeFeedUrl() ?? newSource.Url;   // 本地水整包喂入；非 HLS 直连原址
+            var headers = BuildLoadHeaders(newSource, feedUrl);
+            // 对帧原子切换（拍板 A）：预热命中直接激活；未命中现场预装载——旧画面全程播到激活沿，零冻结
+            if (await TryAtomicSwitchAsync(target, feedUrl, headers).ConfigureAwait(false))
+            {
+                _lastLoadedUrl = feedUrl;
+                _lastHeaders = headers;
+                _preloadedRoute = null;   // 预热实例已转正
+                _chasing = false;
+                if (from is not null) _pool.AdoptStandby(from);
+                return true;
+            }
+            // 降级：先停后建（内核不支持预装载或预装载/激活失败；Win 内核走此路）
             await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
-            _lastLoadedUrl = target.TakeFeedUrl() ?? newSource.Url;   // 本地水整包喂入；非 HLS 直连原址
-            _lastHeaders = BuildLoadHeaders(newSource, _lastLoadedUrl);
+            _lastLoadedUrl = feedUrl;
+            _lastHeaders = headers;
+            _preloadedRoute = null;
+            _chasing = false;
             await _kernel.LoadAsync(_lastLoadedUrl, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
             // 旧源处置（铁律 9）：活着转热备继续攒水（已在池幂等不动），确认死了交池补位
@@ -407,6 +488,55 @@ public sealed class PlaybackSession : IPlaybackSession
             return true;
         }
         finally { Interlocked.Exchange(ref _failoverInFlight, 0); }
+    }
+
+    /// <summary>对帧原子切换（拍板 A）：预热命中零等待激活；未命中现场预装载（第二实例离屏解码到
+    /// 首帧）再激活。返回 false=内核不支持或预装载/激活失败，调用方走先停后建降级。</summary>
+    private async Task<bool> TryAtomicSwitchAsync(StandbyWater target, string feedUrl, IReadOnlyDictionary<string, string>? headers)
+    {
+        if (_kernel is not IPreloadCapableKernel pre) return false;
+        try
+        {
+            if (!ReferenceEquals(_preloadedRoute, target))
+            {
+                // 未预热（或预热的是别的路）：现场预装载，旧画面继续播不被打断
+                var ok = await pre.PreloadAsync(feedUrl, headers, CancellationToken.None).ConfigureAwait(false);
+                if (!ok || _stopped) { await pre.DiscardPreloadedAsync().ConfigureAwait(false); return false; }
+            }
+            if (!await pre.ActivatePreloadedAsync(CancellationToken.None).ConfigureAwait(false))
+            {
+                await pre.DiscardPreloadedAsync().ConfigureAwait(false);
+                return false;
+            }
+            return true;
+        }
+        catch
+        {
+            try { await pre.DiscardPreloadedAsync().ConfigureAwait(false); } catch { }
+            return false;
+        }
+    }
+
+    /// <summary>热备预热（拍板 D）：弱灌预警带即把水最多的就绪热备预装载到首帧待命，真换屏时
+    /// 激活零等待。预热单飞；解码器并发不足三路不预热（防挤占在屏路）。</summary>
+    private async Task PrewarmStandbyAsync(StandbyWater target)
+    {
+        if (_stopped || _pool is null) return;
+        if (_kernel is not IPreloadCapableKernel pre) return;
+        if (_kernel is IDecoderCapacity dc && dc.DecoderInstanceCap < 3) return;
+        if (Interlocked.CompareExchange(ref _prewarmInFlight, 1, 0) != 0) return;
+        try
+        {
+            if (_stopped || ReferenceEquals(_preloadedRoute, target)) return;
+            var feed = target.TakeFeedUrl();
+            if (feed is null) return;
+            target.SetFeedWindowMs(Interlocked.Read(ref _bufferedStockMs));
+            var headers = BuildLoadHeaders(target.Source, feed);
+            var ok = await pre.PreloadAsync(feed, headers, CancellationToken.None).ConfigureAwait(false);
+            if (ok && !_stopped) _preloadedRoute = target;
+        }
+        catch (Exception _ex) { SessionTrace.Emit($"[会话] 预热失败不致命走降级：{_ex.Message}"); }
+        finally { Interlocked.Exchange(ref _prewarmInFlight, 0); }
     }
 
     /// <summary>防快切闸额度（方案四「计换屏与补位，竞速起播不计」）：滑窗未满记一笔放行，满则按住。
@@ -486,7 +616,10 @@ public sealed class PlaybackSession : IPlaybackSession
         _lastLoadedUrl = url;
         _lastHeaders = BuildLoadHeaders(_currentSource, url);
         _reissueCount = 0;
-        await _kernel.LoadAsync(url, _lastHeaders, ct).ConfigureAwait(false);
+        _preloadedRoute = null;                     // 新装载即弃预热账（内核 Load 已释放预装载实例）
+        _chasing = false;
+        var feedUrl = await ResolveFeedUrlAsync(_currentSource, url, ct).ConfigureAwait(false);
+        await _kernel.LoadAsync(feedUrl, _lastHeaders, ct).ConfigureAwait(false);
         await _kernel.PlayAsync(ct).ConfigureAwait(false);
     }
 
@@ -542,12 +675,15 @@ public sealed class PlaybackSession : IPlaybackSession
         {
             var floorMs = WeakFillFloorOverride ?? MainSignalWaterFloorMs;
             var stats = await _kernel.GetBufferStatsAsync(CancellationToken.None).ConfigureAwait(false);
-            var weakFill = stats.HasReading
-                           && stats.BufferedDurationMs < floorMs
-                           && _currentSource is not null;
-            if (weakFill)
+            if (!stats.HasReading || _currentSource is null) return;
+            Interlocked.Exchange(ref _bufferedStockMs, stats.BufferedDurationMs);   // 每拍刷新深度账：换屏窗口对齐用最新读数
+            // 变速追帧（拍板 C）：深落后（水位超深追线）1.1x 慢追，回带内回 1.0；短距不追不跳免顿挫
+            await PumpChaseAsync(stats.BufferedDurationMs).ConfigureAwait(false);
+            // 弱灌双档（拍板 D）：预警带（<3 秒）先预热热备备好动作；真弱灌线（<1 秒）才换屏
+            if (stats.BufferedDurationMs >= PreWarnFloorMs) return;
+            if (stats.BufferedDurationMs < floorMs)
             {
-                WeakFillDetected?.Invoke(this, _currentSource!);
+                WeakFillDetected?.Invoke(this, _currentSource);
                 // 弱灌双触发（方案三）：多源台→换屏到水最多的就绪热备（热备没出画不换，铁律 8）；
                 // 单源台→重装载自己兜底（铁律 2，全方案唯一保留重试的场景），过防快切闸防连环重装
                 if (_pool is not null)
@@ -555,8 +691,39 @@ public sealed class PlaybackSession : IPlaybackSession
                 else if (TryTakeFailoverSlot(_clock.GetTimestampMs()))
                     _ = RebuildSameSourceAsync(CancellationToken.None);
             }
+            else if (_pool is not null)
+            {
+                // 预警带：预热热备（拍板 D），换屏动作提前备好，真到线零等待
+                var target = _pool.BestReadyStandby(_currentSource.SourceId);
+                if (target is not null) _ = PrewarmStandbyAsync(target);
+            }
         }
         catch (Exception _ex) { SessionTrace.Emit($"[会话] 读数失败不报弱灌：{_ex.Message}"); }
+    }
+
+    /// <summary>变速追帧泵（拍板 C）：水位超深追线=深落后直播头，1.1x 慢追；回到带内回 1.0。
+    /// 内核不支持变速记一次账后不再尝试（跳边兜底仍在）。</summary>
+    private async Task PumpChaseAsync(long bufferedMs)
+    {
+        if (_kernel is not IPlaybackSpeedKernel speed || _speedUnsupported) return;
+        try
+        {
+            if (!_chasing && bufferedMs > ChaseHighMs)
+            {
+                if (await speed.SetSpeedAsync(ChaseSpeed, CancellationToken.None).ConfigureAwait(false))
+                    _chasing = true;
+                else
+                    _speedUnsupported = true;
+            }
+            else if (_chasing && bufferedMs <= ChaseRestoreMs)
+            {
+                // 回速失败不记「不支持」账（内核已在 1.1x 上，误记=永久快进不回原速，红2 审查项）：
+                // 保持 _chasing=true 下拍重试，直到回速成功
+                if (await speed.SetSpeedAsync(1.0f, CancellationToken.None).ConfigureAwait(false))
+                    _chasing = false;
+            }
+        }
+        catch { _speedUnsupported = true; }
     }
 
     private async Task FailAllSourcesAsync(string reason)
@@ -679,6 +846,8 @@ public sealed class PlaybackSession : IPlaybackSession
                 return;
             }
             _lastLoadedUrl = newUrl;
+            _preloadedRoute = null;             // 新装载即弃预热账（内核 Load 已释放预装载实例）
+            _chasing = false;
             await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
             await _kernel.LoadAsync(newUrl, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
@@ -714,9 +883,12 @@ public sealed class PlaybackSession : IPlaybackSession
             catch (Exception _ex) { SessionTrace.Emit($"[会话] 习惯统计失败不拖垮播放：{_ex.Message}"); }
         }
         _gate?.SetPlaybackActive(false);   // 停播清水位：资源闸回无播放口径
+        _preloadedRoute = null;            // 停机清预热账（内核 Stop 已释放预装载实例）
+        _chasing = false;
         try { await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false); }
         catch (Exception _ex) { SessionTrace.Emit($"[会话] 停止失败不阻断换台：{_ex.Message}"); }
         // 切台/停机弃装三路（方案档五.5）：幂等弃装全部攒水路与本地水服务，防快速连切实例累积
+        await DisposeSharedProxyAsync().ConfigureAwait(false);   // 共享水代理随会话弃装（叠加取水口）
         var pool = _pool;
         _pool = null;
         if (pool is not null)

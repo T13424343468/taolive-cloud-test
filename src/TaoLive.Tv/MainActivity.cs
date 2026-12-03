@@ -2008,17 +2008,26 @@ public partial class MainActivity : Activity
         _watchdogRunning = true;
         _watchdogStopped = false;
         Pump();
+        PumpWeakGuard(); // 静默重连极致化（老板 12-03 拍板 D）：弱灌检测拍 3 秒并到 1 秒，介入提前
         void Pump()
         {
             _main.PostDelayed(() =>
             {
                 if (_watchdogStopped) return; // OnDestroy 后停泵（闪退镜黄⑦）：不泄漏 Activity
                 // 抽屉开着画面也在播：自救泵跟会话走，不跟面板键位走（vc53 画面常驻口径）
-                if (_manager.Current is not null) _manager.Tick();
                 PumpAudioOnlyGuard(); // #75 音画同出兜底：播放中 5 秒零视频帧即介入（内核 READY 态看门狗覆盖不到）
                 PumpBitrateCap(); // 画质档位（接线4）：换源对账+智能档信号喂账（3 秒拍同口径）
                 Pump();
             }, 3000);
+        }
+        void PumpWeakGuard()
+        {
+            _main.PostDelayed(() =>
+            {
+                if (_watchdogStopped) return;
+                if (_manager.Current is not null) _manager.Tick(); // 弱灌检测+热备预热+变速追帧泵（1 秒拍）
+                PumpWeakGuard();
+            }, 1000);
         }
     }
 

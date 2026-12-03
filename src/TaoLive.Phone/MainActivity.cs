@@ -19,6 +19,7 @@ using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Players;
 using TaoLive.Session;
+using TaoLive.Session.Standby;
 
 namespace TaoLive.Phone;
 
@@ -32,7 +33,9 @@ namespace TaoLive.Phone;
 [Activity(Label = "TaoLive", MainLauncher = true, Exported = true,
     LaunchMode = LaunchMode.SingleTask,
     ScreenOrientation = ScreenOrientation.FullUser,
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.KeyboardHidden)]
+    SupportsPictureInPicture = true,
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.KeyboardHidden |
+        ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout)]
 public partial class MainActivity : Activity
 {
     private IServiceProvider _services = default!;
@@ -243,6 +246,11 @@ public partial class MainActivity : Activity
             _prefs.GetInt("adv_buf_ongoing_ms", (int)AdvancedTuning.DefaultOngoingWatermarkMs),
             _prefs.GetInt("adv_buf_max_ms", (int)AdvancedTuning.DefaultMaxBufferMs));
         PushTuningToRuntime(); // 旋钮下发 L3（老板 2026-12-02 令「没接线的全部接线」）：防快切闸/弱灌线/饥饿阈值
+        // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板）：开关默认关；蜂窝辅助手机专属，
+        // 无蜂窝能力（平板/电视 ROM）整条链路惰性旁路（兼容性：电视/电脑端没有蜂窝）
+        SharedSegmentLibrary.MasterEnabled = _prefs.GetBoolean("multisource_boost", false);
+        _cellularAssist = new CellularAssist(() => _manager.Current?.CurrentSource,
+            SharedSegmentLibrary.Shared);   // 进程级共享库：主画面取水、三备进水、蜂窝进水同吃一本账
         CrashNet.Install(); // 未捕获异常先落日志再放行（崩溃日志页可查可清）
 
         // vc180 重建（vc161 基线）：TaoAura 换装期挂线整体剥离，启动路径纯 ExoPlayer 直出
@@ -815,6 +823,7 @@ public partial class MainActivity : Activity
             if (!_isBackgrounded && _silentReviveCount < SilentReviveCap)
             {
                 _silentReviveCount++;
+                ResetQualityRampForRebuild(); // 静默重连归零重爬（老板 12-03 令）：从最低档重走升档
                 if (_manager.TryManualRetry(e.Session.CurrentChannel?.Id ?? string.Empty, out _))
                     return; // 静默重连已发起：不铺遮罩不进空态，等状态机回 Playing（清账）或再败再判
             }
@@ -990,6 +999,7 @@ public partial class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
+        _pipExitPending = false; // 真机反馈②：展开回全屏先于此清退出账，OnStop 不误杀
         _isBackgrounded = false; // vc117：泵与静默重连同闸回前台撤
         _frameJudge.Suspended = false; // vc160 刀④：回前台帧判器复岗（账保留，纯音频挂起撤）
         UpdateWaterStable(); // vc148（老板拍板 2026-11-28）：后台稳闸账冻结在切后台那拍，回前台立即用真实读数重判——该闸断闸断、该放行放行，不吃旧账
@@ -1013,6 +1023,7 @@ public partial class MainActivity : Activity
     protected override void OnPause()
     {
         base.OnPause();
+        if (InPipMode) return; // 画中画模式：进小窗不冻结音画（画面续播口径，定稿条目 5），OnPause 只服务真后台
         _isBackgrounded = true; // vc117：泵与静默重连同闸置位
         _frameJudge.Suspended = true; // vc160 刀④：后台纯音频模式帧判器挂起（账保留，回前台复岗）
         // 切后台音画即停（2026-11-27 真机反馈第8条）：静音冻结出声出画，内核照常灌水位，切回续播。
@@ -1024,6 +1035,45 @@ public partial class MainActivity : Activity
             catch (Exception ex) { CrashNet.Record($"[生命周期] 切后台暂停失败：{ex.Message}"); }
         }
         StartKeepAlive(); // 老板令 #20：切后台保活（已在跑则幂等跳过）
+    }
+
+    /// <summary>画中画模式切换（老板 12-03 画中画批定稿条目 5）：进小窗收全部 UI 浮层画面续播，
+    /// 退出小窗恢复 UI。OnPause/OnResume 的后台冻结闸在画中画模式不生效（小窗=前台续播）。</summary>
+    public override void OnPictureInPictureModeChanged(bool isInPipMode, Android.Content.Res.Configuration? newConfig)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return; // 画中画系 API 26+ 口，低版本回调不触发（编译器平台门）
+        base.OnPictureInPictureModeChanged(isInPipMode, newConfig);
+        SetPipMode(isInPipMode);
+        if (isInPipMode)
+        {
+            RegisterPipReceiverOnce();
+            var builder = new PictureInPictureParams.Builder();
+            builder.SetAspectRatio(new Rational(16, 9));
+            builder.SetActions(BuildPipActions());
+            try { SetPictureInPictureParams(builder.Build()!); }
+            catch (Exception ex) { CrashNet.Record($"[画中画] 动作挂载失败：{ex.Message}"); }
+        }
+        else
+        {
+            // 真机反馈②（老板 12-03）：退出小窗先置退出账——展开回全屏随后 OnResume 清账；
+            // 点 X 关小窗不会回 OnResume，直接落 OnStop，由 OnStop 判账 Finish 彻底退出。
+            _pipExitPending = true;
+        }
+    }
+
+    // 真机反馈②：点 X 关小窗后 Activity 只落 OnStop 不销毁（后台仍占进程与音频焦点），
+    // 用退出账区分「展开回全屏」与「点 X 关闭」：OnResume 清账放行，OnStop 判账 Finish。
+    private bool _pipExitPending;
+
+    protected override void OnStop()
+    {
+        base.OnStop();
+        if (_pipExitPending)
+        {
+            _pipExitPending = false;
+            CrashNet.Record("[画中画] 点 X 关小窗：OnStop 判退出账，Finish 彻底退出");
+            Finish(); // IsFinishing=true 进 OnDestroy → _manager.Shutdown() 完整清场（幂等）
+        }
     }
 
     private bool _pausedForBackground; // 切后台由本类暂停（区别于用户手动暂停），回前台只恢复这种
@@ -1093,6 +1143,11 @@ public partial class MainActivity : Activity
         _digitCommit?.Dispose();
         _main.RemoveCallbacks(_emptyHintTick); // R1 审查红项修（闪退镜黄⑦同族）：Recreate 后旧壳退级提示节拍不得自续
         StopVeilCountdown(); // #16：换壳必停倒计时（新壳起自己的）
+        if (_pipReceiver is not null) // 画中画批：小窗动作接收器随壳注销（幂等无害）
+        {
+            try { UnregisterReceiver(_pipReceiver); } catch { /* 已注销无害 */ }
+            _pipReceiver = null;
+        }
         if (IsFinishing)
         {
             // 真机退场才让位会话（停内核解码）；#15 换尺寸 Recreate（IsFinishing=false）会话跨壳存活，绝不打断播放
@@ -1955,6 +2010,26 @@ public partial class MainActivity : Activity
             : $"智能档换账→{BitrateCapLadder.Names[smart.Index]}");
     }
 
+    /// <summary>静默重连归零重爬（老板 12-03 令「静默重连所有档位从最低画质开始，按各自档位逻辑重走升档」）：
+    /// 重连=重装载=播放器实例重建。智能账档位归零（封顶/手动口径随源保留，冷静期账不白降），
+    /// 并立即套最低档上限——内核记账跨实例重放，新播放器装载即有上限不裸奔；此后逐片爬升照旧过闸。</summary>
+    private void ResetQualityRampForRebuild()
+    {
+        var url = _manager.Current?.CurrentEndpoint?.Url ?? "";
+        if (url.Length == 0) return;
+        if (_smartBitrates.TryGetValue(url, out var smart))
+        {
+            var manual = BitrateCaps.GetCap(url);
+            int ceilingIdx = manual is { } cap
+                ? Math.Clamp(Array.FindIndex(BitrateCapLadder.Caps, c => c == cap), 0, BitrateCapLadder.Caps.Length - 1)
+                : BitrateCapLadder.Caps.Length - 1;
+            smart.ResetForSourceLoad(ceilingIdx, holdOnly: manual is not null);
+        }
+        _rampKey = null;         // 下次对账走归零重爬沿
+        _bitrateCapKey = null;   // 泵强制重套
+        ApplyKernelBitrateCap(BitrateCapLadder.Caps[0], "静默重连归零重爬→流畅 1M");
+    }
+
     /// <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
     /// 事前兆头=水位快跌/间歇断水（水位读数）与抖动疑点（帧判记账）；事后兜底=内核报错（WireVideoFault 沿）；
     /// 逐片爬升主沿=取片脉冲过智能闸（WireSegmentPulse），本泵 TickStable 只作脉冲缺失兜底（5 分钟一档）。</summary>
@@ -2648,6 +2723,7 @@ public partial class MainActivity : Activity
                     UpdateWaterStable(); // vc86：每拍驱动放行闸（在 UI 刷数之前，车道先知稳不稳）
                     if (!_listOpen) UpdateEpgClock(); // 控制条节目名行秒级跟刷（2026-11-27 第10条：底部节目单条已拆）
                     PumpStandbyWater(); // vc160 刀③：热备 1 秒拍读数（状态变化才打点）
+                    PumpCellularAssist(); // 多源叠加加速：蜂窝辅助按水位档出手/退下（定稿条 3，手机专属）
                 }
                 PumpWater();
             }, 250);
@@ -2655,6 +2731,17 @@ public partial class MainActivity : Activity
     }
 
     private long _waterPumpBeats; // vc160 刀③：水位泵拍计数（%4=1 秒节流拍）
+
+    /// <summary>蜂窝辅助泵（多源叠加加速定稿条 3，手机专属）：水位秒泵同一拍喂水位账，
+    /// 按「供水不足出手 / WiFi 缓过来退下」滞回口径驱动。无蜂窝能力整条链路旁路（兼容性）。</summary>
+    private void PumpCellularAssist()
+    {
+        if (_cellularAssist is null) return;
+        var session = _manager.Current;
+        _cellularAssist.OnWaterSample(FaithfulAheadMs(), session?.State == PlaybackState.Playing);
+    }
+
+    private CellularAssist? _cellularAssist; // 蜂窝辅助（手机专属；OnCreate 建，进程级一份）
 
     /// <summary>热备水位读数（vc160 刀③每会话读数；vc172 刀一连带改口）：热备攒流内核的窗口存货快照，
     /// 1 秒拍读一次；只在状态变化（null→有值/有值→null/跨热切就绪线）时打点，不刷屏。读数本身
@@ -2709,17 +2796,26 @@ public partial class MainActivity : Activity
         _watchdogRunning = true;
         _watchdogStopped = false;
         Pump();
+        PumpWeakGuard(); // 静默重连极致化（老板 12-03 拍板 D）：弱灌检测拍 3 秒并到 1 秒，介入提前
         void Pump()
         {
             _main.PostDelayed(() =>
             {
                 if (_watchdogStopped) return; // OnDestroy 后停泵（闪退镜黄⑦）：不泄漏 Activity
                 // 抽屉开着画面也在播：自救泵跟会话走，不跟面板键位走（vc53 画面常驻口径）
-                if (_manager.Current is not null) _manager.Tick();
                 PumpAudioOnlyGuard(); // #75 音画同出兜底：播放中 5 秒零视频帧即介入（内核 READY 态看门狗覆盖不到）
                 PumpBitrateCap(); // 画质档位（接线4）：换源对账+智能档信号喂账（3 秒拍同口径）
                 Pump();
             }, 3000);
+        }
+        void PumpWeakGuard()
+        {
+            _main.PostDelayed(() =>
+            {
+                if (_watchdogStopped) return;
+                if (_manager.Current is not null) _manager.Tick(); // 弱灌检测+热备预热+变速追帧泵（1 秒拍）
+                PumpWeakGuard();
+            }, 1000);
         }
     }
 
@@ -2924,6 +3020,7 @@ public partial class MainActivity : Activity
                 if (_manager.Current?.State == PlaybackState.Failed)
                 {
                     // 方案⑨胶囊静默化：退避窗内不再弹节奏提示，静默等退避到期
+                    ResetQualityRampForRebuild(); // 重连归零重爬（老板 12-03 令）：同静默重连口径
                     if (_manager.TryManualRetry(_manager.Current.CurrentChannel?.Id ?? string.Empty, out _))
                         PlayAt(_currentIndex);
                 }

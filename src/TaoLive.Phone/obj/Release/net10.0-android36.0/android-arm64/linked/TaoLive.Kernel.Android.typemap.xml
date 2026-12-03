@@ -1,14 +1,14 @@
-<api type="release" assembly-name="TaoLive.Kernel.Android" mvid="01ad74b43d2140ce9d4bd4e06ac318b8">
-  <module assembly-name="TaoLive.Kernel.Android" mvid="01ad74b43d2140ce9d4bd4e06ac318b8" mvid-bytes="tHStASE9zkCdS9TgasMYuA==">
+<api type="release" assembly-name="TaoLive.Kernel.Android" mvid="aa24f5bce69247d7b26fe512706e2f02">
+  <module assembly-name="TaoLive.Kernel.Android" mvid="aa24f5bce69247d7b26fe512706e2f02" mvid-bytes="vPUkqpLm10eyb+UScG4vAg==">
     <types-scratch>
       <entry key="crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder" java-name="crc64928605a5ef146bd8/ExoPlayerKernel_Forwarder" managed-type-name="TaoLive.Kernel.Android.ExoPlayerKernel/Forwarder" token="33554437" />
       <entry key="crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder" java-name="crc64928605a5ef146bd8/ExoPlayerKernel_FrameTickForwarder" managed-type-name="TaoLive.Kernel.Android.ExoPlayerKernel/FrameTickForwarder" token="33554438" />
       <entry key="crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder" java-name="crc64928605a5ef146bd8/ExoPlayerKernel_SegmentLoadForwarder" managed-type-name="TaoLive.Kernel.Android.ExoPlayerKernel/SegmentLoadForwarder" token="33554439" />
-      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/PreparedListener" token="33554448" />
-      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/InfoListener" token="33554449" />
-      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/ErrorListener" token="33554450" />
-      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/BufferingListener" token="33554451" />
-      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/CompletionListener" token="33554452" />
+      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_PreparedListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/PreparedListener" token="33554449" />
+      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_InfoListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/InfoListener" token="33554450" />
+      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_ErrorListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/ErrorListener" token="33554451" />
+      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_BufferingListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/BufferingListener" token="33554452" />
+      <entry key="crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener" java-name="crc64928605a5ef146bd8/MediaPlayerKernel_CompletionListener" managed-type-name="TaoLive.Kernel.Android.MediaPlayerKernel/CompletionListener" token="33554453" />
     </types-scratch>
   </module>
 </api>

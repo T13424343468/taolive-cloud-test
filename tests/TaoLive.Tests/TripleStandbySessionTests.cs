@@ -122,6 +122,8 @@ public class TripleStandbySessionTests
         await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
         var before = session.CurrentSource!.SourceId;
 
+        // 先等热备攒够就绪水再触发（铁律 8「热备没出画不换」是生产前置条件，全量并发下热备抓取有延迟）
+        await WaitUntilAsync(() => session.Pool!.Routes.Any(r => r.IsReady && r.Source.SourceId != before));
         kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = true };   // 上报真实 0
         await session.CheckProactiveFailoverAsync();
         await WaitUntilAsync(() => kernel.LoadCount >= 2);
@@ -341,5 +343,187 @@ public class TripleStandbySessionTests
         Assert.False(await session.SwitchToStandbyAsync("weak_fill", CancellationToken.None));   // 闸按住不切
         Assert.Equal(loadsAtCap, kernel.LoadCount);   // 第 7 次换屏被闸按住，不再装载
         Assert.Equal(6, session.FailoverCount);       // 被按住的尝试不计换线账
+    }
+
+    // ============ 14. 对帧原子切换（拍板 A）：预装载激活零停装，旧画面播到激活沿 ============
+
+    [Fact]
+    public async Task 弱灌换屏_预装载激活走原子切换不停装()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"), Src(2, "b.example"));
+        kernel.PreloadCapable = true;
+        await session.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+        var before = session.CurrentSource!.SourceId;
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = true };
+        await session.CheckProactiveFailoverAsync();
+        await WaitUntilAsync(() => kernel.ActivateCount >= 1);
+
+        Assert.Equal(1, kernel.ActivateCount);                          // 激活换屏
+        Assert.Equal(1, kernel.LoadCount);                              // 不走先停后建（Load 不涨）
+        Assert.Equal(0, kernel.StopCount);                              // 不停旧实例（旧画面播到激活沿）
+        Assert.StartsWith("http://127.0.0.1:", kernel.LastLoadedUrl);   // 激活的是预装载的本地水
+        Assert.NotEqual(before, session.CurrentSource!.SourceId);
+        Assert.Equal(1, session.FailoverCount);
+    }
+
+    // ============ 15. 降级路（拍板 A）：内核不支持预装载走先停后建 ============
+
+    [Fact]
+    public async Task 弱灌换屏_内核不支持预装载走先停后建降级()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"), Src(2, "b.example"));
+        await session.StartAsync(CancellationToken.None);   // PreloadCapable 默认 false=不支持
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = true };
+        await session.CheckProactiveFailoverAsync();
+        await WaitUntilAsync(() => kernel.LoadCount >= 2);
+
+        Assert.Equal(2, kernel.LoadCount);                              // 降级：先停后建
+        Assert.Equal(0, kernel.ActivateCount);                          // 未走激活
+        Assert.Equal(1, kernel.DiscardCount);                           // 预装载失败即弃
+        Assert.StartsWith("http://127.0.0.1:", kernel.LastLoadedUrl);
+    }
+
+    // ============ 16. 预热命中（拍板 D）：预警带预热，真弱灌激活零预装载等待 ============
+
+    [Fact]
+    public async Task 预警带预热_真弱灌激活零预装载等待()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"), Src(2, "b.example"));
+        kernel.PreloadCapable = true;
+        await session.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+        await WaitUntilAsync(() => session.Pool!.Routes.Any(r => r.IsReady && r.Source.SourceId != session.CurrentSource!.SourceId));
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 2_000, HasReading = true };   // 预警带
+        await session.CheckProactiveFailoverAsync();
+        await WaitUntilAsync(() => kernel.PreloadCount >= 1);
+        await Task.Delay(50);                                           // 预热账落定（fire-and-forget 收尾）
+
+        Assert.Equal(1, kernel.PreloadCount);                           // 预热一次
+        Assert.Equal(0, kernel.ActivateCount);                          // 未换屏
+        Assert.Equal(1, kernel.LoadCount);                              // 在屏路不动
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 0, HasReading = true };       // 真弱灌
+        await session.CheckProactiveFailoverAsync();
+        await WaitUntilAsync(() => kernel.ActivateCount >= 1);
+
+        Assert.Equal(1, kernel.ActivateCount);                          // 预热命中直接激活
+        Assert.Equal(1, kernel.PreloadCount);                           // 不再现场预装载
+        Assert.Equal(1, kernel.LoadCount);                              // 不走降级
+    }
+
+    // ============ 17. 变速追帧（拍板 C）：深落后升速，回带内降速，不支持记账不重试 ============
+
+    [Fact]
+    public async Task 变速追帧_深落后升速回带内降速()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"));
+        await session.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 25_000, HasReading = true };  // 深落后
+        await session.CheckProactiveFailoverAsync();
+        Assert.Contains(L3PlaybackSession.ChaseSpeed, kernel.SpeedLog);
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 5_000, HasReading = true };   // 回带内
+        await session.CheckProactiveFailoverAsync();
+        Assert.Contains(1.0f, kernel.SpeedLog);
+    }
+
+    [Fact]
+    public async Task 变速不支持_记一次账后不再尝试()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"));
+        kernel.SpeedSupported = false;
+        await session.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 25_000, HasReading = true };
+        await session.CheckProactiveFailoverAsync();
+        kernel.Stats = new BufferStats { BufferedDurationMs = 30_000, HasReading = true };
+        await session.CheckProactiveFailoverAsync();
+
+        Assert.Empty(kernel.SpeedLog);                                  // 不支持：不产生调用流水
+        Assert.Equal(30_000, session.BufferedStockMs);                  // 深度账照常随每拍刷新（跳边兜底仍在）
+    }
+
+    // ============ 18. 喂水滑动窗口（拍板 B）：清单按窗口重建，起播位置可控 ============
+
+    /// <summary>滚动清单账：每次清单命中滚出新分片（10 秒/片），窗口裁剪断言用确定性分片长。</summary>
+    private sealed class RollingFetcher
+    {
+        private int _manifestHits;
+        public L3SegmentFetcher Delegate => Fetch;
+        private Task<byte[]> Fetch(Uri url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
+        {
+            if (url.ToString().EndsWith(".m3u8", StringComparison.Ordinal))
+            {
+                var n = Interlocked.Increment(ref _manifestHits);
+                var sb = new System.Text.StringBuilder("#EXTM3U\n#EXT-X-TARGETDURATION:10\n");
+                for (var i = 0; i < n; i++) sb.Append("#EXTINF:10.0,\n").Append("seg").Append(i).Append(".ts\n");
+                return Task.FromResult(System.Text.Encoding.UTF8.GetBytes(sb.ToString()));
+            }
+            return Task.FromResult(new byte[] { 1, 2, 3 });
+        }
+    }
+
+    private static async Task<string> FetchManifestAsync(string url)
+    {
+        using var http = new HttpClient();
+        return await http.GetStringAsync(url);
+    }
+
+    private static int CountExtinf(string manifest) => manifest.Split('\n').Count(l => l.StartsWith("#EXTINF", StringComparison.Ordinal));
+
+    [Fact]
+    public async Task 喂水清单_出厂窗口恒收窄到窗口内()
+    {
+        var fetcher = new RollingFetcher();
+        var water = new L3Session.Standby.StandbyWater(Src(1, "a.example"), fetcher.Delegate,
+            options: new L3StandbyWaterOptions { PollIntervalMs = 50, ReadyWaterMs = 1_200 });
+        await water.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => water.IsReady && water.WaterMs >= 30_000, 8000);
+
+        var manifest = await FetchManifestAsync(water.ProxyUrl!);
+        Assert.StartsWith("#EXTM3U", manifest.TrimStart());            // 清单重建口径
+        Assert.Contains("#EXT-X-MEDIA-SEQUENCE:", manifest, StringComparison.Ordinal);
+        Assert.Equal(1, CountExtinf(manifest));                        // 10 秒片+8 秒窗：恒 1 片在窗
+        Assert.Contains("/standby/seg", manifest, StringComparison.Ordinal);   // 分片指向本地代理
+    }
+
+    [Fact]
+    public async Task 喂水清单_窗口放宽多片在窗()
+    {
+        var fetcher = new RollingFetcher();
+        var water = new L3Session.Standby.StandbyWater(Src(1, "a.example"), fetcher.Delegate,
+            options: new L3StandbyWaterOptions { PollIntervalMs = 50, ReadyWaterMs = 1_200 });
+        water.SetFeedWindowMs(15_000);                                  // 夹到上限 12 秒：恒 2 片在窗
+        await water.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => water.IsReady && water.WaterMs >= 30_000, 8000);
+
+        var manifest = await FetchManifestAsync(water.ProxyUrl!);
+        Assert.Equal(2, CountExtinf(manifest));
+        var seqLine = manifest.Split('\n').First(l => l.StartsWith("#EXT-X-MEDIA-SEQUENCE", StringComparison.Ordinal));
+        Assert.True(long.TryParse(seqLine.Split(':')[1], out var seq) && seq >= 1, seqLine);   // 窗口头已淘汰至少一片
+        Assert.Contains("/standby/seg", manifest, StringComparison.Ordinal);
+    }
+
+    // ============ 19. 深度账对齐（拍板 B 输入口）：换屏前旧播放深度喂窗口 ============
+
+    [Fact]
+    public async Task 弱灌泵_深度账随每拍读数刷新()
+    {
+        var (session, kernel, _, _) = MakeSession(1, new FakeWatchStats(), Src(1, "a.example"));
+        await session.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => kernel.LoadCount >= 1 && session.State == PlaybackState.Playing);
+
+        kernel.Stats = new BufferStats { BufferedDurationMs = 7_500, HasReading = true };
+        await session.CheckProactiveFailoverAsync();
+
+        Assert.Equal(7_500, session.BufferedStockMs);                   // 换屏窗口对齐吃最新读数
     }
 }

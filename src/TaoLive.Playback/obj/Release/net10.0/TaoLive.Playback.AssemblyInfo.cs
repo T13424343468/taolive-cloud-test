@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaoLive.Playback")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e0f03ae7b740630451f8e83e677f130a8d038d74")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+113cb026fd47b28ec228c8569f64fa080f1c93cb")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaoLive.Playback")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaoLive.Playback")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -61,6 +61,17 @@ public interface IDecoderCapacity
     int DecoderInstanceCap { get; }
 }
 
+/// <summary>
+/// 变速追帧能力（静默重连极致化批，老板 2026-12-03 拍板 C）：内核播放速率口。
+/// 追帧口径：深落后 1.1x 慢追、追平回 1.0，音调不变（时间拉伸不改音高）；
+/// 内核不支持时会话层跳边兜底，不重复尝试。
+/// </summary>
+public interface IPlaybackSpeedKernel
+{
+    /// <summary>设置播放速率（1.0=原速）。返回 false=内核不支持或当前不可用，会话层记账后不再尝试。</summary>
+    Task<bool> SetSpeedAsync(float speed, CancellationToken ct);
+}
+
 // ============ L2 会话层接口（内部层接口，不对界面暴露） ============
 // L2 只经 L3 只读快照拿源列表，紧急换源走申请（由 L3 执行写），杜绝两处写竞争。
 

@@ -9,6 +9,7 @@ using TaoLive.App;
 using TaoLive.Foundation;
 using TaoLive.Model;
 using TaoLive.Session;
+using TaoLive.Session.Standby;
 
 namespace TaoLive.Phone;
 
@@ -802,6 +803,10 @@ public partial class MainActivity
         var subRow = NewCardRow(toggleCard, "源订阅", "自动收录公开源（默认关，长按立即刷新）", first: false);
         NewSwitch(subRow, _subEnabled, _ => ToggleSubscription());
         subRow.LongClick += (_, _) => RefreshSubscriptionNow();
+        // 多源叠加加速（定稿六条，老板 2026-12-03 拍板）：开关默认关；蜂窝只做辅助（手机专属，
+        // 无蜂窝能力设备整条流量链路旁路，兼容性：电视/电脑端没有蜂窝）
+        var boostRow = NewCardRow(toggleCard, "多源叠加加速", BoostSubtitle(), first: false);
+        NewSwitch(boostRow, _prefs.GetBoolean("multisource_boost", false), _ => ToggleMultiSourceBoost());
         // vc180 重建（vc161 基线）：TaoAura 开关随换装期挂线剥离
         toggleCard.AddView(CardLine()); // vc119：底横线收组
 
@@ -890,6 +895,51 @@ public partial class MainActivity
 
     /// <summary>长按自启行跳系统自启管理（照 vc53 三级降级口径，遥控器放行入口）。</summary>
     private void OpenAutoStartSettings() => OpenSystemSettings();
+
+    /// <summary>多源叠加加速行副标题（定稿条 3「用量可见」）：蜂窝拉过流显示用量；无蜂窝能力
+    /// 设备明示只走 WiFi 竞速（兼容性：电视/电脑端没有蜂窝）。</summary>
+    private string BoostSubtitle()
+    {
+        if (!CellularAssist.HasCellular) return "几路进水叠着喂画面（本机无蜂窝，仅 WiFi 竞速）";
+        var usedMb = (_cellularAssist?.BytesUsed ?? 0) / 1024.0 / 1024.0;
+        return usedMb >= 0.1
+            ? $"蜂窝辅助已用 {usedMb:0.0}MB · WiFi 优先"
+            : "几路进水叠着喂画面，蜂窝只做辅助";
+    }
+
+    /// <summary>多源叠加加速开关（定稿条 1/4，老板 2026-12-03 拍板）：即时生效不打断播放——
+    /// 下一拍装载按新档位走；关=库清账回单链路。开时若系统移动数据没开→询问框→点确认跳
+    /// 系统网络设置页（流量总闸应用无权代扳，安卓安全规矩），开完回来自动续上。</summary>
+    private void ToggleMultiSourceBoost()
+    {
+        var next = !_prefs.GetBoolean("multisource_boost", false);
+        _prefs.Edit()?.PutBoolean("multisource_boost", next)?.Apply();
+        SharedSegmentLibrary.MasterEnabled = next;
+        if (!next) SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
+        RefreshSettingsRows();
+        ShowToast(next ? "多源叠加加速：开" : "多源叠加加速：关");
+        if (next && CellularAssist.HasCellular && !CellularAssist.MobileDataOn)
+            ShowMobileDataGuide();
+    }
+
+    /// <summary>流量引导询问框（定稿条 4）：只在「流量确实没开」时出现，终身免跳口径。
+    /// 自绘确认浮层（vc142 老板令：白底 AlertDialog 退场，风格对齐现有浮层体系）。
+    /// 确认后弹系统网络连接半屏面板（老板 12-03 令「不退应用跳来跳去」）：移动数据总闸就在
+    /// 面板里扳，应用不被切走，扳完回来自动续上；下拉遮罩应用唤不起（安卓无公开口子），
+    /// 面板是系统给的最顺路径。API 29 以下无面板，退回网络设置页。</summary>
+    private void ShowMobileDataGuide()
+        => ShowConfirmOverlay("打开移动数据",
+            "WiFi 供水不足时用流量补拉加速（用量看得见、可随时关）。系统移动数据当前没开，在弹出的面板里扳开总闸，回来自动续上。",
+            "去打开", "暂不",
+            onOk: () => StartActivity(MobileDataPanelIntent()));
+
+    /// <summary>移动数据引导意图：API 29+ 走系统半屏网络面板（不退应用）；低版本跳网络设置页。</summary>
+    private static Intent MobileDataPanelIntent()
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            return new Intent(Android.Provider.Settings.Panel.ActionInternetConnectivity);
+        return new Intent(Android.Provider.Settings.ActionWirelessSettings);
+    }
 
     /// <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化。
     /// vc8 旧预检链退役（老板令 2026-12-02）：常驻循环预检整体退役，本开关现只管预热备货

@@ -425,17 +425,11 @@ public partial class MainActivity
 
         AddIcon(right, BarIconView.IconKind.List, "频道列表", (_, _) => { HideControlBar(); ShowList(); });
 
-        // 锁定按钮（vc110 老板令：文字「锁/已锁」换图标——解锁=开锁、锁定横屏=横屏锁、锁定竖屏=竖屏锁，自绘单色同风格）
-        // vc144 老板令（2026-11-28「操作栏顺序：列表、锁定/解锁、全屏/返回、设置」）：锁定提到全屏前
-        var lockBtn = new LockIconView(this) { Clickable = true, ContentDescription = "锁定屏幕" }; // vc151：语义描述随 Kind 联动（见 LockIconView.Kind）
-        lockBtn.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
-        { LeftMargin = UiScale.Dp(10) }; // vc120 肉眼对齐令：盒径自量（跟台名渲染高），定尺寸盒退场；vc143 老板令「补10」Px(8)→Dp(10)
-        lockBtn.Background = BarButtonBackground(); // vc141 老板令（17:50「内距去掉」）：10dp 触控内缩撤除，可视盒=视图全域
-        lockBtn.Click += (_, _) => ToggleOrientationLock();
-        _lockBtn = lockBtn;
-        right.AddView(lockBtn);
+        // 画质按钮（接线4，老板 2026-12-02 令「按源设置」操作栏入口）：弹档位层——智能+五档，点当前档反选回智能
+        AddIcon(right, BarIconView.IconKind.Quality, "画质", (_, _) => { HideControlBar(); ShowQualitySheet(); });
 
         // 翻转按钮（vc110 老板令：⟳ 换两枚图标——竖屏显「进全屏」、横屏显「返回竖屏」，自绘单色同风格）
+        // 画中画批定稿条目 3：右组最终顺序=列表、画质、全屏/返回、画中画、锁定/解锁、设置
         var flipBtn = new FullscreenIconView(this)
         {
             Kind = landscape ? FullscreenIconView.IconKind.ExitFullscreen : FullscreenIconView.IconKind.EnterFullscreen,
@@ -454,8 +448,25 @@ public partial class MainActivity
         };
         right.AddView(flipBtn);
 
-        // 画质按钮（接线4，老板 2026-12-02 令「按源设置」操作栏入口）：弹档位层——智能+五档，点当前档反选回智能
-        AddIcon(right, BarIconView.IconKind.Quality, "画质", (_, _) => { HideControlBar(); ShowQualitySheet(); });
+        // 画中画按钮（老板 12-03 画中画批定稿条目 2+3+7）：控制条主动入口唯一；仅系统能力可用且 API>=26 显示
+        if (PipEntryAvailable)
+        {
+            var pipBtn = new BarIconView(this) { Kind = BarIconView.IconKind.Pip, Clickable = true, ContentDescription = "画中画" };
+            pipBtn.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
+            { LeftMargin = UiScale.Dp(10) };
+            pipBtn.Background = BarButtonBackground();
+            pipBtn.Click += (_, _) => { HideControlBar(); EnterPipMode(); };
+            right.AddView(pipBtn);
+        }
+
+        // 锁定按钮（vc110 老板令：文字「锁/已锁」换图标——解锁=开锁、锁定横屏=横屏锁、锁定竖屏=竖屏锁，自绘单色同风格）
+        var lockBtn = new LockIconView(this) { Clickable = true, ContentDescription = "锁定屏幕" }; // vc151：语义描述随 Kind 联动（见 LockIconView.Kind）
+        lockBtn.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
+        { LeftMargin = UiScale.Dp(10) }; // vc120 肉眼对齐令：盒径自量（跟台名渲染高），定尺寸盒退场；vc143 老板令「补10」Px(8)→Dp(10)
+        lockBtn.Background = BarButtonBackground(); // vc141 老板令（17:50「内距去掉」）：10dp 触控内缩撤除，可视盒=视图全域
+        lockBtn.Click += (_, _) => ToggleOrientationLock();
+        _lockBtn = lockBtn;
+        right.AddView(lockBtn);
 
         // 设置按钮（vc144 老板令「操作栏顺序：列表、锁定/解锁、全屏/返回、设置」）：设置挪到右组末位
         AddIcon(right, BarIconView.IconKind.Gear, "设置", (_, _) => { HideControlBar(); OpenSettingsPanel(); });
@@ -917,7 +928,7 @@ public partial class MainActivity
     /// 与全屏/锁图标同风格（单色描边、IconGlyph 字号、44dp 热区、几何居中），根除字体度量与几何中心两套混排的错位。</summary>
     private sealed class BarIconView : View
     {
-        internal enum IconKind { Prev, Next, List, Gear, Refresh, Close, Doc, Folder, Trash, Quality }
+        internal enum IconKind { Prev, Next, List, Gear, Refresh, Close, Doc, Folder, Trash, Quality, Pip }
         private IconKind _kind = IconKind.List;
         private readonly Paint _stroke = new(PaintFlags.AntiAlias) { StrokeCap = Paint.Cap.Round, StrokeJoin = Paint.Join.Round };
 
@@ -1082,6 +1093,14 @@ public partial class MainActivity
                     text.GetFontMetrics(fm);
                     float ty = (t + b) / 2f - (fm.Ascent + fm.Descent) / 2f;
                     canvas.DrawText("HD", (l + r2) / 2f, ty, text);
+                    break;
+                }
+                case IconKind.Pip: // 画中画：大框+右下角小实心框（画中画批定稿条目 3）
+                {
+                    float l = w * 0.14f, t = h * 0.22f, r2 = w * 0.86f, b = h * 0.78f;
+                    canvas.DrawRect(l, t, r2, b, _stroke);
+                    var inner = new Paint(PaintFlags.AntiAlias) { Color = _stroke.Color };
+                    canvas.DrawRect(w * 0.52f, h * 0.50f, r2 - w * 0.06f, b - h * 0.06f, inner);
                     break;
                 }
             }

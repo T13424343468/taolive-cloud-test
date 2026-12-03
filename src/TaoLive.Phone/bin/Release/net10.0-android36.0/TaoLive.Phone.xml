@@ -18,6 +18,49 @@
             部分国产 ROM 默认拦第三方自启，TCL 雷鸟 ROM 以真机实测为准（设置页自启行长按可跳系统自启管理放行）。
             </summary>
         </member>
+        <member name="T:TaoLive.Phone.CellularAssist">
+            <summary>
+            蜂窝辅助泵（多源叠加加速定稿六条·条 2/3/4，老板 2026-12-03 拍板）：手机专属。
+            - 双网在线优先 WiFi：蜂窝道只在 WiFi 供水不足（水位涨不动）时出手补拉，WiFi 缓过来退下；
+            - 用量可见：蜂窝拉流字节记账，设置页读数；总闸（多源叠加加速开关）随时关；
+            - 兼容性（老板令）：电视/电脑端没有蜂窝——本类只在手机工程存在，无蜂窝能力的设备
+              （平板/电视 ROM）HasCellular 探测为假，整条链路惰性旁路，绝不触发流量相关逻辑。
+            蜂窝道是一条独立的攒水路（StandbyWater + 蜂窝绑定抓取器），拉到的段进共享段库喂主画面，
+            不进三备池、不当换屏目标（蜂窝只做辅助，定稿条 3）。
+            </summary>
+        </member>
+        <member name="F:TaoLive.Phone.CellularAssist.AssistOnWaterMs">
+            <summary>出手线（毫秒）：水位低于此线且 WiFi 供水不足 → 蜂窝补拉。</summary>
+        </member>
+        <member name="F:TaoLive.Phone.CellularAssist.AssistOffWaterMs">
+            <summary>退下线（毫秒）：水位回到此线以上 → WiFi 缓过来了，蜂窝退下。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.CellularAssist.HasCellular">
+            <summary>设备有无蜂窝能力（探一次账）：电视/平板 ROM 无蜂窝=假，整条链路旁路。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.CellularAssist.MobileDataOn">
+            <summary>系统移动数据当前是否可用（蜂窝网在线且可上网）：总闸在系统手里，应用无权代扳。
+            走网络回调账（GetAllNetworks 在 API 31+ 已废弃，CA1422 零警口径）：注册一次常驻监听，
+            蜂窝网在/失沿更新快照，读数零开销。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.CellularAssist.EnsureCellularWatch">
+            <summary>注册一次常驻蜂窝网监听（幂等）：OnAvailable 记网，OnLost 清账（同网才清，防误清他网）。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.CellularAssist.BytesUsed">
+            <summary>蜂窝累计拉流字节（设置页用量读数）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.CellularAssist.OnWaterSample(System.Nullable{System.Int64},System.Boolean)">
+            <summary>水位采样（读数泵秒级一拍）：按水位档决定蜂窝出手/退下（定稿条 3 滞回口径）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.CellularAssist.CreateCellularFetcher">
+            <summary>蜂窝绑定抓取器：套接字绑蜂窝网（Network.BindSocket(Java.Net.Socket)，绑定只收 Java 系套接字，
+            托管套接字拿不到 Java 文件描述符——走 Java 套接字+双工流包装），流量走流量道不蹭 WiFi；
+            字节过账（用量可见）。蜂窝网不在了抛异常，攒水路按失败自判。</summary>
+        </member>
+        <member name="T:TaoLive.Phone.CellularAssist.JavaSocketDuplexStream">
+            <summary>Java 套接字双工流包装：读走输入流、写走输出流（Mono.Android 把 java 流绑成托管 Stream），
+            HttpClient 连接回调用；释放即关套接字。</summary>
+        </member>
         <member name="T:TaoLive.Phone.ChannelLogoMap">
             <summary>
             内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 = 95 枚 PNG，零网络依赖真机必现）。
@@ -271,6 +314,16 @@
             即「vc53 的皮，2.0 的骨」。操作逻辑：菜单键呼/收抽屉、上下换台、左右切页签、确认收藏、频道号直达。
             </summary>
             <summary>
+            手机版画中画（老板 2026-12-03 11:4x–11:51 逐条拍板定稿）：
+            - 走系统自带画中画（Android 8+/API 26+），零权限，不申请 SYSTEM_ALERT_WINDOW；
+            - 入口只留操作栏（控制条）主动入口一个，不做 Home 键/手势自动进小窗；
+            - 小窗自定义 2 个 RemoteAction=上一台、下一台（PendingIntent.GetBroadcast → PipActionReceiver
+              → 复用既有 SwitchChannel 链路）；不加暂停（直播无暂停语义）、不加静音（走音量键）；
+            - 系统自带展开回全屏+关闭两钮由系统提供，不重复造；
+            - 进小窗收全部 UI 浮层（抽屉/控制条/画质层/设置/确认框/信息条），画面续播；
+              退出小窗恢复 UI（OnPictureInPictureModeChanged）。
+            </summary>
+            <summary>
             软件设置面板 + 三子页（崩溃日志全屏 / 自诊断 / 进阶调优）+ 显示大小档 + 三级跳。
             UI 布局与文案照 vc53（eef464b MainActivity 对应段）；2.0 只接真实接线面：
             预检握手已接真（常驻循环预检，MainActivity.StartPrecheckLoop）；
@@ -332,6 +385,10 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.DefaultChannelIndex(System.Collections.Generic.HashSet{System.String})">
             <summary>带收藏集合入参：供泵线程快照口径复用（主线程读者用工作集重载即可）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.OnPictureInPictureModeChanged(System.Boolean,Android.Content.Res.Configuration)">
+            <summary>画中画模式切换（老板 12-03 画中画批定稿条目 5）：进小窗收全部 UI 浮层画面续播，
+            退出小窗恢复 UI。OnPause/OnResume 的后台冻结闸在画中画模式不生效（小窗=前台续播）。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.OnTrimMemory(Android.Content.TrimMemory)">
             <summary>
@@ -440,6 +497,11 @@
             <summary>换源查账套上限（内核装载按当前源查账）：手动档与智能档同走逐片爬升（老板 2026-12-02 令
             「手动/智能都算，第 1 片最低档」）——手动档封顶设定档、坏兆头只冻结爬升；智能档封顶顶档、兆头降档。
             智能账按源留存——回台续账（冷静期不白降），档位归零重爬。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ResetQualityRampForRebuild">
+            <summary>静默重连归零重爬（老板 12-03 令「静默重连所有档位从最低画质开始，按各自档位逻辑重走升档」）：
+            重连=重装载=播放器实例重建。智能账档位归零（封顶/手动口径随源保留，冷静期账不白降），
+            并立即套最低档上限——内核记账跨实例重放，新播放器装载即有上限不裸奔；此后逐片爬升照旧过闸。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.PumpBitrateCap">
             <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
@@ -551,6 +613,10 @@
             250ms 拍评估帧停/卡顿，水位读数随拍常驻；UI 刷新仍 1 秒节流（_waterPumpBeats 计数 %4），
             读写分离：读（DiskAheadMs 无锁快照/帧判评估）每拍走，写（UI 文案/稳闸账）1 秒拍不动。
             UpdateWaterStable 保留 1 秒拍口径（稳闸窗=15 秒，拍频不变口径不变）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PumpCellularAssist">
+            <summary>蜂窝辅助泵（多源叠加加速定稿条 3，手机专属）：水位秒泵同一拍喂水位账，
+            按「供水不足出手 / WiFi 缓过来退下」滞回口径驱动。无蜂窝能力整条链路旁路（兼容性）。</summary>
         </member>
         <member name="F:TaoLive.Phone.MainActivity._lastStandbyBufferedMs">
             <summary>热备水位读数（vc160 刀③每会话读数；vc172 刀一连带改口）：热备攒流内核的窗口存货快照，
@@ -810,6 +876,39 @@
         <member name="M:TaoLive.Phone.MainActivity.ChannelListAdapter.IndexInTable(TaoLive.Model.Channel)">
             <summary>编号=整表顺序（一期口径：编号永久直达，FeedDigit 同款语义）。</summary>
         </member>
+        <member name="P:TaoLive.Phone.MainActivity.PipEntryAvailable">
+            <summary>画中画入口可用性（定稿条目 1+7）：系统能力可用且 API>=26 才显示入口。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.EnterPipMode">
+            <summary>进画中画（控制条画中画钮）：16:9 参数、收浮层、画面续播。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.CollapseUiForPip">
+            <summary>进小窗收全部 UI 浮层（定稿条目 5）：抽屉/控制条/画质层/设置/确认框/信息条全收，画面续播。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.RestoreUiAfterPip">
+            <summary>退出小窗恢复 UI（定稿条目 5）：进前开着的浮层原样回场。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.MainActivity.InPipMode">
+            <summary>画中画模式账（OnPictureInPictureModeChanged 维护）：进小窗置真、退出置假。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ApplyPipReadoutScale">
+            <summary>常驻读数小窗等比缩放（真机反馈① 2026-12-03，老板拍板缩放方案）：
+            进小窗后左侧「实时水位」等常驻读数仍按整屏尺寸排版，被小窗裁掉半截——
+            按小窗宽/整屏宽等比缩小（pivot 按落位边取：竖屏顶部黑区取顶中、横屏左黑区取左中），
+            退出小窗恢复 1.0。主线程 Post 等系统把窗口缩到小窗尺寸后再量，量不到不缩（夹限防极端）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ResetPipReadoutScale">
+            <summary>退出小窗读数恢复原样（真机反馈①：退出小窗恢复原样）。</summary>
+        </member>
+        <member name="T:TaoLive.Phone.MainActivity.PipActionReceiver">
+            <summary>小窗 RemoteAction 接收器（定稿条目 4）：收到上一台/下一台广播走既有 SwitchChannel 链路。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.BuildPipActions">
+            <summary>小窗自定义动作组（定稿条目 4）：上一台、下一台两枚 RemoteAction，图标几何自绘同风格。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.PipActionIcon(System.Boolean)">
+            <summary>小窗按钮图标（几何自绘同风格）：◀/▶ 实心三角，单色白（小窗深底）。</summary>
+        </member>
         <member name="M:TaoLive.Phone.MainActivity.Dp(System.Single)">
             <summary>密度换算（#15 尺寸令：所有页面所有元素跟档位走，间距不豁免；真机反馈批#70 口径归一：
             乘 UiScale.Scale 与字体侧同账——此前只乘 Factor 漏了 BaseSize/SpecBase×ScreenScale，
@@ -931,6 +1030,25 @@
         </member>
         <member name="M:TaoLive.Phone.MainActivity.OpenAutoStartSettings">
             <summary>长按自启行跳系统自启管理（照 vc53 三级降级口径，遥控器放行入口）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.BoostSubtitle">
+            <summary>多源叠加加速行副标题（定稿条 3「用量可见」）：蜂窝拉过流显示用量；无蜂窝能力
+            设备明示只走 WiFi 竞速（兼容性：电视/电脑端没有蜂窝）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ToggleMultiSourceBoost">
+            <summary>多源叠加加速开关（定稿条 1/4，老板 2026-12-03 拍板）：即时生效不打断播放——
+            下一拍装载按新档位走；关=库清账回单链路。开时若系统移动数据没开→询问框→点确认跳
+            系统网络设置页（流量总闸应用无权代扳，安卓安全规矩），开完回来自动续上。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ShowMobileDataGuide">
+            <summary>流量引导询问框（定稿条 4）：只在「流量确实没开」时出现，终身免跳口径。
+            自绘确认浮层（vc142 老板令：白底 AlertDialog 退场，风格对齐现有浮层体系）。
+            确认后弹系统网络连接半屏面板（老板 12-03 令「不退应用跳来跳去」）：移动数据总闸就在
+            面板里扳，应用不被切走，扳完回来自动续上；下拉遮罩应用唤不起（安卓无公开口子），
+            面板是系统给的最顺路径。API 29 以下无面板，退回网络设置页。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.MobileDataPanelIntent">
+            <summary>移动数据引导意图：API 29+ 走系统半屏网络面板（不退应用）；低版本跳网络设置页。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.TogglePrecheck">
             <summary>预检握手开关（vc53 v1.0.8 一比一；vc105 老板令以 93 为基线接回）：切换并持久化。

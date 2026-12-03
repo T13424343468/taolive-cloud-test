@@ -36,6 +36,20 @@ public class MainActivity
 
 	private native void n_onPause ();
 
+	public void onPictureInPictureModeChanged (boolean p0, android.content.res.Configuration p1)
+	{
+		n_onPictureInPictureModeChanged (p0, p1);
+	}
+
+	private native void n_onPictureInPictureModeChanged (boolean p0, android.content.res.Configuration p1);
+
+	public void onStop ()
+	{
+		n_onStop ();
+	}
+
+	private native void n_onStop ();
+
 	public void onTrimMemory (int p0)
 	{
 		n_onTrimMemory (p0);

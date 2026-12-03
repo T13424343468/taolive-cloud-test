@@ -35,6 +35,10 @@
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.DiscardPreloadedAsync">
             <summary>弃预装载：切回取消/超时/换台时释放第二实例，幂等无害。</summary>
         </member>
+        <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.SetSpeedAsync(System.Single,System.Threading.CancellationToken)">
+            <summary>变速追帧口（静默重连极致化批，老板 2026-12-03 拍板 C）：Media3 PlaybackParameters
+            落地，音调固定 1.0（时间拉伸不改音高，直播追帧不尖声）。无实例返回 false，会话层记账降级。</summary>
+        </member>
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.OnPreloadFirstFrame">
             <summary>预装载首帧沿（Forwarder 改道入口）：帧已到手，就绪账置真。</summary>
         </member>

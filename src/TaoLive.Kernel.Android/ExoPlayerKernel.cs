@@ -25,7 +25,7 @@ namespace TaoLive.Kernel.Android;
 /// 对帧切换（老板 12-02 令「所有内部机制切换都按对帧口径」）：第二实例离屏解码到首帧
 /// （解码器热、帧已到手）才激活换屏接棒——自动换备源与无感切回同走此路，不黑屏不转圈。
 /// </summary>
-public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IDecoderCapacity
+public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IPlaybackSpeedKernel, IDecoderCapacity
 {
     private readonly Context _context;
     private readonly Handler _main = new Handler(Looper.MainLooper!);
@@ -83,6 +83,10 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                     try { if (surface is not null) player.SetVideoSurface(surface); } catch { }
                 }
                 _player = player;
+
+                // 码率上限跨实例重放（老板 12-03 令「静默重连从最低档重走升档」）：装载=重建播放器实例，
+                // 端壳此前套的上限随旧实例丢失——这里把最近一次套用的上限重放到新实例，重连不裸奔
+                ApplyMaxVideoBitrateCore(player, _appliedMaxBitrateBps);
 
                 player.SetMediaItem(BuildMediaItem(url));
                 player.Prepare();
@@ -235,6 +239,25 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         return Task.CompletedTask;
     }
 
+    /// <summary>变速追帧口（静默重连极致化批，老板 2026-12-03 拍板 C）：Media3 PlaybackParameters
+    /// 落地，音调固定 1.0（时间拉伸不改音高，直播追帧不尖声）。无实例返回 false，会话层记账降级。</summary>
+    public Task<bool> SetSpeedAsync(float speed, CancellationToken ct)
+    {
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _main.Post(() =>
+        {
+            try
+            {
+                var p = _player;
+                if (p is null) { tcs.TrySetResult(false); return; }
+                p.PlaybackParameters = new PlaybackParameters(speed, 1.0f);
+                tcs.TrySetResult(true);
+            }
+            catch { tcs.TrySetResult(false); }
+        });
+        return tcs.Task;
+    }
+
     /// <summary>预装载首帧沿（Forwarder 改道入口）：帧已到手，就绪账置真。</summary>
     internal void OnPreloadFirstFrame() => _preReadyTcs?.TrySetResult(true);
 
@@ -360,21 +383,30 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     }
 
     /// <summary>码率上限落内核（老板 2026-12-02 令「按源设置」）：TrackSelectionParameters.setMaxVideoBitrate；
-    /// null=回智能（清上限）。生效于下次轨道重选，装载后调用即全程有效。</summary>
+    /// null=回智能（清上限）。生效于下次轨道重选，装载后调用即全程有效。
+    /// 上限同时记账（_appliedMaxBitrateBps），装载重建播放器实例时重放（老板 12-03 令）。</summary>
     public void ApplyMaxVideoBitrate(long? maxVideoBitrate)
     {
+        _appliedMaxBitrateBps = maxVideoBitrate;   // 记账：跨播放器实例重建重放
         _main.Post(() =>
         {
             try
             {
                 if (_player is null) return;
-                var p = _player.TrackSelectionParameters?.BuildUpon() ?? new TrackSelectionParameters.Builder();
-                if (maxVideoBitrate is { } cap) p.SetMaxVideoBitrate((int)System.Math.Min(cap, int.MaxValue));
-                else p.SetMaxVideoBitrate(int.MaxValue); // 智能=不设上限，降档逻辑交智能账
-                _player.TrackSelectionParameters = p.Build();
+                ApplyMaxVideoBitrateCore(_player, maxVideoBitrate);
             }
             catch { /* 参数面失败保持原状 */ }
         });
+    }
+
+    private long? _appliedMaxBitrateBps;   // 最近一次套用的码率上限（跨实例重放账）
+
+    private static void ApplyMaxVideoBitrateCore(IExoPlayer player, long? maxVideoBitrate)
+    {
+        var p = player.TrackSelectionParameters?.BuildUpon() ?? new TrackSelectionParameters.Builder();
+        if (maxVideoBitrate is { } cap) p.SetMaxVideoBitrate((int)System.Math.Min(cap, int.MaxValue));
+        else p.SetMaxVideoBitrate(int.MaxValue); // 智能=不设上限，降档逻辑交智能账
+        player.TrackSelectionParameters = p.Build();
     }
 
     /// <summary>首帧兜底查询（老板 2026-12-02 令）：OnVideoSizeChanged 漏报时首帧沿直接读播放器宽高补报。</summary>

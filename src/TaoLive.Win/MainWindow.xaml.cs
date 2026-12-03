@@ -43,6 +43,8 @@ public sealed partial class MainWindow : Window
     private string? _pendingDigits;
     private DispatcherTimer? _digitTimer;
     private DispatcherTimer? _clockTimer;
+    private DispatcherTimer? _sessionTimer;
+    private TaoLive.Session.SessionManager? _sessions;
 
     public MainWindow()
     {
@@ -59,6 +61,13 @@ public sealed partial class MainWindow : Window
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _clockTimer.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         _clockTimer.Start();
+
+        // 弱灌检测泵（静默重连极致化批，老板 2026-12-03 拍板 D）：PC 端此前未跑会话 Tick，
+        // 弱灌检测/热备预热/变速追帧全空转；1 秒拍与手机/电视同口径
+        _sessions = (TaoLive.Session.SessionManager)sp.GetService(typeof(TaoLive.Session.SessionManager))!;
+        _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _sessionTimer.Tick += (_, _) => { try { _sessions?.Tick(); } catch { } };
+        _sessionTimer.Start();
 
         HookChannelListScroll();
     }

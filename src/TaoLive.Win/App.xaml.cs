@@ -18,14 +18,14 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        HookCrashLog();
+        HookCrashLog(this);
     }
 
     /// <summary>崩溃取证（云测 0xc000027b 实修）：XAML 未处理异常落盘 crash.log，
     /// 云测失败时工作流回捞托管栈；XAML 异常标记 Handled 保进程，不让冒烟盲崩。</summary>
-    private static void HookCrashLog()
+    private static void HookCrashLog(Application app)
     {
-        this.UnhandledException += (s, e) =>
+        app.UnhandledException += (s, e) =>
         {
             LogCrash($"XAML UnhandledException: {e.Message}\n{e.Exception}");
             e.Handled = true;

@@ -234,3 +234,145 @@ jobs:
             ForEach-Object { "=== $($_.TimeCreated) [$($_.ProviderName)]"; $_.Message } | Select-Object -First 300
           $clog = Join-Path $env:LOCALAPPDATA 'TaoLive/crash.log'
           if (Test-Path $clog) { Write-Host '=== crash.log ==='; Get-Content $clog } else { Write-Host 'no crash.log' }
+
+  # ===== 升格批（测试规范六/九/十/十一章落实）：出画多频道求证 + 30分钟浸泡 + UIA界面自动化 =====
+  playback-probe:
+    runs-on: windows-latest
+    needs: build-win
+    timeout-minutes: 30
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: taolive-win-x64
+          path: app
+      - name: Multi-channel playback probe (出画求证：多频道实测，不沿用单频道归因)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path app -Recurse -Filter TaoLive.Win.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host "PROBE_FAIL: 未找到 TaoLive.Win.exe"; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          function Snap([string]$name) {
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save("$PWD\$name"); $g.Dispose(); $bmp.Dispose()
+          }
+          function CenterDiff([string]$a, [string]$b) {
+            $ia = [System.Drawing.Image]::FromFile("$PWD\$a"); $ib = [System.Drawing.Image]::FromFile("$PWD\$b")
+            $ca = New-Object System.Drawing.Bitmap($ia); $cb = New-Object System.Drawing.Bitmap($ib)
+            $ia.Dispose(); $ib.Dispose()
+            $x0 = [int](($ca.Width - 400) / 2); $y0 = [int](($ca.Height - 300) / 2); $diff = 0
+            for ($y = $y0; $y -lt $y0 + 300; $y += 3) {
+              for ($x = $x0; $x -lt $x0 + 400; $x += 3) {
+                $pa = $ca.GetPixel($x, $y); $pb = $cb.GetPixel($x, $y)
+                $d = [Math]::Abs($pa.R - $pb.R) + [Math]::Abs($pa.G - $pb.G) + [Math]::Abs($pa.B - $pb.B)
+                if ($d -gt 30) { $diff++ }
+              }
+            }
+            $ca.Dispose(); $cb.Dispose(); return $diff
+          }
+          # 9.2 先求证再挂账：央视频道(CDN风控归因)之外，实测非央视索引，多频道出画证据落账
+          foreach ($idx in @(1, 8, 20, 40)) {
+            Write-Host "=== channel index $idx ==="
+            $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -ArgumentList '--autoplay',"$idx" -PassThru
+            Start-Sleep -Seconds 40; Snap "probe-ch$idx-040s.png"
+            Start-Sleep -Seconds 30; Snap "probe-ch$idx-070s.png"
+            Start-Sleep -Seconds 30; Snap "probe-ch$idx-100s.png"
+            $alive = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 3
+            if (-not $alive) { Write-Host "CH$idx PROCESS_DIED"; continue }
+            $d1 = CenterDiff "probe-ch$idx-040s.png" "probe-ch$idx-070s.png"
+            $d2 = CenterDiff "probe-ch$idx-070s.png" "probe-ch$idx-100s.png"
+            Write-Host "CHANNEL $idx CENTER_DIFF 040-070=$d1 070-100=$d2"
+          }
+      - name: Upload probe evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taolive-win-probe-evidence
+          path: probe-ch*.png
+          if-no-files-found: error
+
+  soak-30min:
+    runs-on: windows-latest
+    needs: build-win
+    timeout-minutes: 60
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: taolive-win-x64
+          path: app
+      - name: Soak 32 minutes (十.1 长跑≥30分钟：存活+内存曲线+定期出图)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path app -Recurse -Filter TaoLive.Win.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host "SOAK_FAIL: 未找到 TaoLive.Win.exe"; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -ArgumentList '--autoplay','1' -PassThru
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          function Snap([string]$name) {
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save("$PWD\$name"); $g.Dispose(); $bmp.Dispose()
+          }
+          $log = "soak-mem.csv"
+          Set-Content $log "minute,workingset_mb,alive"
+          $shots = 0
+          for ($m = 1; $m -le 32; $m++) {
+            Start-Sleep -Seconds 60
+            $alive = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+            $mb = if ($alive) { [int]($alive.WorkingSet64 / 1MB) } else { 0 }
+            Add-Content $log "$m,$mb,$([bool]$alive)"
+            Write-Host "soak min=$m mem=${mb}MB alive=$([bool]$alive)"
+            if (-not $alive) { Write-Host "SOAK_FAIL: 进程在第 $m 分钟退出"; Get-Content $log; exit 1 }
+            if ($m % 5 -eq 0) { $shots++; Snap "soak-$(('{0:d2}' -f $shots))-min$m.png" }
+          }
+          Snap "soak-final.png"
+          Get-Content $log
+          Write-Host "SOAK_PASS: 32分钟存活，内存曲线落账"
+      - name: Upload soak evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taolive-win-soak-evidence
+          path: |
+            soak-mem.csv
+            soak-*.png
+          if-no-files-found: error
+
+  ui-automation:
+    runs-on: windows-latest
+    needs: build-win
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: taolive-win-x64
+          path: app
+      - name: Launch app
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path app -Recurse -Filter TaoLive.Win.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host "UIA_FAIL: 未找到 TaoLive.Win.exe"; exit 1 }
+          Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName
+          Start-Sleep -Seconds 10
+      - name: Run UIA probe (11.5 固定剧本回归 + 控件树全量落盘)
+        shell: pwsh
+        run: pwsh -File scripts/ci/uia-probe.ps1 -ProcName TaoLive.Win -OutDir ./uia
+      - name: Upload UIA evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taolive-win-uia-evidence
+          path: |
+            uia/**
+          if-no-files-found: error

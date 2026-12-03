@@ -64,6 +64,18 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         Title = "TaoLive";
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "TaoLive.ico"));
+        // 标题栏修红（老板真机令 2026-12-03）：自绘区声明为拖拽区；系统三键透明底+主题前景色，
+        // 不再「一块黑浮三个原生按钮」；自绘按钮右侧已留 148px 避让（XAML）。
+        SetTitleBar(TitleBar);
+        var tb = AppWindow.TitleBar;
+        tb.ButtonBackgroundColor = Windows.UI.Colors.Transparent;
+        tb.ButtonInactiveBackgroundColor = Windows.UI.Colors.Transparent;
+        tb.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 160, 168, 180);
+        tb.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(255, 96, 102, 112);
+        tb.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 42, 48, 58);
+        tb.ButtonHoverForegroundColor = Windows.UI.Colors.White;
+        tb.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 56, 64, 76);
+        tb.ButtonPressedForegroundColor = Windows.UI.Colors.White;
 
         ChannelList.ItemsSource = _channelItems;
         SourceList.ItemsSource = _sourceItems;
@@ -410,7 +422,16 @@ public sealed partial class MainWindow : Window
         {
             for (var i = 0; i < 100 && !_loaded.Any(); i++) await Task.Delay(100); // 等首屏频道灌完
             var ids = await _watchStats.GetTopHabitChannelsAsync(1, CancellationToken.None);
-            if (ids.Count == 0) return; // 无观看记录：不起播
+            if (ids.Count == 0)
+            {
+                // 修红（老板真机令 2026-12-03「打开全黑」）：无观看记录不再素底待客，
+                // 自动起播频道列表第一台，打开即有画面。
+                var first = _loaded.FirstOrDefault();
+                if (first is null) return;
+                await _playback.PlayAsync(first.ChannelId, CancellationToken.None);
+                NowPlayingText.Text = first.Name;
+                return;
+            }
             await _playback.PlayAsync(ids[0], CancellationToken.None);
             var ch = _loaded.FirstOrDefault(c => c.ChannelId == ids[0]);
             if (ch is not null) NowPlayingText.Text = ch.Name;

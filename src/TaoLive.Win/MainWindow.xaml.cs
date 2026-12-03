@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     private IFavoriteService? _favorites;
     private IUserEpgService? _epg;
     private IUserSettingsService? _settings;
+    private IWatchStatsService? _watchStats;
 
     private readonly ObservableCollection<string> _channelItems = new();
     private readonly ObservableCollection<string> _sourceItems = new();
@@ -44,7 +45,14 @@ public sealed partial class MainWindow : Window
     private DispatcherTimer? _digitTimer;
     private DispatcherTimer? _clockTimer;
     private DispatcherTimer? _sessionTimer;
+    private DispatcherTimer? _toastTimer;
+    private DispatcherTimer? _diagTimer;
     private TaoLive.Session.SessionManager? _sessions;
+
+    // PC对齐批状态账：页签按钮（计数回填）、连播起点、最近错误环形账（⑰诊断用）
+    private readonly Dictionary<string, Button> _tabButtons = new();
+    private DateTime? _playingSince;
+    private readonly Queue<string> _errorRing = new();
 
     public MainWindow()
     {
@@ -70,6 +78,7 @@ public sealed partial class MainWindow : Window
         {
             try { _sessions?.Tick(); } catch { }
             PumpNetAssist(); // 双通道竞速（老板 2026-12-03 拍板）：WiFi 辅路按水位档出手/退下
+            UpdateKpis();    // 水位/状态灯/连播 KPI（PC对齐批⑩⑫）：1 秒拍同泵刷新
         };
         _sessionTimer.Start();
 
@@ -94,6 +103,7 @@ public sealed partial class MainWindow : Window
         _favorites = (IFavoriteService)sp.GetService(typeof(IFavoriteService))!;
         _epg = (IUserEpgService)sp.GetService(typeof(IUserEpgService))!;
         _settings = (IUserSettingsService)sp.GetService(typeof(IUserSettingsService))!;
+        _watchStats = (IWatchStatsService)sp.GetService(typeof(IWatchStatsService))!;
 
         _playback.StateChanged += OnStateChanged;
         _playback.SourceSwitched += OnSourceSwitched;
@@ -109,7 +119,13 @@ public sealed partial class MainWindow : Window
         BuildCategoryTabs();
         BuildSettingsDrawer();
         _ = LoadChannelsAsync(reset: true);
-        if (TaoLive.Win.App.AutoplayIndex > 0) _ = RunAutoplayAsync(TaoLive.Win.App.AutoplayIndex);
+        _ = ApplyTuningFromStoreAsync();          // 死旋钮下发（PC对齐批③）：启动读档即生效
+        _ = ApplyAppearanceFromStoreAsync();      // 主题/字号档（PC对齐批⑤）：启动读档
+        _ = CountCategoriesAsync();               // 页签计数（PC对齐批⑦）：后台点数回填
+        if (TaoLive.Win.App.AutoplayIndex > 0)
+            _ = RunAutoplayAsync(TaoLive.Win.App.AutoplayIndex);
+        else
+            _ = StartHabitAutoplayAsync();        // 开机默认台（PC对齐批②）：无 --autoplay 时按常看习惯起播
     }
 
     // ============ 设置抽屉（原型同构：档位即选即存，跨启动记忆） ============
@@ -154,19 +170,26 @@ public sealed partial class MainWindow : Window
 
     private async void BuildSettingsDrawer()
     {
-        BuildSeg(SegBufTier, new[] { "1.2s", "30s", "120s", "不限制" }, "buf_tier", "30s");
+        // 死旋钮下发（PC对齐批③）：每个档位选择即落档并即时下发运行时（AdvancedTuning/内核/调度器）
+        BuildSeg(SegBufTier, new[] { "1.2s", "30s", "120s", "不限制" }, "buf_tier", "30s", ApplyBufTier);
         BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能");
-        BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6");
-        BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s");
-        BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s");
+        BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6", ApplyCapPerMin);
+        BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s", ApplyProbeHunger);
+        BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s", ApplyPreheatHunger);
+        // 主题/字号档（PC对齐批⑤）：墨=浅底、夜=深底（出厂夜）；字号 小14/中16/大18
+        BuildSeg(SegTheme, new[] { "夜", "墨" }, "theme", "夜", v => ApplyTheme(v));
+        BuildSeg(SegFont, new[] { "小", "中", "大" }, "font_size", "中", v => ApplyFont(v));
         if (_settings is not null)
         {
             var v = await _settings.GetSettingAsync("autostart", CancellationToken.None);
             SwAutostart.IsOn = v == "1";
+            var pc = await _settings.GetSettingAsync("precheck_enabled", CancellationToken.None);
+            SwPrecheck.IsOn = pc != "0"; // 预检开关（PC对齐批⑱）：对齐电视版口径默认开
         }
     }
 
-    private void BuildSeg(StackPanel host, string[] options, string key, string fallback)
+    /// <summary>档位构建：选中即存档并回调下发（onPicked 可空=纯存档档位）。</summary>
+    private void BuildSeg(StackPanel host, string[] options, string key, string fallback, Action<string>? onPicked = null)
     {
         host.Children.Clear();
         foreach (var opt in options)
@@ -178,6 +201,7 @@ public sealed partial class MainWindow : Window
                 b.Opacity = 1.0;
                 if (_settings is not null)
                     await _settings.SetSettingAsync(key, opt, CancellationToken.None);
+                onPicked?.Invoke(opt);
             };
             host.Children.Add(b);
         }
@@ -211,6 +235,300 @@ public sealed partial class MainWindow : Window
         _ = _settings?.SetSettingAsync("autostart", ts.IsOn ? "1" : "0", CancellationToken.None);
     }
 
+    // ============ 死旋钮下发（PC对齐批③）：档位 → AdvancedTuning → 内核/会话/调度器 ============
+
+    /// <summary>启动读档：四个旋钮 + 外观两档统一从设置库恢复并即时下发（改档即生效，重启不回默认）。</summary>
+    private async Task ApplyTuningFromStoreAsync()
+    {
+        if (_settings is null) return;
+        try
+        {
+            var buf = await _settings.GetSettingAsync("buf_tier", CancellationToken.None);
+            if (!string.IsNullOrEmpty(buf)) ApplyBufTier(buf);
+            var cap = await _settings.GetSettingAsync("cap_per_min", CancellationToken.None);
+            if (!string.IsNullOrEmpty(cap)) ApplyCapPerMin(cap);
+            var probe = await _settings.GetSettingAsync("probe_hunger", CancellationToken.None);
+            if (!string.IsNullOrEmpty(probe)) ApplyProbeHunger(probe);
+            var preheat = await _settings.GetSettingAsync("preheat_hunger", CancellationToken.None);
+            if (!string.IsNullOrEmpty(preheat)) ApplyPreheatHunger(preheat);
+        }
+        catch { /* 读档失败按出厂档走 */ }
+    }
+
+    /// <summary>缓冲档位（PC对齐批③）：档值=出画门槛（起播水位），映射缓冲三档后即时下发内核——
+    /// 1.2s=出厂快出画；30s/120s 抬门槛换更稳起播；不限制=不设出画门槛立即出画。
+    /// ApplyBuffer 内部钳制 起播≤播放中≤上限，乱序档位自动归位。</summary>
+    private void ApplyBufTier(string opt)
+    {
+        var startMs = opt switch
+        {
+            "1.2s" => 1_200L,
+            "30s" => 30_000L,
+            "120s" => 120_000L,
+            _ => 0L, // 不限制=不设出画门槛
+        };
+        TaoLive.Foundation.AdvancedTuning.ApplyBuffer(startMs,
+            TaoLive.Foundation.AdvancedTuning.OngoingWatermarkMs,
+            TaoLive.Foundation.AdvancedTuning.MaxBufferMs);
+        PushBufferToKernel();
+    }
+
+    /// <summary>防快切闸档（PC对齐批③）：次/分钟 → AdvancedTuning.FailoverCapPerMin，会话覆盖档同步。</summary>
+    private void ApplyCapPerMin(string opt)
+    {
+        if (!int.TryParse(opt, out var cap)) return;
+        TaoLive.Foundation.AdvancedTuning.Apply(
+            TaoLive.Foundation.AdvancedTuning.SelfHealFailGate, TaoLive.Foundation.AdvancedTuning.SelfHealReprobeMs,
+            TaoLive.Foundation.AdvancedTuning.ListCacheSec, TaoLive.Foundation.AdvancedTuning.RetryBaseMs,
+            TaoLive.Foundation.AdvancedTuning.RetryMaxMs, TaoLive.Foundation.AdvancedTuning.PrefetchWindowSec,
+            TaoLive.Foundation.AdvancedTuning.LiveLagSec, cap,
+            TaoLive.Foundation.AdvancedTuning.StarveProbeSec, TaoLive.Foundation.AdvancedTuning.StarvePreheatSec);
+        PushTuningToRuntime();
+    }
+
+    /// <summary>探活道饥饿阈值（PC对齐批③）：秒 → AdvancedTuning.StarveProbeSec，统一发令处同步。</summary>
+    private void ApplyProbeHunger(string opt)
+    {
+        var sec = ParseSecOpt(opt, 60);
+        TaoLive.Foundation.AdvancedTuning.Apply(
+            TaoLive.Foundation.AdvancedTuning.SelfHealFailGate, TaoLive.Foundation.AdvancedTuning.SelfHealReprobeMs,
+            TaoLive.Foundation.AdvancedTuning.ListCacheSec, TaoLive.Foundation.AdvancedTuning.RetryBaseMs,
+            TaoLive.Foundation.AdvancedTuning.RetryMaxMs, TaoLive.Foundation.AdvancedTuning.PrefetchWindowSec,
+            TaoLive.Foundation.AdvancedTuning.LiveLagSec, TaoLive.Foundation.AdvancedTuning.FailoverCapPerMin,
+            sec, TaoLive.Foundation.AdvancedTuning.StarvePreheatSec);
+        PushTuningToRuntime();
+    }
+
+    /// <summary>预热/订阅道饥饿阈值（PC对齐批③）：秒 → AdvancedTuning.StarvePreheatSec，统一发令处同步。</summary>
+    private void ApplyPreheatHunger(string opt)
+    {
+        var sec = ParseSecOpt(opt, 60);
+        TaoLive.Foundation.AdvancedTuning.Apply(
+            TaoLive.Foundation.AdvancedTuning.SelfHealFailGate, TaoLive.Foundation.AdvancedTuning.SelfHealReprobeMs,
+            TaoLive.Foundation.AdvancedTuning.ListCacheSec, TaoLive.Foundation.AdvancedTuning.RetryBaseMs,
+            TaoLive.Foundation.AdvancedTuning.RetryMaxMs, TaoLive.Foundation.AdvancedTuning.PrefetchWindowSec,
+            TaoLive.Foundation.AdvancedTuning.LiveLagSec, TaoLive.Foundation.AdvancedTuning.FailoverCapPerMin,
+            TaoLive.Foundation.AdvancedTuning.StarveProbeSec, sec);
+        PushTuningToRuntime();
+    }
+
+    private static int ParseSecOpt(string opt, int fallback)
+        => int.TryParse(opt.TrimEnd('s', 'S'), out var v) ? v : fallback;
+
+    /// <summary>缓冲三档即时下发内核（电视版 PushBufferToKernel 同口径）：改档后新开的台/换源即生效。</summary>
+    private void PushBufferToKernel()
+    {
+        try
+        {
+            if (_kernel is TaoLive.Contracts.IPlayerKernelExtensions ext)
+                _ = ext.SetBufferConfigAsync(new BufferConfig
+                {
+                    StartPlaybackWatermarkMs = TaoLive.Foundation.AdvancedTuning.StartWatermarkMs,
+                    OngoingWatermarkMs = TaoLive.Foundation.AdvancedTuning.OngoingWatermarkMs,
+                    MaxBufferMs = TaoLive.Foundation.AdvancedTuning.MaxBufferMs,
+                }, CancellationToken.None);
+        }
+        catch { /* 内核未就绪不挡改档存档 */ }
+    }
+
+    /// <summary>旋钮下发 L3（电视版 PushTuningToRuntime 同口径）：防快切闸/断流重试进会话覆盖档，
+    /// 饥饿阈值进统一发令处。改档即时生效，不必重开台。</summary>
+    private void PushTuningToRuntime()
+    {
+        var at = TaoLive.Foundation.AdvancedTuning;
+        TaoLive.Session.PlaybackSession.FailoverCapOverride = at.FailoverCapPerMin;
+        TaoLive.Session.PlaybackSession.WeakFillFloorOverride = Math.Min(7000, at.LiveLagSec * 500);
+        TaoLive.Session.PlaybackSession.FatalErrorStreakCapOverride = at.SelfHealFailGate;
+        if (TaoLive.App.AppHost.Scheduler is { } sched)
+        {
+            sched.StarveProbeMs = at.StarveProbeSec * 1000;
+            sched.StarvePreheatMs = at.StarvePreheatSec * 1000;
+        }
+    }
+
+    // ============ 外观（PC对齐批⑤）：主题 墨/夜 + 字号 小/中/大 ============
+
+    private async Task ApplyAppearanceFromStoreAsync()
+    {
+        if (_settings is null) return;
+        try
+        {
+            var theme = await _settings.GetSettingAsync("theme", CancellationToken.None);
+            ApplyTheme(string.IsNullOrEmpty(theme) ? "夜" : theme);
+            var font = await _settings.GetSettingAsync("font_size", CancellationToken.None);
+            ApplyFont(string.IsNullOrEmpty(font) ? "中" : font);
+        }
+        catch { /* 读档失败按出厂走 */ }
+    }
+
+    /// <summary>主题档：夜=深底（出厂）、墨=浅底。最简口径：只切 RequestedTheme，
+    /// 自绘画刷不随主题翻色（浅底下深底浮层对比度可能降低，回报已标注）。</summary>
+    private void ApplyTheme(string opt)
+        => Root.RequestedTheme = opt == "墨" ? ElementTheme.Light : ElementTheme.Dark;
+
+    /// <summary>字号档：小14/中16/大18，经 TextElement.FontSize 继承值下发；
+    /// 显式字号资源（SizeBody 等 StaticResource）处不随档——回报已标注该边界。</summary>
+    private void ApplyFont(string opt)
+    {
+        var size = opt switch { "小" => 14.0, "大" => 18.0, _ => 16.0 };
+        Root.SetValue(Microsoft.UI.Xaml.Documents.TextElement.FontSizeProperty, size);
+    }
+
+    // ============ 开机默认台（PC对齐批②）：无 --autoplay 时按常看习惯起播 ============
+
+    /// <summary>常看 Top1 起播：观看习惯无记录（返回空表）则不起播，保持素底待客。</summary>
+    private async Task StartHabitAutoplayAsync()
+    {
+        if (_watchStats is null || _playback is null) return;
+        try
+        {
+            for (var i = 0; i < 100 && !_loaded.Any(); i++) await Task.Delay(100); // 等首屏频道灌完
+            var ids = await _watchStats.GetTopHabitChannelsAsync(1, CancellationToken.None);
+            if (ids.Count == 0) return; // 无观看记录：不起播
+            await _playback.PlayAsync(ids[0], CancellationToken.None);
+            var ch = _loaded.FirstOrDefault(c => c.ChannelId == ids[0]);
+            if (ch is not null) NowPlayingText.Text = ch.Name;
+        }
+        catch { /* 习惯台起播失败不挡正常使用 */ }
+    }
+
+    // ============ 页签计数（PC对齐批⑦）：后台点数回填页签文本 ============
+
+    private async Task CountCategoriesAsync()
+    {
+        if (_channels is null) return;
+        try
+        {
+            // 全部：翻页点数；分类：GetByCategoryAsync 一次回全量，直接取 Count
+            int total = 0, offset = 0;
+            while (true)
+            {
+                var page = await _channels.GetChannelsAsync(null, offset, 500, CancellationToken.None);
+                total += page.Count;
+                if (page.Count < 500) break;
+                offset += page.Count;
+            }
+            if (_tabButtons.TryGetValue("全部", out var bAll)) bAll.Content = $"全部 {total}";
+
+            int favTotal = 0;
+            foreach (var cat in new[] { "央视", "卫视", "地方", "纪录", "少儿" })
+            {
+                var list = await _channels.GetChannelsAsync(cat, 0, 1, CancellationToken.None);
+                if (_tabButtons.TryGetValue(cat, out var b)) b.Content = $"{cat} {list.Count}";
+            }
+            if (_favorites is not null)
+                favTotal = (await _favorites.GetAllFavoritesAsync(CancellationToken.None)).Count;
+            if (_tabButtons.TryGetValue("收藏", out var bFav)) bFav.Content = $"收藏 {favTotal}";
+        }
+        catch { /* 计数失败页签保持纯文本，不挡使用 */ }
+    }
+
+    // ============ KPI 泵（PC对齐批⑩⑫）：水位秒数 + 状态灯 + 连播时长 ============
+
+    private void UpdateKpis()
+    {
+        var session = _sessions?.Current as TaoLive.Session.PlaybackSession;
+        if (session is null || session.State != PlaybackState.Playing)
+        {
+            KpiWater.Text = "—";
+            KpiLight.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Ink3Brush"];
+        }
+        else
+        {
+            var sec = Math.Max(0, session.BufferedStockMs) / 1000.0;
+            KpiWater.Text = $"{sec:0}s";
+            // 状态灯：绿≥8s 水位足；黄 4–8s 偏低；红<4s 将断（对齐 NetAssist 出手线 8s 口径）
+            KpiLight.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
+                sec >= 8 ? "BamBrush" : sec >= 4 ? "GoldBrush" : "CinBrush"];
+        }
+        KpiDuration.Text = _playingSince is { } since
+            ? $"{(DateTime.UtcNow - since).TotalSeconds:0}s"
+            : "—";
+        if (DiagPanel.Visibility == Visibility.Visible) RefreshDiag();
+    }
+
+    // ============ 缓冲/换线浮层（PC对齐批⑨） ============
+
+    private void SetStateOverlay(PlaybackState state)
+    {
+        switch (state)
+        {
+            case PlaybackState.Loading:
+                OverlayText.Text = "正在缓冲…";
+                StateOverlay.Visibility = Visibility.Visible;
+                break;
+            case PlaybackState.Recovering:
+                OverlayText.Text = "正在换线…";
+                StateOverlay.Visibility = Visibility.Visible;
+                break;
+            default:
+                StateOverlay.Visibility = Visibility.Collapsed; // Playing/Error/Idle 即撤
+                break;
+        }
+    }
+
+    // ============ 吐司（PC对齐批⑭）：底部居中 2 秒自撤 ============
+
+    private void ShowToast(string message)
+    {
+        ToastText.Text = message;
+        ToastBorder.Visibility = Visibility.Visible;
+        _toastTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
+        _toastTimer.Stop();
+        _toastTimer.Start();
+    }
+
+    private void OnCheckUpdate(object sender, RoutedEventArgs e) => ShowToast("已是最新");
+
+    // ============ 预检开关（PC对齐批⑱）：对齐电视版口径存档（precheck_enabled，默认开） ============
+
+    private void OnPrecheckToggled(object sender, RoutedEventArgs args)
+        => _ = _settings?.SetSettingAsync("precheck_enabled", ((ToggleSwitch)sender).IsOn ? "1" : "0", CancellationToken.None);
+
+    // ============ 画中画迷你操作条（PC对齐批⑬） ============
+
+    private void OnPipExit(object sender, RoutedEventArgs e) => SetPip(false);
+    private void OnPipMute(object sender, RoutedEventArgs e) => OnToggleMute(sender, e);
+    private void OnPipNext(object sender, RoutedEventArgs e) => SwitchChannel(+1);
+
+    // ============ 诊断面板（PC对齐批⑰）：内核水位/会话状态/双通道/最近错误环形账 ============
+
+    private void OnToggleDiag(object sender, RoutedEventArgs e)
+    {
+        var open = DiagPanel.Visibility == Visibility.Collapsed;
+        DiagPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open)
+        {
+            RefreshDiag();
+            _diagTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _diagTimer.Tick += (_, _) => RefreshDiag();
+            _diagTimer.Start();
+        }
+        else _diagTimer?.Stop();
+    }
+
+    private void OnCloseDiag(object sender, RoutedEventArgs e)
+    {
+        DiagPanel.Visibility = Visibility.Collapsed;
+        _diagTimer?.Stop();
+    }
+
+    private void RefreshDiag()
+    {
+        var session = _sessions?.Current;
+        var concrete = session as TaoLive.Session.PlaybackSession;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"版本：TaoLive Win 1.0.0（新一代）");
+        sb.AppendLine($"会话状态：{session?.State.ToString() ?? "空闲"}　缓冲水位：{(concrete is null ? "—" : $"{Math.Max(0, concrete.BufferedStockMs) / 1000.0:0.#}s")}");
+        sb.AppendLine($"双通道：{(NetAssist.DualChannelOnline ? "网线主路+WiFi 辅路在线" : "单通道（辅路旁路）")}");
+        sb.AppendLine($"画质档：{KpiQuality.Text}　备源：{KpiSources.Text}");
+        sb.AppendLine("最近错误：");
+        if (_errorRing.Count == 0) sb.AppendLine("　（无）");
+        foreach (var line in _errorRing) sb.AppendLine($"　{line}");
+        DiagText.Text = sb.ToString();
+    }
+
     /// <summary>云测自动起播：等首屏频道灌完按序号起播，供云机真出画取证，不影响正常启动路径。</summary>
     private async Task RunAutoplayAsync(int index)
     {
@@ -225,8 +543,10 @@ public sealed partial class MainWindow : Window
     private void BuildCategoryTabs()
     {
         CategoryTabs.Children.Clear();
-        foreach (var cat in new[] { "全部", "央视", "卫视", "地方", "纪录", "少儿" })
+        _tabButtons.Clear();
+        foreach (var cat in new[] { "全部", "央视", "卫视", "地方", "纪录", "少儿", "收藏" }) // 收藏页签（PC对齐批①）
         {
+            var key = cat;
             var b = new Button
             {
                 Content = cat,
@@ -234,9 +554,10 @@ public sealed partial class MainWindow : Window
             };
             b.Click += (_, _) =>
             {
-                _category = cat == "全部" ? null : cat;
+                _category = key == "全部" ? null : key;
                 _ = LoadChannelsAsync(reset: true);
             };
+            _tabButtons[key] = b;
             CategoryTabs.Children.Add(b);
         }
     }
@@ -245,25 +566,45 @@ public sealed partial class MainWindow : Window
     {
         if (_channels is null || _loadingPage) return;
         if (reset) { _offset = 0; _hasMore = true; _loaded = new List<ChannelInfo>(); _channelItems.Clear(); }
-        if (!_hasMore) return;
+        if (!_hasMore) { UpdateEmptyHint(); return; }
 
         _loadingPage = true;
         try
         {
-            var page = await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
-            foreach (var c in page)
+            // 收藏页签（PC对齐批①）：收藏夹全量直出，不翻页
+            if (_category == "收藏")
             {
-                _loaded = _loaded.Append(c).ToList();
-                _channelItems.Add(c.Name);
+                IReadOnlyList<ChannelInfo> favs = _favorites is null
+                    ? []
+                    : await _favorites.GetAllFavoritesAsync(CancellationToken.None);
+                _loaded = favs.ToList();
+                foreach (var c in _loaded) _channelItems.Add(RowText(c));
+                _hasMore = false;
             }
-            _offset += page.Count;
-            _hasMore = page.Count == 60;
+            else
+            {
+                var page = await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
+                foreach (var c in page)
+                {
+                    _loaded = _loaded.Append(c).ToList();
+                    _channelItems.Add(RowText(c));
+                }
+                _offset += page.Count;
+                _hasMore = page.Count == 60;
+            }
         }
         finally
         {
             _loadingPage = false;
+            UpdateEmptyHint(); // 空态引导（PC对齐批⑧）
         }
     }
+
+    /// <summary>频道行富信息（PC对齐批⑥）：收藏台加 ★ 前缀（模型 IsFavorite 直读，不另查账）。</summary>
+    private static string RowText(ChannelInfo c) => (c.IsFavorite ? "★ " : "") + c.Name;
+
+    private void UpdateEmptyHint()
+        => EmptyHint.Visibility = _channelItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private void HookChannelListScroll()
     {
@@ -306,6 +647,9 @@ public sealed partial class MainWindow : Window
         if (_playback is null) return;
         _currentChannelId = ch.ChannelId;
         _playRequestedAt = DateTime.UtcNow;
+        _playingSince = null;          // 连播时长（PC对齐批⑫）：换台清零，出画重计
+        KpiDuration.Text = "—";
+        DigitPill.Visibility = Visibility.Collapsed; // 起播即撤频道号胶囊（PC对齐批⑪）
         KpiFirstFrame.Text = "…";
         NowPlayingText.Text = ch.Name;
         await _playback.PlayAsync(ch.ChannelId, CancellationToken.None);
@@ -357,19 +701,22 @@ public sealed partial class MainWindow : Window
             PlaybackState.Error => "故障",
             _ => "空闲",
         };
+        SetStateOverlay(e.NewState); // 缓冲/换线浮层（PC对齐批⑨）
         if (e.NewState == PlaybackState.Playing)
         {
             KpiFirstFrame.Text = $"{(DateTime.UtcNow - _playRequestedAt).TotalMilliseconds:0}ms";
-            BtnPlayPause.Content = "暂停";
+            BtnPlayPause.Content = "停止"; // 暂停钮清理（PC对齐批⑯）：直播无暂停，播放中=停止语义
+            _playingSince = DateTime.UtcNow; // 连播计时起点（PC对齐批⑫）
             EnsureStagePlayer();
         }
         else if (e.NewState == PlaybackState.Loading)
         {
-            BtnPlayPause.Content = "暂停";
+            BtnPlayPause.Content = "停止";
         }
         else if (e.NewState is PlaybackState.Idle or PlaybackState.Error)
         {
             BtnPlayPause.Content = "播放";
+            _playingSince = null;
         }
     }
 
@@ -385,6 +732,9 @@ public sealed partial class MainWindow : Window
         // 终态口径同步（c443458 手机/TV 同批）：全链路不可达救不回=真断联，全程无字——
         // 不写错误文案；出过画由 MediaPlayerElement 保持最后一帧，未出画舞台即素底。
         KpiHealth.Text = "故障";
+        // 最近错误环形账（PC对齐批⑰）：诊断面板读数，最多留 5 条
+        _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} {e.Message}");
+        while (_errorRing.Count > 5) _errorRing.Dequeue();
     }
 
     /// <summary>内核 MediaPlayer 就绪后交给 MediaPlayerElement（Win 交换链口径，重复设置无害）。</summary>
@@ -456,14 +806,14 @@ public sealed partial class MainWindow : Window
         if (on)
         {
             Root.Children.Remove(Stage);
-            PipHost.Child = Stage;
+            PipStageHost.Child = Stage; // 画中画操作条（PC对齐批⑬）：舞台挂进宿主内层，操作条常驻
             PipHost.Visibility = Visibility.Visible;
             InfoPanel.Visibility = Visibility.Collapsed;
             BtnPip.Content = "退出画中画";
         }
         else
         {
-            PipHost.Child = null;
+            PipStageHost.Child = null;
             Root.Children.Insert(0, Stage);
             PipHost.Visibility = Visibility.Collapsed;
             InfoPanel.Visibility = Visibility.Visible;
@@ -507,7 +857,8 @@ public sealed partial class MainWindow : Window
         var hits = await _channels.SearchChannelsAsync(kw, CancellationToken.None);
         _channelItems.Clear();
         _loaded = hits.ToList();
-        foreach (var c in hits) _channelItems.Add(c.Name);
+        foreach (var c in hits) _channelItems.Add(RowText(c));
+        UpdateEmptyHint(); // 空态引导（PC对齐批⑧）：搜索无结果也指路
         e.Handled = true;
     }
 
@@ -560,6 +911,8 @@ public sealed partial class MainWindow : Window
         var c = MapToChar(e);
         if (c == '\0') return;
         _pendingDigits = (_pendingDigits ?? string.Empty) + c;
+        DigitPillText.Text = $"正在输入：{_pendingDigits}_"; // 频道号提示胶囊（PC对齐批⑪）
+        DigitPill.Visibility = Visibility.Visible;
         _digitTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
         _digitTimer.Tick += DigitTimeout;
         _digitTimer.Stop();
@@ -570,6 +923,7 @@ public sealed partial class MainWindow : Window
     private void DigitTimeout(object? sender, object args)
     {
         _digitTimer?.Stop();
+        DigitPill.Visibility = Visibility.Collapsed; // 超时即撤胶囊（PC对齐批⑪）
         var digits = _pendingDigits;
         _pendingDigits = null;
         if (digits is null || _loaded.Count == 0) return;

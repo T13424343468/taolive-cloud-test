@@ -68,14 +68,14 @@ public sealed partial class MainWindow : Window
         // 不再「一块黑浮三个原生按钮」；自绘按钮右侧已留 148px 避让（XAML）。
         SetTitleBar(TitleBar);
         var tb = AppWindow.TitleBar;
-        tb.ButtonBackgroundColor = Windows.UI.Colors.Transparent;
-        tb.ButtonInactiveBackgroundColor = Windows.UI.Colors.Transparent;
-        tb.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 160, 168, 180);
-        tb.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(255, 96, 102, 112);
-        tb.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 42, 48, 58);
-        tb.ButtonHoverForegroundColor = Windows.UI.Colors.White;
-        tb.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 56, 64, 76);
-        tb.ButtonPressedForegroundColor = Windows.UI.Colors.White;
+        tb.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        tb.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        tb.ButtonForegroundColor = Microsoft.UI.Color.FromArgb(255, 160, 168, 180);
+        tb.ButtonInactiveForegroundColor = Microsoft.UI.Color.FromArgb(255, 96, 102, 112);
+        tb.ButtonHoverBackgroundColor = Microsoft.UI.Color.FromArgb(255, 42, 48, 58);
+        tb.ButtonHoverForegroundColor = Microsoft.UI.Colors.White;
+        tb.ButtonPressedBackgroundColor = Microsoft.UI.Color.FromArgb(255, 56, 64, 76);
+        tb.ButtonPressedForegroundColor = Microsoft.UI.Colors.White;
 
         ChannelList.ItemsSource = _channelItems;
         SourceList.ItemsSource = _sourceItems;
@@ -109,6 +109,9 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Colors.IndianRed);
     }
 
+    /// <summary>UI 派发：后台线程事件统一入队 UI 线程（关停期入队失败即丢，不致命）。</summary>
+    private void OnUi(Action action) => DispatcherQueue.TryEnqueue(() => action());
+
     /// <summary>组合根就绪：解析 L4 服务、挂事件、灌首屏频道。</summary>
     public void OnHostReady()
     {
@@ -122,9 +125,12 @@ public sealed partial class MainWindow : Window
         _watchStats = (IWatchStatsService)sp.GetService(typeof(IWatchStatsService))!;
         _sessions = (TaoLive.Session.SessionManager)sp.GetService(typeof(TaoLive.Session.SessionManager))!;
 
-        _playback.StateChanged += OnStateChanged;
-        _playback.SourceSwitched += OnSourceSwitched;
-        _playback.ErrorOccurred += OnPlaybackError;
+        // 播放事件统一派发 UI 线程（修红自查 2026-12-03）：会话层状态事件在线程池/内核线程触发
+        // （PlaybackSession.SetState 调用链带 ConfigureAwait(false)），直更 XAML 即跨线程——
+        // WinUI3 跨线程碰控件是 0xc000027b stowed exception 同源写法，且 KPI/浮层/按钮文案静默失效。
+        _playback.StateChanged += (s, e) => OnUi(() => OnStateChanged(s, e));
+        _playback.SourceSwitched += (s, e) => OnUi(() => OnSourceSwitched(s, e));
+        _playback.ErrorOccurred += (s, e) => OnUi(() => OnPlaybackError(s, e));
 
         // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：开关默认关；
         // 总闸开=主装载走共享水代理，几路进水叠着喂画面；关=回单链路
@@ -261,7 +267,7 @@ public sealed partial class MainWindow : Window
     private void OnAutostartToggled(object sender, RoutedEventArgs args)
     {
         var ts = (ToggleSwitch)sender;
-        var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+        using var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
             @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
         if (run is null) return;
         if (ts.IsOn)
@@ -520,8 +526,11 @@ public sealed partial class MainWindow : Window
     {
         ToastText.Text = message;
         ToastBorder.Visibility = Visibility.Visible;
-        _toastTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-        _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
+        if (_toastTimer is null)
+        {
+            _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; }; // 只挂一次
+        }
         _toastTimer.Stop();
         _toastTimer.Start();
     }
@@ -551,8 +560,11 @@ public sealed partial class MainWindow : Window
         if (open)
         {
             RefreshDiag();
-            _diagTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            _diagTimer.Tick += (_, _) => RefreshDiag();
+            if (_diagTimer is null)
+            {
+                _diagTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                _diagTimer.Tick += (_, _) => RefreshDiag(); // 只挂一次（修红自查 2026-12-03）：重复挂每秒刷 N 遍
+            }
             _diagTimer.Start();
         }
         else _diagTimer?.Stop();
@@ -634,13 +646,17 @@ public sealed partial class MainWindow : Window
             else
             {
                 var page = await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
+                var acc = new List<ChannelInfo>(_loaded); // 修红自查 2026-12-03：页内逐台 Append+ToList 是 O(n²)，整页攒一次
                 foreach (var c in page)
                 {
-                    _loaded = _loaded.Append(c).ToList();
+                    acc.Add(c);
                     _channelItems.Add(RowText(c));
                 }
+                _loaded = acc;
                 _offset += page.Count;
-                _hasMore = page.Count == 60;
+                // 分类查询一次回全量（L4 GetByCategoryAsync 不翻页），只有「全部」按页大小判续页——
+                // 恰好 60 台的分类原判 page.Count==60 会整页重复灌（修红自查 2026-12-03）
+                _hasMore = _category is null && page.Count == 60;
             }
         }
         finally
@@ -978,6 +994,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (FocusInTextBox()) return; // 修红自查 2026-12-03：搜索框打字不抢快捷键（空格误触停播/数字误触切台实修）
         // '/' 呼出总览（'?' 快捷键面板走标题栏按钮，云机焦点链简化不判 Shift）
         if (e.Key == (Windows.System.VirtualKey)0xBF)
         {
@@ -1012,8 +1029,11 @@ public sealed partial class MainWindow : Window
         _pendingDigits = (_pendingDigits ?? string.Empty) + c;
         DigitPillText.Text = $"正在输入：{_pendingDigits}_"; // 频道号提示胶囊（PC对齐批⑪）
         DigitPill.Visibility = Visibility.Visible;
-        _digitTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
-        _digitTimer.Tick += DigitTimeout;
+        if (_digitTimer is null)
+        {
+            _digitTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            _digitTimer.Tick += DigitTimeout; // 只挂一次（修红自查 2026-12-03）：重复挂 N 次超时起播 N 遍
+        }
         _digitTimer.Stop();
         _digitTimer.Start();
         e.Handled = true;
@@ -1047,6 +1067,13 @@ public sealed partial class MainWindow : Window
             Windows.System.VirtualKey.Number9 or Windows.System.VirtualKey.NumberPad9 => '9',
             _ => '\0',
         };
+    }
+
+    /// <summary>焦点是否在文本输入框（搜索框等）：在输入则全局快捷键让路。</summary>
+    private bool FocusInTextBox()
+    {
+        try { return Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(Content.XamlRoot) is TextBox; }
+        catch { return false; } // 焦点链未就绪按不在输入框走
     }
 
     private void SwitchChannel(int delta)

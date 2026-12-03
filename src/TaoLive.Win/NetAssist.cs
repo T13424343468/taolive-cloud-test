@@ -29,6 +29,7 @@ public sealed class NetAssist : IAsyncDisposable
     private readonly SharedSegmentLibrary _library;
     private readonly object _lock = new();
     private StandbyWater? _route;                          // WiFi 攒水路（0 或 1 条）
+    private System.Net.Http.HttpClient? _routeHttp;        // 路所配 HTTP 客户端（退下随路回收，防换源泄漏）
     private SourceInfo? _routeSource;                      // 路所挂源（换源重建）
     private bool _disposed;
 
@@ -105,7 +106,7 @@ public sealed class NetAssist : IAsyncDisposable
             StopRouteLocked();
             try
             {
-                var fetcher = CreateWifiFetcher();
+                var (fetcher, http) = CreateWifiFetcher();
                 var route = new StandbyWater(source, fetcher, options: new StandbyWaterOptions
                 {
                     Library = _library,             // 辅路进水进共享段库喂主画面（定稿条 6）
@@ -113,6 +114,7 @@ public sealed class NetAssist : IAsyncDisposable
                 });
                 _ = route.StartAsync(CancellationToken.None);
                 _route = route;
+                _routeHttp = http;
                 _routeSource = source;
             }
             catch { /* 辅助路起失败不致命：下一拍重试 */ }
@@ -128,19 +130,22 @@ public sealed class NetAssist : IAsyncDisposable
     private void StopRouteLocked()
     {
         var route = _route;
+        var http = _routeHttp;
         _route = null;
+        _routeHttp = null;
         _routeSource = null;
         if (route is null) return;
         _ = Task.Run(async () =>
         {
             try { await route.DisposeAsync().ConfigureAwait(false); }
             catch { /* 退下异常不致命 */ }
+            try { http?.Dispose(); } catch { /* 客户端回收异常不致命（修红自查 2026-12-03：换源重建不再泄漏） */ }
         });
     }
 
     /// <summary>WiFi 绑定抓取器：套接字绑 WiFi 网卡本地地址（Socket.Bind(IPEndPoint)），流量走 WiFi 道
-    /// 不蹭默认路由；WiFi 网卡不在了抛异常，攒水路按失败自判。</summary>
-    private static SegmentFetcher CreateWifiFetcher()
+    /// 不蹭默认路由；WiFi 网卡不在了抛异常，攒水路按失败自判。返回客户端随路回收（StopRouteLocked）。</summary>
+    private static (SegmentFetcher Fetcher, System.Net.Http.HttpClient Http) CreateWifiFetcher()
     {
         var (wifi, _) = Probe();
         var localIp = wifi ?? throw new InvalidOperationException("wifi interface unavailable");
@@ -163,7 +168,7 @@ public sealed class NetAssist : IAsyncDisposable
             },
         };
         var http = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
-        return async (url, headers, ct) =>
+        SegmentFetcher fetcher = async (url, headers, ct) =>
         {
             using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
             if (headers is not null)
@@ -172,6 +177,7 @@ public sealed class NetAssist : IAsyncDisposable
             resp.EnsureSuccessStatusCode();
             return await resp.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         };
+        return (fetcher, http);
     }
 
     public async ValueTask DisposeAsync()

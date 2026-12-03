@@ -324,8 +324,9 @@ public sealed partial class MainWindow : Window
 
     private void OnPlaybackError(object? sender, PlaybackErrorEventArgs e)
     {
+        // 终态口径同步（c443458 手机/TV 同批）：全链路不可达救不回=真断联，全程无字——
+        // 不写错误文案；出过画由 MediaPlayerElement 保持最后一帧，未出画舞台即素底。
         KpiHealth.Text = "故障";
-        NowPlayingText.Text = $"播放错误：{e.Code} {e.Message}";
     }
 
     /// <summary>内核 MediaPlayer 就绪后交给 MediaPlayerElement（Win 交换链口径，重复设置无害）。</summary>

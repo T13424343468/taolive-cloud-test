@@ -36,6 +36,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- AI 版（Win 端对齐手机/电视端，2026-12-04「去找」批）：原生内核 taoai.dll（x64，mingw 交叉编译，
+         ncnn 静态链入）+ 模型资产随包（内核 init 必需三套：int8 超分 / fp32 超分 / RIFE 超帧）。
+         DLL 缺失时调用侧 try/catch 关 AI 站，播放不受影响。 -->
+    <Content Include="native\taoai.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="taoai_models\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 界面层只调 L4 契约层接口；内核由端壳注入组合根（App 不引内核工程，端壳引） -->
     <ProjectReference Include="../TaoLive.App/TaoLive.App.csproj" />
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />

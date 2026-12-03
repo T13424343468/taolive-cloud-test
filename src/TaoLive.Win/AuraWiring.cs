@@ -10,9 +10,9 @@ namespace TaoLive.Win;
 /// 管线次序=取流标配→解码→AI 优化→音画质引擎收尾→上屏；铁律=不允许直出必须走引擎，
 /// 引擎/AI 任何异常只跳过对应站，帧照常走完管线，播放永不被挡。
 /// Win 路径差异（如实挂账，2026-12-04）：①Win 内核=MediaFoundation+MediaPlayerElement 交换链，
-/// MF 无逐帧回调（FrameTick 不发，见内核类注释），AI 站接帧待 Win 帧通路落地；②原生内核 libtaoai
-/// 为 Android JNI 件（lib/arm64-v8a），AI增强内置方案无 Win 原生件口径，libtaoai.dll 待补——
-/// 接缝照落：AuraAiEnhancer 原生内核接缝为 null 时站关、帧直通（既有设计），播放不受影响。
+/// MF 无逐帧回调（FrameTick 不发，见内核类注释），AI 站接帧待 Win 帧通路落地；
+/// ②原生内核 taoai.dll（x64，mingw 交叉编译，ncnn 静态链入）已随包（2026-12-04「去找」批落件），
+/// 装配走后台装载（R1 口径：模型 IO 不挡启动首帧）；DLL/资产缺失或初始化失败=站关帧直通，播放不受影响。
 /// </summary>
 public static class AuraWiring
 {
@@ -43,8 +43,10 @@ public static class AuraWiring
             // 按兜底口径落保守档（内存账未接=0 → C 档 AI 全关），真机验证批回灌档位表后再放档。
             _aiEnhancer.Initialize(socModel: null, gpuRenderer: null, totalMemBytes: 0,
                 cpuCores: Environment.ProcessorCount, nativeKernel: null);
+            // 原生内核后台装载（R1 口径：模型 IO 不挡启动首帧；装载完成重判注入接缝）
+            _ = TryAttachAiKernelAsync();
             TaoLive.Session.SessionTrace.Sink?.Invoke(
-                $"[Aura] Win 引擎装配完成（AI 站={(Enabled ? "开（待 Win 原生内核与帧通路，暂帧直通）" : "关）")}");
+                $"[Aura] Win 引擎装配完成（AI 站={(Enabled ? "开（内核后台装载，帧通路落地前帧直通）" : "关）")}");
         }
         catch (System.Exception ex)
         {
@@ -71,6 +73,43 @@ public static class AuraWiring
         catch (System.Exception ex)
         {
             TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 开关持久化异常：{ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// AI 原生内核装载（后台，R1 口径：模型 IO 不挡启动首帧）：taoai.dll 随包 + taoai_models 资产随包。
+    /// 任何失败（DLL 缺失/资产缺失/初始化失败）只落日志，AI 站保持站关帧直通，播放不受影响（既有设计）。
+    /// </summary>
+    private static async Task TryAttachAiKernelAsync()
+    {
+        try
+        {
+            var assetDir = System.IO.Path.Combine(AppContext.BaseDirectory, "taoai_models");
+            if (!System.IO.Directory.Exists(assetDir))
+            {
+                TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 模型资产缺失，AI 站关，帧直通引擎");
+                return;
+            }
+            var kernel = new TaoAiKernelNative();
+            var ok = await Task.Run(() => kernel.Init(assetDir)).ConfigureAwait(false);
+            if (!ok)
+            {
+                kernel.Dispose();
+                TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 内核初始化失败，AI 站关，帧直通引擎");
+                return;
+            }
+            // 经公开接缝注入（Initialize 先以 null 判档，内核装载成功后重判；站开闭仍按档位口径）
+            _aiEnhancer?.Initialize(socModel: null, gpuRenderer: null, totalMemBytes: 0,
+                cpuCores: Environment.ProcessorCount, nativeKernel: kernel);
+            TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 原生内核装载完成（taoai.dll），接缝就位");
+        }
+        catch (System.DllNotFoundException)
+        {
+            TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] taoai.dll 未随包（AI 站关，帧直通引擎）");
+        }
+        catch (System.Exception ex)
+        {
+            TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] AI 原生内核未装载（AI 站关，帧直通引擎）：{ex.Message}");
         }
     }
 }

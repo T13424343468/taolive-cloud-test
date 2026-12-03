@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-android36.0</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -7,7 +7,8 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationId>com.taolive.phone</ApplicationId>
-    <ApplicationVersion>26</ApplicationVersion>
+    <!-- AI 版基线纠偏批（2026-12-03 老板令「拿历史版本去做」）：以 vc26 为基线续号 vc27，AI 增强 + 全开关默认开 -->
+    <ApplicationVersion>27</ApplicationVersion>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
@@ -26,6 +27,21 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- AI 版基线纠偏批（2026-12-03 老板令「拿历史版本去做」）：引擎包（含 AI 优化站）随工程移植 -->
+    <ProjectReference Include="../TaoAura.Video/TaoAura.Video.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- AI 原生内核 JNI 声明随包（libtaoai.so 缺失时调用侧 try/catch 关 AI 站，播放不受影响） -->
+    <AndroidJavaSource Include="Jni/com/taolive/kernel/TaoAiJni.java" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- AI 版 vc27（老板 2026-12-03 令）：模型资产随包（内核 init 必需三套：int8 超分 / fp32 超分 / RIFE 超帧） -->
+    <AndroidAsset Include="Assets\taoai_models\**" />
+  </ItemGroup>
+  <!-- 内核库打包口径（XA4301 根因 2026-12-03）：lib/arm64-v8a/*.so 随项目目录约定自动进 APK，
+       显式 AndroidNativeLibrary 条目会二次打包报 XA4301——只落文件不写条目。16KB 页对齐由
+       内核库链接口径保证（-Wl,-z,max-page-size=16384，XA0141 清零）。 -->
   <ItemGroup>
     <!-- 界面层只挂适配层（Shim）、组合根（App）与安卓内核；
          DisableTransitiveProjectReferences 断开 App 的新底层传递引用，

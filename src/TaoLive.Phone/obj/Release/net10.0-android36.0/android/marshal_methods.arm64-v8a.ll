@@ -367,9 +367,9 @@ target triple = "aarch64-unknown-linux-android21"
 	i32 85, i32 9
 ], align 4
 
-@marshal_methods_number_of_classes = dso_local local_unnamed_addr constant i32 39, align 4
+@marshal_methods_number_of_classes = dso_local local_unnamed_addr constant i32 40, align 4
 
-@marshal_methods_class_cache = dso_local local_unnamed_addr global [39 x %struct.MarshalMethodsManagedClass] [
+@marshal_methods_class_cache = dso_local local_unnamed_addr global [40 x %struct.MarshalMethodsManagedClass] [
 	%struct.MarshalMethodsManagedClass {
 		i32 u0x020000be, ; class name: Javax.Net.Ssl.IX509TrustManagerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
@@ -419,19 +419,19 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; MonoClass* klass
 	}, ; 11
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002d5, ; class name: Java.IO.InputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020002d8, ; class name: Java.IO.InputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 12
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000324, ; class name: Java.Lang.Object, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000327, ; class name: Java.Lang.Object, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 13
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020002db, ; class name: Java.IO.OutputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020002de, ; class name: Java.IO.OutputStream, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 14
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200033d, ; class name: Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000340, ; class name: Java.Lang.IRunnableInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 15
 	%struct.MarshalMethodsManagedClass {
@@ -471,31 +471,31 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; MonoClass* klass
 	}, ; 24
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200026b, ; class name: Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200026e, ; class name: Android.Content.BroadcastReceiver, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 25
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000236, ; class name: Android.Net.ConnectivityManager/NetworkCallback, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000239, ; class name: Android.Net.ConnectivityManager/NetworkCallback, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 26
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200032d, ; class name: Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000330, ; class name: Java.Lang.Thread/IUncaughtExceptionHandlerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 27
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200029f, ; class name: Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020002a2, ; class name: Android.App.Service, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 28
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200028e, ; class name: Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000291, ; class name: Android.App.Activity, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 29
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020001dc, ; class name: Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020001df, ; class name: Android.Views.TextureView/ISurfaceTextureListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 30
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200019f, ; class name: Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020001a2, ; class name: Android.Views.GestureDetector/SimpleOnGestureListener, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 31
 	%struct.MarshalMethodsManagedClass {
@@ -511,25 +511,29 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr null; MonoClass* klass
 	}, ; 34
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x0200025a, ; class name: Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200018f, ; class name: Android.Views.ViewTreeObserver/IOnGlobalLayoutListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 35
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000168, ; class name: Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x0200025d, ; class name: Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 36
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x020001dd, ; class name: Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x02000168, ; class name: Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
 	}, ; 37
 	%struct.MarshalMethodsManagedClass {
-		i32 u0x02000356, ; class name: Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		i32 u0x020001e0, ; class name: Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 		ptr null; MonoClass* klass
-	} ; 38
+	}, ; 38
+	%struct.MarshalMethodsManagedClass {
+		i32 u0x02000359, ; class name: Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+		ptr null; MonoClass* klass
+	} ; 39
 ], align 8
 
 ; Names of classes in which marshal methods reside
-@mm_class_names = dso_local local_unnamed_addr constant [39 x ptr] [
+@mm_class_names = dso_local local_unnamed_addr constant [40 x ptr] [
 	ptr @.mm.0, ; 0 ('Javax.Net.Ssl.IX509TrustManagerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.1, ; 1 ('Javax.Net.Ssl.ISSLSessionInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.2, ; 2 ('Javax.Net.Ssl.IHostnameVerifierInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
@@ -565,13 +569,14 @@ target triple = "aarch64-unknown-linux-android21"
 	ptr @.mm.32, ; 32 ('Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.33, ; 33 ('Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 	ptr @.mm.34, ; 34 ('Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.35, ; 35 ('Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.36, ; 36 ('Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.37, ; 37 ('Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
-	ptr @.mm.38 ; 38 ('Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.35, ; 35 ('Android.Views.ViewTreeObserver/IOnGlobalLayoutListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.36, ; 36 ('Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.37, ; 37 ('Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.38, ; 38 ('Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
+	ptr @.mm.39 ; 39 ('Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065')
 ], align 8
 
-@mm_method_names = dso_local local_unnamed_addr constant [218 x %struct.MarshalMethodName] [
+@mm_method_names = dso_local local_unnamed_addr constant [219 x %struct.MarshalMethodName] [
 	%struct.MarshalMethodName {
 		i64 u0x00000065060002ec, ; name: n_CheckClientTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.0_name; char* name
@@ -673,99 +678,99 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr @.MarshalMethodName.24_name; char* name
 	}, ; 24
 	%struct.MarshalMethodName {
-		i64 u0x00000065060003e0, ; name: n_OnItemClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
+		i64 u0x00000065060003e3, ; name: n_OnItemClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
 		ptr @.MarshalMethodName.25_name; char* name
 	}, ; 25
 	%struct.MarshalMethodName {
-		i64 u0x00000065060003f4, ; name: n_OnItemLongClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
+		i64 u0x00000065060003f7, ; name: n_OnItemLongClick_Landroid_widget_AdapterView_Landroid_view_View_IJ_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Int32,Int64)
 		ptr @.MarshalMethodName.26_name; char* name
 	}, ; 26
 	%struct.MarshalMethodName {
-		i64 u0x00000065060006c1, ; name: n_AfterTextChanged_Landroid_text_Editable__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060006c4, ; name: n_AfterTextChanged_Landroid_text_Editable__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.27_name; char* name
 	}, ; 27
 	%struct.MarshalMethodName {
-		i64 u0x00000065060006c2, ; name: n_BeforeTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
+		i64 u0x00000065060006c5, ; name: n_BeforeTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.28_name; char* name
 	}, ; 28
 	%struct.MarshalMethodName {
-		i64 u0x00000065060006c3, ; name: n_OnTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
+		i64 u0x00000065060006c6, ; name: n_OnTextChanged_Ljava_lang_CharSequence_III_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.29_name; char* name
 	}, ; 29
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b20, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b26, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.30_name; char* name
 	}, ; 30
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b32, ; name: n_OnFocusChange_Landroid_view_View_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
+		i64 u0x0000006506000b38, ; name: n_OnFocusChange_Landroid_view_View_Z_mm_wrapper(IntPtr,IntPtr,IntPtr,SByte)
 		ptr @.MarshalMethodName.31_name; char* name
 	}, ; 31
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b46, ; name: n_OnLayoutChange_Landroid_view_View_IIIIIIII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Int32,Int32,Int32,Int32,Int32)
+		i64 u0x0000006506000b4c, ; name: n_OnLayoutChange_Landroid_view_View_IIIIIIII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32,Int32,Int32,Int32,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.32_name; char* name
 	}, ; 32
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b5d, ; name: n_OnLongClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b63, ; name: n_OnLongClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.33_name; char* name
 	}, ; 33
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b52, ; name: n_OnLongClickUseDefaultHapticFeedback_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b58, ; name: n_OnLongClickUseDefaultHapticFeedback_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.34_name; char* name
 	}, ; 34
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b74, ; name: n_OnTouch_Landroid_view_View_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b7a, ; name: n_OnTouch_Landroid_view_View_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.35_name; char* name
 	}, ; 35
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b2a, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001b46, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.36_name; char* name
 	}, ; 36
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b2b, ; name: n_Read_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001b47, ; name: n_Read_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.37_name; char* name
 	}, ; 37
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b2c, ; name: n_Read_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001b48, ; name: n_Read_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.38_name; char* name
 	}, ; 38
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b2d, ; name: n_Read_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506001b49, ; name: n_Read_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.39_name; char* name
 	}, ; 39
 	%struct.MarshalMethodName {
-		i64 u0x000000650600205f, ; name: n_Equals_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x000000650600207b, ; name: n_Equals_Ljava_lang_Object__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.40_name; char* name
 	}, ; 40
 	%struct.MarshalMethodName {
-		i64 u0x0000006506002060, ; name: n_GetHashCode_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600207c, ; name: n_GetHashCode_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.41_name; char* name
 	}, ; 41
 	%struct.MarshalMethodName {
-		i64 u0x0000006506002061, ; name: n_ToString_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600207d, ; name: n_ToString_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.42_name; char* name
 	}, ; 42
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b59, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001b75, ; name: n_Close_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.36_name; char* name
 	}, ; 43
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b5a, ; name: n_Flush_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001b76, ; name: n_Flush_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.43_name; char* name
 	}, ; 44
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b5b, ; name: n_Write_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001b77, ; name: n_Write_arrayB_mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.44_name; char* name
 	}, ; 45
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b5c, ; name: n_Write_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506001b78, ; name: n_Write_arrayBII_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.45_name; char* name
 	}, ; 46
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001b5d, ; name: n_Write_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x0000006506001b79, ; name: n_Write_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.46_name; char* name
 	}, ; 47
 	%struct.MarshalMethodName {
-		i64 u0x000000650600214d, ; name: n_Run_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506002169, ; name: n_Run_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.47_name; char* name
 	}, ; 48
 	%struct.MarshalMethodName {
@@ -1245,205 +1250,209 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr @.MarshalMethodName.166_name; char* name
 	}, ; 167
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000980, ; name: n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000983, ; name: n_OnPrepared_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.167_name; char* name
 	}, ; 168
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000974, ; name: n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506000977, ; name: n_OnInfo_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.168_name; char* name
 	}, ; 169
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000968, ; name: n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x000000650600096b, ; name: n_OnError_Landroid_media_MediaPlayer_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.169_name; char* name
 	}, ; 170
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000950, ; name: n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
+		i64 u0x0000006506000953, ; name: n_OnBufferingUpdate_Landroid_media_MediaPlayer_I_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.170_name; char* name
 	}, ; 171
 	%struct.MarshalMethodName {
-		i64 u0x000000650600095c, ; name: n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x000000650600095f, ; name: n_OnCompletion_Landroid_media_MediaPlayer__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.171_name; char* name
 	}, ; 172
 	%struct.MarshalMethodName {
-		i64 u0x000000650600171a, ; name: n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001736, ; name: n_OnReceive_Landroid_content_Context_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.172_name; char* name
 	}, ; 173
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001490, ; name: n_OnAvailable_Landroid_net_Network__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060014ac, ; name: n_OnAvailable_Landroid_net_Network__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.173_name; char* name
 	}, ; 174
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001491, ; name: n_OnLost_Landroid_net_Network__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060014ad, ; name: n_OnLost_Landroid_net_Network__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.174_name; char* name
 	}, ; 175
 	%struct.MarshalMethodName {
-		i64 u0x00000065060020b1, ; name: n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060020cd, ; name: n_UncaughtException_Ljava_lang_Thread_Ljava_lang_Throwable__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.175_name; char* name
 	}, ; 176
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001951, ; name: n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x000000650600196d, ; name: n_OnBind_Landroid_content_Intent__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.176_name; char* name
 	}, ; 177
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001952, ; name: n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x000000650600196e, ; name: n_OnStartCommand_Landroid_content_Intent_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.177_name; char* name
 	}, ; 178
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018aa, ; name: n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060018c6, ; name: n_OnCreate_Landroid_os_Bundle__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.178_name; char* name
 	}, ; 179
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018ab, ; name: n_OnResume_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060018c7, ; name: n_OnResume_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.179_name; char* name
 	}, ; 180
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018ac, ; name: n_OnPause_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060018c8, ; name: n_OnPause_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.180_name; char* name
 	}, ; 181
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018ad, ; name: n_OnPictureInPictureModeChanged_ZLandroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,SByte,IntPtr)
+		i64 u0x00000065060018c9, ; name: n_OnPictureInPictureModeChanged_ZLandroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,SByte,IntPtr)
 		ptr @.MarshalMethodName.181_name; char* name
 	}, ; 182
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018ae, ; name: n_OnStop_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060018ca, ; name: n_OnStop_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.182_name; char* name
 	}, ; 183
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018af, ; name: n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x00000065060018cb, ; name: n_OnTrimMemory_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.183_name; char* name
 	}, ; 184
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b0, ; name: n_OnDestroy_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060018cc, ; name: n_OnDestroy_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.184_name; char* name
 	}, ; 185
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b1, ; name: n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)
+		i64 u0x00000065060018cd, ; name: n_OnWindowFocusChanged_Z_mm_wrapper(IntPtr,IntPtr,SByte)
 		ptr @.MarshalMethodName.185_name; char* name
 	}, ; 186
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b2, ; name: n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060018ce, ; name: n_OnConfigurationChanged_Landroid_content_res_Configuration__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.186_name; char* name
 	}, ; 187
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b3, ; name: n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x00000065060018cf, ; name: n_OnBackPressed_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.187_name; char* name
 	}, ; 188
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b4, ; name: n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x00000065060018d0, ; name: n_OnKeyDown_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
 		ptr @.MarshalMethodName.188_name; char* name
 	}, ; 189
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b5, ; name: n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x00000065060018d1, ; name: n_OnKeyUp_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
 		ptr @.MarshalMethodName.189_name; char* name
 	}, ; 190
 	%struct.MarshalMethodName {
-		i64 u0x00000065060018b6, ; name: n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
+		i64 u0x00000065060018d2, ; name: n_OnKeyLongPress_ILandroid_view_KeyEvent__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr)
 		ptr @.MarshalMethodName.190_name; char* name
 	}, ; 191
 	%struct.MarshalMethodName {
-		i64 u0x000000650600108b, ; name: n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x00000065060010a4, ; name: n_OnSurfaceTextureAvailable_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.191_name; char* name
 	}, ; 192
 	%struct.MarshalMethodName {
-		i64 u0x000000650600108c, ; name: n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060010a5, ; name: n_OnSurfaceTextureDestroyed_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.192_name; char* name
 	}, ; 193
 	%struct.MarshalMethodName {
-		i64 u0x000000650600108d, ; name: n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
+		i64 u0x00000065060010a6, ; name: n_OnSurfaceTextureSizeChanged_Landroid_graphics_SurfaceTexture_II_mm_wrapper(IntPtr,IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.193_name; char* name
 	}, ; 194
 	%struct.MarshalMethodName {
-		i64 u0x000000650600108e, ; name: n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060010a7, ; name: n_OnSurfaceTextureUpdated_Landroid_graphics_SurfaceTexture__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.194_name; char* name
 	}, ; 195
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000c54, ; name: n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000c6d, ; name: n_OnDown_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.195_name; char* name
 	}, ; 196
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000c55, ; name: n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
+		i64 u0x0000006506000c6e, ; name: n_OnScroll_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
 		ptr @.MarshalMethodName.196_name; char* name
 	}, ; 197
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000c56, ; name: n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000c6f, ; name: n_OnLongPress_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.197_name; char* name
 	}, ; 198
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b13, ; name: n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b19, ; name: n_OnViewAttachedToWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.198_name; char* name
 	}, ; 199
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000b14, ; name: n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b1a, ; name: n_OnViewDetachedFromWindow_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.199_name; char* name
 	}, ; 200
 	%struct.MarshalMethodName {
-		i64 u0x00000065060007ac, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060007af, ; name: n_OnClick_Landroid_view_View__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.30_name; char* name
 	}, ; 201
 	%struct.MarshalMethodName {
-		i64 u0x00000065060007ad, ; name: n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x00000065060007b0, ; name: n_UpdateDrawState_Landroid_text_TextPaint__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.200_name; char* name
 	}, ; 202
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000489, ; name: n_GetCount_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x000000650600048c, ; name: n_GetCount_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.201_name; char* name
 	}, ; 203
 	%struct.MarshalMethodName {
-		i64 u0x000000650600048a, ; name: n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x000000650600048d, ; name: n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.202_name; char* name
 	}, ; 204
 	%struct.MarshalMethodName {
-		i64 u0x000000650600048b, ; name: n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x000000650600048e, ; name: n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.203_name; char* name
 	}, ; 205
 	%struct.MarshalMethodName {
-		i64 u0x000000650600048c, ; name: n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)
+		i64 u0x000000650600048f, ; name: n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.204_name; char* name
 	}, ; 206
 	%struct.MarshalMethodName {
-		i64 u0x00000065060015f8, ; name: n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000bc7, ; name: n_OnGlobalLayout_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.205_name; char* name
 	}, ; 207
 	%struct.MarshalMethodName {
-		i64 u0x00000065060015f9, ; name: n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)
+		i64 u0x0000006506001614, ; name: n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.206_name; char* name
 	}, ; 208
 	%struct.MarshalMethodName {
-		i64 u0x00000065060015fa, ; name: n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506001615, ; name: n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)
 		ptr @.MarshalMethodName.207_name; char* name
 	}, ; 209
 	%struct.MarshalMethodName {
-		i64 u0x00000065060015fb, ; name: n_GetOpacity_mm_wrapper(IntPtr,IntPtr)
+		i64 u0x0000006506001616, ; name: n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.208_name; char* name
 	}, ; 210
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000afb, ; name: n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)
+		i64 u0x0000006506001617, ; name: n_GetOpacity_mm_wrapper(IntPtr,IntPtr)
 		ptr @.MarshalMethodName.209_name; char* name
 	}, ; 211
 	%struct.MarshalMethodName {
-		i64 u0x0000006506001113, ; name: n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)
+		i64 u0x0000006506000b01, ; name: n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)
 		ptr @.MarshalMethodName.210_name; char* name
 	}, ; 212
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000afc, ; name: n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x000000650600112c, ; name: n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)
 		ptr @.MarshalMethodName.211_name; char* name
 	}, ; 213
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000c57, ; name: n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000b02, ; name: n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.212_name; char* name
 	}, ; 214
 	%struct.MarshalMethodName {
-		i64 u0x0000006506000c58, ; name: n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
+		i64 u0x0000006506000c70, ; name: n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.213_name; char* name
 	}, ; 215
 	%struct.MarshalMethodName {
-		i64 u0x0000006506002201, ; name: n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
+		i64 u0x0000006506000c71, ; name: n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)
 		ptr @.MarshalMethodName.214_name; char* name
 	}, ; 216
 	%struct.MarshalMethodName {
-		i64 u0x0000000000000000, ; name: 
+		i64 u0x000000650600221d, ; name: n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)
 		ptr @.MarshalMethodName.215_name; char* name
-	} ; 217
+	}, ; 217
+	%struct.MarshalMethodName {
+		i64 u0x0000000000000000, ; name: 
+		ptr @.MarshalMethodName.216_name; char* name
+	} ; 218
 ], align 8
 
 ; get_function_pointer (uint32_t mono_image_index, uint32_t class_index, uint32_t method_token, void*& target_ptr)
@@ -1475,30 +1484,30 @@ target triple = "aarch64-unknown-linux-android21"
 @native_cb_putValue_0_1_60002b1 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_removeValue_0_1_60002b2 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_verify_0_2_600024e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onItemClick_0_3_60003e0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onItemLongClick_0_4_60003f4 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_afterTextChanged_0_5_60006c1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_beforeTextChanged_0_5_60006c2 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTextChanged_0_5_60006c3 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onClick_0_6_6000b20 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onFocusChange_0_7_6000b32 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLayoutChange_0_8_6000b46 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongClick_0_9_6000b5d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b52 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTouch_0_11_6000b74 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_close_0_12_6001b2a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_6001b2b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_6001b2c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_read_0_12_6001b2d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_equals_0_13_600205f = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_hashCode_0_13_6002060 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_toString_0_13_6002061 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_close_0_14_6001b59 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_flush_0_14_6001b5a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_6001b5b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_6001b5c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_write_0_14_6001b5d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_run_0_15_600214d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onItemClick_0_3_60003e3 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onItemLongClick_0_4_60003f7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_afterTextChanged_0_5_60006c4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_beforeTextChanged_0_5_60006c5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTextChanged_0_5_60006c6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onClick_0_6_6000b26 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onFocusChange_0_7_6000b38 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLayoutChange_0_8_6000b4c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongClick_0_9_6000b63 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b58 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTouch_0_11_6000b7a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_close_0_12_6001b46 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001b47 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001b48 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_read_0_12_6001b49 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_equals_0_13_600207b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_hashCode_0_13_600207c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_toString_0_13_600207d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_close_0_14_6001b75 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_flush_0_14_6001b76 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001b77 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001b78 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_write_0_14_6001b79 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_run_0_15_6002169 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onBytesTransferred_1_16_600011c = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onTransferEnd_1_16_600011d = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onTransferInitializing_1_16_600011e = internal dso_local unnamed_addr global ptr null, align 8
@@ -1618,55 +1627,56 @@ target triple = "aarch64-unknown-linux-android21"
 @native_cb_onVideoSizeChanged_3_19_6000ac5 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onVideoSizeChanged_3_19_6000ac6 = internal dso_local unnamed_addr global ptr null, align 8
 @native_cb_onVolumeChanged_3_19_6000ac7 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onPrepared_0_20_6000980 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onInfo_0_21_6000974 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onError_0_22_6000968 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBufferingUpdate_0_23_6000950 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onCompletion_0_24_600095c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onReceive_0_25_600171a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onAvailable_0_26_6001490 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLost_0_26_6001491 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_uncaughtException_0_27_60020b1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBind_0_28_6001951 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onStartCommand_0_28_6001952 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onCreate_0_29_60018aa = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onResume_0_29_60018ab = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onPause_0_29_60018ac = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onPictureInPictureModeChanged_0_29_60018ad = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onStop_0_29_60018ae = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onTrimMemory_0_29_60018af = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDestroy_0_29_60018b0 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onWindowFocusChanged_0_29_60018b1 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onConfigurationChanged_0_29_60018b2 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onBackPressed_0_29_60018b3 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyDown_0_29_60018b4 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyUp_0_29_60018b5 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onKeyLongPress_0_29_60018b6 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureAvailable_0_30_600108b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureDestroyed_0_30_600108c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureSizeChanged_0_30_600108d = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSurfaceTextureUpdated_0_30_600108e = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDown_0_31_6000c54 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onScroll_0_31_6000c55 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLongPress_0_31_6000c56 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onViewAttachedToWindow_0_32_6000b13 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onViewDetachedFromWindow_0_32_6000b14 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onClick_0_33_60007ac = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_updateDrawState_0_33_60007ad = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getCount_0_34_6000489 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getItem_0_34_600048a = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getItemId_0_34_600048b = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getView_0_34_600048c = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_draw_0_35_60015f8 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_setAlpha_0_35_60015f9 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_setColorFilter_0_35_60015fa = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_getOpacity_0_35_60015fb = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onMeasure_0_36_6000afb = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onLayout_0_37_6001113 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onDraw_0_36_6000afc = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onSingleTapConfirmed_0_31_6000c57 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_onFling_0_31_6000c58 = internal dso_local unnamed_addr global ptr null, align 8
-@native_cb_activate_0_38_6002201 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPrepared_0_20_6000983 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onInfo_0_21_6000977 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onError_0_22_600096b = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBufferingUpdate_0_23_6000953 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCompletion_0_24_600095f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onReceive_0_25_6001736 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onAvailable_0_26_60014ac = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLost_0_26_60014ad = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_uncaughtException_0_27_60020cd = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBind_0_28_600196d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onStartCommand_0_28_600196e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onCreate_0_29_60018c6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onResume_0_29_60018c7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPause_0_29_60018c8 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onPictureInPictureModeChanged_0_29_60018c9 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onStop_0_29_60018ca = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onTrimMemory_0_29_60018cb = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDestroy_0_29_60018cc = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onWindowFocusChanged_0_29_60018cd = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onConfigurationChanged_0_29_60018ce = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onBackPressed_0_29_60018cf = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyDown_0_29_60018d0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyUp_0_29_60018d1 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onKeyLongPress_0_29_60018d2 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureAvailable_0_30_60010a4 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureDestroyed_0_30_60010a5 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureSizeChanged_0_30_60010a6 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSurfaceTextureUpdated_0_30_60010a7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDown_0_31_6000c6d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onScroll_0_31_6000c6e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLongPress_0_31_6000c6f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onViewAttachedToWindow_0_32_6000b19 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onViewDetachedFromWindow_0_32_6000b1a = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onClick_0_33_60007af = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_updateDrawState_0_33_60007b0 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getCount_0_34_600048c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getItem_0_34_600048d = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getItemId_0_34_600048e = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getView_0_34_600048f = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onGlobalLayout_0_35_6000bc7 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_draw_0_36_6001614 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_setAlpha_0_36_6001615 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_setColorFilter_0_36_6001616 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_getOpacity_0_36_6001617 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onMeasure_0_37_6000b01 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onLayout_0_38_600112c = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onDraw_0_37_6000b02 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onSingleTapConfirmed_0_31_6000c70 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_onFling_0_31_6000c71 = internal dso_local unnamed_addr global ptr null, align 8
+@native_cb_activate_0_39_600221d = internal dso_local unnamed_addr global ptr null, align 8
 
 ; Functions
 
@@ -1677,7 +1687,7 @@ define void @xamarin_app_init(ptr nocapture noundef readnone %env, ptr noundef %
 	br i1 %fnIsNull, label %1, label %2
 
 1: ; preds = %0
-	%putsResult = call noundef i32 @puts(ptr @.mm.39)
+	%putsResult = call noundef i32 @puts(ptr @.mm.40)
 	call void @abort()
 	unreachable 
 
@@ -2344,14 +2354,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_widget_AdapterView_1OnItemClickListenerImplementor_n_1onItemClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2, i64 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onItemClick_0_3_60003e0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onItemClick_0_3_60003e3, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 3, i32 noundef 100664288, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemClick_0_3_60003e0)
-	%cb2 = load ptr, ptr @native_cb_onItemClick_0_3_60003e0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 3, i32 noundef 100664291, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemClick_0_3_60003e3)
+	%cb2 = load ptr, ptr @native_cb_onItemClick_0_3_60003e3, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2370,14 +2380,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_widget_AdapterView_1OnItemLongClickListenerImplementor_n_1onItemLongClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1, i32 noundef %2, i64 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003f4, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003f7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 4, i32 noundef 100664308, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemLongClick_0_4_60003f4)
-	%cb2 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003f4, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 4, i32 noundef 100664311, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onItemLongClick_0_4_60003f7)
+	%cb2 = load ptr, ptr @native_cb_onItemLongClick_0_4_60003f7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2396,14 +2406,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1afterTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006c1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006c4, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665025, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_afterTextChanged_0_5_60006c1)
-	%cb2 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006c1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665028, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_afterTextChanged_0_5_60006c4)
+	%cb2 = load ptr, ptr @native_cb_afterTextChanged_0_5_60006c4, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2422,14 +2432,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1beforeTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006c2, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006c5, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665026, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_beforeTextChanged_0_5_60006c2)
-	%cb2 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006c2, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665029, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_beforeTextChanged_0_5_60006c5)
+	%cb2 = load ptr, ptr @native_cb_beforeTextChanged_0_5_60006c5, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2448,14 +2458,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_text_TextWatcherImplementor_n_1onTextChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTextChanged_0_5_60006c3, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTextChanged_0_5_60006c6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %4
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665027, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTextChanged_0_5_60006c3)
-	%cb2 = load ptr, ptr @native_cb_onTextChanged_0_5_60006c3, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 5, i32 noundef 100665030, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTextChanged_0_5_60006c6)
+	%cb2 = load ptr, ptr @native_cb_onTextChanged_0_5_60006c6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %4
@@ -2474,14 +2484,14 @@ callbackLoaded: ; preds = %loadCallback, %4
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnClickListenerImplementor_n_1onClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onClick_0_6_6000b20, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onClick_0_6_6000b26, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 6, i32 noundef 100666144, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_6_6000b20)
-	%cb2 = load ptr, ptr @native_cb_onClick_0_6_6000b20, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 6, i32 noundef 100666150, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_6_6000b26)
+	%cb2 = load ptr, ptr @native_cb_onClick_0_6_6000b26, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2500,14 +2510,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnFocusChangeListenerImplementor_n_1onFocusChange(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i1 noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b32, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b38, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 7, i32 noundef 100666162, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFocusChange_0_7_6000b32)
-	%cb2 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b32, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 7, i32 noundef 100666168, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFocusChange_0_7_6000b38)
+	%cb2 = load ptr, ptr @native_cb_onFocusChange_0_7_6000b38, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2526,14 +2536,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_view_View_1OnLayoutChangeListenerImplementor_n_1onLayoutChange(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, i32 noundef %4, i32 noundef %5, i32 noundef %6, i32 noundef %7, i32 noundef %8) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b46, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b4c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %9
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 8, i32 noundef 100666182, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayoutChange_0_8_6000b46)
-	%cb2 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b46, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 8, i32 noundef 100666188, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayoutChange_0_8_6000b4c)
+	%cb2 = load ptr, ptr @native_cb_onLayoutChange_0_8_6000b4c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %9
@@ -2552,14 +2562,14 @@ callbackLoaded: ; preds = %loadCallback, %9
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnLongClickListenerImplementor_n_1onLongClick(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongClick_0_9_6000b5d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongClick_0_9_6000b63, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 9, i32 noundef 100666205, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClick_0_9_6000b5d)
-	%cb2 = load ptr, ptr @native_cb_onLongClick_0_9_6000b5d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 9, i32 noundef 100666211, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClick_0_9_6000b63)
+	%cb2 = load ptr, ptr @native_cb_onLongClick_0_9_6000b63, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2578,14 +2588,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnLongClickListenerImplementor_n_1onLongClickUseDefaultHapticFeedback(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b52, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b58, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 10, i32 noundef 100666194, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b52)
-	%cb2 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b52, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 10, i32 noundef 100666200, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b58)
+	%cb2 = load ptr, ptr @native_cb_onLongClickUseDefaultHapticFeedback_0_10_6000b58, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2604,14 +2614,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_view_View_1OnTouchListenerImplementor_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666228, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b74)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666234, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b7a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2630,14 +2640,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragTouchListener_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666228, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b74)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666234, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b7a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2656,14 +2666,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeTouchListener_n_1onTouch__Landroid_view_View_2Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666228, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b74)
-	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b74, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 11, i32 noundef 100666234, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTouch_0_11_6000b7a)
+	%cb2 = load ptr, ptr @native_cb_onTouch_0_11_6000b7a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -2682,14 +2692,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_InputStreamAdapter_n_1close(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_close_0_12_6001b2a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_close_0_12_6001b46, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670250, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_12_6001b2a)
-	%cb2 = load ptr, ptr @native_cb_close_0_12_6001b2a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670278, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_12_6001b46)
+	%cb2 = load ptr, ptr @native_cb_close_0_12_6001b46, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2708,14 +2718,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b2b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b47, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670251, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b2b)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b2b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670279, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b47)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b47, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2734,14 +2744,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read___3B(ptr noundef %env, ptr noundef %klass, ptr noundef %bytes) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b2c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b48, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670252, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b2c)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b2c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670280, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b48)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b48, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2760,14 +2770,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_InputStreamAdapter_n_1read___3BII(ptr noundef %env, ptr noundef %klass, ptr noundef %bytes, i32 noundef %offset, i32 noundef %length) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b2d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_read_0_12_6001b49, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670253, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b2d)
-	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b2d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 12, i32 noundef 100670281, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_read_0_12_6001b49)
+	%cb2 = load ptr, ptr @native_cb_read_0_12_6001b49, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2786,14 +2796,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_mono_android_runtime_JavaObject_n_1equals(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_equals_0_13_600205f, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_equals_0_13_600207b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671583, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_equals_0_13_600205f)
-	%cb2 = load ptr, ptr @native_cb_equals_0_13_600205f, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671611, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_equals_0_13_600207b)
+	%cb2 = load ptr, ptr @native_cb_equals_0_13_600207b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -2812,14 +2822,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_mono_android_runtime_JavaObject_n_1hashCode(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_hashCode_0_13_6002060, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_hashCode_0_13_600207c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671584, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_hashCode_0_13_6002060)
-	%cb2 = load ptr, ptr @native_cb_hashCode_0_13_6002060, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671612, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_hashCode_0_13_600207c)
+	%cb2 = load ptr, ptr @native_cb_hashCode_0_13_600207c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2838,14 +2848,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_mono_android_runtime_JavaObject_n_1toString(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_toString_0_13_6002061, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_toString_0_13_600207d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671585, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_toString_0_13_6002061)
-	%cb2 = load ptr, ptr @native_cb_toString_0_13_6002061, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 13, i32 noundef 100671613, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_toString_0_13_600207d)
+	%cb2 = load ptr, ptr @native_cb_toString_0_13_600207d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2864,14 +2874,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1close(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_close_0_14_6001b59, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_close_0_14_6001b75, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670297, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_14_6001b59)
-	%cb2 = load ptr, ptr @native_cb_close_0_14_6001b59, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670325, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_close_0_14_6001b75)
+	%cb2 = load ptr, ptr @native_cb_close_0_14_6001b75, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2890,14 +2900,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1flush(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_flush_0_14_6001b5a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_flush_0_14_6001b76, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670298, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_flush_0_14_6001b5a)
-	%cb2 = load ptr, ptr @native_cb_flush_0_14_6001b5a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670326, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_flush_0_14_6001b76)
+	%cb2 = load ptr, ptr @native_cb_flush_0_14_6001b76, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2916,14 +2926,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write___3B(ptr noundef %env, ptr noundef %klass, ptr noundef %buffer) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b5b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b77, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670299, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b5b)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b5b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670327, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b77)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b77, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2942,14 +2952,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write___3BII(ptr noundef %env, ptr noundef %klass, ptr noundef %buffer, i32 noundef %offset, i32 noundef %length) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b5c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b78, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670300, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b5c)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b5c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670328, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b78)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b78, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2968,14 +2978,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_runtime_OutputStreamAdapter_n_1write__I(ptr noundef %env, ptr noundef %klass, i32 noundef %oneByte) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b5d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_write_0_14_6001b79, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670301, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b5d)
-	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b5d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 14, i32 noundef 100670329, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_write_0_14_6001b79)
+	%cb2 = load ptr, ptr @native_cb_write_0_14_6001b79, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -2994,14 +3004,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_java_lang_Runnable_n_1run__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_run_0_15_600214d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_run_0_15_6002169, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671821, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_600214d)
-	%cb2 = load ptr, ptr @native_cb_run_0_15_600214d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671849, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6002169)
+	%cb2 = load ptr, ptr @native_cb_run_0_15_6002169, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -3020,14 +3030,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_java_lang_RunnableImplementor_n_1run__(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_run_0_15_600214d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_run_0_15_6002169, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671821, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_600214d)
-	%cb2 = load ptr, ptr @native_cb_run_0_15_600214d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 15, i32 noundef 100671849, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_run_0_15_6002169)
+	%cb2 = load ptr, ptr @native_cb_run_0_15_6002169, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6140,14 +6150,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1PreparedListener_n_1onPrepared(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onPrepared_0_20_6000980, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onPrepared_0_20_6000983, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 20, i32 noundef 100665728, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPrepared_0_20_6000980)
-	%cb2 = load ptr, ptr @native_cb_onPrepared_0_20_6000980, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 20, i32 noundef 100665731, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPrepared_0_20_6000983)
+	%cb2 = load ptr, ptr @native_cb_onPrepared_0_20_6000983, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -6166,14 +6176,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1InfoListener_n_1onInfo(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onInfo_0_21_6000974, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onInfo_0_21_6000977, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 21, i32 noundef 100665716, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onInfo_0_21_6000974)
-	%cb2 = load ptr, ptr @native_cb_onInfo_0_21_6000974, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 21, i32 noundef 100665719, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onInfo_0_21_6000977)
+	%cb2 = load ptr, ptr @native_cb_onInfo_0_21_6000977, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -6192,14 +6202,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1ErrorListener_n_1onError(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onError_0_22_6000968, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onError_0_22_600096b, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 22, i32 noundef 100665704, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onError_0_22_6000968)
-	%cb2 = load ptr, ptr @native_cb_onError_0_22_6000968, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 22, i32 noundef 100665707, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onError_0_22_600096b)
+	%cb2 = load ptr, ptr @native_cb_onError_0_22_600096b, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -6218,14 +6228,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1BufferingListener_n_1onBufferingUpdate(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_6000950, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_6000953, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 23, i32 noundef 100665680, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBufferingUpdate_0_23_6000950)
-	%cb2 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_6000950, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 23, i32 noundef 100665683, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBufferingUpdate_0_23_6000953)
+	%cb2 = load ptr, ptr @native_cb_onBufferingUpdate_0_23_6000953, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -6244,14 +6254,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64928605a5ef146bd8_MediaPlayerKernel_1CompletionListener_n_1onCompletion(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onCompletion_0_24_600095c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onCompletion_0_24_600095f, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 24, i32 noundef 100665692, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCompletion_0_24_600095c)
-	%cb2 = load ptr, ptr @native_cb_onCompletion_0_24_600095c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 24, i32 noundef 100665695, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCompletion_0_24_600095f)
+	%cb2 = load ptr, ptr @native_cb_onCompletion_0_24_600095f, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -6270,14 +6280,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_com_taolive_phone_BootReceiver_n_1onReceive__Landroid_content_Context_2Landroid_content_Intent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %context, ptr noundef %intent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onReceive_0_25_600171a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onReceive_0_25_6001736, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669210, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_25_600171a)
-	%cb2 = load ptr, ptr @native_cb_onReceive_0_25_600171a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669238, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_25_6001736)
+	%cb2 = load ptr, ptr @native_cb_onReceive_0_25_6001736, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6296,14 +6306,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_com_taolive_phone_PipActionReceiver_n_1onReceive__Landroid_content_Context_2Landroid_content_Intent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %context, ptr noundef %intent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onReceive_0_25_600171a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onReceive_0_25_6001736, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669210, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_25_600171a)
-	%cb2 = load ptr, ptr @native_cb_onReceive_0_25_600171a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 25, i32 noundef 100669238, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onReceive_0_25_6001736)
+	%cb2 = load ptr, ptr @native_cb_onReceive_0_25_6001736, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6322,14 +6332,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_CellularAssist_1CellularWatchCallback_n_1onAvailable(ptr noundef %env, ptr noundef %klass, ptr noundef %network) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onAvailable_0_26_6001490, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onAvailable_0_26_60014ac, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100668560, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAvailable_0_26_6001490)
-	%cb2 = load ptr, ptr @native_cb_onAvailable_0_26_6001490, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100668588, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onAvailable_0_26_60014ac)
+	%cb2 = load ptr, ptr @native_cb_onAvailable_0_26_60014ac, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6348,14 +6358,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_CellularAssist_1CellularWatchCallback_n_1onLost(ptr noundef %env, ptr noundef %klass, ptr noundef %network) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLost_0_26_6001491, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLost_0_26_60014ad, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100668561, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLost_0_26_6001491)
-	%cb2 = load ptr, ptr @native_cb_onLost_0_26_6001491, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 26, i32 noundef 100668589, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLost_0_26_60014ad)
+	%cb2 = load ptr, ptr @native_cb_onLost_0_26_60014ad, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6374,14 +6384,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_UncaughtCrashPeer_n_1uncaughtException(ptr noundef %env, ptr noundef %klass, ptr noundef %0, ptr noundef %1) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_uncaughtException_0_27_60020b1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_uncaughtException_0_27_60020cd, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %2
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100671665, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_uncaughtException_0_27_60020b1)
-	%cb2 = load ptr, ptr @native_cb_uncaughtException_0_27_60020b1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 27, i32 noundef 100671693, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_uncaughtException_0_27_60020cd)
+	%cb2 = load ptr, ptr @native_cb_uncaughtException_0_27_60020cd, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %2
@@ -6400,14 +6410,14 @@ callbackLoaded: ; preds = %loadCallback, %2
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_com_taolive_phone_KeepAliveService_n_1onBind(ptr noundef %env, ptr noundef %klass, ptr noundef %intent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBind_0_28_6001951, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBind_0_28_600196d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669777, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBind_0_28_6001951)
-	%cb2 = load ptr, ptr @native_cb_onBind_0_28_6001951, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669805, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBind_0_28_600196d)
+	%cb2 = load ptr, ptr @native_cb_onBind_0_28_600196d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6426,14 +6436,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_com_taolive_phone_KeepAliveService_n_1onStartCommand(ptr noundef %env, ptr noundef %klass, ptr noundef %intent, i32 noundef %flags, i32 noundef %startId) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onStartCommand_0_28_6001952, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onStartCommand_0_28_600196e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669778, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStartCommand_0_28_6001952)
-	%cb2 = load ptr, ptr @native_cb_onStartCommand_0_28_6001952, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 28, i32 noundef 100669806, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStartCommand_0_28_600196e)
+	%cb2 = load ptr, ptr @native_cb_onStartCommand_0_28_600196e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6452,14 +6462,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onCreate(ptr noundef %env, ptr noundef %klass, ptr noundef %savedInstanceState) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onCreate_0_29_60018aa, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onCreate_0_29_60018c6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669610, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCreate_0_29_60018aa)
-	%cb2 = load ptr, ptr @native_cb_onCreate_0_29_60018aa, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669638, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onCreate_0_29_60018c6)
+	%cb2 = load ptr, ptr @native_cb_onCreate_0_29_60018c6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6478,14 +6488,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onResume(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onResume_0_29_60018ab, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onResume_0_29_60018c7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669611, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onResume_0_29_60018ab)
-	%cb2 = load ptr, ptr @native_cb_onResume_0_29_60018ab, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669639, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onResume_0_29_60018c7)
+	%cb2 = load ptr, ptr @native_cb_onResume_0_29_60018c7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6504,14 +6514,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onPause(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onPause_0_29_60018ac, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onPause_0_29_60018c8, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669612, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPause_0_29_60018ac)
-	%cb2 = load ptr, ptr @native_cb_onPause_0_29_60018ac, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669640, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPause_0_29_60018c8)
+	%cb2 = load ptr, ptr @native_cb_onPause_0_29_60018c8, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6530,14 +6540,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onPictureInPictureModeChanged(ptr noundef %env, ptr noundef %klass, i1 noundef %isInPipMode, ptr noundef %newConfig) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onPictureInPictureModeChanged_0_29_60018ad, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onPictureInPictureModeChanged_0_29_60018c9, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669613, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPictureInPictureModeChanged_0_29_60018ad)
-	%cb2 = load ptr, ptr @native_cb_onPictureInPictureModeChanged_0_29_60018ad, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669641, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onPictureInPictureModeChanged_0_29_60018c9)
+	%cb2 = load ptr, ptr @native_cb_onPictureInPictureModeChanged_0_29_60018c9, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6556,14 +6566,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onStop(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onStop_0_29_60018ae, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onStop_0_29_60018ca, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669614, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStop_0_29_60018ae)
-	%cb2 = load ptr, ptr @native_cb_onStop_0_29_60018ae, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669642, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onStop_0_29_60018ca)
+	%cb2 = load ptr, ptr @native_cb_onStop_0_29_60018ca, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6582,14 +6592,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onTrimMemory(ptr noundef %env, ptr noundef %klass, i32 noundef %trimLevel) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onTrimMemory_0_29_60018af, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onTrimMemory_0_29_60018cb, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669615, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTrimMemory_0_29_60018af)
-	%cb2 = load ptr, ptr @native_cb_onTrimMemory_0_29_60018af, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669643, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onTrimMemory_0_29_60018cb)
+	%cb2 = load ptr, ptr @native_cb_onTrimMemory_0_29_60018cb, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6608,14 +6618,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onDestroy(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDestroy_0_29_60018b0, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDestroy_0_29_60018cc, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669616, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDestroy_0_29_60018b0)
-	%cb2 = load ptr, ptr @native_cb_onDestroy_0_29_60018b0, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669644, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDestroy_0_29_60018cc)
+	%cb2 = load ptr, ptr @native_cb_onDestroy_0_29_60018cc, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6634,14 +6644,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onWindowFocusChanged(ptr noundef %env, ptr noundef %klass, i1 noundef %hasFocus) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onWindowFocusChanged_0_29_60018b1, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onWindowFocusChanged_0_29_60018cd, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669617, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onWindowFocusChanged_0_29_60018b1)
-	%cb2 = load ptr, ptr @native_cb_onWindowFocusChanged_0_29_60018b1, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669645, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onWindowFocusChanged_0_29_60018cd)
+	%cb2 = load ptr, ptr @native_cb_onWindowFocusChanged_0_29_60018cd, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6660,14 +6670,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onConfigurationChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %newConfig) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onConfigurationChanged_0_29_60018b2, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onConfigurationChanged_0_29_60018ce, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669618, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onConfigurationChanged_0_29_60018b2)
-	%cb2 = load ptr, ptr @native_cb_onConfigurationChanged_0_29_60018b2, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669646, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onConfigurationChanged_0_29_60018ce)
+	%cb2 = load ptr, ptr @native_cb_onConfigurationChanged_0_29_60018ce, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6686,14 +6696,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onBackPressed(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onBackPressed_0_29_60018b3, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onBackPressed_0_29_60018cf, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669619, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBackPressed_0_29_60018b3)
-	%cb2 = load ptr, ptr @native_cb_onBackPressed_0_29_60018b3, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669647, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onBackPressed_0_29_60018cf)
+	%cb2 = load ptr, ptr @native_cb_onBackPressed_0_29_60018cf, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6712,14 +6722,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyDown(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyDown_0_29_60018b4, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyDown_0_29_60018d0, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669620, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyDown_0_29_60018b4)
-	%cb2 = load ptr, ptr @native_cb_onKeyDown_0_29_60018b4, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669648, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyDown_0_29_60018d0)
+	%cb2 = load ptr, ptr @native_cb_onKeyDown_0_29_60018d0, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6738,14 +6748,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyUp(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyUp_0_29_60018b5, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyUp_0_29_60018d1, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669621, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyUp_0_29_60018b5)
-	%cb2 = load ptr, ptr @native_cb_onKeyUp_0_29_60018b5, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669649, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyUp_0_29_60018d1)
+	%cb2 = load ptr, ptr @native_cb_onKeyUp_0_29_60018d1, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6764,14 +6774,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_n_1onKeyLongPress(ptr noundef %env, ptr noundef %klass, i32 noundef %keyCode, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onKeyLongPress_0_29_60018b6, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onKeyLongPress_0_29_60018d2, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669622, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyLongPress_0_29_60018b6)
-	%cb2 = load ptr, ptr @native_cb_onKeyLongPress_0_29_60018b6, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 29, i32 noundef 100669650, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onKeyLongPress_0_29_60018d2)
+	%cb2 = load ptr, ptr @native_cb_onKeyLongPress_0_29_60018d2, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6790,14 +6800,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureAvailable(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_30_600108b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_30_60010a4, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667531, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureAvailable_0_30_600108b)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_30_600108b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667556, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureAvailable_0_30_60010a4)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureAvailable_0_30_60010a4, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -6816,14 +6826,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureDestroyed(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_30_600108c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_30_60010a5, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667532, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureDestroyed_0_30_600108c)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_30_600108c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667557, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureDestroyed_0_30_60010a5)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureDestroyed_0_30_60010a5, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -6842,14 +6852,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureSizeChanged(ptr noundef %env, ptr noundef %klass, ptr noundef %0, i32 noundef %1, i32 noundef %2) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_30_600108d, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_30_60010a6, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %3
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667533, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureSizeChanged_0_30_600108d)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_30_600108d, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667558, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureSizeChanged_0_30_60010a6)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureSizeChanged_0_30_60010a6, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %3
@@ -6868,14 +6878,14 @@ callbackLoaded: ; preds = %loadCallback, %3
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TextureHook_n_1onSurfaceTextureUpdated(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_30_600108e, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_30_60010a7, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667534, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureUpdated_0_30_600108e)
-	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_30_600108e, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 30, i32 noundef 100667559, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSurfaceTextureUpdated_0_30_60010a7)
+	%cb2 = load ptr, ptr @native_cb_onSurfaceTextureUpdated_0_30_60010a7, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -6894,14 +6904,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666452, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c54)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666477, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c6d)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6920,14 +6930,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeGesture_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666452, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c54)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666477, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c6d)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6946,14 +6956,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onDown__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666452, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c54)
-	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c54, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666477, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDown_0_31_6000c6d)
+	%cb2 = load ptr, ptr @native_cb_onDown_0_31_6000c6d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6972,14 +6982,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666453, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c55)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666478, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c6e)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -6998,14 +7008,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabSwipeGesture_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666453, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c55)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666478, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c6e)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7024,14 +7034,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onScroll__Landroid_view_MotionEvent_2Landroid_view_MotionEvent_2FF(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %distanceX, float noundef %distanceY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666453, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c55)
-	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c55, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666478, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onScroll_0_31_6000c6e)
+	%cb2 = load ptr, ptr @native_cb_onScroll_0_31_6000c6e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7050,14 +7060,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1SortDragGesture_n_1onLongPress__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongPress_0_31_6000c56, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongPress_0_31_6000c6f, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666454, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_31_6000c56)
-	%cb2 = load ptr, ptr @native_cb_onLongPress_0_31_6000c56, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666479, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_31_6000c6f)
+	%cb2 = load ptr, ptr @native_cb_onLongPress_0_31_6000c6f, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7076,14 +7086,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onLongPress__Landroid_view_MotionEvent_2(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLongPress_0_31_6000c56, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLongPress_0_31_6000c6f, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666454, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_31_6000c56)
-	%cb2 = load ptr, ptr @native_cb_onLongPress_0_31_6000c56, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666479, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLongPress_0_31_6000c6f)
+	%cb2 = load ptr, ptr @native_cb_onLongPress_0_31_6000c6f, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7102,14 +7112,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1ListTopInsetReinset_n_1onViewAttachedToWindow(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_32_6000b13, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_32_6000b19, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100666131, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewAttachedToWindow_0_32_6000b13)
-	%cb2 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_32_6000b13, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100666137, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewAttachedToWindow_0_32_6000b19)
+	%cb2 = load ptr, ptr @native_cb_onViewAttachedToWindow_0_32_6000b19, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -7128,14 +7138,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1ListTopInsetReinset_n_1onViewDetachedFromWindow(ptr noundef %env, ptr noundef %klass, ptr noundef %0) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_32_6000b14, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_32_6000b1a, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %1
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100666132, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewDetachedFromWindow_0_32_6000b14)
-	%cb2 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_32_6000b14, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 32, i32 noundef 100666138, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onViewDetachedFromWindow_0_32_6000b1a)
+	%cb2 = load ptr, ptr @native_cb_onViewDetachedFromWindow_0_32_6000b1a, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %1
@@ -7154,14 +7164,14 @@ callbackLoaded: ; preds = %loadCallback, %1
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1EmptyLinkSpan_n_1onClick(ptr noundef %env, ptr noundef %klass, ptr noundef %widget) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onClick_0_33_60007ac, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onClick_0_33_60007af, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665260, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_33_60007ac)
-	%cb2 = load ptr, ptr @native_cb_onClick_0_33_60007ac, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665263, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onClick_0_33_60007af)
+	%cb2 = load ptr, ptr @native_cb_onClick_0_33_60007af, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7180,14 +7190,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1EmptyLinkSpan_n_1updateDrawState(ptr noundef %env, ptr noundef %klass, ptr noundef %paint) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_updateDrawState_0_33_60007ad, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_updateDrawState_0_33_60007b0, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665261, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_updateDrawState_0_33_60007ad)
-	%cb2 = load ptr, ptr @native_cb_updateDrawState_0_33_60007ad, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 33, i32 noundef 100665264, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_updateDrawState_0_33_60007b0)
+	%cb2 = load ptr, ptr @native_cb_updateDrawState_0_33_60007b0, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7206,14 +7216,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getCount(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getCount_0_34_6000489, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getCount_0_34_600048c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664457, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCount_0_34_6000489)
-	%cb2 = load ptr, ptr @native_cb_getCount_0_34_6000489, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664460, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getCount_0_34_600048c)
+	%cb2 = load ptr, ptr @native_cb_getCount_0_34_600048c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7232,14 +7242,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getItem(ptr noundef %env, ptr noundef %klass, i32 noundef %position) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getItem_0_34_600048a, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getItem_0_34_600048d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664458, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItem_0_34_600048a)
-	%cb2 = load ptr, ptr @native_cb_getItem_0_34_600048a, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664461, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItem_0_34_600048d)
+	%cb2 = load ptr, ptr @native_cb_getItem_0_34_600048d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7258,14 +7268,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i64 @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getItemId(ptr noundef %env, ptr noundef %klass, i32 noundef %position) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getItemId_0_34_600048b, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getItemId_0_34_600048e, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664459, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItemId_0_34_600048b)
-	%cb2 = load ptr, ptr @native_cb_getItemId_0_34_600048b, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664462, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getItemId_0_34_600048e)
+	%cb2 = load ptr, ptr @native_cb_getItemId_0_34_600048e, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7284,14 +7294,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define ptr @Java_crc64b53a6f6c1e1300c1_MainActivity_1ChannelListAdapter_n_1getView(ptr noundef %env, ptr noundef %klass, i32 noundef %position, ptr noundef %convertView, ptr noundef %parent) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getView_0_34_600048c, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getView_0_34_600048f, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664460, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getView_0_34_600048c)
-	%cb2 = load ptr, ptr @native_cb_getView_0_34_600048c, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 34, i32 noundef 100664463, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getView_0_34_600048f)
+	%cb2 = load ptr, ptr @native_cb_getView_0_34_600048f, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7302,6 +7312,32 @@ callbackLoaded: ; preds = %loadCallback, %0
 	ret ptr %1
 }
 
+; Method: System.Void Android.Views.ViewTreeObserver/IOnGlobalLayoutListenerInvoker::n_OnGlobalLayout_mm_wrapper(System.IntPtr,System.IntPtr)
+; Assembly: Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
+; Registered: System.Void Android.Views.ViewTreeObserver/IOnGlobalLayoutListener::OnGlobalLayout()
+; Implemented: System.Void Android.Views.ViewTreeObserver/IOnGlobalLayoutListener::OnGlobalLayout()
+;
+; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
+define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1PipLayoutWatcher_n_1onGlobalLayout(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
+{
+	%cb1 = load ptr, ptr @native_cb_onGlobalLayout_0_35_6000bc7, align 8, !tbaa !3
+	%isNull = icmp eq ptr %cb1, null
+	br i1 %isNull, label %loadCallback, label %callbackLoaded
+
+loadCallback: ; preds = %0
+	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100666311, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onGlobalLayout_0_35_6000bc7)
+	%cb2 = load ptr, ptr @native_cb_onGlobalLayout_0_35_6000bc7, align 8, !tbaa !3
+	br label %callbackLoaded
+
+callbackLoaded: ; preds = %loadCallback, %0
+	%fn = phi ptr
+		 [%cb2, %loadCallback],
+		 [%cb1, %0]
+	tail call void %fn(ptr noundef %env, ptr noundef %klass)
+	ret void
+}
+
 ; Method: System.Void Android.Graphics.Drawables.Drawable::n_Draw_Landroid_graphics_Canvas__mm_wrapper(System.IntPtr,System.IntPtr,System.IntPtr)
 ; Assembly: Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065
 ; Registered: System.Void Android.Graphics.Drawables.Drawable::Draw(Android.Graphics.Canvas)
@@ -7310,14 +7346,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1draw(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_draw_0_35_60015f8, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_draw_0_36_6001614, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100668920, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_draw_0_35_60015f8)
-	%cb2 = load ptr, ptr @native_cb_draw_0_35_60015f8, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100668948, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_draw_0_36_6001614)
+	%cb2 = load ptr, ptr @native_cb_draw_0_36_6001614, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7336,14 +7372,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1setAlpha(ptr noundef %env, ptr noundef %klass, i32 noundef %alpha) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_setAlpha_0_35_60015f9, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_setAlpha_0_36_6001615, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100668921, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setAlpha_0_35_60015f9)
-	%cb2 = load ptr, ptr @native_cb_setAlpha_0_35_60015f9, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100668949, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setAlpha_0_36_6001615)
+	%cb2 = load ptr, ptr @native_cb_setAlpha_0_36_6001615, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7362,14 +7398,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1setColorFilter(ptr noundef %env, ptr noundef %klass, ptr noundef %colorFilter) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_setColorFilter_0_35_60015fa, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_setColorFilter_0_36_6001616, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100668922, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setColorFilter_0_35_60015fa)
-	%cb2 = load ptr, ptr @native_cb_setColorFilter_0_35_60015fa, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100668950, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_setColorFilter_0_36_6001616)
+	%cb2 = load ptr, ptr @native_cb_setColorFilter_0_36_6001616, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7388,14 +7424,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i32 @Java_crc64b53a6f6c1e1300c1_MainActivity_1TabIndicatorDrawable_n_1getOpacity(ptr noundef %env, ptr noundef %klass) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_getOpacity_0_35_60015fb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_getOpacity_0_36_6001617, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 35, i32 noundef 100668923, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getOpacity_0_35_60015fb)
-	%cb2 = load ptr, ptr @native_cb_getOpacity_0_35_60015fb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100668951, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_getOpacity_0_36_6001617)
+	%cb2 = load ptr, ptr @native_cb_getOpacity_0_36_6001617, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7414,14 +7450,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FlowLayout_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_36_6000afb)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666113, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_37_6000b01)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7440,14 +7476,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1MaxHeightScrollView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_36_6000afb)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666113, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_37_6000b01)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7466,14 +7502,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1BarIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_36_6000afb)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666113, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_37_6000b01)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7492,14 +7528,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FullscreenIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_36_6000afb)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666113, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_37_6000b01)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7518,14 +7554,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1LockIconView_n_1onMeasure__II(ptr noundef %env, ptr noundef %klass, i32 noundef %widthMeasureSpec, i32 noundef %heightMeasureSpec) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666107, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_36_6000afb)
-	%cb2 = load ptr, ptr @native_cb_onMeasure_0_36_6000afb, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666113, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onMeasure_0_37_6000b01)
+	%cb2 = load ptr, ptr @native_cb_onMeasure_0_37_6000b01, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7544,14 +7580,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FlowLayout_n_1onLayout(ptr noundef %env, ptr noundef %klass, i1 noundef %changed, i32 noundef %l, i32 noundef %t, i32 noundef %r, i32 noundef %b) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onLayout_0_37_6001113, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onLayout_0_38_600112c, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100667667, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayout_0_37_6001113)
-	%cb2 = load ptr, ptr @native_cb_onLayout_0_37_6001113, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 38, i32 noundef 100667692, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onLayout_0_38_600112c)
+	%cb2 = load ptr, ptr @native_cb_onLayout_0_38_600112c, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7570,14 +7606,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1SwitchView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_36_6000afc)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666114, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_37_6000b02)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7596,14 +7632,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1HudIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_36_6000afc)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666114, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_37_6000b02)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7622,14 +7658,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1BarIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_36_6000afc)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666114, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_37_6000b02)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7648,14 +7684,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1FullscreenIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_36_6000afc)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666114, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_37_6000b02)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7674,14 +7710,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_crc64b53a6f6c1e1300c1_MainActivity_1LockIconView_n_1onDraw__Landroid_graphics_Canvas_2(ptr noundef %env, ptr noundef %klass, ptr noundef %canvas) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 36, i32 noundef 100666108, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_36_6000afc)
-	%cb2 = load ptr, ptr @native_cb_onDraw_0_36_6000afc, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 37, i32 noundef 100666114, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onDraw_0_37_6000b02)
+	%cb2 = load ptr, ptr @native_cb_onDraw_0_37_6000b02, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7700,14 +7736,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onSingleTapConfirmed(ptr noundef %env, ptr noundef %klass, ptr noundef %e) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_31_6000c57, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_31_6000c70, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666455, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSingleTapConfirmed_0_31_6000c57)
-	%cb2 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_31_6000c57, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666480, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onSingleTapConfirmed_0_31_6000c70)
+	%cb2 = load ptr, ptr @native_cb_onSingleTapConfirmed_0_31_6000c70, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7726,14 +7762,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define i1 @Java_crc64b53a6f6c1e1300c1_MainActivity_1PhoneGestureListener_n_1onFling(ptr noundef %env, ptr noundef %klass, ptr noundef %e1, ptr noundef %e2, float noundef %velocityX, float noundef %velocityY) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_onFling_0_31_6000c58, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_onFling_0_31_6000c71, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666456, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFling_0_31_6000c58)
-	%cb2 = load ptr, ptr @native_cb_onFling_0_31_6000c58, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 31, i32 noundef 100666481, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_onFling_0_31_6000c71)
+	%cb2 = load ptr, ptr @native_cb_onFling_0_31_6000c71, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7752,14 +7788,14 @@ callbackLoaded: ; preds = %loadCallback, %0
 ; Function attributes: "min-legal-vector-width"="0" mustprogress "no-trapping-math"="true" "stack-protector-buffer-size"="8" uwtable
 define void @Java_mono_android_TypeManager_n_1activate(ptr noundef %env, ptr noundef %klass, ptr noundef %jnienv, ptr noundef %jclass, ptr noundef %typename_ptr, ptr noundef %signature_ptr) local_unnamed_addr #3
 {
-	%cb1 = load ptr, ptr @native_cb_activate_0_38_6002201, align 8, !tbaa !3
+	%cb1 = load ptr, ptr @native_cb_activate_0_39_600221d, align 8, !tbaa !3
 	%isNull = icmp eq ptr %cb1, null
 	br i1 %isNull, label %loadCallback, label %callbackLoaded
 
 loadCallback: ; preds = %0
 	%get_func_ptr = load ptr, ptr @get_function_pointer, align 8, !tbaa !3
-	call void %get_func_ptr(i32 noundef 101, i32 noundef 38, i32 noundef 100672001, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_activate_0_38_6002201)
-	%cb2 = load ptr, ptr @native_cb_activate_0_38_6002201, align 8, !tbaa !3
+	call void %get_func_ptr(i32 noundef 101, i32 noundef 39, i32 noundef 100672029, ptr nonnull noundef align(8) dereferenceable(8) @native_cb_activate_0_39_600221d)
+	%cb2 = load ptr, ptr @native_cb_activate_0_39_600221d, align 8, !tbaa !3
 	br label %callbackLoaded
 
 callbackLoaded: ; preds = %loadCallback, %0
@@ -7806,11 +7842,12 @@ callbackLoaded: ; preds = %loadCallback, %0
 @.mm.32 = private unnamed_addr constant [136 x i8] c"Android.Views.View/IOnAttachStateChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
 @.mm.33 = private unnamed_addr constant [114 x i8] c"Android.Text.Style.ClickableSpan, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
 @.mm.34 = private unnamed_addr constant [108 x i8] c"Android.Widget.BaseAdapter, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.35 = private unnamed_addr constant [117 x i8] c"Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.36 = private unnamed_addr constant [100 x i8] c"Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.37 = private unnamed_addr constant [105 x i8] c"Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.38 = private unnamed_addr constant [122 x i8] c"Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
-@.mm.39 = private unnamed_addr constant [40 x i8] c"get_function_pointer MUST be specified\0A\00", align 1
+@.mm.35 = private unnamed_addr constant [143 x i8] c"Android.Views.ViewTreeObserver/IOnGlobalLayoutListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.36 = private unnamed_addr constant [117 x i8] c"Android.Graphics.Drawables.Drawable, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.37 = private unnamed_addr constant [100 x i8] c"Android.Views.View, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.38 = private unnamed_addr constant [105 x i8] c"Android.Views.ViewGroup, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.39 = private unnamed_addr constant [122 x i8] c"Java.Interop.TypeManager/JavaTypeManager, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=84e04ff9cfb79065\00", align 1
+@.mm.40 = private unnamed_addr constant [40 x i8] c"get_function_pointer MUST be specified\0A\00", align 1
 
 ;MarshalMethodName
 @.MarshalMethodName.0_name = private unnamed_addr constant [121 x i8] c"n_CheckClientTrusted_arrayLjava_security_cert_X509Certificate_Ljava_lang_String__mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
@@ -8018,17 +8055,18 @@ callbackLoaded: ; preds = %loadCallback, %0
 @.MarshalMethodName.202_name = private unnamed_addr constant [44 x i8] c"n_GetItem_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
 @.MarshalMethodName.203_name = private unnamed_addr constant [46 x i8] c"n_GetItemId_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
 @.MarshalMethodName.204_name = private unnamed_addr constant [101 x i8] c"n_GetView_ILandroid_view_View_Landroid_view_ViewGroup__mm_wrapper(IntPtr,IntPtr,Int32,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.205_name = private unnamed_addr constant [66 x i8] c"n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.206_name = private unnamed_addr constant [45 x i8] c"n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
-@.MarshalMethodName.207_name = private unnamed_addr constant [81 x i8] c"n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.208_name = private unnamed_addr constant [39 x i8] c"n_GetOpacity_mm_wrapper(IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.209_name = private unnamed_addr constant [53 x i8] c"n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)\00", align 1
-@.MarshalMethodName.210_name = private unnamed_addr constant [73 x i8] c"n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)\00", align 1
-@.MarshalMethodName.211_name = private unnamed_addr constant [68 x i8] c"n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.212_name = private unnamed_addr constant [83 x i8] c"n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.213_name = private unnamed_addr constant [119 x i8] c"n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
-@.MarshalMethodName.214_name = private unnamed_addr constant [57 x i8] c"n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
-@.MarshalMethodName.215_name = private unnamed_addr constant [1 x i8] c"\00", align 1
+@.MarshalMethodName.205_name = private unnamed_addr constant [43 x i8] c"n_OnGlobalLayout_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.206_name = private unnamed_addr constant [66 x i8] c"n_Draw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.207_name = private unnamed_addr constant [45 x i8] c"n_SetAlpha_I_mm_wrapper(IntPtr,IntPtr,Int32)\00", align 1
+@.MarshalMethodName.208_name = private unnamed_addr constant [81 x i8] c"n_SetColorFilter_Landroid_graphics_ColorFilter__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.209_name = private unnamed_addr constant [39 x i8] c"n_GetOpacity_mm_wrapper(IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.210_name = private unnamed_addr constant [53 x i8] c"n_OnMeasure_II_mm_wrapper(IntPtr,IntPtr,Int32,Int32)\00", align 1
+@.MarshalMethodName.211_name = private unnamed_addr constant [73 x i8] c"n_OnLayout_ZIIII_mm_wrapper(IntPtr,IntPtr,SByte,Int32,Int32,Int32,Int32)\00", align 1
+@.MarshalMethodName.212_name = private unnamed_addr constant [68 x i8] c"n_OnDraw_Landroid_graphics_Canvas__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.213_name = private unnamed_addr constant [83 x i8] c"n_OnSingleTapConfirmed_Landroid_view_MotionEvent__mm_wrapper(IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.214_name = private unnamed_addr constant [119 x i8] c"n_OnFling_Landroid_view_MotionEvent_Landroid_view_MotionEvent_FF_mm_wrapper(IntPtr,IntPtr,IntPtr,IntPtr,Single,Single)\00", align 1
+@.MarshalMethodName.215_name = private unnamed_addr constant [57 x i8] c"n_Activate_mm(IntPtr,IntPtr,IntPtr,IntPtr,IntPtr,IntPtr)\00", align 1
+@.MarshalMethodName.216_name = private unnamed_addr constant [1 x i8] c"\00", align 1
 
 ; External functions
 

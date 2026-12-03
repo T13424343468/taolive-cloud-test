@@ -9,6 +9,7 @@ using AndroidX.Media3.ExoPlayer.Analytics;
 using AndroidX.Media3.ExoPlayer.Source;
 using Java.Lang;
 using TaoLive.Contracts;
+using TaoLive.Foundation;
 using TaoLive.Playback;
 using MediaItemLiveConfiguration = AndroidX.Media3.Common.MediaItem.LiveConfiguration;
 
@@ -24,8 +25,10 @@ namespace TaoLive.Kernel.Android;
 /// 会话层从后台线程进 LoadAsync——内核统一投递主线程执行，读数经主线程快照回传。
 /// 对帧切换（老板 12-02 令「所有内部机制切换都按对帧口径」）：第二实例离屏解码到首帧
 /// （解码器热、帧已到手）才激活换屏接棒——自动换备源与无感切回同走此路，不黑屏不转圈。
+/// 引擎挂点（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：宿主注入 VideoSinkFactory 时，
+/// 解码输出经引擎管线（AI 优化→音画质收尾→上屏）；工厂未注入/挂点失败/失活=直出，播放永不被引擎挡住。
 /// </summary>
-public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IPlaybackSpeedKernel, IDecoderCapacity
+public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IPlaybackSpeedKernel, IDecoderCapacity, IVideoSinkDiagnostics
 {
     private readonly Context _context;
     private readonly Handler _main = new Handler(Looper.MainLooper!);
@@ -80,7 +83,9 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 if (_surfaceHandle != IntPtr.Zero)
                 {
                     var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
-                    try { if (surface is not null) player.SetVideoSurface(surface); } catch { }
+                    // 引擎挂点（AI 版基线纠偏批）：工厂在班=解码输出经引擎管线；挂不上=直出，播放永不被引擎挡
+                    try { if (surface is not null && !AttachViaEngine(player, surface)) player.SetVideoSurface(surface); }
+                    catch { if (surface is not null) player.SetVideoSurface(surface); }
                 }
                 _player = player;
 
@@ -211,7 +216,9 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 if (_surfaceHandle != IntPtr.Zero)
                 {
                     var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
-                    try { if (surface is not null) pre.SetVideoSurface(surface); } catch { }
+                    // 引擎挂点（AI 版基线纠偏批）：换屏接棒同走引擎判断，挂不上=直出
+                    try { if (surface is not null && !AttachViaEngine(pre, surface)) pre.SetVideoSurface(surface); }
+                    catch { if (surface is not null) pre.SetVideoSurface(surface); }
                 }
                 pre.Play();
                 _player = pre;
@@ -431,7 +438,9 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 if (_player is not null && surfaceHandle != IntPtr.Zero)
                 {
                     var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(surfaceHandle, JniHandleOwnership.DoNotTransfer);
-                    if (surface is not null) _player.SetVideoSurface(surface);
+                    // 引擎挂点（AI 版基线纠偏批）：引擎开=解码输出经引擎管线；关/挂不上=直出（现状口径）
+                    if (surface is not null && !AttachViaEngine(_player, surface))
+                        _player.SetVideoSurface(surface);
                 }
             }
             catch { /* 挂面失败走错误沿自救 */ }
@@ -443,7 +452,11 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     public Task DetachSurfaceAsync()
     {
         _surfaceHandle = IntPtr.Zero;
-        _main.Post(() => { try { _player?.ClearVideoSurface(); } catch { } });
+        _main.Post(() =>
+        {
+            try { _engineSink?.SetOutputSurface(null); } catch { } // 引擎挂点：暂停输出保留最后帧（不拆挂点待复挂）
+            try { _player?.ClearVideoSurface(); } catch { }
+        });
         return Task.CompletedTask;
     }
 
@@ -452,11 +465,129 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private void ReleasePlayer()
     {
         if (_player is null) return;
+        RetireEngineSink(); // 引擎挂点（AI 版基线纠偏批）：停机拆挂点（GL 线程退场），下次挂面按新面重建
         try { _player.ClearVideoFrameMetadataListener(null); } catch { }
         try { _player.ClearVideoSurface(); } catch { }
         try { _player.Release(); } catch { }
         _player = null;
         _forwarder = null;
+    }
+
+    // —— 引擎挂点（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）———————————————————
+    // 管线次序（老板 2026-12-03 拍板）：解码 → AI 优化（引擎内）→ 音画质引擎收尾 → 上屏；
+    // 引擎开=解码器配引擎中间面（不允许直出必须走引擎）；引擎/AI 任何异常只跳站，
+    // 帧照常走完管线，播放永不被挡（稳定性红线）。自旧仓 ExoPlayerPlayer 同口径移植。
+
+    /// <summary>视频挂点工厂（宿主注入；null=引擎关=直出，现状口径）。工厂返回 null 或抛异常=直出，播放永不被引擎挡住。</summary>
+    public static Func<global::Android.Views.Surface, IEngineVideoSink?>? VideoSinkFactory { get; set; }
+
+    /// <summary>挂点心跳失明阈值（毫秒）：渲染线程活着每轮 ≤100ms 必刷心跳；超此值=线程挂起，摘引擎回直出（R1）。</summary>
+    private const long EngineSinkStaleMs = 5000;
+
+    /// <summary>挂点探针轮询节拍（毫秒），与失明阈值同量级。</summary>
+    private const long EngineProbeIntervalMs = 5000;
+
+    private IEngineVideoSink? _engineSink;   // 引擎挂点：开=解码输出经引擎管线
+    private global::Android.Views.Surface? _engineSinkTarget; // 挂点当前目标面（同面复用，避免换台反复拆建 GL 管线）
+    private bool _engineProbeScheduled;      // 探针在班账（自终止轮询）
+
+    /// <summary>经引擎挂解码输出：成功=true（解码器配引擎中间面）；false=直出。任何异常只落台账不外抛。</summary>
+    private bool AttachViaEngine(IExoPlayer player, global::Android.Views.Surface target)
+    {
+        var factory = VideoSinkFactory;
+        if (factory is null) return false;
+        try
+        {
+            if (_engineSink is { } existing)
+            {
+                bool sameFace = _engineSinkTarget is not null && target.Equals(_engineSinkTarget);
+                bool alive = !existing.IsFailed && existing.HeartbeatAgeMs <= EngineSinkStaleMs;
+                if (sameFace && alive)
+                {
+                    player.SetVideoSurface(existing.InputSurface);
+                    return true;
+                }
+                RetireEngineSink(); // 失活/换面：旧挂点退场，按新面重建
+            }
+            var created = factory(target);
+            if (created is null) return false; // 引擎判直出（关/直出档/创建失败），现状口径
+            _engineSink = created;
+            _engineSinkTarget = target;
+            player.SetVideoSurface(created.InputSurface);
+            EnsureEngineProbe(); // 挂点在班即起探针（B15/R1：失活或心跳超时摘引擎回直出）
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            RetireEngineSink();
+            global::Android.Util.Log.Info("TaoLive", $"[引擎挂点] 挂接失败降级直出：{ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>摘引擎挂点回直出：挂点自释放（GL 线程退场，后台线程做防主线程卡顿），解码器输出面由调用方重配。重复调无害。</summary>
+    private void RetireEngineSink()
+    {
+        if (_engineSink is not { } sink) return;
+        _engineSink = null;
+        _engineSinkTarget = null;
+        var retire = new System.Threading.Thread(() => { try { sink.Dispose(); } catch { /* 退场竞态无害 */ } })
+            { IsBackground = true, Name = "EngineSinkRetire" };
+        retire.Start();
+    }
+
+    /// <summary>探针排班：自终止轮询——挂点在班续探，摘完（直出态）即停，下次挂点重挂时再起。</summary>
+    private void EnsureEngineProbe()
+    {
+        if (_engineProbeScheduled) return;
+        _engineProbeScheduled = true;
+        _main.PostDelayed(() =>
+        {
+            _engineProbeScheduled = false;
+            if (_engineSink is null) return; // 直出态不续探
+            try
+            {
+                if (_engineSink is { } sink && (sink.IsFailed || sink.HeartbeatAgeMs > EngineSinkStaleMs))
+                {
+                    RetireEngineSink();
+                    global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 探针判失活，摘引擎回直出（B15/R1）");
+                    RaiseVideoSinkUnhealthy("engine sink stale or failed");
+                    if (_surfaceHandle != IntPtr.Zero) _ = AttachSurfaceAsync(_surfaceHandle); // 重挂：探针再判，工厂不可用即直出
+                    return;
+                }
+            }
+            catch { /* 探针异常不致命，下轮再判 */ }
+            EnsureEngineProbe();
+        }, EngineProbeIntervalMs);
+    }
+
+    /// <summary>分诊口（IVideoSinkDiagnostics）：零帧守卫摘引擎回直出（vc172 水位闸口径）——
+    /// 有货零帧时端壳调此口摘挂点，帧恢复沿一到重挂。重复调无害。</summary>
+    public void DetachVideoSink()
+    {
+        _main.Post(() =>
+        {
+            if (_engineSink is not { } sink) return;
+            RetireEngineSink();
+            global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 分诊口摘引擎回直出（vc172 水位闸）");
+            if (_surfaceHandle != IntPtr.Zero && _player is not null)
+            {
+                try
+                {
+                    var surface = Java.Lang.Object.GetObject<global::Android.Views.Surface>(_surfaceHandle, JniHandleOwnership.DoNotTransfer);
+                    if (surface is not null) _player.SetVideoSurface(surface); // 直出重挂真面
+                }
+                catch { /* 挂面失败走错误沿自救 */ }
+            }
+        });
+    }
+
+    /// <summary>分诊事件（IVideoSinkDiagnostics）：挂点失活沿，端壳据此对账。</summary>
+    public event EventHandler<string>? VideoSinkUnhealthy;
+
+    private void RaiseVideoSinkUnhealthy(string reason)
+    {
+        try { VideoSinkUnhealthy?.Invoke(this, reason); } catch { /* 分诊订阅方异常不外溢 */ }
     }
 
     /// <summary>帧回调上报（vc189 接线，老线 vc76 口径 10Hz 节流）：渲染线程高频回调按 100ms 拍合并；

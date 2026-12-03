@@ -1,5 +1,5 @@
-<api type="release" assembly-name="TaoLive.Phone" mvid="5c78d56e59134b8eb02738c1370bf420">
-  <module assembly-name="TaoLive.Phone" mvid="5c78d56e59134b8eb02738c1370bf420" mvid-bytes="btV4XBNZjkuwJzjBNwv0IA==">
+<api type="release" assembly-name="TaoLive.Phone" mvid="ba6fe10884f8435fb4924e2978d9c4af">
+  <module assembly-name="TaoLive.Phone" mvid="ba6fe10884f8435fb4924e2978d9c4af" mvid-bytes="COFvuviEX0O0kk4peNnErw==">
     <types-scratch>
       <entry key="com/taolive/phone/BootReceiver" java-name="com/taolive/phone/BootReceiver" managed-type-name="TaoLive.Phone.BootReceiver" token="33554435" />
       <entry key="crc64b53a6f6c1e1300c1/CellularAssist_CellularWatchCallback" java-name="crc64b53a6f6c1e1300c1/CellularAssist_CellularWatchCallback" managed-type-name="TaoLive.Phone.CellularAssist/CellularWatchCallback" token="33554448" />
@@ -14,17 +14,18 @@
       <entry key="crc64b53a6f6c1e1300c1/MainActivity_ListTopInsetReinset" java-name="crc64b53a6f6c1e1300c1/MainActivity_ListTopInsetReinset" managed-type-name="TaoLive.Phone.MainActivity/ListTopInsetReinset" token="33554464" />
       <entry key="crc64b53a6f6c1e1300c1/MainActivity_EmptyLinkSpan" java-name="crc64b53a6f6c1e1300c1/MainActivity_EmptyLinkSpan" managed-type-name="TaoLive.Phone.MainActivity/EmptyLinkSpan" token="33554465" />
       <entry key="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter" java-name="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter" managed-type-name="TaoLive.Phone.MainActivity/ChannelListAdapter" token="33554467" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter_RowHolder" java-name="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter_RowHolder" managed-type-name="TaoLive.Phone.MainActivity/ChannelListAdapter/RowHolder" token="33554559" />
-      <entry key="com/taolive/phone/PipActionReceiver" java-name="com/taolive/phone/PipActionReceiver" managed-type-name="TaoLive.Phone.MainActivity/PipActionReceiver" token="33554468" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_TabIndicatorDrawable" java-name="crc64b53a6f6c1e1300c1/MainActivity_TabIndicatorDrawable" managed-type-name="TaoLive.Phone.MainActivity/TabIndicatorDrawable" token="33554469" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_FlowLayout" java-name="crc64b53a6f6c1e1300c1/MainActivity_FlowLayout" managed-type-name="TaoLive.Phone.MainActivity/FlowLayout" token="33554470" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_MaxHeightScrollView" java-name="crc64b53a6f6c1e1300c1/MainActivity_MaxHeightScrollView" managed-type-name="TaoLive.Phone.MainActivity/MaxHeightScrollView" token="33554471" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_SwitchView" java-name="crc64b53a6f6c1e1300c1/MainActivity_SwitchView" managed-type-name="TaoLive.Phone.MainActivity/SwitchView" token="33554472" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_PhoneGestureListener" java-name="crc64b53a6f6c1e1300c1/MainActivity_PhoneGestureListener" managed-type-name="TaoLive.Phone.MainActivity/PhoneGestureListener" token="33554473" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_HudIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_HudIconView" managed-type-name="TaoLive.Phone.MainActivity/HudIconView" token="33554474" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_BarIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_BarIconView" managed-type-name="TaoLive.Phone.MainActivity/BarIconView" token="33554475" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_FullscreenIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_FullscreenIconView" managed-type-name="TaoLive.Phone.MainActivity/FullscreenIconView" token="33554476" />
-      <entry key="crc64b53a6f6c1e1300c1/MainActivity_LockIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_LockIconView" managed-type-name="TaoLive.Phone.MainActivity/LockIconView" token="33554477" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter_RowHolder" java-name="crc64b53a6f6c1e1300c1/MainActivity_ChannelListAdapter_RowHolder" managed-type-name="TaoLive.Phone.MainActivity/ChannelListAdapter/RowHolder" token="33554561" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_PipLayoutWatcher" java-name="crc64b53a6f6c1e1300c1/MainActivity_PipLayoutWatcher" managed-type-name="TaoLive.Phone.MainActivity/PipLayoutWatcher" token="33554468" />
+      <entry key="com/taolive/phone/PipActionReceiver" java-name="com/taolive/phone/PipActionReceiver" managed-type-name="TaoLive.Phone.MainActivity/PipActionReceiver" token="33554469" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_TabIndicatorDrawable" java-name="crc64b53a6f6c1e1300c1/MainActivity_TabIndicatorDrawable" managed-type-name="TaoLive.Phone.MainActivity/TabIndicatorDrawable" token="33554470" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_FlowLayout" java-name="crc64b53a6f6c1e1300c1/MainActivity_FlowLayout" managed-type-name="TaoLive.Phone.MainActivity/FlowLayout" token="33554471" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_MaxHeightScrollView" java-name="crc64b53a6f6c1e1300c1/MainActivity_MaxHeightScrollView" managed-type-name="TaoLive.Phone.MainActivity/MaxHeightScrollView" token="33554472" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_SwitchView" java-name="crc64b53a6f6c1e1300c1/MainActivity_SwitchView" managed-type-name="TaoLive.Phone.MainActivity/SwitchView" token="33554473" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_PhoneGestureListener" java-name="crc64b53a6f6c1e1300c1/MainActivity_PhoneGestureListener" managed-type-name="TaoLive.Phone.MainActivity/PhoneGestureListener" token="33554474" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_HudIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_HudIconView" managed-type-name="TaoLive.Phone.MainActivity/HudIconView" token="33554475" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_BarIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_BarIconView" managed-type-name="TaoLive.Phone.MainActivity/BarIconView" token="33554476" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_FullscreenIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_FullscreenIconView" managed-type-name="TaoLive.Phone.MainActivity/FullscreenIconView" token="33554477" />
+      <entry key="crc64b53a6f6c1e1300c1/MainActivity_LockIconView" java-name="crc64b53a6f6c1e1300c1/MainActivity_LockIconView" managed-type-name="TaoLive.Phone.MainActivity/LockIconView" token="33554478" />
     </types-scratch>
   </module>
 </api>

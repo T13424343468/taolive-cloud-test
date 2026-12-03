@@ -50,7 +50,8 @@ public static class AppHost
             await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
             await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
             await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
-            await SeedAuditSourcesAsync(ct).ConfigureAwait(false); // 并源批种子（老板 12-03 令「落码」：258 组帧证认台 280 源，幂等只补源）
+            await SeedAuditSourcesAsync(ct).ConfigureAwait(false); // 并源批种子（老板 12-03 令「落码」：248 台 276 源，同流异名去重后口径，幂等只补源）
+            await SeedAuditSourcesBAsync(ct).ConfigureAwait(false); // 补源批种子（老板 12-03 21:4x 令「赶紧收录」：探源班 57 条抽帧坐实源，幂等只补源）
             await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
             // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
             // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
@@ -60,6 +61,9 @@ public static class AppHost
             // 央1错挂清退（老板 2026-12-03 00:4x 真机截图令）：系统备份还原旧库致清退批移出的
             // 湖南移动CDN/东南广电/吉林中转又挂回央1——只拆错挂不删源，存量还原库自愈。
             await BuiltinSeed.PurgeCctv1MovedOutLinksAsync(Hub.Db, ct).ConfigureAwait(false);
+            // 错挂拆链清退（老板 2026-12-03 21:0x 拍板「95拆链」）：延边卫视 bfgd 源播 CCTV1 内容，
+            // 只拆错挂不删源；113/114 福州生活占位页按同令保留观察（时段性疑似，不动）。
+            await BuiltinSeed.PurgeMismatchedLinksAsync(Hub.Db, ct).ConfigureAwait(false);
             await Hub.Settings.SetAsync(SeedFingerprintKey, fingerprint, ct).ConfigureAwait(false);
         }
 
@@ -218,6 +222,7 @@ public static class AppHost
             BuildChannelsSeedJson(),
             ReadBackupSeedJson() ?? "",
             ReadAuditSeedJson() ?? "",
+            ReadAuditSeedBJson() ?? "",
             string.Join("|", BuiltinFeedList.Select(f => f.Url)),
             string.Join("|", BuiltinSeed.BlockedSourceHosts),
             BuiltinSeed.CgtnEspanolHost + "|" + BuiltinSeed.CgtnEspanolChannel);
@@ -284,6 +289,31 @@ public static class AppHost
         var asm = typeof(AppHost).Assembly;
         var name = asm.GetManifestResourceNames()
             .FirstOrDefault(n => n.EndsWith("BuiltinAuditSeed1203.json", StringComparison.Ordinal));
+        if (name is null) return null;
+        using var stream = asm.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
+    }
+
+    /// <summary>补源批种子灌库（老板 2026-12-03 21:4x 令「赶紧收录」）：嵌入资源 BuiltinAuditSeed1203b.json
+    /// （探源班 57 条抽帧坐实源：央视主链 15、央视专版 13、卫视 5、市县地方台 19、海外 5；
+    /// 含原排除组翻案收录 7 条。分类按既有口径——只新增「海外」一类，其余并入央视/专项/省台/城市台），
+    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台；源名随种子落库（钳 8 字）。
+    /// 打通方式口径（老板 12-03 21:42 令「保证收录就能用」）：本批 57 条均为直连 HLS（含带鉴权参数的
+    /// 直连地址），无需动态取票，TicketKind 落 direct；后续如收录需动态取票的源，按票种扩展适配。</summary>
+    private static async Task SeedAuditSourcesBAsync(CancellationToken ct)
+    {
+        var json = ReadAuditSeedBJson();
+        if (json is null) return;
+        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>读嵌入资源 BuiltinAuditSeed1203b.json（纯读取不落库；指纹计算与灌库共用）。</summary>
+    private static string? ReadAuditSeedBJson()
+    {
+        var asm = typeof(AppHost).Assembly;
+        var name = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("BuiltinAuditSeed1203b.json", StringComparison.Ordinal));
         if (name is null) return null;
         using var stream = asm.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(stream);

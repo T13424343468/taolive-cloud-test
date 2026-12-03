@@ -39,9 +39,15 @@
             <summary>设备有无蜂窝能力（探一次账）：电视/平板 ROM 无蜂窝=假，整条链路旁路。</summary>
         </member>
         <member name="P:TaoLive.Phone.CellularAssist.MobileDataOn">
-            <summary>系统移动数据当前是否可用（蜂窝网在线且可上网）：总闸在系统手里，应用无权代扳。
-            走网络回调账（GetAllNetworks 在 API 31+ 已废弃，CA1422 零警口径）：注册一次常驻监听，
-            蜂窝网在/失沿更新快照，读数零开销。</summary>
+            <summary>系统移动数据总闸当前是否开着（设置页询问框判据）：先看蜂窝网回调账（在线即算开）；
+            快照不在再同步探系统总闸开关（IsDataEnabled）——回调是注册后才异步沿到，刚注册那一刻账还是空的，
+            只认快照会把「实际开着」误判成没开弹询问框（真机反馈 2026-12-03：实际开了仍弹框，完全没必要）。</summary>
+        </member>
+        <member name="P:TaoLive.Phone.CellularAssist.CellularNetworkOnline">
+            <summary>蜂窝网实际在线（回调账快照，泵判据）：只认真实网络——总闸开着但无信号/无网时不误起路。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.CellularAssist.ProbeDataSwitchOn">
+            <summary>同步探系统移动数据总闸开关（IsDataEnabled，无公开权限要求，异常按没开走）。</summary>
         </member>
         <member name="M:TaoLive.Phone.CellularAssist.EnsureCellularWatch">
             <summary>注册一次常驻蜂窝网监听（幂等）：OnAvailable 记网，OnLost 清账（同网才清，防误清他网）。</summary>
@@ -63,7 +69,12 @@
         </member>
         <member name="T:TaoLive.Phone.ChannelLogoMap">
             <summary>
-            内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 = 95 枚 PNG，零网络依赖真机必现）。
+            内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 + 并源批 240 枚 + 归并台标批 32 枚 = 367 枚，
+            内容命名清台批（2026-12-03 老板令「全清」）移除 113 枚后 = 252 枚 PNG，零网络依赖真机必现）。
+            同流异名去重批（2026-12-03 老板令「留一去重」）：移除战争电影/刘德华电影/功夫电影/河北农民 4 台
+            （与在留台同一路流，按流判断不按台名；映射与 PNG 同步清零孤）。
+            内容命名清台批（2026-12-03 老板令「全清」）：移除剧集/电影/合集等内容命名台 113 台（清单经老板过目拍板），
+            映射与 PNG 两端同步清零孤。
             台标清查批（2026-12-02）：17 路新增真台标（贵州系 6/CETV-4/国学/内蒙古系 7/呼和浩特/包头/广西新闻/延边），
             10 路地方台水墨文字标升级为抽帧实裁真台标（图换名不变）。
             key = 台名去空格后精确匹配——不用前缀匹配，杜绝「CCTV5+ 误配 CCTV5」一类传染；
@@ -77,7 +88,7 @@
             <summary>台名（内部已做去空格）→ 资源名；无内置台标返回 null。</summary>
         </member>
         <member name="P:TaoLive.Phone.ChannelLogoMap.Count">
-            <summary>映射表条数（测试断言：与搬运的 95 枚 PNG 一一对应）。</summary>
+            <summary>映射表条数（与搬运的 367 枚 PNG 一一对应，同流异名去重后口径）。</summary>
         </member>
         <member name="T:TaoLive.Phone.CrashNet">
             <summary>
@@ -892,13 +903,31 @@
             <summary>画中画模式账（OnPictureInPictureModeChanged 维护）：进小窗置真、退出置假。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ApplyPipReadoutScale">
-            <summary>常驻读数小窗等比缩放（真机反馈① 2026-12-03，老板拍板缩放方案）：
-            进小窗后左侧「实时水位」等常驻读数仍按整屏尺寸排版，被小窗裁掉半截——
-            按小窗宽/整屏宽等比缩小（pivot 按落位边取：竖屏顶部黑区取顶中、横屏左黑区取左中），
-            退出小窗恢复 1.0。主线程 Post 等系统把窗口缩到小窗尺寸后再量，量不到不缩（夹限防极端）。</summary>
+            <summary>常驻读数小窗等比缩放（真机反馈① 2026-12-03，老板拍板缩放方案；同日二修+持续跟窗令）：
+            一修只做缩放但没防重排——进小窗窗口先压窄、文字先被挤成竖排再缩小，缩的是坏排版等于白缩
+            （老板 14:25 真机截图实锤）。二修：进小窗瞬间（窗口仍整屏）先把容器宽钉死在整屏宽，
+            文字保持整屏行宽排版不换行；等窗口真缩到小窗尺寸后再整体等比缩小（重试量窗防竞态），
+            退出小窗解钉恢复原样。持续跟窗（老板令：调整小窗大小应实时跟着变）：小窗期挂
+            DecorView 布局监听，窗口尺寸一变即重算缩放，退出时摘除。主线程 Post 等系统把窗口
+            缩到小窗尺寸后再量，量不到重试（夹限防极端）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.TryApplyPipScale(System.Int32)">
+            <summary>等窗口真缩到小窗尺寸后套等比缩放（量不到重试，最多 10 拍×50ms）；首进即挂布局监听，此后窗口尺寸一变实时跟缩。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.ApplyPipScaleNow(System.Int32,System.Int32)">
+            <summary>按当前小窗宽套等比缩放（同尺寸且已缩过则跳过，防布局回调空转）。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.AttachPipLayoutListener">
+            <summary>挂 DecorView 布局监听（小窗期）：窗口尺寸一变即重算缩放，实现调整小窗大小实时跟缩。</summary>
+        </member>
+        <member name="M:TaoLive.Phone.MainActivity.DetachPipLayoutListener">
+            <summary>摘 DecorView 布局监听（退出小窗）：不留全局钩子。</summary>
+        </member>
+        <member name="T:TaoLive.Phone.MainActivity.PipLayoutWatcher">
+            <summary>小窗期窗口布局监听：每次布局完成量当前小窗宽，变了就重算缩放。</summary>
         </member>
         <member name="M:TaoLive.Phone.MainActivity.ResetPipReadoutScale">
-            <summary>退出小窗读数恢复原样（真机反馈①：退出小窗恢复原样）。</summary>
+            <summary>退出小窗读数恢复原样（真机反馈①：退出小窗恢复原样）：摘监听、解钉回自适应，几何交落位钩子重算。</summary>
         </member>
         <member name="T:TaoLive.Phone.MainActivity.PipActionReceiver">
             <summary>小窗 RemoteAction 接收器（定稿条目 4）：收到上一台/下一台广播走既有 SwitchChannel 链路。</summary>

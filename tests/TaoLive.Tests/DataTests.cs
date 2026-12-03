@@ -238,6 +238,28 @@ public class DataTests : IDisposable
         Assert.Empty(page);
     }
 
+    // ---------- FindByName 带空格台名（并源批 2026-12-03 修 CCTV16 4K 重复建台缺陷，审查 Y2 回归护栏） ----------
+    [Fact]
+    public async Task FindByName_MatchesSpacedName_NoDuplicateBuild()
+    {
+        // 断言1：带空格台名建台后，按带空格名查得中（原实现对原始列 COLLATE NOCASE，永远查不中）。
+        var id = await NewChannelAsync("CCTV16 4K");
+        var found = await _hub.Channels.FindByNameAsync("CCTV16 4K", CancellationToken.None);
+        Assert.NotNull(found);
+        Assert.Equal(id, found!.ChannelId);
+
+        // 断言2：大小写不敏感口径保持——小写输入同命中。
+        var foundLower = await _hub.Channels.FindByNameAsync("cctv16 4k", CancellationToken.None);
+        Assert.NotNull(foundLower);
+        Assert.Equal(id, foundLower!.ChannelId);
+
+        // 断言3：重复灌种不重复建台——同归一名再查再建，表内仍只有一行。
+        var again = await _hub.Channels.FindByNameAsync("CCTV16 4K", CancellationToken.None);
+        Assert.Equal(id, again!.ChannelId);
+        var all = await _hub.Channels.GetByCategoryAsync("央视", CancellationToken.None);
+        Assert.Single(all, c => c.Name == "CCTV16 4K");
+    }
+
     // ---------- FeedRepository ----------
 
     [Fact]

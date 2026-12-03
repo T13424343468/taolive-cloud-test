@@ -1,5 +1,5 @@
-<api type="release" assembly-name="Xamarin.AndroidX.Media3.Common" mvid="d3acb319ff4946589ff16c14b141ac14">
-  <module assembly-name="Xamarin.AndroidX.Media3.Common" mvid="d3acb319ff4946589ff16c14b141ac14" mvid-bytes="GbOs00n/WEaf8WwUsUGsFA==">
+<api type="release" assembly-name="Xamarin.AndroidX.Media3.Common" mvid="5d23638e83b44af3aeef2690d775b3f2">
+  <module assembly-name="Xamarin.AndroidX.Media3.Common" mvid="5d23638e83b44af3aeef2690d775b3f2" mvid-bytes="jmMjXbSD80qu7yaQ13Wz8g==">
     <duplicates>
       <entry java-name="androidx/media3/common/AdViewProvider" managed-type-name="AndroidX.Media3.Common.IAdViewProviderInvoker" token="33554498" />
       <entry java-name="androidx/media3/common/DataReader" managed-type-name="AndroidX.Media3.Common.IDataReaderInvoker" token="33554500" />
@@ -13,6 +13,7 @@
       <entry java-name="androidx/media3/common/util/Consumer" managed-type-name="AndroidX.Media3.Common.Util.IConsumerInvoker" token="33554556" />
       <entry java-name="androidx/media3/common/util/HandlerWrapper$Message" managed-type-name="AndroidX.Media3.Common.Util.IHandlerWrapperMessageInvoker" token="33554558" />
       <entry java-name="androidx/media3/common/util/HandlerWrapper" managed-type-name="AndroidX.Media3.Common.Util.IHandlerWrapperInvoker" token="33554560" />
+      <entry java-name="androidx/media3/common/util/ThrowingRunnable" managed-type-name="AndroidX.Media3.Common.Util.IThrowingRunnableInvoker" token="33554562" />
     </duplicates>
     <types-scratch>
       <entry key="androidx/media3/common/AdOverlayInfo" java-name="androidx/media3/common/AdOverlayInfo" managed-type-name="AndroidX.Media3.Common.AdOverlayInfo" token="33554481" />
@@ -83,12 +84,13 @@
       <entry key="androidx/media3/common/util/Consumer" java-name="androidx/media3/common/util/Consumer" managed-type-name="AndroidX.Media3.Common.Util.IConsumer" token="33554555" skip-in-java-to-managed="True" />
       <entry key="androidx/media3/common/util/HandlerWrapper$Message" java-name="androidx/media3/common/util/HandlerWrapper$Message" managed-type-name="AndroidX.Media3.Common.Util.IHandlerWrapperMessage" token="33554557" skip-in-java-to-managed="True" />
       <entry key="androidx/media3/common/util/HandlerWrapper" java-name="androidx/media3/common/util/HandlerWrapper" managed-type-name="AndroidX.Media3.Common.Util.IHandlerWrapper" token="33554559" skip-in-java-to-managed="True" />
-      <entry key="androidx/media3/common/util/ParsableBitArray" java-name="androidx/media3/common/util/ParsableBitArray" managed-type-name="AndroidX.Media3.Common.Util.ParsableBitArray" token="33554561" />
-      <entry key="androidx/media3/common/util/ParsableByteArray" java-name="androidx/media3/common/util/ParsableByteArray" managed-type-name="AndroidX.Media3.Common.Util.ParsableByteArray" token="33554562" />
-      <entry key="androidx/media3/common/util/Size" java-name="androidx/media3/common/util/Size" managed-type-name="AndroidX.Media3.Common.Util.Size" token="33554563" />
-      <entry key="androidx/media3/common/text/Cue" java-name="androidx/media3/common/text/Cue" managed-type-name="AndroidX.Media3.Common.Text.Cue" token="33554564" />
-      <entry key="androidx/media3/common/text/Cue$Builder" java-name="androidx/media3/common/text/Cue$Builder" managed-type-name="AndroidX.Media3.Common.Text.Cue/Builder" token="33554565" />
-      <entry key="androidx/media3/common/text/CueGroup" java-name="androidx/media3/common/text/CueGroup" managed-type-name="AndroidX.Media3.Common.Text.CueGroup" token="33554566" />
+      <entry key="androidx/media3/common/util/ThrowingRunnable" java-name="androidx/media3/common/util/ThrowingRunnable" managed-type-name="AndroidX.Media3.Common.Util.IThrowingRunnable" token="33554561" skip-in-java-to-managed="True" />
+      <entry key="androidx/media3/common/util/ParsableBitArray" java-name="androidx/media3/common/util/ParsableBitArray" managed-type-name="AndroidX.Media3.Common.Util.ParsableBitArray" token="33554563" />
+      <entry key="androidx/media3/common/util/ParsableByteArray" java-name="androidx/media3/common/util/ParsableByteArray" managed-type-name="AndroidX.Media3.Common.Util.ParsableByteArray" token="33554564" />
+      <entry key="androidx/media3/common/util/Size" java-name="androidx/media3/common/util/Size" managed-type-name="AndroidX.Media3.Common.Util.Size" token="33554565" />
+      <entry key="androidx/media3/common/text/Cue" java-name="androidx/media3/common/text/Cue" managed-type-name="AndroidX.Media3.Common.Text.Cue" token="33554566" />
+      <entry key="androidx/media3/common/text/Cue$Builder" java-name="androidx/media3/common/text/Cue$Builder" managed-type-name="AndroidX.Media3.Common.Text.Cue/Builder" token="33554567" />
+      <entry key="androidx/media3/common/text/CueGroup" java-name="androidx/media3/common/text/CueGroup" managed-type-name="AndroidX.Media3.Common.Text.CueGroup" token="33554568" />
     </types-scratch>
   </module>
 </api>

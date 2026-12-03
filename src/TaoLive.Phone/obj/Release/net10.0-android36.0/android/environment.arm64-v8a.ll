@@ -117,9 +117,9 @@ target triple = "aarch64-unknown-linux-android21"
 	i32 32, ; uint32_t number_of_dso_cache_entries
 	i32 918, ; uint32_t number_of_aot_cache_entries
 	i32 110, ; uint32_t number_of_shared_libraries
-	i32 u0x02000223, ; uint32_t android_runtime_jnienv_class_token
-	i32 u0x060013f2, ; uint32_t jnienv_initialize_method_token
-	i32 u0x060013f1, ; uint32_t jnienv_registerjninatives_method_token
+	i32 u0x0200022a, ; uint32_t android_runtime_jnienv_class_token
+	i32 u0x06001425, ; uint32_t jnienv_initialize_method_token
+	i32 u0x06001424, ; uint32_t jnienv_registerjninatives_method_token
 	i32 0, ; uint32_t jni_remapping_replacement_type_count
 	i32 0, ; uint32_t jni_remapping_replacement_method_index_entry_count
 	i32 u0x00000000, ; uint32_t mono_components_mask

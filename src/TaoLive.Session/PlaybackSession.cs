@@ -222,11 +222,13 @@ public sealed class PlaybackSession : IPlaybackSession
             _chasing = false;
             await _kernel.LoadAsync(_lastLoadedUrl, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
+            _pool?.ConfirmWinnerLoaded();   // 装载确认账：竞速超时看护据此判已出画（起播竞争上岗修复）
         }
         catch
         {
-            // 冠军装载失败：回退装载账，交内核错误沿走既有自救（竞速其余路继续攒水）
+            // 冠军装载失败：回退装载账，退池冠军账放行其余就绪路重新竞选（防宣布账置死全池哑火）
             Volatile.Write(ref _raceLoaded, false);
+            _pool?.NotifyWinnerLoadFailed();
         }
         finally { Interlocked.Exchange(ref _raceLoadInFlight, 0); }
     }

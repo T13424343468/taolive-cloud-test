@@ -296,6 +296,9 @@ public partial class MainActivity : Activity
                 WireVideoSize(kernel); // 视频真实宽高接线（老板 2026-12-02 令）：内核探得即重算画面比例
                 WireGateDot(kernel); // 开画闸三色圆点接线（老板 2026-12-02 定稿）：首帧绿/报错红
                 WireSegmentPulse(kernel); // 逐片爬升接线（老板 2026-12-02 令）：取片脉冲过智能闸升档
+                // 音轨诊断打点（老板 2026-12-03 23:3x 令「部分源出画不出音找软件自身问题」）：
+                // 内核音轨盘点落日志，真机复现时按「声明/选中」归因（源无音轨/解码器不支持/软件正常）
+                kernel.AudioTrackDiag += msg => Android.Util.Log.Info("TaoLiveAudio", msg);
                 return kernel;
             },
             FilesDir!.AbsolutePath);
@@ -775,13 +778,29 @@ public partial class MainActivity : Activity
     /// </summary>
     private void HandleSessionStateChanged(SessionStateEventArgs e)
     {
+        // 后台闸兜底（老板 12-03 23:2x 反馈「半切回又切后台一直出声」实锤归因）：OnResume 触发的
+        // 重接/续播可能在已回后台后才完成——OnPause 那一拍状态是 Connecting 时暂停不到（只暂停
+        // Playing/Buffering），重连在后台走完就开播出声。修法：状态机任何时刻进 Playing/Buffering，
+        // 只要还在后台就立即冻结并记后台暂停账，回前台 OnResume 统一续播——幂等闸，不依赖 OnPause 快照。
+        if (_isBackgrounded && e.Session == _manager?.Current
+            && (e.State == PlaybackState.Playing || e.State == PlaybackState.Buffering))
+        {
+            try
+            {
+                e.Session.PausePlayback();
+                _pausedForBackground = true;
+                _pausedAtMs ??= System.Environment.TickCount64;
+            }
+            catch (Exception ex) { CrashNet.Record($"[生命周期] 后台闸兜底暂停失败：{ex.Message}"); }
+            return; // 后台不铺 UI 账，回前台统一续播
+        }
         if (e.State == PlaybackState.Playing) _backupPrefill?.Dispose(); // 包7 灌水版：当前源出画即停灌水
         // 观看时长记账（刀三）：前台会话出画=起算（首帧后真实观看口径），封账在换台/失败终态/退壳
-        if (e.Session == _manager.Current && e.State == PlaybackState.Playing && e.Session.CurrentChannel is { } playingCh)
+        if (e.Session == _manager?.Current && e.State == PlaybackState.Playing && e.Session.CurrentChannel is { } playingCh)
         {
             WatchArm(playingCh);
         }
-        else if (e.Session == _manager.Current && e.State == PlaybackState.Failed)
+        else if (e.Session == _manager?.Current && e.State == PlaybackState.Failed)
         {
             WatchSeal(); // 失败终态：观看段封账（账本口径=真实观看时长，空态不计）；vc96 第 6 轮：限前台会话——热备/让位会话失败不封前台账（事件对全部会话派发，原口径热备一失败就把前台观看段封掉，且前台保持 Playing 不再触发 Playing 重挂账，后续观看时长整段丢失）
         }
@@ -796,7 +815,7 @@ public partial class MainActivity : Activity
         _weakFillRelay ??= (s, ep) => Shell?.OnSessionWeakFill(s, ep);
         e.Session.WeakFillDetected -= _weakFillRelay;
         e.Session.WeakFillDetected += _weakFillRelay;
-        if (e.Session != _manager.Current) return;
+        if (e.Session != _manager?.Current) return;
         // 出音不出画根治（vc11，归因 2026-12-02）：换台入口异步建会话（400ms 防抖+串行闸），
         // 壳层 ShowPlayer/OnTextureAvailable 两个挂面点都抢在会话存在之前挂空——新内核装载时
         // _surfaceHandle=0，纯音频渲染零帧，遮罩永挂。补挂点收口到状态沿：当前会话每次迁移
@@ -1027,11 +1046,14 @@ public partial class MainActivity : Activity
         _isBackgrounded = true; // vc117：泵与静默重连同闸置位
         _frameJudge.Suspended = true; // vc160 刀④：后台纯音频模式帧判器挂起（账保留，回前台复岗）
         // 切后台音画即停（2026-11-27 真机反馈第8条）：静音冻结出声出画，内核照常灌水位，切回续播。
-        // vc112 口径放宽：Buffering（攒流期）也冻结——防「返回=退后台」后门开在后台自动出声；回前台 OnResume 统一续播
+        // vc112 口径放宽：Buffering（攒流期）也冻结——防「返回=退后台」后门开在后台自动出声；回前台 OnResume 统一续播。
+        // 23:2x 后台闸兜底续刀：不再按状态快照挑着暂停——半切回又切后台时状态是 Connecting，
+        // 旧口径这一拍暂停不到，重连后台走完就出声（老板复现实锤）。有会话就暂停（幂等），
+        // 后台账照记；状态机侧另有兜底闸（HandleSessionStateChanged 入口），双保险。
         var cur = _manager?.Current;
-        if (cur is not null && (cur.State == PlaybackState.Playing || cur.State == PlaybackState.Buffering))
+        if (cur is not null)
         {
-            try { cur.PausePlayback(); _pausedForBackground = true; _pausedAtMs = System.Environment.TickCount64; }
+            try { cur.PausePlayback(); _pausedForBackground = true; _pausedAtMs ??= System.Environment.TickCount64; }
             catch (Exception ex) { CrashNet.Record($"[生命周期] 切后台暂停失败：{ex.Message}"); }
         }
         StartKeepAlive(); // 老板令 #20：切后台保活（已在跑则幂等跳过）

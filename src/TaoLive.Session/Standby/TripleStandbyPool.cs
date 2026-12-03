@@ -26,6 +26,7 @@ public sealed class TripleStandbyPool : IAsyncDisposable
     private readonly List<string> _occupiedFamilies = [];   // 含在屏路族：三路不同服务器全靠这条约束
     private int _cap;
     private bool _winnerAnnounced;
+    private bool _winnerLoadConfirmed;   // 冠军装载确认账（会话 Load+Play 成功才置位；防「宣布了没装上」全池哑火）
     private bool _disposed;
 
     /// <summary>竞速冠军沿（首个就绪路）：起播/切台喂内核出画。</summary>
@@ -171,7 +172,28 @@ public sealed class TripleStandbyPool : IAsyncDisposable
     {
         if (Volatile.Read(ref _winnerAnnounced)) return;
         Volatile.Write(ref _winnerAnnounced, true);
-        try { WinnerReady?.Invoke(this, route); } catch { /* 通知失败不拖垮竞速 */ }
+        try { WinnerReady?.Invoke(this, route); }
+        catch
+        {
+            // 通知失败等同冠军没装上：退账放行后续就绪路（防宣布账置死全池哑火）
+            Volatile.Write(ref _winnerAnnounced, false);
+        }
+    }
+
+    /// <summary>冠军装载确认（会话 Load+Play 成功后调用）：竞速超时看护据此判「已出画」。</summary>
+    public void ConfirmWinnerLoaded() => Volatile.Write(ref _winnerLoadConfirmed, true);
+
+    /// <summary>冠军装载失败（会话装载沿异常时调用）：退冠军账并让已在池的就绪路重新竞选；
+    /// 无就绪路则等后续就绪沿（OnRouteReady 放行）或竞速超时兜底。</summary>
+    public void NotifyWinnerLoadFailed()
+    {
+        Volatile.Write(ref _winnerAnnounced, false);
+        var retry = RaceWinner;
+        if (retry is not null)
+        {
+            Volatile.Write(ref _winnerAnnounced, true);
+            try { WinnerReady?.Invoke(this, retry); } catch { Volatile.Write(ref _winnerAnnounced, false); }
+        }
     }
 
     private void OnRouteDied(object? sender, StandbyWater route)
@@ -220,11 +242,12 @@ public sealed class TripleStandbyPool : IAsyncDisposable
         });
     }
 
-    /// <summary>竞速超时看护：超时窗内无冠军→报超时沿；池不散，后台继续攒水重试（方案档五.2）。</summary>
+    /// <summary>竞速超时看护：超时窗内冠军未确认装载→报超时沿；池不散，后台继续攒水重试（方案档五.2）。
+    /// 判据用装载确认账而非宣布账：冠军宣布了但没装上（装载失败未退账的旧缺陷）也照报，不哑火。</summary>
     private async Task WatchRaceTimeoutAsync()
     {
         await Task.Delay(_options.RaceTimeout).ConfigureAwait(false);
-        if (_disposed || Volatile.Read(ref _winnerAnnounced)) return;
+        if (_disposed || Volatile.Read(ref _winnerLoadConfirmed)) return;
         try { RaceTimedOut?.Invoke(this, EventArgs.Empty); } catch { /* 通知失败不拖垮重试 */ }
     }
 

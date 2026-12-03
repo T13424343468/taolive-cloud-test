@@ -152,7 +152,10 @@ public static class BuiltinSeed
         // 全数实测失败——22 条列表通分片全 404、3 条「频道没有配置任何服务」、1 条「content is not
         // available in your area」、2 条连接失败；与 63.141 同族同运营（Nocix/GTHost 预算机，
         // 63.141 前科=实测通过照样播购物广告）。广告复发根因即此族：内容不可信+濒死，整族收编黑名单。
-        "74.91.26.218", "107.150.60.122", "198.204.228.26", "38.75.136.137", "204.12.221.218",
+        // 2026-12-03 21:4x 翻案（老板令「收录 57 条」+探源班两轮抽帧逐帧亲看坐实）：74.91.26.218:82
+        // （央视主链 13 源）与 38.75.136.137:98（央视专版 11 源）画面正常出帧，两主机移出黑名单；
+        // 同族 107.150.60.122 / 198.204.228.26 / 204.12.221.218 无翻案证据，维持拉黑。
+        "107.150.60.122", "198.204.228.26", "204.12.221.218",
         // 全量核验坐实：整族返回网页非直播流（零一例外）
         "t.061899.xyz", "zby.130519.xyz", "112.27.235.94:8000", "php.jdshipin.com",
         "i.mjh.nz", "nn.7x9d.cn", "live4play.uk", "www.goodiptv.club",
@@ -160,10 +163,16 @@ public static class BuiltinSeed
         "hls.gstv.com.cn", "ali.hlspull.yximgs.com", "hls.ningxiahuangheyun.com",
         "iptv.4666888.xyz", "jmp2.uk", "tmpstream.hyrtv.cn", "bcovlive-a.akamaihd.net",
         "hsplay-360.v.btime.com", "143.244.60.30", "91.247.68.229:8000", "bxtv.3a.ink",
-        "fl2.moveonjoy.com", "p8.vzan.com", "tvfile.swrmt.com:80", "webcast.hkstv.tv",
+        "fl2.moveonjoy.com",
+        // 2026-12-03 21:4x 翻案（探源班两轮抽帧亲看坐实）：p8.vzan.com 湖南经视源画面正常，移出黑名单
+        // （原 12-02 拉黑依据为该主机其他源实测失败，本条目无翻案冲突）。
+        "tvfile.swrmt.com:80", "webcast.hkstv.tv",
         "gcalic.v.myalicdn.com", "dikcfc9915kp8.cloudfront.net", "kbsworld-ott.akamaized.net",
         "pili-live-hls-sjxgz2024.sobeylive.com", "rt-glb.rttv.com", "test1.live.sdetv.com.cn",
         "tv-trtworld.live.trt.com.tr",
+        // 2026-12-03 21:0x 老板拍板（多源全量核查 87 帧亲看坐实）：live1.gatv.com.cn 族 2 源
+        // （169/170 广安公共）实播「文旅乡村」台标非广安公共——错挂内容不可信，整族拉黑。
+        "live1.gatv.com.cn",
     ];
 
     public static async Task PurgeBlockedAsync(Db db, CancellationToken ct)
@@ -252,6 +261,31 @@ public static class BuiltinSeed
             var src = await sources.FindByUrlAsync(url, ct).ConfigureAwait(false);
             if (src is null) continue;
             await links.UnlinkAsync(cctv1.ChannelId, src.SourceId, ct).ConfigureAwait(false); // 只拆错挂，不删源
+        }
+    }
+
+    /// <summary>错挂拆链清单（老板 2026-12-03 21:0x 拍板「95拆链」）：多源全量核查 87 帧亲看坐实——
+    /// 源实播别台内容却挂在指定台名下。口径：只拆「该源 × 指定台」错挂链接，源本身保留（铁令不删源）；
+    /// 种子重灌由此自愈（组合根内灌种在先、拆链在后，同轮自洽，重复执行幂等）。</summary>
+    public static readonly (string Url, string ChannelName)[] MismatchedLinksToUnlink =
+    [
+        // 95：延边卫视 bfgd 源实播 CCTV1 内容（帧上台标 CCTV-1综合，非延边卫视）
+        ("http://120.76.248.139/live/bfgd/4200000117.m3u8", "延边卫视"),
+    ];
+
+    public static async Task PurgeMismatchedLinksAsync(Db db, CancellationToken ct)
+    {
+        var channels = new ChannelRepository(db);
+        var sources = new SourceRepository(db);
+        var links = new ChannelSourceRepository(db);
+
+        foreach (var (url, channelName) in MismatchedLinksToUnlink)
+        {
+            var src = await sources.FindByUrlAsync(url, ct).ConfigureAwait(false);
+            if (src is null) continue;
+            var ch = await channels.FindByNameAsync(NormalizeName(channelName), ct).ConfigureAwait(false);
+            if (ch is null) continue;
+            await links.UnlinkAsync(ch.ChannelId, src.SourceId, ct).ConfigureAwait(false); // 只拆错挂，不删源
         }
     }
 }

@@ -220,7 +220,7 @@
     },
     {
       "name": "花旦综合",
-      "category": "",
+      "category": "城市台",
       "sources": [
         {
           "url": "http://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8",
@@ -230,8 +230,8 @@
       ]
     },
     {
-      "name": "KTTV-1",
-      "category": "",
+      "name": "奎屯综合",
+      "category": "城市台",
       "sources": [
         {
           "url": "http://218.84.12.186:8001/hls/main/playlist.m3u8?zxinjd",

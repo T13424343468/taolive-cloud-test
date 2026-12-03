@@ -17,28 +17,6 @@
    ]
   },
   {
-   "name": "宇宙科幻合集",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342428",
-     "type": "hls",
-     "label": "宇宙科幻合集"
-    }
-   ]
-  },
-  {
-   "name": "鬼吹灯之精绝古城",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352871",
-     "type": "hls",
-     "label": "鬼吹灯之精绝古城"
-    }
-   ]
-  },
-  {
    "name": "新昌新闻综合",
    "category": "城市台",
    "sources": [
@@ -46,17 +24,6 @@
      "url": "https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8",
      "type": "hls",
      "label": "新昌新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "庆余年",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352960",
-     "type": "hls",
-     "label": "庆余年"
     }
    ]
   },
@@ -105,17 +72,6 @@
    ]
   },
   {
-   "name": "神雕侠侣",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352964",
-     "type": "hls",
-     "label": "神雕侠侣"
-    }
-   ]
-  },
-  {
    "name": "平湖新闻综合",
    "category": "城市台",
    "sources": [
@@ -123,22 +79,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8?zzhed",
      "type": "hls",
      "label": "平湖新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "倚天屠龙记",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23734246",
-     "type": "hls",
-     "label": "倚天屠龙记"
-    },
-    {
-     "url": "https://live.metshop.top/huya/11342403",
-     "type": "hls",
-     "label": "倚天屠龙记"
     }
    ]
   },
@@ -176,17 +116,6 @@
    ]
   },
   {
-   "name": "野蛮亲家",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23863796",
-     "type": "hls",
-     "label": "野蛮亲家"
-    }
-   ]
-  },
-  {
    "name": "缙云新闻综合",
    "category": "城市台",
    "sources": [
@@ -215,50 +144,6 @@
      "url": "https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8",
      "type": "hls",
      "label": "浙江民生休闲"
-    }
-   ]
-  },
-  {
-   "name": "铁齿铜牙纪晓岚",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342396",
-     "type": "hls",
-     "label": "铁齿铜牙纪晓岚"
-    }
-   ]
-  },
-  {
-   "name": "电影周星星",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11336587?cdn=alicdn",
-     "type": "hls",
-     "label": "电影周星星"
-    }
-   ]
-  },
-  {
-   "name": "流水迢迢",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23865036",
-     "type": "hls",
-     "label": "流水迢迢"
-    }
-   ]
-  },
-  {
-   "name": "电影丧尸片",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/21059578?cdn=alicdn",
-     "type": "hls",
-     "label": "电影丧尸片"
     }
    ]
   },
@@ -306,17 +191,6 @@
    ]
   },
   {
-   "name": "芈月传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352975",
-     "type": "hls",
-     "label": "芈月传"
-    }
-   ]
-  },
-  {
    "name": "广州综合",
    "category": "城市台",
    "sources": [
@@ -333,17 +207,6 @@
    ]
   },
   {
-   "name": "我是特种兵之利刃出鞘",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/37999586",
-     "type": "hls",
-     "label": "我是特种兵之利刃"
-    }
-   ]
-  },
-  {
    "name": "余姚新闻综合",
    "category": "城市台",
    "sources": [
@@ -356,39 +219,6 @@
      "url": "https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8",
      "type": "hls",
      "label": "余姚综合"
-    }
-   ]
-  },
-  {
-   "name": "鹿鼎记",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23650774",
-     "type": "hls",
-     "label": "鹿鼎记"
-    }
-   ]
-  },
-  {
-   "name": "永夜星河",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23734169",
-     "type": "hls",
-     "label": "永夜星河"
-    }
-   ]
-  },
-  {
-   "name": "电影战争片",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/21059574?cdn=alicdn",
-     "type": "hls",
-     "label": "电影战争片"
     }
    ]
   },
@@ -448,17 +278,6 @@
    ]
   },
   {
-   "name": "爱情公寓",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11336726",
-     "type": "hls",
-     "label": "爱情公寓"
-    }
-   ]
-  },
-  {
    "name": "雅安新闻综合",
    "category": "城市台",
    "sources": [
@@ -497,72 +316,6 @@
    ]
   },
   {
-   "name": "雪豹",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29580970",
-     "type": "hls",
-     "label": "雪豹"
-    }
-   ]
-  },
-  {
-   "name": "周星驰电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342412",
-     "type": "hls",
-     "label": "周星驰电影"
-    }
-   ]
-  },
-  {
-   "name": "封神榜",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465849",
-     "type": "hls",
-     "label": "封神榜"
-    }
-   ]
-  },
-  {
-   "name": "金枝欲孽",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465847",
-     "type": "hls",
-     "label": "金枝欲孽"
-    }
-   ]
-  },
-  {
-   "name": "玄幻电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342414",
-     "type": "hls",
-     "label": "玄幻电影"
-    }
-   ]
-  },
-  {
-   "name": "电影谍战",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/21059585?cdn=alicdn",
-     "type": "hls",
-     "label": "电影谍战"
-    }
-   ]
-  },
-  {
    "name": "广安公共",
    "category": "城市台",
    "sources": [
@@ -575,28 +328,6 @@
      "url": "http://live1.gatv.com.cn:85/live/GGPD_ggpdzm.m3u8?zsicd",
      "type": "hls",
      "label": "广安公共"
-    }
-   ]
-  },
-  {
-   "name": "电影梁家辉",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11342429?cdn=alicdn",
-     "type": "hls",
-     "label": "电影梁家辉"
-    }
-   ]
-  },
-  {
-   "name": "电影高分动作",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11352884?cdn=alicdn",
-     "type": "hls",
-     "label": "电影高分动作"
     }
    ]
   },
@@ -623,17 +354,6 @@
    ]
   },
   {
-   "name": "金庸武侠",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342435",
-     "type": "hls",
-     "label": "金庸武侠"
-    }
-   ]
-  },
-  {
    "name": "人间卫视",
    "category": "海外",
    "sources": [
@@ -656,39 +376,6 @@
    ]
   },
   {
-   "name": "天龙八部",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/20985816",
-     "type": "hls",
-     "label": "天龙八部"
-    }
-   ]
-  },
-  {
-   "name": "名侦探柯南",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/30080236",
-     "type": "hls",
-     "label": "名侦探柯南"
-    }
-   ]
-  },
-  {
-   "name": "与凤行",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355866",
-     "type": "hls",
-     "label": "与凤行"
-    }
-   ]
-  },
-  {
    "name": "永嘉新闻综合",
    "category": "城市台",
    "sources": [
@@ -700,28 +387,6 @@
    ]
   },
   {
-   "name": "少年包青天第二部",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342425",
-     "type": "hls",
-     "label": "少年包青天第二部"
-    }
-   ]
-  },
-  {
-   "name": "神探狄仁杰第一部",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1354930934",
-     "type": "hls",
-     "label": "神探狄仁杰第一部"
-    }
-   ]
-  },
-  {
    "name": "镇江二套社会民生",
    "category": "城市台",
    "sources": [
@@ -729,39 +394,6 @@
      "url": "http://zjtv-wshls.homecdn.com/live/2aa16.m3u8",
      "type": "hls",
      "label": "镇江二套社会民生"
-    }
-   ]
-  },
-  {
-   "name": "电影搞笑喜剧",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11342423?cdn=alicdn",
-     "type": "hls",
-     "label": "电影搞笑喜剧"
-    }
-   ]
-  },
-  {
-   "name": "王晶电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11602058",
-     "type": "hls",
-     "label": "王晶电影"
-    }
-   ]
-  },
-  {
-   "name": "李连杰电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342390",
-     "type": "hls",
-     "label": "李连杰电影"
     }
    ]
   },
@@ -784,17 +416,6 @@
      "url": "https://hwapi.yntv.net/62hdvf/rjwt14.m3u8",
      "type": "hls",
      "label": "云南都市"
-    }
-   ]
-  },
-  {
-   "name": "特种兵之火凤凰",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29982636",
-     "type": "hls",
-     "label": "特种兵之火凤凰"
     }
    ]
   },
@@ -875,61 +496,6 @@
    ]
   },
   {
-   "name": "电影刘德华",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11342424?cdn=alicdn",
-     "type": "hls",
-     "label": "电影刘德华"
-    }
-   ]
-  },
-  {
-   "name": "猫和老鼠",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352879",
-     "type": "hls",
-     "label": "猫和老鼠"
-    }
-   ]
-  },
-  {
-   "name": "梦中的那片海",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355765",
-     "type": "hls",
-     "label": "梦中的那片海"
-    }
-   ]
-  },
-  {
-   "name": "战争电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/21059574",
-     "type": "hls",
-     "label": "战争电影"
-    }
-   ]
-  },
-  {
-   "name": "刑事侦缉档案",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465856",
-     "type": "hls",
-     "label": "刑事侦缉档案"
-    }
-   ]
-  },
-  {
    "name": "WionNews",
    "category": "海外",
    "sources": [
@@ -948,28 +514,6 @@
      "url": "http://cm-wshls.homecdn.com/live/2aa50.m3u8",
      "type": "hls",
      "label": "镇江新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "狂飙",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1355142167",
-     "type": "hls",
-     "label": "狂飙"
-    }
-   ]
-  },
-  {
-   "name": "哆啦A梦",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11601963",
-     "type": "hls",
-     "label": "哆啦A梦"
     }
    ]
   },
@@ -1094,39 +638,6 @@
    ]
   },
   {
-   "name": "射雕英雄传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23824164",
-     "type": "hls",
-     "label": "射雕英雄传"
-    }
-   ]
-  },
-  {
-   "name": "唐诡之西行",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355763",
-     "type": "hls",
-     "label": "唐诡之西行"
-    }
-   ]
-  },
-  {
-   "name": "沈腾电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11601968",
-     "type": "hls",
-     "label": "沈腾电影"
-    }
-   ]
-  },
-  {
    "name": "哈尔滨生活",
    "category": "城市台",
    "sources": [
@@ -1150,28 +661,6 @@
      "url": "https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8",
      "type": "hls",
      "label": "之江纪录"
-    }
-   ]
-  },
-  {
-   "name": "古天乐电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29982675",
-     "type": "hls",
-     "label": "古天乐电影"
-    }
-   ]
-  },
-  {
-   "name": "鉴证实录",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23903183",
-     "type": "hls",
-     "label": "鉴证实录"
     }
    ]
   },
@@ -1241,44 +730,6 @@
    ]
   },
   {
-   "name": "仙剑奇侠传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1382749903",
-     "type": "hls",
-     "label": "仙剑奇侠传"
-    }
-   ]
-  },
-  {
-   "name": "新三国",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352944",
-     "type": "hls",
-     "label": "新三国"
-    },
-    {
-     "url": "https://live.metshop.top/douyu/5908256",
-     "type": "hls",
-     "label": "新三国"
-    }
-   ]
-  },
-  {
-   "name": "电影犯罪片",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11352974?cdn=alicdn",
-     "type": "hls",
-     "label": "电影犯罪片"
-    }
-   ]
-  },
-  {
    "name": "萧山综合",
    "category": "城市台",
    "sources": [
@@ -1302,17 +753,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8",
      "type": "hls",
      "label": "松阳综合"
-    }
-   ]
-  },
-  {
-   "name": "寻秦记",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/30080146",
-     "type": "hls",
-     "label": "寻秦记"
     }
    ]
   },
@@ -1366,72 +806,6 @@
    ]
   },
   {
-   "name": "士兵突击",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342430",
-     "type": "hls",
-     "label": "士兵突击"
-    }
-   ]
-  },
-  {
-   "name": "玫瑰的故事",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23865142",
-     "type": "hls",
-     "label": "玫瑰的故事"
-    }
-   ]
-  },
-  {
-   "name": "喜羊羊与灰太狼",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23865080",
-     "type": "hls",
-     "label": "喜羊羊与灰太狼"
-    }
-   ]
-  },
-  {
-   "name": "三国演义",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11602081",
-     "type": "hls",
-     "label": "三国演义"
-    }
-   ]
-  },
-  {
-   "name": "少年包青天第一部",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352958",
-     "type": "hls",
-     "label": "少年包青天第一部"
-    }
-   ]
-  },
-  {
-   "name": "无心法师",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/30080233",
-     "type": "hls",
-     "label": "无心法师"
-    }
-   ]
-  },
-  {
    "name": "RT Doc-Русский",
    "category": "海外",
    "sources": [
@@ -1450,39 +824,6 @@
      "url": "https://p2hs.vzan.com/slowlive/317913155078575177/live.m3u8",
      "type": "hls",
      "label": "海宁新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "亮剑",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/30080238",
-     "type": "hls",
-     "label": "亮剑"
-    }
-   ]
-  },
-  {
-   "name": "倩女幽魂妖魔道",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://jsmov2.a.yximgs.com/bs3/video-hls/5232901391302199073_hlsb.m3u8",
-     "type": "hls",
-     "label": "倩女幽魂妖魔道"
-    }
-   ]
-  },
-  {
-   "name": "新水浒传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342384",
-     "type": "hls",
-     "label": "新水浒传"
     }
    ]
   },
@@ -1509,39 +850,6 @@
    ]
   },
   {
-   "name": "父母爱情",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1354926650",
-     "type": "hls",
-     "label": "父母爱情"
-    }
-   ]
-  },
-  {
-   "name": "创世纪",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465852",
-     "type": "hls",
-     "label": "创世纪"
-    }
-   ]
-  },
-  {
-   "name": "活佛济公3",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23903123",
-     "type": "hls",
-     "label": "活佛济公3"
-    }
-   ]
-  },
-  {
    "name": "湖州文化娱乐",
    "category": "城市台",
    "sources": [
@@ -1549,50 +857,6 @@
      "url": "http://hzcm-live.media.hugd.com/613c47f0ab0d4eaa98b21378d0db6ded/0051d31c9dd543a7825eea4e49675b2a.m3u8?auth_key=2277598059-0a5ebfa1c0dc4671b42a60810fc37039-0-fa625b7d1feab612062453c12e3c8887",
      "type": "hls",
      "label": "湖州文化娱乐"
-    }
-   ]
-  },
-  {
-   "name": "电影嫣然影厅",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11601977?cdn=alicdn",
-     "type": "hls",
-     "label": "电影嫣然影厅"
-    }
-   ]
-  },
-  {
-   "name": "西游记2",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465859",
-     "type": "hls",
-     "label": "西游记2"
-    }
-   ]
-  },
-  {
-   "name": "乌龙闯情关",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355767",
-     "type": "hls",
-     "label": "乌龙闯情关"
-    }
-   ]
-  },
-  {
-   "name": "鬼吹灯之龙岭迷窟",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465863",
-     "type": "hls",
-     "label": "鬼吹灯之龙岭迷窟"
     }
    ]
   },
@@ -1619,17 +883,6 @@
    ]
   },
   {
-   "name": "武侠电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342427",
-     "type": "hls",
-     "label": "武侠电影"
-    }
-   ]
-  },
-  {
    "name": "RT Balkan",
    "category": "海外",
    "sources": [
@@ -1648,17 +901,6 @@
      "url": "https://m3u8.channel.dzsm.com/nmip-media/channellive/channel100999/playlist.m3u8",
      "type": "hls",
      "label": "广元综合"
-    }
-   ]
-  },
-  {
-   "name": "罪犯电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352962",
-     "type": "hls",
-     "label": "罪犯电影"
     }
    ]
   },
@@ -1706,39 +948,6 @@
    ]
   },
   {
-   "name": "欢乐颂",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1382735624",
-     "type": "hls",
-     "label": "欢乐颂"
-    }
-   ]
-  },
-  {
-   "name": "林正英电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342421",
-     "type": "hls",
-     "label": "林正英电影"
-    }
-   ]
-  },
-  {
-   "name": "楚汉骄雄",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465854",
-     "type": "hls",
-     "label": "楚汉骄雄"
-    }
-   ]
-  },
-  {
    "name": "河北4K",
    "category": "省台",
    "sources": [
@@ -1761,17 +970,6 @@
    ]
   },
   {
-   "name": "法政先锋",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23863804",
-     "type": "hls",
-     "label": "法政先锋"
-    }
-   ]
-  },
-  {
    "name": "湖州公共民生",
    "category": "城市台",
    "sources": [
@@ -1779,17 +977,6 @@
      "url": "http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e",
      "type": "hls",
      "label": "湖州公共民生"
-    }
-   ]
-  },
-  {
-   "name": "电影蜘蛛侠",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/21059599?cdn=alicdn",
-     "type": "hls",
-     "label": "电影蜘蛛侠"
     }
    ]
   },
@@ -1805,28 +992,6 @@
    ]
   },
   {
-   "name": "妙手仁心",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465853",
-     "type": "hls",
-     "label": "妙手仁心"
-    }
-   ]
-  },
-  {
-   "name": "笑看风云",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465858",
-     "type": "hls",
-     "label": "笑看风云"
-    }
-   ]
-  },
-  {
    "name": "衢江新闻综合",
    "category": "城市台",
    "sources": [
@@ -1834,28 +999,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXqujiang1/720p.m3u8?zzhed",
      "type": "hls",
      "label": "衢江新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "末日电影合集",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1354889019",
-     "type": "hls",
-     "label": "末日电影合集"
-    }
-   ]
-  },
-  {
-   "name": "洗冤录",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465851",
-     "type": "hls",
-     "label": "洗冤录"
     }
    ]
   },
@@ -1948,17 +1091,6 @@
    ]
   },
   {
-   "name": "电影喜剧专场",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11602044?cdn=alicdn",
-     "type": "hls",
-     "label": "电影喜剧专场"
-    }
-   ]
-  },
-  {
    "name": "永城综合",
    "category": "城市台",
    "sources": [
@@ -1981,17 +1113,6 @@
    ]
   },
   {
-   "name": "谈判专家",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1382735560",
-     "type": "hls",
-     "label": "谈判专家"
-    }
-   ]
-  },
-  {
    "name": "Trace Sports",
    "category": "海外",
    "sources": [
@@ -1999,17 +1120,6 @@
      "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist1080p.m3u8",
      "type": "hls",
      "label": "Trace Sp"
-    }
-   ]
-  },
-  {
-   "name": "狄仁杰电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/30080229",
-     "type": "hls",
-     "label": "狄仁杰电影"
     }
    ]
   },
@@ -2025,28 +1135,6 @@
    ]
   },
   {
-   "name": "刘德华电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342424",
-     "type": "hls",
-     "label": "刘德华电影"
-    }
-   ]
-  },
-  {
-   "name": "鬼吹灯之怒晴湘西",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11602075",
-     "type": "hls",
-     "label": "鬼吹灯之怒晴湘西"
-    }
-   ]
-  },
-  {
    "name": "甘孜综合",
    "category": "城市台",
    "sources": [
@@ -2054,28 +1142,6 @@
      "url": "http://tv.drs.ganzitv.com:8100/channellive/gztv.flv",
      "type": "hls",
      "label": "甘孜综合"
-    }
-   ]
-  },
-  {
-   "name": "中华小当家",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342413",
-     "type": "hls",
-     "label": "中华小当家"
-    }
-   ]
-  },
-  {
-   "name": "电影谍战片",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/21059587?cdn=alicdn",
-     "type": "hls",
-     "label": "电影谍战片"
     }
    ]
   },
@@ -2107,17 +1173,6 @@
    ]
   },
   {
-   "name": "电影功夫片",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11352941?cdn=alicdn",
-     "type": "hls",
-     "label": "电影功夫片"
-    }
-   ]
-  },
-  {
    "name": "CNA",
    "category": "海外",
    "sources": [
@@ -2125,28 +1180,6 @@
      "url": "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8",
      "type": "hls",
      "label": "CNA"
-    }
-   ]
-  },
-  {
-   "name": "电影动作电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11602077?cdn=alicdn",
-     "type": "hls",
-     "label": "电影动作电影"
-    }
-   ]
-  },
-  {
-   "name": "康熙王朝",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352940",
-     "type": "hls",
-     "label": "康熙王朝"
     }
    ]
   },
@@ -2162,61 +1195,6 @@
    ]
   },
   {
-   "name": "大秦赋",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23903130",
-     "type": "hls",
-     "label": "大秦赋"
-    }
-   ]
-  },
-  {
-   "name": "成龙电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342386",
-     "type": "hls",
-     "label": "成龙电影"
-    }
-   ]
-  },
-  {
-   "name": "如懿传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465868",
-     "type": "hls",
-     "label": "如懿传"
-    }
-   ]
-  },
-  {
-   "name": "陈情令",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465862",
-     "type": "hls",
-     "label": "陈情令"
-    }
-   ]
-  },
-  {
-   "name": "黄渤电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352876",
-     "type": "hls",
-     "label": "黄渤电影"
-    }
-   ]
-  },
-  {
    "name": "金川乡村",
    "category": "城市台",
    "sources": [
@@ -2224,17 +1202,6 @@
      "url": "http://live.jinchuanrmt.com:90/live/jcxc.m3u8?zsicd",
      "type": "hls",
      "label": "金川乡村"
-    }
-   ]
-  },
-  {
-   "name": "河北农民",
-   "category": "省台",
-   "sources": [
-    {
-     "url": "https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8?zhebd",
-     "type": "hls",
-     "label": "河北农民"
     }
    ]
   },
@@ -2261,17 +1228,6 @@
    ]
   },
   {
-   "name": "笑傲江湖",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355790",
-     "type": "hls",
-     "label": "笑傲江湖"
-    }
-   ]
-  },
-  {
    "name": "滦平新闻",
    "category": "城市台",
    "sources": [
@@ -2279,28 +1235,6 @@
      "url": "http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8",
      "type": "hls",
      "label": "滦平新闻"
-    }
-   ]
-  },
-  {
-   "name": "CCTV4K超高清",
-   "category": "央视",
-   "sources": [
-    {
-     "url": "https://svip.high24-playback.com/20250129/17159_7bca93c4/2000k/hls/mixed.m3u8",
-     "type": "hls",
-     "label": "2025年春晚 "
-    }
-   ]
-  },
-  {
-   "name": "怪兽电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/21059577",
-     "type": "hls",
-     "label": "怪兽电影"
     }
    ]
   },
@@ -2327,17 +1261,6 @@
    ]
   },
   {
-   "name": "电影八点档",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/880261?cdn=alicdn",
-     "type": "hls",
-     "label": "电影八点档"
-    }
-   ]
-  },
-  {
    "name": "铜梁综合",
    "category": "城市台",
    "sources": [
@@ -2349,39 +1272,6 @@
    ]
   },
   {
-   "name": "延禧攻略",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355864",
-     "type": "hls",
-     "label": "延禧攻略"
-    }
-   ]
-  },
-  {
-   "name": "枪战电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/21059579",
-     "type": "hls",
-     "label": "枪战电影"
-    }
-   ]
-  },
-  {
-   "name": "甄子丹电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352935",
-     "type": "hls",
-     "label": "甄子丹电影"
-    }
-   ]
-  },
-  {
    "name": "新闻综合",
    "category": "城市台",
    "sources": [
@@ -2389,17 +1279,6 @@
      "url": "https://m3u8channel.yunxya.com/nmip-media/channellive/channel100028/playlist.m3u8",
      "type": "hls",
      "label": "新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "陀枪师姐",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465857",
-     "type": "hls",
-     "label": "陀枪师姐"
     }
    ]
   },
@@ -2426,50 +1305,6 @@
    ]
   },
   {
-   "name": "贺岁电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11601986",
-     "type": "hls",
-     "label": "贺岁电影"
-    }
-   ]
-  },
-  {
-   "name": "康熙微服私访记",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11342418",
-     "type": "hls",
-     "label": "康熙微服私访记"
-    }
-   ]
-  },
-  {
-   "name": "西游记",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/26355861",
-     "type": "hls",
-     "label": "西游记"
-    }
-   ]
-  },
-  {
-   "name": "扫黄先锋",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465855",
-     "type": "hls",
-     "label": "扫黄先锋"
-    }
-   ]
-  },
-  {
    "name": "常熟民生",
    "category": "城市台",
    "sources": [
@@ -2488,17 +1323,6 @@
      "url": "https://tntgjhjb.live.sxmty.com/live/hls/3a4585ac11ec4e1bb07b419101b370c3/baf63e2b313440c2a25d7859f9b73b05-1.m3u8?zshanxd",
      "type": "hls",
      "label": "平遥新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "伪装者",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1354936244",
-     "type": "hls",
-     "label": "伪装者"
     }
    ]
   },
@@ -2525,17 +1349,6 @@
    ]
   },
   {
-   "name": "电影贺岁",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://live.metshop.top/huya/11601971?cdn=alicdn",
-     "type": "hls",
-     "label": "电影贺岁"
-    }
-   ]
-  },
-  {
    "name": "苏州文化生活",
    "category": "城市台",
    "sources": [
@@ -2543,17 +1356,6 @@
      "url": "https://live-auth.51kandianshi.com/szgd/csztv3.m3u8",
      "type": "hls",
      "label": "苏州文化生活"
-    }
-   ]
-  },
-  {
-   "name": "功夫电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352941",
-     "type": "hls",
-     "label": "功夫电影"
     }
    ]
   },
@@ -2569,39 +1371,6 @@
    ]
   },
   {
-   "name": "强森电影",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/21059581",
-     "type": "hls",
-     "label": "强森电影"
-    }
-   ]
-  },
-  {
-   "name": "少年包青天第三部",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1382736814",
-     "type": "hls",
-     "label": "少年包青天第三部"
-    }
-   ]
-  },
-  {
-   "name": "柳舟计",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23860039",
-     "type": "hls",
-     "label": "柳舟计"
-    }
-   ]
-  },
-  {
    "name": "长子综合",
    "category": "城市台",
    "sources": [
@@ -2609,50 +1378,6 @@
      "url": "https://www.wxhcgbds.com:8081/channelTv/WXTV_1.m3u8?zshanxd",
      "type": "hls",
      "label": "长子综合"
-    }
-   ]
-  },
-  {
-   "name": "2024年春晚",
-   "category": "央视",
-   "sources": [
-    {
-     "url": "https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_6488563992_8982723413/merged_1707497046297_88536_25144_41936.m3u8",
-     "type": "hls",
-     "label": "2024年春晚"
-    }
-   ]
-  },
-  {
-   "name": "龙门飞甲",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "http://jsmov2.a.yximgs.com/bs3/video-hls/5203346449046555193_hlsb.m3u8",
-     "type": "hls",
-     "label": "龙门飞甲"
-    }
-   ]
-  },
-  {
-   "name": "大唐双龙传",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/29465850",
-     "type": "hls",
-     "label": "大唐双龙传"
-    }
-   ]
-  },
-  {
-   "name": "鬼吹灯之云南虫谷",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11352898",
-     "type": "hls",
-     "label": "鬼吹灯之云南虫谷"
     }
    ]
   },
@@ -2690,17 +1415,6 @@
    ]
   },
   {
-   "name": "使徒行者",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23734256",
-     "type": "hls",
-     "label": "使徒行者"
-    }
-   ]
-  },
-  {
    "name": "南宁文旅生活",
    "category": "城市台",
    "sources": [
@@ -2708,28 +1422,6 @@
      "url": "http://615bbf179ba53515dccad7b1da5d1ad9.livehwc3.cn/hls.nntv.cn/nnlive/WLSH_24.m3u8?sub_m3u8=true&edge_slice=true&user_session_id=2598844eaee8a4265e706fc14b3fc11d",
      "type": "hls",
      "label": "南宁都市生活"
-    }
-   ]
-  },
-  {
-   "name": "七龙珠",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/11601966",
-     "type": "hls",
-     "label": "七龙珠"
-    }
-   ]
-  },
-  {
-   "name": "灌篮高手",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/yy/1382735626",
-     "type": "hls",
-     "label": "灌篮高手"
     }
    ]
   },
@@ -2785,17 +1477,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8",
      "type": "hls",
      "label": "新昌生活"
-    }
-   ]
-  },
-  {
-   "name": "大时代",
-   "category": "专项",
-   "sources": [
-    {
-     "url": "https://live.metshop.top/huya/23865161",
-     "type": "hls",
-     "label": "大时代"
     }
    ]
   },

@@ -55,6 +55,17 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         _frameTickForwarder = new FrameTickForwarder(this);
     }
 
+    /// <summary>音轨诊断打点（老板 2026-12-03 23:3x 令「部分源出画不出音找软件自身问题」）：
+    /// 轨道变化即上报音轨状态——声明了几路音轨、编码是什么、是否选中。归因口径：
+    /// 声明 0 路=源本身无音轨；声明≥1 路但选中 0 路=本机解码器不支持（Media3 静默跳过不报错，
+    /// 表现即出画不出音）；选中 1 路=软件侧正常，问题在源/网络。</summary>
+    public event Action<string>? AudioTrackDiag;
+
+    internal void RaiseAudioTrackDiag(string status)
+    {
+        try { AudioTrackDiag?.Invoke(status); } catch { /* 打点不致命 */ }
+    }
+
     public override Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
         _headers = headers;
@@ -140,6 +151,11 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         }
 
         var builder = new ExoPlayerBuilder(_context);
+        // 解码器回退兜底（老板 2026-12-03 23:3x 令「出画不出音找软件自身问题」）：
+        // 设备有多个可用解码器时允许回退，减少硬解不支持导致的静默无声
+        var renderers = new DefaultRenderersFactory(_context);
+        renderers.SetEnableDecoderFallback(true);
+        builder.SetRenderersFactory(renderers);
         builder.SetLoadControl(loadBuilder.Build()!);
         builder.SetMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory));
         return builder.Build()!;
@@ -547,6 +563,41 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             var w = videoSize.Width;
             var h = videoSize.Height;
             if (w > 0 && h > 0) _owner.RaiseVideoSize(w, h);
+        }
+
+        /// <summary>音轨诊断（老板 2026-12-03 23:3x 令）：轨道变化即盘点音轨声明/选中状态，
+        /// 出画不出音时按此归因（源无音轨 / 本机解码器不支持 / 软件侧正常）。</summary>
+        public void OnTracksChanged(Tracks? tracks)
+        {
+            if (IsPreload || tracks is null) return;
+            try
+            {
+                int declared = 0, selected = 0;
+                string codecs = "";
+                var groups = tracks.Groups;
+                if (groups is null) return;
+                for (int g = 0; g < groups.Size(); g++)
+                {
+                    var group = (Tracks.Group)groups.Get(g)!;
+                    if (group.Type != C.TrackTypeAudio) continue;
+                    declared++;
+                    bool sel = false;
+                    for (int t = 0; t < group.Length; t++)
+                        if (group.IsTrackSelected(t)) sel = true;
+                    if (sel) selected++;
+                    var fmt = group.Length > 0 ? group.GetTrackFormat(0) : null;
+                    string mime = fmt?.SampleMimeType ?? "?";
+                    string label = fmt?.Label ?? fmt?.Language ?? "";
+                    codecs += $" [{mime}{(string.IsNullOrEmpty(label) ? "" : "|" + label)}{(sel ? "|选中" : "|未选")}]";
+                }
+                string verdict = declared == 0
+                    ? "源无音轨"
+                    : selected == 0
+                        ? "音轨未选中（疑本机解码器不支持，Media3 静默跳过）"
+                        : "音轨正常选中";
+                _owner.RaiseAudioTrackDiag($"音轨盘点: 声明{declared}路 选中{selected}路 {verdict}{codecs}");
+            }
+            catch { /* 打点不致命 */ }
         }
 
         public void OnPlayerError(PlaybackException? error)

@@ -362,7 +362,7 @@ public static class ListTabs
         _ => "",
     };
 
-    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→地方台→全部（枚举序即行序）。</summary>
+    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→地方台→海外（枚举序即行序）。</summary>
     public static Tab NextTab(Tab t, bool rightward)
     {
         var all = (Tab[])Enum.GetValues(typeof(Tab));
@@ -380,13 +380,19 @@ public static class ListTabs
     {
         IEnumerable<Channel> q = tab switch
         {
-            // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；专项随拍板并入央视口径
-            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn), // 老板 2026-12-03 20:0x 令：CGTN 归「央视」，专项移出
+            // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；老板 2026-12-03 20:0x 令：CGTN 归「央视」，专项移出；
+            // 23:2x 真机反馈令：CCTV 开头的专项台（风云剧场/第一剧场等央视专版）移出海外归央视。
+            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn
+                || (c.Category == ChannelCategory.Special && c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
             Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Provincial),
             // vc53 v22 第 7 项：「地方台」只放真城市台（City/自有源），不再兜杂烩
             Tab.Local => channels.Where(c => c.Category is ChannelCategory.City or ChannelCategory.UserSource),
-            // 老板 2026-12-03 20:1x 令：海外可以加，专项也放进海外——「海外」页签=海外台+专项台
-            Tab.Overseas => channels.Where(c => c.Category is ChannelCategory.Overseas or ChannelCategory.Special),
+            // 老板 2026-12-03 20:1x 令：海外可以加，专项也放进海外；23:1x 真机反馈令：海外页签内
+            // 真海外台（Overseas）排最上，专项台（剧集类等）缀后——组间不混排；
+            // 23:2x 令：CCTV 开头的专项台（央视专版）移出海外归央视，海外页签不再出现。
+            Tab.Overseas => channels.Where(c => c.Category == ChannelCategory.Overseas)
+                .Concat(channels.Where(c => c.Category == ChannelCategory.Special
+                    && !c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
             Tab.Favorite => OrderFavorites(channels, isFavorite, favoriteOrder),
             _ => channels,
         };

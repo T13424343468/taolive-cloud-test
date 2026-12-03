@@ -17,6 +17,12 @@
             （解码器热、帧已到手）才激活换屏接棒——自动换备源与无感切回同走此路，不黑屏不转圈。
             </summary>
         </member>
+        <member name="E:TaoLive.Kernel.Android.ExoPlayerKernel.AudioTrackDiag">
+            <summary>音轨诊断打点（老板 2026-12-03 23:3x 令「部分源出画不出音找软件自身问题」）：
+            轨道变化即上报音轨状态——声明了几路音轨、编码是什么、是否选中。归因口径：
+            声明 0 路=源本身无音轨；声明≥1 路但选中 0 路=本机解码器不支持（Media3 静默跳过不报错，
+            表现即出画不出音）；选中 1 路=软件侧正常，问题在源/网络。</summary>
+        </member>
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.BuildConfiguredPlayer(System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
             <summary>按当前配置建播放器实例（主实例/预装载第二实例共用一套口径）：
             请求头通道+缓冲三档+内存软顶，与 LoadCoreAsync 原实现逐行同口径。</summary>
@@ -82,6 +88,10 @@
         </member>
         <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.Forwarder.OnVideoSizeChanged(AndroidX.Media3.Common.VideoSize)">
             <summary>视频真实宽高回调（老板 2026-12-02 令接线）：Media3 探得流宽高即上报端壳。</summary>
+        </member>
+        <member name="M:TaoLive.Kernel.Android.ExoPlayerKernel.Forwarder.OnTracksChanged(AndroidX.Media3.Common.Tracks)">
+            <summary>音轨诊断（老板 2026-12-03 23:3x 令）：轨道变化即盘点音轨声明/选中状态，
+            出画不出音时按此归因（源无音轨 / 本机解码器不支持 / 软件侧正常）。</summary>
         </member>
         <member name="T:TaoLive.Kernel.Android.ExoPlayerKernel.FrameTickForwarder">
             <summary>帧元数据监听桥（vc189 接线，老线同款）：Media3 渲染线程回调 → 帧脉冲。</summary>

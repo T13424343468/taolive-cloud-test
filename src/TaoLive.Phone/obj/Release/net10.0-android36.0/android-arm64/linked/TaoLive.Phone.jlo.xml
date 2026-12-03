@@ -156,6 +156,18 @@
         <constructor name="MainActivity_ChannelListAdapter_RowHolder" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
       </constructors>
     </type>
+    <type name="MainActivity_PipLayoutWatcher" package="crc64b53a6f6c1e1300c1" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="TaoLive.Phone.MainActivity+PipLayoutWatcher, TaoLive.Phone">
+      <implemented_interfaces>
+        <interface name="android.view.ViewTreeObserver.OnGlobalLayoutListener" />
+      </implemented_interfaces>
+      <constructors>
+        <constructor name="MainActivity_PipLayoutWatcher" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+        <constructor name="MainActivity_PipLayoutWatcher" method="n_.ctor:(Lcrc64b53a6f6c1e1300c1/MainActivity;)V:" jni_signature="(Lcrc64b53a6f6c1e1300c1/MainActivity;)V" managed_parameters="TaoLive.Phone.MainActivity, TaoLive.Phone" params="crc64b53a6f6c1e1300c1.MainActivity p0" retval="void" is_dynamically_registered="True" super_call="" activate_call="p0" />
+      </constructors>
+      <methods>
+        <method name="onGlobalLayout" method="n_onGlobalLayout:()V:GetOnGlobalLayoutHandler:Android.Views.ViewTreeObserver+IOnGlobalLayoutListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" jni_signature="()V" retval="void" />
+      </methods>
+    </type>
     <type name="PipActionReceiver" package="com.taolive.phone" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.content.BroadcastReceiver" partial_assembly_qualified_name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone">
       <constructors>
         <constructor name="PipActionReceiver" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
@@ -279,6 +291,7 @@
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+EmptyLinkSpan, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_EmptyLinkSpan" java-key="crc64b53a6f6c1e1300c1.MainActivity_EmptyLinkSpan" managed-key="TaoLive.Phone.MainActivity.EmptyLinkSpan" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+EmptyLinkSpan, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_ChannelListAdapter" java-key="crc64b53a6f6c1e1300c1.MainActivity_ChannelListAdapter" managed-key="TaoLive.Phone.MainActivity.ChannelListAdapter" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_ChannelListAdapter_RowHolder" java-key="crc64b53a6f6c1e1300c1.MainActivity_ChannelListAdapter_RowHolder" managed-key="TaoLive.Phone.MainActivity.ChannelListAdapter.RowHolder" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+ChannelListAdapter+RowHolder, TaoLive.Phone" />
+    <type assembly-qualified-name="TaoLive.Phone.MainActivity+PipLayoutWatcher, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_PipLayoutWatcher" java-key="crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher" managed-key="TaoLive.Phone.MainActivity.PipLayoutWatcher" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+PipLayoutWatcher, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="com.taolive.phone.PipActionReceiver" java-key="com.taolive.phone.PipActionReceiver" managed-key="TaoLive.Phone.MainActivity.PipActionReceiver" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+TabIndicatorDrawable, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_TabIndicatorDrawable" java-key="crc64b53a6f6c1e1300c1.MainActivity_TabIndicatorDrawable" managed-key="TaoLive.Phone.MainActivity.TabIndicatorDrawable" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+TabIndicatorDrawable, TaoLive.Phone" />
     <type assembly-qualified-name="TaoLive.Phone.MainActivity+FlowLayout, TaoLive.Phone, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="taolive.phone.MainActivity_FlowLayout" java-key="crc64b53a6f6c1e1300c1.MainActivity_FlowLayout" managed-key="TaoLive.Phone.MainActivity.FlowLayout" partial-assembly-qualified-name="TaoLive.Phone.MainActivity+FlowLayout, TaoLive.Phone" />

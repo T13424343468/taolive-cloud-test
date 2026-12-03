@@ -181,6 +181,9 @@ android.view.View$OnTouchListener;android.view.View$OnTouchListener
 Android.Views.View+IOnTouchListenerImplementor, Mono.Android;mono.android.view.View_OnTouchListenerImplementor
 Android.Views.View.IOnTouchListenerImplementor;mono.android.view.View_OnTouchListenerImplementor
 mono.android.view.View_OnTouchListenerImplementor;mono.android.view.View_OnTouchListenerImplementor
+Android.Views.ViewTreeObserver+IOnGlobalLayoutListener, Mono.Android;android.view.ViewTreeObserver$OnGlobalLayoutListener
+Android.Views.ViewTreeObserver.IOnGlobalLayoutListener;android.view.ViewTreeObserver$OnGlobalLayoutListener
+android.view.ViewTreeObserver$OnGlobalLayoutListener;android.view.ViewTreeObserver$OnGlobalLayoutListener
 Android.Widget.AdapterView+IOnItemClickListener, Mono.Android;android.widget.AdapterView$OnItemClickListener
 Android.Widget.AdapterView.IOnItemClickListener;android.widget.AdapterView$OnItemClickListener
 android.widget.AdapterView$OnItemClickListener;android.widget.AdapterView$OnItemClickListener
@@ -235,6 +238,9 @@ androidx.media3.common.util.HandlerWrapper;androidx.media3.common.util.HandlerWr
 AndroidX.Media3.Common.Util.IHandlerWrapperMessage, Xamarin.AndroidX.Media3.Common;androidx.media3.common.util.HandlerWrapper$Message
 AndroidX.Media3.Common.Util.IHandlerWrapperMessage;androidx.media3.common.util.HandlerWrapper$Message
 androidx.media3.common.util.HandlerWrapper$Message;androidx.media3.common.util.HandlerWrapper$Message
+AndroidX.Media3.Common.Util.IThrowingRunnable, Xamarin.AndroidX.Media3.Common;androidx.media3.common.util.ThrowingRunnable
+AndroidX.Media3.Common.Util.IThrowingRunnable;androidx.media3.common.util.ThrowingRunnable
+androidx.media3.common.util.ThrowingRunnable;androidx.media3.common.util.ThrowingRunnable
 AndroidX.Media3.DataSource.IDataSource, Xamarin.AndroidX.Media3.DataSource;androidx.media3.datasource.DataSource
 AndroidX.Media3.DataSource.IDataSource;androidx.media3.datasource.DataSource
 androidx.media3.datasource.DataSource;androidx.media3.datasource.DataSource
@@ -253,6 +259,12 @@ mono.androidx.media3.datasource.TransferListenerImplementor;mono.androidx.media3
 AndroidX.Media3.Decoder.ICryptoConfig, Xamarin.AndroidX.Media3.Decoder;androidx.media3.decoder.CryptoConfig
 AndroidX.Media3.Decoder.ICryptoConfig;androidx.media3.decoder.CryptoConfig
 androidx.media3.decoder.CryptoConfig;androidx.media3.decoder.CryptoConfig
+AndroidX.Media3.Decoder.IDecoder, Xamarin.AndroidX.Media3.Decoder;androidx.media3.decoder.Decoder
+AndroidX.Media3.Decoder.IDecoder;androidx.media3.decoder.Decoder
+androidx.media3.decoder.Decoder;androidx.media3.decoder.Decoder
+AndroidX.Media3.Decoder.IDecoderCallback, Xamarin.AndroidX.Media3.Decoder;androidx.media3.decoder.Decoder$Callback
+AndroidX.Media3.Decoder.IDecoderCallback;androidx.media3.decoder.Decoder$Callback
+androidx.media3.decoder.Decoder$Callback;androidx.media3.decoder.Decoder$Callback
 AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsCollector, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.analytics.AnalyticsCollector
 AndroidX.Media3.ExoPlayer.Analytics.IAnalyticsCollector;androidx.media3.exoplayer.analytics.AnalyticsCollector
 androidx.media3.exoplayer.analytics.AnalyticsCollector;androidx.media3.exoplayer.analytics.AnalyticsCollector
@@ -274,6 +286,12 @@ androidx.media3.exoplayer.audio.AudioOutputProvider$Listener;androidx.media3.exo
 AndroidX.Media3.ExoPlayer.Audio.IAudioRendererEventListener, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.audio.AudioRendererEventListener
 AndroidX.Media3.ExoPlayer.Audio.IAudioRendererEventListener;androidx.media3.exoplayer.audio.AudioRendererEventListener
 androidx.media3.exoplayer.audio.AudioRendererEventListener;androidx.media3.exoplayer.audio.AudioRendererEventListener
+AndroidX.Media3.ExoPlayer.Audio.IAudioSink, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.audio.AudioSink
+AndroidX.Media3.ExoPlayer.Audio.IAudioSink;androidx.media3.exoplayer.audio.AudioSink
+androidx.media3.exoplayer.audio.AudioSink;androidx.media3.exoplayer.audio.AudioSink
+AndroidX.Media3.ExoPlayer.Audio.IAudioSinkListener, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.audio.AudioSink$Listener
+AndroidX.Media3.ExoPlayer.Audio.IAudioSinkListener;androidx.media3.exoplayer.audio.AudioSink$Listener
+androidx.media3.exoplayer.audio.AudioSink$Listener;androidx.media3.exoplayer.audio.AudioSink$Listener
 AndroidX.Media3.ExoPlayer.Drm.IDrmSession, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.drm.DrmSession
 AndroidX.Media3.ExoPlayer.Drm.IDrmSession;androidx.media3.exoplayer.drm.DrmSession
 androidx.media3.exoplayer.drm.DrmSession;androidx.media3.exoplayer.drm.DrmSession
@@ -304,6 +322,12 @@ androidx.media3.exoplayer.LivePlaybackSpeedControl;androidx.media3.exoplayer.Liv
 AndroidX.Media3.ExoPlayer.ILoadControl, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.LoadControl
 AndroidX.Media3.ExoPlayer.ILoadControl;androidx.media3.exoplayer.LoadControl
 androidx.media3.exoplayer.LoadControl;androidx.media3.exoplayer.LoadControl
+AndroidX.Media3.ExoPlayer.Image.IImageDecoder, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.image.ImageDecoder
+AndroidX.Media3.ExoPlayer.Image.IImageDecoder;androidx.media3.exoplayer.image.ImageDecoder
+androidx.media3.exoplayer.image.ImageDecoder;androidx.media3.exoplayer.image.ImageDecoder
+AndroidX.Media3.ExoPlayer.Image.IImageDecoderFactory, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.image.ImageDecoder$Factory
+AndroidX.Media3.ExoPlayer.Image.IImageDecoderFactory;androidx.media3.exoplayer.image.ImageDecoder$Factory
+androidx.media3.exoplayer.image.ImageDecoder$Factory;androidx.media3.exoplayer.image.ImageDecoder$Factory
 AndroidX.Media3.ExoPlayer.Image.IImageOutput, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.image.ImageOutput
 AndroidX.Media3.ExoPlayer.Image.IImageOutput;androidx.media3.exoplayer.image.ImageOutput
 androidx.media3.exoplayer.image.ImageOutput;androidx.media3.exoplayer.image.ImageOutput
@@ -328,6 +352,24 @@ androidx.media3.exoplayer.SuitableOutputChecker;androidx.media3.exoplayer.Suitab
 AndroidX.Media3.ExoPlayer.ISuitableOutputCheckerCallback, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.SuitableOutputChecker$Callback
 AndroidX.Media3.ExoPlayer.ISuitableOutputCheckerCallback;androidx.media3.exoplayer.SuitableOutputChecker$Callback
 androidx.media3.exoplayer.SuitableOutputChecker$Callback;androidx.media3.exoplayer.SuitableOutputChecker$Callback
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapter, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapter;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
+androidx.media3.exoplayer.mediacodec.MediaCodecAdapter;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterFactory, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$Factory
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterFactory;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$Factory
+androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$Factory;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$Factory
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterOnBufferAvailableListener, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnBufferAvailableListener
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterOnBufferAvailableListener;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnBufferAvailableListener
+androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnBufferAvailableListener;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnBufferAvailableListener
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterOnFrameRenderedListener, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnFrameRenderedListener
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecAdapterOnFrameRenderedListener;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnFrameRenderedListener
+androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnFrameRenderedListener;androidx.media3.exoplayer.mediacodec.MediaCodecAdapter$OnFrameRenderedListener
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecSelector, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+AndroidX.Media3.ExoPlayer.MediaCodec.IMediaCodecSelector;androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+androidx.media3.exoplayer.mediacodec.MediaCodecSelector;androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+AndroidX.Media3.ExoPlayer.MediaCodec.LoudnessCodecController+ILoudnessParameterUpdateListener, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.mediacodec.LoudnessCodecController$LoudnessParameterUpdateListener
+AndroidX.Media3.ExoPlayer.MediaCodec.LoudnessCodecController.ILoudnessParameterUpdateListener;androidx.media3.exoplayer.mediacodec.LoudnessCodecController$LoudnessParameterUpdateListener
+androidx.media3.exoplayer.mediacodec.LoudnessCodecController$LoudnessParameterUpdateListener;androidx.media3.exoplayer.mediacodec.LoudnessCodecController$LoudnessParameterUpdateListener
 AndroidX.Media3.ExoPlayer.Metadata.IMetadataOutput, Xamarin.AndroidX.Media3.ExoPlayer;androidx.media3.exoplayer.metadata.MetadataOutput
 AndroidX.Media3.ExoPlayer.Metadata.IMetadataOutput;androidx.media3.exoplayer.metadata.MetadataOutput
 androidx.media3.exoplayer.metadata.MetadataOutput;androidx.media3.exoplayer.metadata.MetadataOutput
@@ -661,6 +703,9 @@ taolive.phone.MainActivity_PhoneGestureListener;crc64b53a6f6c1e1300c1.MainActivi
 TaoLive.Phone.MainActivity+PipActionReceiver, TaoLive.Phone;com.taolive.phone.PipActionReceiver
 TaoLive.Phone.MainActivity.PipActionReceiver;com.taolive.phone.PipActionReceiver
 com.taolive.phone.PipActionReceiver;com.taolive.phone.PipActionReceiver
+TaoLive.Phone.MainActivity+PipLayoutWatcher, TaoLive.Phone;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
+TaoLive.Phone.MainActivity.PipLayoutWatcher;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
+taolive.phone.MainActivity_PipLayoutWatcher;crc64b53a6f6c1e1300c1.MainActivity_PipLayoutWatcher
 TaoLive.Phone.MainActivity+SortDragGesture, TaoLive.Phone;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture
 TaoLive.Phone.MainActivity.SortDragGesture;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture
 taolive.phone.MainActivity_SortDragGesture;crc64b53a6f6c1e1300c1.MainActivity_SortDragGesture

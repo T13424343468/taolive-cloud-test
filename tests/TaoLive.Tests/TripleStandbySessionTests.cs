@@ -512,7 +512,73 @@ public class TripleStandbySessionTests
         Assert.Contains("/standby/seg", manifest, StringComparison.Ordinal);
     }
 
-    // ============ 19. 深度账对齐（拍板 B 输入口）：换屏前旧播放深度喂窗口 ============
+    // ============ 19. 起播竞争上岗修复：冠军装载失败退账重竞选，超时判据改装载确认账 ============
+
+    [Fact]
+    public async Task 冠军装载失败_就绪路重新竞选再宣布()
+    {
+        var fetcher = new ScriptedFetcher();
+        var pool = new L3TripleStandbyPool([Src(1, "a.example"), Src(2, "b.example")], [], 3,
+            _ => fetcher.Delegate, options: FastOptions());
+        var winners = new List<L3Session.Standby.StandbyWater>();
+        pool.WinnerReady += (_, r) => winners.Add(r);
+
+        await pool.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => winners.Count >= 1);
+        Assert.Single(winners);                                     // 冠军宣布一次
+
+        pool.NotifyWinnerLoadFailed();                              // 冠军装载失败：退宣布账重竞选
+        await WaitUntilAsync(() => winners.Count >= 2);
+
+        Assert.Equal(2, winners.Count);                             // 就绪路重新宣布，不全池哑火
+    }
+
+    [Fact]
+    public async Task 冠军装载失败_无就绪路_后续就绪沿放行()
+    {
+        var fetcher = new ScriptedFetcher();
+        fetcher.WaterlessPrefixes.Add("http://b.example/");         // b 暂时断水：失败沿无就绪路可重宣布
+        var pool = new L3TripleStandbyPool([Src(1, "a.example"), Src(2, "b.example")], [], 3,
+            _ => fetcher.Delegate, options: FastOptions());
+        var winners = new List<L3Session.Standby.StandbyWater>();
+        pool.WinnerReady += (_, r) => winners.Add(r);
+
+        await pool.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => winners.Count >= 1);
+        Assert.Equal(1, winners[0].Source.SourceId);                // 冠军=a
+
+        fetcher.DeadPrefixes.Add("http://a.example/");              // 冠军路死：池内再无就绪路
+        await WaitUntilAsync(() => pool.Routes.All(r => r.Source.SourceId != 1), 8000);
+
+        pool.NotifyWinnerLoadFailed();                              // 无就绪路：只退账不重宣布
+        Assert.Single(winners);
+
+        fetcher.WaterlessPrefixes.Clear();                          // b 水回来：就绪沿必须放行（不被旧宣布账挡死）
+        await WaitUntilAsync(() => winners.Count >= 2, 8000);
+
+        Assert.Equal(2, winners[1].Source.SourceId);                // 后续就绪路照常上岗
+    }
+
+    [Fact]
+    public async Task 竞速超时判据_冠军宣布未确认装载照报超时()
+    {
+        var fetcher = new ScriptedFetcher();
+        var pool = new L3TripleStandbyPool([Src(1, "a.example")], [], 3,
+            _ => fetcher.Delegate,
+            options: new L3StandbyWaterOptions { PollIntervalMs = 50, ReadyWaterMs = 1_200, RaceTimeout = TimeSpan.FromMilliseconds(300) });
+        var winnerFired = false;
+        var timedOut = false;
+        pool.WinnerReady += (_, _) => winnerFired = true;
+        pool.RaceTimedOut += (_, _) => timedOut = true;
+
+        await pool.StartAsync(CancellationToken.None);
+        await WaitUntilAsync(() => winnerFired);
+        await WaitUntilAsync(() => timedOut, 3000);
+
+        Assert.True(timedOut);   // 宣布了没确认装载：超时照报不哑火（旧缺陷判宣布账会静默）
+    }
+
+    // ============ 20. 深度账对齐（拍板 B 输入口）：换屏前旧播放深度喂窗口 ============
 
     [Fact]
     public async Task 弱灌泵_深度账随每拍读数刷新()

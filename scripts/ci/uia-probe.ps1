@@ -104,7 +104,11 @@ if ($btnOverview) {
   $found = @{}
   $allBtns = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-  foreach ($b in $allBtns) { if ($tabNames -contains $b.Current.Name) { $found[$b.Current.Name] = $b } }
+  foreach ($b in $allBtns) {
+    $n = $b.Current.Name
+    # 页签带计数（PC对齐批⑦）：按前缀匹配，「全部 158」也算命中「全部」
+    foreach ($t in $tabNames) { if ($n -eq $t -or $n -like "$t *") { $found[$t] = $b; break } }
+  }
   Assert 'tabs_present' ($found.Count -ge 5) ("found=$($found.Keys -join ',')")
 
   # 点卫视页签 → 频道列表出条目

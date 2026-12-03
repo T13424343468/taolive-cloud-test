@@ -70,11 +70,13 @@ public sealed partial class MainWindow : Window
         var tb = AppWindow.TitleBar;
         tb.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
         tb.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
-        tb.ButtonForegroundColor = Microsoft.UI.Color.FromArgb(255, 160, 168, 180);
-        tb.ButtonInactiveForegroundColor = Microsoft.UI.Color.FromArgb(255, 96, 102, 112);
-        tb.ButtonHoverBackgroundColor = Microsoft.UI.Color.FromArgb(255, 42, 48, 58);
+        // 色结构体是 Windows.UI.Color（WinRT 投影保留），Colors 静态类才在 Microsoft.UI 下——
+        // 两轮云测 CS0234 实锤口径：命名色用 Microsoft.UI.Colors，自定色用 Windows.UI.Color.FromArgb
+        tb.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 160, 168, 180);
+        tb.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(255, 96, 102, 112);
+        tb.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 42, 48, 58);
         tb.ButtonHoverForegroundColor = Microsoft.UI.Colors.White;
-        tb.ButtonPressedBackgroundColor = Microsoft.UI.Color.FromArgb(255, 56, 64, 76);
+        tb.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 56, 64, 76);
         tb.ButtonPressedForegroundColor = Microsoft.UI.Colors.White;
 
         ChannelList.ItemsSource = _channelItems;
@@ -889,7 +891,7 @@ public sealed partial class MainWindow : Window
         if (p is null) return;
         _muted = !_muted;
         p.IsMuted = _muted;
-        BtnMute.Content = _muted ? "取消静音" : "静音 M";
+        BtnMute.Content = _muted ? "取消静音 M" : "静音 M"; // 保留快捷键提示后缀（UIA 断言口径对齐）
     }
 
     private async void OnToggleFavorite(object sender, RoutedEventArgs e)

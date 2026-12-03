@@ -1,0 +1,76 @@
+﻿using TaoAura.Video;
+using TaoLive.Contracts;
+
+namespace TaoLive.Win;
+
+/// <summary>
+/// Win 端 AI 落地批（老板 2026-12-04 01:18 令「Win端也要全面对齐上云」+「三端都是一样的要求」）：
+/// TaoAura.Video（含 AI 优化站）接 Win 版播放链路的壳层侧装配点，对齐手机/电视端 AuraWiring 口径——
+/// 开关默认开（老板 2026-12-04 00:54 令「所有端所有版本功能开关全部默认开」）+ R1 口径（重 IO 不挡启动首帧）。
+/// 管线次序=取流标配→解码→AI 优化→音画质引擎收尾→上屏；铁律=不允许直出必须走引擎，
+/// 引擎/AI 任何异常只跳过对应站，帧照常走完管线，播放永不被挡。
+/// Win 路径差异（如实挂账，2026-12-04）：①Win 内核=MediaFoundation+MediaPlayerElement 交换链，
+/// MF 无逐帧回调（FrameTick 不发，见内核类注释），AI 站接帧待 Win 帧通路落地；②原生内核 libtaoai
+/// 为 Android JNI 件（lib/arm64-v8a），AI增强内置方案无 Win 原生件口径，libtaoai.dll 待补——
+/// 接缝照落：AuraAiEnhancer 原生内核接缝为 null 时站关、帧直通（既有设计），播放不受影响。
+/// </summary>
+public static class AuraWiring
+{
+    /// <summary>偏好键：音画质增强开关（默认开；老板 2026-12-04 00:54 令「所有端所有版本功能开关全部默认开」）。
+    /// 键名与手机/电视端一致（aura_enabled），三端同口径。</summary>
+    public const string PrefKey = "aura_enabled";
+
+    private static AuraAiEnhancer? _aiEnhancer;
+
+    /// <summary>引擎是否启用（壳层偏好读数；Win 帧通路与原生内核落地前，AI 站保持站关帧直通）。</summary>
+    public static bool Enabled { get; private set; }
+
+    /// <summary>AI 优化站实例（接缝：Win 帧通路落地后由内核侧取用；原生内核注入前站关）。</summary>
+    public static AuraAiEnhancer? AiEnhancer => _aiEnhancer;
+
+    /// <summary>启动装配（端壳服务图建立后调一次）：读偏好（默认开）、建 AI 优化站并按保守档初始化。
+    /// 读档走设置库异步口（R1 口径：不挡启动首帧）；任何异常只落日志不挡启动——播放稳定性红线。</summary>
+    public static async Task AttachAsync(IUserSettingsService settings)
+    {
+        try
+        {
+            // 引擎日志出口接会话层（TaoAura 零宿主耦合，宿主注入；只挂一次防串账）
+            AuraLog.Sink ??= message => TaoLive.Session.SessionTrace.Sink?.Invoke(message);
+            var v = await settings.GetSettingAsync(PrefKey, CancellationToken.None).ConfigureAwait(false);
+            Enabled = v != "0"; // 默认开（未存档=开；显式关过才关）
+            _aiEnhancer = new AuraAiEnhancer();
+            // 启动判档（零微基准，只读系统信息）：Win 端芯片/GPU 串未接（AuraDeviceProbe 为安卓件），
+            // 按兜底口径落保守档（内存账未接=0 → C 档 AI 全关），真机验证批回灌档位表后再放档。
+            _aiEnhancer.Initialize(socModel: null, gpuRenderer: null, totalMemBytes: 0,
+                cpuCores: Environment.ProcessorCount, nativeKernel: null);
+            TaoLive.Session.SessionTrace.Sink?.Invoke(
+                $"[Aura] Win 引擎装配完成（AI 站={(Enabled ? "开（待 Win 原生内核与帧通路，暂帧直通）" : "关）")}");
+        }
+        catch (System.Exception ex)
+        {
+            Enabled = false;
+            TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] Win 引擎装配失败回直出：{ex.Message}");
+        }
+    }
+
+    /// <summary>开关切换（设置页调）：站开关即时生效，持久化即发即忘（不等落盘，对齐 Win 端开关口径）；异常只落日志。</summary>
+    public static void SetEnabled(IUserSettingsService? settings, bool value)
+    {
+        Enabled = value;
+        if (settings is not null) _ = PersistAsync(settings, value);
+        TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 音画质增强开关 → {(value ? "开" : "关")}");
+    }
+
+    /// <summary>持久化落盘（即发即忘的收尾：异常只落日志不外抛，防未观察任务异常）。</summary>
+    private static async Task PersistAsync(IUserSettingsService settings, bool value)
+    {
+        try
+        {
+            await settings.SetSettingAsync(PrefKey, value ? "1" : "0", CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (System.Exception ex)
+        {
+            TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 开关持久化异常：{ex.Message}");
+        }
+    }
+}

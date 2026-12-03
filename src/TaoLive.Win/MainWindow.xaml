@@ -275,6 +275,9 @@
                         <ToggleSwitch x:Name="SwAutostart" Header="开机自启动" Toggled="OnAutostartToggled" />
                         <!-- 预检开关（PC对齐批⑱）：对齐电视版口径（precheck_enabled，默认开） -->
                         <ToggleSwitch x:Name="SwPrecheck" Header="换台预检（先探后播）" Toggled="OnPrecheckToggled" />
+                        <!-- 音画质增强（Win 端 AI 落地批 2026-12-04，老板令「Win端也要全面对齐上云」）：
+                             对齐手机/电视版口径（aura_enabled，默认开） -->
+                        <ToggleSwitch x:Name="SwAura" Header="音画质增强（AI 优化 + 画质增强，默认开）" Toggled="OnAuraToggled" />
                         <!-- 多源叠加加速（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：即时生效不打断播放，
                              关=回单链路；双通道=网线主路+WiFi 辅路（NetAssist 按水位档出手/退下） -->
                         <ToggleSwitch x:Name="SwBoost" Header="多源叠加加速（网线主路+WiFi 辅路双通道）" Toggled="OnBoostToggled" />

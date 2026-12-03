@@ -41,6 +41,7 @@
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Kernel.Win/TaoLive.Kernel.Win.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />
+    <ProjectReference Include="../TaoAura.Video/TaoAura.Video.csproj" />
   </ItemGroup>
 
 </Project>

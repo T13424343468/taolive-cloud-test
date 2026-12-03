@@ -19,6 +19,7 @@ public sealed class AuraAiEnhancer : IDisposable
         /// <summary>切换运行口径（升降档时调用；切档失败返回 false=保持原口径）。</summary>
         bool ApplyLevel(AuraAiGovernor.RunLevel level);
 
+        /// <summary>释放原生内核（站关后随站释放；实现方自行保证幂等与异常吞）。</summary>
         void Dispose();
     }
 
@@ -116,6 +117,7 @@ public sealed class AuraAiEnhancer : IDisposable
         }
     }
 
+    /// <summary>释放 AI 优化站（站关帧直通；原生内核随站释放，异常吞掉不外抛）。</summary>
     public void Dispose()
     {
         lock (_lock)

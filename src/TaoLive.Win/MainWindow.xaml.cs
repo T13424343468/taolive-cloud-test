@@ -137,6 +137,9 @@ public sealed partial class MainWindow : Window
         // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：开关默认关；
         // 总闸开=主装载走共享水代理，几路进水叠着喂画面；关=回单链路
         _ = ReadBoostGateAsync();
+        // 音画质增强读档（Win 端 AI 落地批 2026-12-04，老板令「Win端也要全面对齐上云」）：
+        // 开关默认开（老板 2026-12-04 00:54 令全线默认开），读档即生效并回填开关显示
+        _ = ReadAuraGateAsync();
         // 双通道竞速（老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：网线走系统默认路由不动，
         // WiFi 辅路套接字绑 WiFi 网卡本地地址，两条物理通道一起拉流；进程级一份，会话泵喂水位账
         _netAssist = new NetAssist(() => _sessions?.Current?.CurrentSource, TaoLive.Session.Standby.SharedSegmentLibrary.Shared);
@@ -547,6 +550,26 @@ public sealed partial class MainWindow : Window
         _ = _settings?.SetSettingAsync("precheck_enabled", _precheckEnabled ? "1" : "0", CancellationToken.None);
     }
 
+    // ============ 音画质增强开关（Win 端 AI 落地批 2026-12-04）：对齐手机/电视版口径（aura_enabled，默认开） ============
+
+    /// <summary>音画质增强读档（Win 端 AI 落地批 2026-12-04）：默认开（老板 2026-12-04 00:54 令全线默认开），
+    /// 读档即生效并回填开关显示（对齐 ReadBoostGateAsync 口径）。</summary>
+    private async Task ReadAuraGateAsync()
+    {
+        if (_settings is null) return;
+        await AuraWiring.AttachAsync(_settings).ConfigureAwait(true);
+        SwAura.IsOn = AuraWiring.Enabled; // 回填显示（触发 Toggled 写回同值，幂等无害）
+    }
+
+    /// <summary>音画质增强开关（Win 端 AI 落地批 2026-12-04）：开关即时生效（站开关沿接缝重判），不等重启；
+    /// Toast 对齐电视版文案。</summary>
+    private void OnAuraToggled(object sender, RoutedEventArgs args)
+    {
+        var on = ((ToggleSwitch)sender).IsOn;
+        AuraWiring.SetEnabled(_settings, on);
+        ShowToast(on ? "音画质增强：开" : "音画质增强：关");
+    }
+
     // ============ 画中画迷你操作条（PC对齐批⑬） ============
 
     private void OnPipExit(object sender, RoutedEventArgs e) => SetPip(false);
@@ -727,6 +750,7 @@ public sealed partial class MainWindow : Window
     // ============ 预检握手车道（PC对齐批⑱）：开关开启时先探活再钉源起播 ============
 
     /// <summary>预检车道：按优先级逐源轻探（GET Range 0-1023，4 秒超时），取第一条活源钉线起播；
+    /// 总预算 6 秒（审查 Y-B2 修：多死源台无总预算换台延迟可达 N×4 秒，超预算即停，已探得活源照钉）；
     /// 全源探死不钉（走默认链路，让会话层自救）；预检自身失败降级直起，不阻塞播放。
     /// 直调会话层起播，事件仍由 SessionChanged 透传（PlaybackService 事件源在会话层）。</summary>
     private async Task PlayWithPrecheckAsync(long channelId)
@@ -740,9 +764,11 @@ public sealed partial class MainWindow : Window
         {
             var sources = await _sources.GetSourcesAsync(channelId, CancellationToken.None);
             string? pinUrl = null;
+            using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(6)); // 总预算：超时即停不再逐源探
             foreach (var s in sources)
             {
-                if (await ProbeSourceAliveAsync(s.Url)) { pinUrl = s.Url; break; }
+                if (budget.IsCancellationRequested) break;
+                if (await ProbeSourceAliveAsync(s.Url, budget.Token)) { pinUrl = s.Url; break; }
             }
             if (pinUrl is null)
             {
@@ -758,15 +784,16 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>单源探活：GET Range 0-1023，4 秒超时，2xx/3xx 视为活（对齐预检口径）。</summary>
-    private static async Task<bool> ProbeSourceAliveAsync(string url)
+    /// <summary>单源探活：GET Range 0-1023，4 秒超时，2xx/3xx 视为活（对齐预检口径）；
+    /// 外部总预算令牌随探传入（Y-B2），预算到点在途请求即断，未探得按死源处理。</summary>
+    private static async Task<bool> ProbeSourceAliveAsync(string url, CancellationToken budget)
     {
         try
         {
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMilliseconds(4000) };
             using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
             req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 1023);
-            using var resp = await http.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            using var resp = await http.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, budget);
             return (int)resp.StatusCode < 400;
         }
         catch { return false; }

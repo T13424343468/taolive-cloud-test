@@ -40,25 +40,34 @@ jobs:
           FP=$(python3 -c "import sqlite3; print(sqlite3.connect('src/TaoLive.App/Resources/prebuilt_taolive.db').execute(\"select value from settings where key='seed_fingerprint'\").fetchone()[0])")
           [ -n "$FP" ] || { echo "SEED_FINGERPRINT_MISSING"; exit 1; }
           echo "SEED_FINGERPRINT=$FP"
-      - name: Strip arm-only AI kernel libs (x86_64 emulator install path)
-        run: |
-          # 云测模拟器 x86_64：libtaoai.so 仅 arm 双架构，随包会让 x86_64 模拟器
-          # INSTALL_FAILED_NO_MATCHING_ABIS（2026-12-04 15:39 批实锤）。
-          # 云测口径=AI 站关兜底（lib 缺失→调用侧 try/catch 关 AI 站，播放无感，设计内降级）；
-          # 真机 AI 验证走真机批，主仓 lib/ 不动。
-          rm -fv src/TaoLive.Tv/lib/*/libtaoai.so
-      - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
+      - name: Build 32-bit delivery APK (android-arm，老板 2026-12-04 16:2x 令：电视端分 32/64 两包)
         run: |
           export DOTNET_gcServer=0
-          # TV 云测 RID 加挂（csproj 注释口径恢复）：默认单出 android-arm，x86_64 模拟器装不上
-          # （android-tv 镜像无 ARM 转译，15:39/16:0x 两批 INSTALL_FAILED_NO_MATCHING_ABIS 实锤；
-          # 手机镜像带转译能装，故仅 TV 需加挂）。加挂 android-x64 后 AI 站在模拟器上按 lib 缺失关站兜底。
-          export TAOLIVE_TV_RIDS="android-arm;android-x64"
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-arm
+          cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-32bit.apk
+          sha256sum /tmp/TaoLive-tv-32bit.apk
+      - name: Build 64-bit delivery APK (android-arm64)
+        run: |
+          export DOTNET_gcServer=0
+          rm -rf src/TaoLive.Tv/obj # RID 换向清残留（XA 构建坑口径）
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-arm64
+          cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-64bit.apk
+          sha256sum /tmp/TaoLive-tv-64bit.apk
+      - name: Build CI x64 APK (模拟器装机专用，不交付)
+        run: |
+          # android-tv 镜像无 ARM 转译，arm 包装不上（15:39/16:0x 两批实锤）；
+          # CI 装机单出 x64，libtaoai.so 无 x86 架构→AI 站按 lib 缺失关站兜底（设计内降级），真机 AI 验证走真机批。
+          rm -fv src/TaoLive.Tv/lib/*/libtaoai.so
+          rm -rf src/TaoLive.Tv/obj
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-x64
+          mkdir -p apk && cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk apk/TaoLive-tv-ci-x64.apk
       - uses: actions/upload-artifact@v4
         with:
           name: taolive-next-tv-apk
-          path: src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk
+          path: |
+            /tmp/TaoLive-tv-32bit.apk
+            /tmp/TaoLive-tv-64bit.apk
+            apk/TaoLive-tv-ci-x64.apk
           if-no-files-found: error
 
   install-and-launch:
@@ -76,7 +85,7 @@ jobs:
       - name: Stage fresh APK
         run: |
           ls -la apk/
-          cp apk/*-Signed.apk TaoLive-tv.apk
+          cp apk/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
           sha256sum TaoLive-tv.apk
 
       - name: Set up JDK 17

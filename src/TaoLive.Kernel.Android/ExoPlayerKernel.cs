@@ -606,10 +606,16 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         try { VideoSinkUnhealthy?.Invoke(this, reason); } catch { /* 分诊订阅方异常不外溢 */ }
     }
 
+    private float? _srcFrameRate; // 源帧率账（画质读数取数口，老板 12-04 令）：逐帧回调格式参数带出，AI 加工前的解码器值
+
+    /// <summary>源帧率读数（画质显示用）：逐帧回调格式参数，未探得 null。</summary>
+    public float? SrcFrameRate => _srcFrameRate;
+
     /// <summary>帧回调上报（vc189 接线，老线 vc76 口径 10Hz 节流）：渲染线程高频回调按 100ms 拍合并；
-    /// 内核已释放（_player 为空）后的在途回调即弃。</summary>
-    internal void HandleFrameAboutToBeRendered()
+    /// 内核已释放（_player 为空）后的在途回调即弃。帧率先记账再节流（每帧都更新，不受拍限制）。</summary>
+    internal void HandleFrameAboutToBeRendered(float? frameRate)
     {
+        if (frameRate is { } fr && fr > 0) _srcFrameRate = fr;
         if (_player is null) return;
         var now = DateTimeOffset.UtcNow;
         if (_lastTickRaised != default && now - _lastTickRaised < TimeSpan.FromMilliseconds(100)) return;
@@ -751,7 +757,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
 
         public void OnVideoFrameAboutToBeRendered(long presentationTimeUs, long eventTimeMs,
             AndroidX.Media3.Common.Format? format, global::Android.Media.MediaFormat? mediaFormat)
-            => _owner.HandleFrameAboutToBeRendered();
+            => _owner.HandleFrameAboutToBeRendered(format?.FrameRate is { } fr && fr > 0 ? fr : null);
     }
 
     /// <summary>取片监听桥（老板 2026-12-02 令「逐片爬升」）：媒体块（DATA_TYPE_MEDIA）装载完成即上报，

@@ -2472,13 +2472,39 @@ public partial class MainActivity : Activity
     private LinearLayout? _readoutColumns;    // 横屏两列容器（vc154 老板令：缩小字体+两列显示，竖排太长太挤）
     private LinearLayout? _readoutStack;      // vc15：外层竖排栈（圆点行+两列），圆点相对两列整体居中
     private TextView? _persistentReadoutText2; // 横屏第二列（竖屏隐藏；两列均分竖排行数）
-    private View? _readoutDot;                // 横屏独立圆点（老板 12-02 令：摆两列正中间，色跟闸色；竖屏隐藏走行内字符点）
+    private View? _readoutDot;                // 横屏独立圆点（老板 12-04 令：绿点不挪留左侧黑区，色跟闸色；竖屏隐藏走行内字符点）
+    private LinearLayout? _readoutLeft;       // 横屏左侧黑区容器（老板 12-04 令：绿点+画质；读数两列搬右侧后圆点留左）
+    private TextView? _readoutQualityText;    // 横屏画质文本（逐字竖排；竖屏走行内组）
+    private string _lastQuality = "";         // 画质上一拍（转屏重建用）
     private long? _lastReadoutAheadMs;        // 读数上一拍：读不出保持上一拍，不闪归零
     private bool _readoutLandscape;           // 当前竖排/横排模式（转屏切换重建文本）
 
     /// <summary>常驻读数文案单点（定稿版6）：时间用时分秒汉字单位，不用全角冒号。</summary>
     private static string PersistentReadoutLine(long aheadMs) =>
         $"实时水位·{(int)Math.Round(aheadMs / 1000.0)}秒｜画面时刻·{DateTime.Now.AddMilliseconds(-aheadMs).ToString("HH'时'mm'分'ss'秒'", System.Globalization.CultureInfo.InvariantCulture)}";
+
+    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」）：AI 站开着=AI 后值——超分开=AI 输出尺寸
+    /// （Sd320 定档 1280×720）、插帧开=源帧率×2；AI 关/异常/拿不到 AI 后值=源数据（解码器实际输出+源帧率）；
+    /// 连源数据都拿不到才「—」。逐秒跟刷由秒泵驱动，本函数只算当前一拍；任何异常不外溢（站口径）。</summary>
+    private string QualityReadout()
+    {
+        try
+        {
+            var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
+            float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
+            int w = _videoW, h = _videoH;
+            if (enh.SrActive) { w = TaoAura.Video.AuraVideoPipeline.AiOutW; h = TaoAura.Video.AuraVideoPipeline.AiOutH; }
+            float fps = srcFps ?? 0f;
+            if (fps > 0 && enh.FiActive) fps *= 2f; // 插帧 30→60 倍增（管线口径）
+            if (w <= 0 && fps <= 0) return "—";
+            string res = w > 0 ? (h >= 2000 ? "4K" : $"{h}P") : "";
+            string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            if (res.Length == 0) return fr;
+            if (fr.Length == 0) return res;
+            return $"{res}·{fr}";
+        }
+        catch { return "—"; }
+    }
 
     /// <summary>横屏竖排文本（定稿版6）：汉字/符号逐字一行、数字两位一行成组（23/20/15/33）；
     /// 空文案返回空串。</summary>
@@ -2543,12 +2569,24 @@ public partial class MainActivity : Activity
         dotBg.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
         dotBg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
         _readoutDot = new View(this) { Background = dotBg, Visibility = ViewStates.Gone };
-        // 外层竖排栈：圆点行（水平居中）+ 两列横排——圆点相对两列整体居中，不偏第一列
+        // 外层竖排栈：两列横排（圆点已挪左侧容器，老板 12-04 令「绿点不挪」）
         _readoutStack = new LinearLayout(this) { Orientation = Orientation.Vertical };
         _readoutStack.SetGravity(GravityFlags.CenterHorizontal);
+        // 横屏左侧黑区：绿点+画质竖排栈独立成块挂 _playerPage——读数两列整体搬右侧后，圆点留左侧
+        //（老板 12-04 令「横屏把水位挪到右侧，但是绿点不挪」）；竖屏整块隐藏（圆点走行内字符点）。
+        _readoutLeft = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        _readoutLeft.SetGravity(GravityFlags.CenterHorizontal);
         var dotLp = new LinearLayout.LayoutParams(UiScale.Dp(12), UiScale.Dp(12));
         dotLp.BottomMargin = UiScale.Dp(3);
-        _readoutStack.AddView(_readoutDot, dotLp);
+        _readoutLeft.AddView(_readoutDot, dotLp);
+        _readoutQualityText = new TextView(this) { Gravity = GravityFlags.Center };
+        _readoutQualityText.SetTextColor(InkTranslucency.TextPrimary(this));
+        InkTranslucency.ApplyReadabilityShadow(_readoutQualityText);
+        _readoutLeft.AddView(_readoutQualityText, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+        _readoutLeft.Visibility = ViewStates.Gone;
+        _playerPage.AddView(_readoutLeft, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _readoutStack.AddView(_readoutColumns, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _readoutColumns.AddView(_persistentReadoutText2, col2Lp);
@@ -2589,23 +2627,43 @@ public partial class MainActivity : Activity
             int safeLeft = 0;
             if (OperatingSystem.IsAndroidVersionAtLeast(30) && Window!.DecorView!.RootWindowInsets is { } insL)
                 safeLeft = Math.Max(0, insL.GetInsets(WindowInsets.Type.DisplayCutout()).Left + UiScale.Px(2));
-            lp.Width = videoLeft;
+            // 右侧黑区（老板 12-04 令「水位挪到右侧」）：读数两列容器=画面右沿到屏右，贴右安全边
+            int videoRight = _videoView is { } vvR && vvR.Right > 0 && vvR.Right < w ? vvR.Right : w - UiScale.Px(48);
+            int safeRight = 0;
+            if (OperatingSystem.IsAndroidVersionAtLeast(30) && Window!.DecorView!.RootWindowInsets is { } insR)
+                safeRight = Math.Max(0, insR.GetInsets(WindowInsets.Type.DisplayCutout()).Right + UiScale.Px(2));
+            lp.Width = Math.Max(0, w - videoRight);
             lp.Height = ViewGroup.LayoutParams.MatchParent;
-            lp.Gravity = GravityFlags.Left;
+            lp.Gravity = GravityFlags.Right;
             lp.LeftMargin = 0; lp.TopMargin = 0;
             // 布局风暴断根（同 ApplyVideoAspect）：SetPadding 恒发 requestLayout，值未变不调
-            if (_persistentReadout.PaddingLeft != safeLeft || _persistentReadout.PaddingTop != 0
-                || _persistentReadout.PaddingRight != 0 || _persistentReadout.PaddingBottom != 0)
-                _persistentReadout.SetPadding(safeLeft, 0, 0, 0);
-            // 老板 12-02 令「往左一点」：两列改贴左安全边排（原水平居中会把整块往右推、第二列溢进画面区）
-            // vc15：Gravity 调整挪到外层栈（_readoutColumns 已嵌进 _readoutStack，其参数是 LinearLayout.LayoutParams）
+            if (_persistentReadout.PaddingLeft != 0 || _persistentReadout.PaddingTop != 0
+                || _persistentReadout.PaddingRight != safeRight || _persistentReadout.PaddingBottom != 0)
+                _persistentReadout.SetPadding(0, 0, safeRight, 0);
+            // 两列贴右安全边排（原「贴左」口径镜像，第二列不溢进画面区）
             if (_readoutStack is { } stackL && stackL.LayoutParameters is FrameLayout.LayoutParams stackLpL)
             {
-                if (stackLpL.Gravity != (GravityFlags.Left | GravityFlags.CenterVertical))
+                if (stackLpL.Gravity != (GravityFlags.Right | GravityFlags.CenterVertical))
                 {
-                    stackLpL.Gravity = GravityFlags.Left | GravityFlags.CenterVertical;
+                    stackLpL.Gravity = GravityFlags.Right | GravityFlags.CenterVertical;
                     stackL.LayoutParameters = stackLpL;
                 }
+            }
+            // 左侧黑区容器（绿点+画质，老板 12-04 令「绿点不挪」）：几何沿用原读数容器口径
+            //（宽=画面左沿、贴左安全边、垂直居中）——样式效果原样保留，只换住客
+            if (_readoutLeft is { } leftL && leftL.LayoutParameters is FrameLayout.LayoutParams llp)
+            {
+                if (llp.Width != videoLeft || llp.Gravity != GravityFlags.Left)
+                {
+                    llp.Width = videoLeft;
+                    llp.Height = ViewGroup.LayoutParams.MatchParent;
+                    llp.Gravity = GravityFlags.Left;
+                    llp.LeftMargin = 0; llp.TopMargin = 0;
+                    leftL.LayoutParameters = llp;
+                }
+                if (leftL.PaddingLeft != safeLeft || leftL.PaddingTop != 0
+                    || leftL.PaddingRight != 0 || leftL.PaddingBottom != 0)
+                    leftL.SetPadding(safeLeft, 0, 0, 0);
             }
             // 字号定档缩小（vc154 老板令「字体没必要这么大」）：0.7×基准，两列后仍放不下再缩，下限 9dp 物理字号
             if (_persistentReadoutText is { } tv)
@@ -2622,6 +2680,7 @@ public partial class MainActivity : Activity
                 float readoutSp = baseSp * scale; // 两列同值：TextSize 读出是 px、写入按 sp，禁止属性互拷（密度翻倍坑）
                 tv.TextSize = readoutSp;
                 if (_persistentReadoutText2 is { } t22) t22.TextSize = readoutSp;
+                if (_readoutQualityText is { } qt) qt.TextSize = readoutSp; // 左侧画质同档（视觉一致）
             }
         }
         else
@@ -2646,7 +2705,21 @@ public partial class MainActivity : Activity
                     stackP.LayoutParameters = stackLpP;
                 }
             }
-            if (_persistentReadoutText is { } tv) tv.TextSize = baseSp; // 单行固定档
+            if (_persistentReadoutText is { } tv)
+            {
+                // 单行不换行（老板 12-04 令）：宽度不够按屏宽等比缩字号，下限 9dp，不换行不截断
+                tv.TextSize = baseSp;
+                int availW = w - UiScale.Px(16); // 左右呼吸边
+                if (availW > 0 && !string.IsNullOrEmpty(tv.Text))
+                {
+                    float textW = tv.Paint!.MeasureText(tv.Text);
+                    if (textW > availW)
+                    {
+                        float minScaleP = (float)UiScale.Dp(9) / baseLinePx;
+                        tv.TextSize = baseSp * Math.Max(minScaleP, availW / textW);
+                    }
+                }
+            }
         }
         // 布局风暴断根（同 ApplyVideoAspect）：参数逐项比对，未变不赋（赋新/重赋同对象均发 requestLayout）
         if (_persistentReadout.LayoutParameters is not FrameLayout.LayoutParams olp
@@ -2683,39 +2756,45 @@ public partial class MainActivity : Activity
         // 读不出≠没货：保持上一拍数值继续刷（圆点跟当前闸色、画面时刻跟钟走）——与控制条
         // _lastCbAheadMs ?? 0 同口径（vc3 真机实锤：中断态常驻读数早退不重绘，圆点滞留绿、
         // 画面时刻冻结，控制条同拍已红，两处读数不一致）
-        SetReadoutText(PersistentReadoutLine(_lastReadoutAheadMs ?? 0));
+        _lastQuality = QualityReadout(); // 画质逐拍算（老板 12-04 令：当前一秒是多少就多少）
+        SetReadoutText(_lastQuality, PersistentReadoutLine(_lastReadoutAheadMs ?? 0));
     }
 
     /// <summary>读数文本单点（vc154 两列口径）：竖屏单行横排；横屏逐字竖排后按行数对半拆两列
     /// （前半列一、后半列二），单列够短时第二列隐藏。</summary>
-    private void SetReadoutText(string line)
+    private void SetReadoutText(string quality, string line)
     {
         if (_persistentReadoutText is null) return;
         // 开画闸圆点（老板 2026-12-02 定稿）：常驻读数也挂——首字符圆点着三色，正文跟后
         if (!_readoutLandscape)
         {
-            _persistentReadoutText.TextFormatted = GateDotLine(line);
+            // 画质组紧跟圆点后（老板 12-04 令）：「● 1080P·60 ｜ 实时水位·…｜画面时刻·…」
+            _persistentReadoutText.TextFormatted = GateDotLine(quality.Length > 0 && quality != "—" ? $"{quality}｜{line}" : line);
             if (_persistentReadoutText2 is { } t2) t2.Visibility = ViewStates.Gone;
             if (_readoutDot is { } dotP) dotP.Visibility = ViewStates.Gone; // 竖屏走行内字符点，独立圆点隐藏
+            if (_readoutLeft is { } leftP) leftP.Visibility = ViewStates.Gone; // 竖屏左侧容器整块隐藏
             return;
         }
-        string vert = VerticalReadoutText(line);
-        string[] rows = vert.Length == 0 ? Array.Empty<string>() : vert.Split('\n');
-        int half = (rows.Length + 1) / 2;
-        // 老板 12-02 令「绿点应该在文字上方」+「在两列的上面的中间」：横屏圆点不再挂进文字
-        // （原「● 实」同行把首行撑宽近三倍、整列被撑宽、第二列被顶进画面区裁切——真机截图实锤），
-        // 改独立圆点视图摆两列整体正上方居中（vc15 纠偏，原误对齐第一列）；圆点色跟当前闸色每拍同刷。
-        _persistentReadoutText.Text = string.Join('\n', rows.Take(half));
-        if (_readoutDot is { } dot)
+        // 横屏（老板 12-04 令）：左侧黑区=绿点（不挪）+画质；右侧黑区=水位读数两列——
+        // 固定左列=实时水位（短，≤8行）、右列=画面时刻（恒12行），按「｜」分组各自完整成列，
+        // 不再对半切字（老板 16:46 令核实：两组行长恒定，短左长右写死不换边）。
+        if (_readoutLeft is { } leftL)
         {
-            if (dot.Background is Android.Graphics.Drawables.GradientDrawable bg)
-                bg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
-            dot.Visibility = ViewStates.Visible;
+            leftL.Visibility = ViewStates.Visible;
+            if (_readoutDot is { } dot)
+            {
+                if (dot.Background is Android.Graphics.Drawables.GradientDrawable bg)
+                    bg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
+                dot.Visibility = ViewStates.Visible;
+            }
+            if (_readoutQualityText is { } qt) qt.Text = VerticalReadoutText(quality);
         }
+        string[] groups = line.Split('｜');
+        _persistentReadoutText.Text = VerticalReadoutText(groups.Length > 0 ? groups[0] : "");
         if (_persistentReadoutText2 is { } col2)
         {
-            col2.Text = string.Join('\n', rows.Skip(half));
-            col2.Visibility = rows.Length > half ? ViewStates.Visible : ViewStates.Gone;
+            col2.Text = groups.Length > 1 ? VerticalReadoutText(groups[1]) : "";
+            col2.Visibility = groups.Length > 1 ? ViewStates.Visible : ViewStates.Gone;
         }
     }
 
@@ -2724,7 +2803,7 @@ public partial class MainActivity : Activity
     {
         if (_persistentReadoutText is null) return;
         string line = _lastReadoutAheadMs is { } ms ? PersistentReadoutLine(ms) : "";
-        SetReadoutText(line);
+        SetReadoutText(_lastQuality, line);
     }
 
     /// <summary>常驻读数显隐单点（vc153 定稿口径）：仅沉浸播放显示——列表/设置面板/各浮层/提示胶囊/
@@ -2740,6 +2819,8 @@ public partial class MainActivity : Activity
             && _confirmOverlay is null
             && !_controlBarShown && !toastUp;
         _persistentReadout.Visibility = immersive ? ViewStates.Visible : ViewStates.Gone;
+        // 左侧容器（绿点+画质）跟读数同显隐，且仅横屏（竖屏圆点走行内字符点，容器整块隐藏）
+        if (_readoutLeft is { } rl) rl.Visibility = immersive && _readoutLandscape ? ViewStates.Visible : ViewStates.Gone;
     }
 
 

@@ -453,12 +453,12 @@ public sealed partial class MainWindow : Window
                 var first = _loaded.FirstOrDefault();
                 if (first is null) return;
                 await _playback.PlayAsync(first.ChannelId, CancellationToken.None);
-                NowPlayingText.Text = first.Name;
+                SetNowPlayingName(first.Name);
                 return;
             }
             await _playback.PlayAsync(ids[0], CancellationToken.None);
             var ch = _loaded.FirstOrDefault(c => c.ChannelId == ids[0]);
-            if (ch is not null) NowPlayingText.Text = ch.Name;
+            if (ch is not null) SetNowPlayingName(ch.Name);
         }
         catch { /* 习惯台起播失败不挡正常使用 */ }
     }
@@ -515,8 +515,80 @@ public sealed partial class MainWindow : Window
         KpiDuration.Text = _playingSince is { } since
             ? $"{(DateTime.UtcNow - since).TotalSeconds:0}s"
             : "—";
+        RefreshNowPlayingTitle(); // 标题栏画质尾部跟刷（真实画质显示批，老板 2026-12-04 令）
         RefreshSourceHighlight(); // 在播源标记跟刷（老板 2026-12-04 令：电脑版补在播源标记，1 秒拍实时跟）
         if (DiagPanel.Visibility == Visibility.Visible) RefreshDiag();
+    }
+
+    // ============ 真实画质读数（真实画质显示批，老板 2026-12-04 令）============
+
+    private string _nowPlayingBase = "";                 // 标题栏节目名基底（画质尾部追加用）
+    private (string Url, int W, int H)? _srcSize;        // 当前源尺寸账（taoframe 短流探得，换源清账）
+    private bool _srcProbing;                            // 探账进行中（防重复起探）
+    private string _lastTitleLine = "";                  // 上一拍标题全文（未变零开销）
+
+    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」，兜底链=AI 后值→源数据→「—」）：
+    /// Win 帧通路未接（MF 无逐帧回调，AI 站接帧待帧通路批），AI 后值实际未产出——不虚标，
+    /// AI 分支待帧通路批接通后按帧流动判据启用；当前读源数据=taoframe 短流探当前在播源宽高
+    /// （后台探账缓存，逐拍复用不重探；帧率 taoframe 未回，补帧率读取后排批接）；
+    /// 连源数据都拿不到才「—」。任何异常不外溢（站口径）。</summary>
+    private string QualityReadout()
+    {
+        try
+        {
+            int w = 0, h = 0;
+            var src = (_sessions?.Current as TaoLive.Session.PlaybackSession)?.CurrentSource?.Url;
+            if (src is not null)
+            {
+                if (_srcSize is { } c && c.Url == src) { w = c.W; h = c.H; }
+                else if (!_srcProbing) StartSrcProbe(src);
+            }
+            if (w <= 0) return "—";
+            return h >= 2000 ? "4K" : $"{h}P";
+        }
+        catch { return "—"; }
+    }
+
+    /// <summary>后台探当前源尺寸账（taoframe 短流，20 秒让路超时；独立通道与播放零共享）。</summary>
+    private void StartSrcProbe(string url)
+    {
+        _srcProbing = true;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var r = await Task.Run(() => MediaFrameGrabber.GrabTwoFrames(url))
+                    .WaitAsync(TimeSpan.FromSeconds(20));
+                if (r is not null) _srcSize = (url, r.Width, r.Height);
+            }
+            catch { /* 探账失败不外溢：下一拍按需再探 */ }
+            finally { _srcProbing = false; }
+        });
+    }
+
+    /// <summary>标题栏全文单点：节目名 + 画质尾部（真实值才挂，「—」不挂，对齐手机控制条口径）。</summary>
+    private string TitleLine(string name)
+    {
+        var q = QualityReadout();
+        return q == "—" ? name : $"{name} · {q}";
+    }
+
+    /// <summary>标题栏跟刷（1 秒拍）：基底名不变且画质未变则零开销，变了才落 Text。</summary>
+    private void RefreshNowPlayingTitle()
+    {
+        if (_nowPlayingBase.Length == 0) return; // 初始化失败等系统文案不覆盖
+        var line = TitleLine(_nowPlayingBase);
+        if (line == _lastTitleLine) return;
+        _lastTitleLine = line;
+        NowPlayingText.Text = line;
+    }
+
+    /// <summary>节目名落账单点：三处起播赋值统一走此口，画质尾部由 1 秒拍跟刷。</summary>
+    private void SetNowPlayingName(string name)
+    {
+        _nowPlayingBase = name;
+        _lastTitleLine = TitleLine(name);
+        NowPlayingText.Text = _lastTitleLine;
     }
 
     /// <summary>在播源标记跟刷（老板 2026-12-04 令「电脑版补在播源标记」）：读当前会话在播源 URL，
@@ -739,7 +811,7 @@ public sealed partial class MainWindow : Window
         sb.AppendLine($"版本：TaoLive Win 1.0.0（新一代）");
         sb.AppendLine($"会话状态：{session?.State.ToString() ?? "空闲"}　缓冲水位：{(concrete is null ? "—" : $"{Math.Max(0, concrete.BufferedStockMs) / 1000.0:0.#}s")}");
         sb.AppendLine($"双通道：{(NetAssist.DualChannelOnline ? "网线主路+WiFi 辅路在线" : "单通道（辅路旁路）")}");
-        sb.AppendLine($"画质档：{KpiQuality.Text}　备源：{KpiSources.Text}");
+        sb.AppendLine($"画质档：{KpiQuality.Text}　画质：{QualityReadout()}　备源：{KpiSources.Text}");
         sb.AppendLine("最近错误：");
         if (_errorRing.Count == 0) sb.AppendLine("　（无）");
         foreach (var line in _errorRing) sb.AppendLine($"　{line}");
@@ -872,7 +944,7 @@ public sealed partial class MainWindow : Window
         KpiDuration.Text = "—";
         DigitPill.Visibility = Visibility.Collapsed; // 起播即撤频道号胶囊（PC对齐批⑪）
         KpiFirstFrame.Text = "…";
-        NowPlayingText.Text = ch.Name;
+        SetNowPlayingName(ch.Name);
         await PlayWithPrecheckAsync(ch.ChannelId); // PC对齐批⑱：预检车道接管起播
         await LoadChannelDetailAsync(ch.ChannelId);
     }
@@ -1001,6 +1073,7 @@ public sealed partial class MainWindow : Window
             ? e.NewSource.QualityScore.ToString("0.0", CultureInfo.InvariantCulture)
             : "自动";
         ApplyQualityCap(_qualityTier); // PC对齐批④：换源后对新源重套当前画质档码率上限
+        _srcSize = null; // 换源清画质源数据账（真实画质显示批）：新源探得前读数回落
     }
 
     private void OnPlaybackError(object? sender, PlaybackErrorEventArgs e)

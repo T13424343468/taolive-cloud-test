@@ -42,7 +42,7 @@ public:
                      int w, int h, float t,
                      unsigned char* out_rgba, int out_stride);
 
-    /// <summary>切换运行口径（Full=fp32 全尺寸；Sd320=int8；Off=调用方停喂）。</summary>
+    /// <summary>切换运行口径（记账；2026-12-04 起超分全档 fp32，档位暂不参与选网，保留供恢复分档与诊断）。</summary>
     bool apply_level(Level level);
 
     void dispose();
@@ -51,10 +51,10 @@ private:
     int sr_once_norm2(ncnn::Net& net, const ncnn::Mat& in, int tile, ncnn::Mat* out_store);
     void dispose_nets();
 
-    ncnn::Net* _sr_net = nullptr;      // 修正口径 int8（Sd320 档）
-    ncnn::Net* _sr_fp32_net = nullptr; // fp32 通用款（Full 档）
+    ncnn::Net* _sr_net = nullptr;      // 修正口径 int8（备选，2026-12-04 起全档切 fp32 暂不选网）
+    ncnn::Net* _sr_fp32_net = nullptr; // fp32 通用款（全档位超分正选）
     ncnn::Net* _rife_net = nullptr;    // RIFE 插帧
-    Level _level = Level::Sd320;
+    Level _level = Level::Full;        // 初始档对齐 AuraAiGovernor（Full），此前 Sd320 与 C# 初始档不一致
     int _threads = 2;
     bool _inited = false;
     std::string _asset_dir;

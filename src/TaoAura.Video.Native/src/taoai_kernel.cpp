@@ -72,7 +72,9 @@ bool TaoAiKernel::init(const char* asset_dir, int num_threads)
     _threads = num_threads;
     _asset_dir = asset_dir;
 
-    // 超分网（修正口径 int8 优先；fp32 通用款作 Full 档备选）
+    // 超分网（2026-12-04 老板令修块状瑕疵：实测真源帧 int8 PSNR 25.99dB 低于无AI基线 26.86dB，
+    // 字幕/平坦亮区块状瑕疵坐实；全档位切 fp32（27.78dB，高于基线 0.92dB）。
+    // int8 网保留装载作备选，暂不参与选网——回切须重过真源帧对照实验。）
     _sr_net = new ncnn::Net();
     _sr_net->opt.num_threads = num_threads;
     if (_sr_net->load_param((std::string(asset_dir) + "/realesr-animevideov3-x4-int8.param").c_str())) goto fail;
@@ -153,7 +155,10 @@ bool TaoAiKernel::process_frame(const unsigned char* rgba, int stride, int src_w
         }
 
     ncnn::Mat out;
-    ncnn::Net* net = (level == Level::Full) ? _sr_fp32_net : _sr_net;
+    // 2026-12-04 老板令修块状瑕疵：超分全档位统一 fp32（int8 画质低于无AI基线，见 init 注释）。
+    // level 参数保留接口兼容（Off=调用方停喂，不会到这）；分档选网如恢复，须以 _level/实参口径三端一致为前提。
+    (void)level;
+    ncnn::Net* net = _sr_fp32_net;
     if (sr_once_norm2(*net, in, 256, &out) != 0) return false;
 
     *out_w = out.w; *out_h = out.h;
@@ -223,7 +228,7 @@ bool TaoAiKernel::apply_level(Level level)
 {
     std::lock_guard<std::mutex> lk(_mtx);
     if (!_inited) return false;
-    _level = level; // 口径切换在 process_frame 内按 level 选网；此处仅记账
+    _level = level; // 记账（超分全档 fp32 后暂不参与选网；保留账目供恢复分档或诊断读数）
     return true;
 }
 

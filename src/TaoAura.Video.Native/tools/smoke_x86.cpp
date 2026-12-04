@@ -1,4 +1,5 @@
 // 沙箱 x86 冒烟：装载模型资产 → 超分一帧（sr_320x180.ppm）→ 数值核对与 out_sr_i8fix_320.ppm 一致性
+// 2026-12-04 老板令修块状瑕疵后口径：内核全档 fp32，参考输出以 sr_test fp32 为正源逐字节比对。
 // 编译：g++ -O2 -std=c++17 -I <ncnn>/src -I <ncnn>/build/src -I src smoke_x86.cpp src/taoai_kernel.cpp <ncnn>/build/src/libncnn.a -o smoke_x86 -lpthread
 #include <cstdio>
 #include <cstring>

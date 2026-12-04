@@ -15,7 +15,7 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
 
     // 类引用进程级一次（单实例内核，类引用随进程生命周期，不随实例删——删错引用语义风险大于一个类引用）
     private static IntPtr _class;
-    private static IntPtr _midInit, _midProcess, _midLevel, _midDispose;
+    private static IntPtr _midInit, _midProcess, _midInterpolate, _midLevel, _midDispose;
     private static readonly object ClassInitLock = new();
 
     // DirectBuffer 包装缓存（零拷贝，AI 站插桩 12-03）：调用方（引擎管线）传稳定 HGlobal 指针，
@@ -26,6 +26,10 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
     private Java.Nio.ByteBuffer? _outWrap;
     private IntPtr _outWrapPtr;
     private int _outWrapBytes;
+    // 插帧轨独立包装缓存（能力独立 12-04：prev/cur/out 三缓冲，与超分轨互不干扰）
+    private Java.Nio.ByteBuffer? _fiWrapA, _fiWrapB, _fiWrapOut;
+    private IntPtr _fiWrapAPtr, _fiWrapBPtr, _fiWrapOutPtr;
+    private int _fiWrapABytes, _fiWrapBBytes, _fiWrapOutBytes;
     private IntPtr _dimsArray; // 输出尺寸 Java int[]（每帧复用，免 JNI 数组分配）
 
     private static void EnsureClass()
@@ -37,6 +41,8 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
             _midInit = JNIEnv.GetStaticMethodID(_class, "nativeInit", "(Ljava/lang/String;I)Z");
             _midProcess = JNIEnv.GetStaticMethodID(_class, "nativeProcessFrame",
                 "(Ljava/nio/ByteBuffer;IILjava/nio/ByteBuffer;I[I)Z");
+            _midInterpolate = JNIEnv.GetStaticMethodID(_class, "nativeInterpolate",
+                "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;IIFLjava/nio/ByteBuffer;I)Z");
             _midLevel = JNIEnv.GetStaticMethodID(_class, "nativeApplyLevel", "(I)Z");
             _midDispose = JNIEnv.GetStaticMethodID(_class, "nativeDispose", "()V");
         }
@@ -94,6 +100,19 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
         bytes = len;
         wrap = w;
         return w;
+    }
+
+    /// <summary>RIFE 插帧：两帧 RGBA 输入，t∈[0,1]，输出中间帧 RGBA（同尺寸）。
+    /// 零拷贝同超分口径；返回 false=本帧放弃插帧（帧仍交引擎，不吞）。</summary>
+    public bool Interpolate(IntPtr rgbaA, IntPtr rgbaB, int w, int h, float t, IntPtr outBuf, int outBytes)
+    {
+        EnsureClass();
+        var bufA = GetWrap(ref _fiWrapA, ref _fiWrapAPtr, ref _fiWrapABytes, rgbaA, w * h * 4);
+        var bufB = GetWrap(ref _fiWrapB, ref _fiWrapBPtr, ref _fiWrapBBytes, rgbaB, w * h * 4);
+        var bufOut = GetWrap(ref _fiWrapOut, ref _fiWrapOutPtr, ref _fiWrapOutBytes, outBuf, outBytes);
+        return JNIEnv.CallStaticBooleanMethod(_class, _midInterpolate,
+            new JValue(bufA), new JValue(bufB), new JValue(w), new JValue(h),
+            new JValue(t), new JValue(bufOut), new JValue(outBytes));
     }
 
     /// <summary>切换运行口径（升降档时调用；切档失败返回 false=保持原口径）。</summary>

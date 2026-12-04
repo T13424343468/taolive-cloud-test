@@ -61,8 +61,10 @@ public sealed class MainPlaybackManager
     }
 
     /// <summary>换台/起播唯一入口（端壳口径同步签名）：L3 未就绪先挂起，就绪后由 Ready 冲账。
-    /// pinUrl 指定源起播（老板令 12-02 19:2x 手动选源）：点名源行起播用，空=评分自动选。</summary>
-    public void SwitchTo(Channel channel, string? pinUrl = null)
+    /// pinUrl 指定源起播（老板令 12-02 19:2x 手动选源）：点名源行起播用，空=评分自动选。
+    /// onRejected（老板令 12-04「正在看」对账）：映射已加载仍查无此台、切台被静默丢弃时回调，
+    /// 端壳据此回写索引并提示；映射未挂起与正常投递不回调。</summary>
+    public void SwitchTo(Channel channel, string? pinUrl = null, Action<Channel, string>? onRejected = null)
     {
         _onSwitchingChannel?.Invoke(channel);
         var l3 = _l3();
@@ -78,6 +80,7 @@ public sealed class MainPlaybackManager
             // vc3 真机修 2026-12-02：映射未加载（启动早期/InitAsync 未完成）不静默丢——挂起待 Ready 冲账；
             // 映射已加载仍查无此台（订阅未同步完）：维持原口径不误投旧台
             if (!ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
+            else onRejected?.Invoke(channel, channel.Name); // 静默丢弃补信号（老板令 12-04）：端壳对账回写，不让高亮说谎
             return;
         }
         _ = Task.Run(async () =>

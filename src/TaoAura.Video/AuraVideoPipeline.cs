@@ -76,12 +76,16 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     private int _locTexMatrix, _statsLocTexMatrix; // vc167 刀④：SurfaceTexture 变换矩阵 uniform（含上下翻转）
 
     // AI 站插桩（AI增强内置方案 12-03，老板 17:59 令：取到帧先走 AI 优化、出来后接音画质映射、再进内核上屏）。
-    // 渲染线程专用，懒建（首帧 AI 开才建）；AI 关/挂=零建零开销，帧走原 OES 路径零差异。
+    // 能力独立（老板 2026-12-04 令）：超分轨+插帧轨双轨并行——读回双缓冲逐帧交替（免拷贝得 prev/cur 帧对），
+    // 超分吃 cur 出全尺寸帧；插帧吃 prev+cur 出中间帧二次出画（30→60 帧倍增）。
+    // 渲染线程专用，懒建（首帧任一轨开或到点探测才建）；双轨全关=零建零开销，帧走原 OES 路径零差异。
     private readonly AuraAiEnhancer? _aiEnhancer;
-    private int _aiProgram, _aiFbo, _aiColorTex, _aiTexOut;
+    private int _aiProgram, _aiFbo, _aiColorTex, _aiTexOut, _aiTexFi;
     private int _aiLocTex, _aiLocTexMatrix, _aiLocExposure, _aiLocContrast, _aiLocSaturation, _aiLocPeak, _aiLocLocal, _aiLocStd, _aiLocGamma;
-    private IntPtr _aiInBuf, _aiOutBuf;                                   // HGlobal：GL 读回与内核共享（零拷贝）
-    private Java.Nio.ByteBuffer? _aiInBb, _aiOutBb;                       // DirectBuffer 包装（GlReadPixels/GlTexImage2D 重载只认）
+    private IntPtr _aiInBufA, _aiInBufB, _aiOutBuf, _aiFiBuf;             // HGlobal：GL 读回与内核共享（零拷贝；A/B 交替=prev/cur）
+    private Java.Nio.ByteBuffer? _aiInBbA, _aiInBbB, _aiOutBb, _aiFiBb;   // DirectBuffer 包装（GlReadPixels/GlTexImage2D 重载只认）
+    private bool _aiReadFlip;      // 读回交替旗：false=本轮读 A（prev=B），true=本轮读 B（prev=A）
+    private bool _aiPrevValid;     // 首帧无 prev，插帧从第二帧起
     private bool _aiResReady;
     private readonly float[] _aiIdentity = { 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f };
 
@@ -203,13 +207,17 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
                 if (_frameCount % StatsEveryN == 0) UpdateStats();
 
                 // AI 站插桩（老板 12-03 17:59 令）：取到帧先走 AI 优化，出来后接音画质映射（杜比那套），
-                // 再进内核上屏。站关/挂=aiFrame=false，帧走原 OES 路径零差异（不允许直出≠不许跳过 AI，
-                // 是不许绕过引擎——AI 任何异常只跳站，帧照常走完管线）。
-                bool aiFrame = false;
-                if (_aiEnhancer is { Active: true })
-                    aiFrame = TryAiInsert();
+                // 再进内核上屏。能力独立（老板 12-04 令）：双轨各自开关——任一轨开或到点探测才做读回，
+                // 双轨全关=零开销走原 OES 路径。轨内异常只关那轨，帧照常走完管线（不吞帧、不绕引擎）。
+                bool aiFrame = false, fiFrame = false;
+                var enhancer = _aiEnhancer;
+                if (enhancer is not null && (enhancer.SrActive || enhancer.FiActive || enhancer.ProbeDue))
+                {
+                    if (!_aiResReady) EnsureAiResources();
+                    if (_aiResReady) (aiFrame, fiFrame) = TryAiInsert(enhancer);
+                }
 
-                RenderOutput(aiFrame);
+                RenderOutput(aiFrame, fiFrame);
             }
             TeardownGl();
         }
@@ -388,17 +396,23 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         catch { /* 统计失败沿用上一次参数，不挡渲染 */ }
     }
 
-    // —— AI 站插桩（AI增强内置方案 12-03，老板 17:59 令）——
-    // 流程：OES 帧 →（中性 uniform）320x180 FBO → GlReadPixels → AI 内核超分 → 2D 纹理 →
-    // 音画质映射（HDR uniform）→ 输出面。任何异常返回 false=本帧跳过 AI，帧照常走原路径，不吞帧。
+    // —— AI 站插桩（AI增强内置方案 12-03，老板 17:59 令；能力独立 12-04 双轨化）——
+    // 流程：OES 帧 →（中性 uniform）320x180 FBO → GlReadPixels（双缓冲交替=prev/cur 帧对，免拷贝）→
+    // 超分轨吃 cur → 2D 纹理；插帧轨吃 prev+cur → RIFE 中间帧 → 2D 纹理二次出画。
+    // 音画质映射（HDR uniform）→ 输出面。任何异常返回 false=本帧跳过对应轨，帧照常走原路径，不吞帧。
 
-    /// <summary>喂 AI 站一帧；返回 true=输出面应渲 _aiTexOut（2D 路径），false=本帧走原 OES 路径。</summary>
-    private bool TryAiInsert()
+    /// <summary>喂 AI 站一帧；返回 (超分帧就绪, 插帧中间帧就绪)——超分帧渲 _aiTexOut，插帧帧渲 _aiTexFi。</summary>
+    private (bool aiFrame, bool fiFrame) TryAiInsert(AuraAiEnhancer enhancer)
     {
+        bool aiFrame = false, fiFrame = false;
         try
         {
-            if (!_aiResReady) EnsureAiResources();
-            if (!_aiResReady || _aiEnhancer is null) return false;
+            // 读回交替：本轮 cur=flip?B:A，prev=另一块（首帧无 prev，插帧从第二帧起）
+            bool flip = _aiReadFlip;
+            IntPtr curBuf = flip ? _aiInBufB : _aiInBufA;
+            IntPtr prevBuf = flip ? _aiInBufA : _aiInBufB;
+            Java.Nio.ByteBuffer curBb = flip ? _aiInBbB! : _aiInBbA!;
+            _aiReadFlip = !flip;
 
             // 第一遍：OES → AI FBO（320x180，中性 uniform=恒等映射，AI 输入吃原始帧）
             GLES20.GlBindFramebuffer(GlFramebuffer, _aiFbo);
@@ -416,28 +430,43 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             GLES20.GlUniform1f(_aiLocStd, 0f);
             GLES20.GlUniform1f(_aiLocGamma, 1f);
             DrawQuad();
-            GLES20.GlReadPixels(0, 0, AiWorkW, AiWorkH, GlRgba, GlUnsignedByte, _aiInBb!);
+            curBb.Rewind();
+            GLES20.GlReadPixels(0, 0, AiWorkW, AiWorkH, GlRgba, GlUnsignedByte, curBb);
             GLES20.GlBindFramebuffer(GlFramebuffer, 0);
 
-            // AI 内核超分（DirectBuffer 包装共享内存，零拷贝）
-            if (!_aiEnhancer.TryProcessFrame(_aiInBuf, AiWorkW * AiWorkH * 4, AiWorkW, AiWorkH,
+            // 超分轨（独立开关：轨关且未到探测点时站内快速返回，帧走原路径）
+            if (enhancer.TryProcessFrame(curBuf, AiWorkW * AiWorkH * 4, AiWorkW, AiWorkH,
                     _aiOutBuf, AiOutW * AiOutH * 4, out var outW, out var outH))
-                return false;
-            if (outW <= 0 || outH <= 0) return false;
+            {
+                if (outW > 0 && outH > 0)
+                {
+                    // 超分输出 → 2D 纹理（按内核实际输出尺寸上传）
+                    _aiOutBb!.Rewind();
+                    GLES20.GlActiveTexture(GLES20.GlTexture0);
+                    GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexOut);
+                    GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, outW, outH, 0, GlRgba, GlUnsignedByte, _aiOutBb);
+                    aiFrame = true;
+                }
+            }
 
-            // 内核输出 → 2D 纹理（按内核实际输出尺寸上传）
-            _aiOutBb!.Rewind();
-            GLES20.GlActiveTexture(GLES20.GlTexture0);
-            GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexOut);
-            GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, outW, outH, 0, GlRgba, GlUnsignedByte, _aiOutBb);
-            return true;
+            // 插帧轨（独立开关：prev+cur 帧对喂 RIFE，中间帧二次出画）
+            if (_aiPrevValid && enhancer.TryInterpolate(prevBuf, curBuf, AiWorkW, AiWorkH,
+                    _aiFiBuf, AiWorkW * AiWorkH * 4))
+            {
+                _aiFiBb!.Rewind();
+                GLES20.GlActiveTexture(GLES20.GlTexture0);
+                GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexFi);
+                GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, AiWorkW, AiWorkH, 0, GlRgba, GlUnsignedByte, _aiFiBb);
+                fiFrame = true;
+            }
+            _aiPrevValid = true;
         }
         catch (Exception ex)
         {
             // 红线：AI 挂了跳过这一站，帧照常走引擎管线（不吞帧、不置失活旗——引擎本身没坏）
             AuraLog.Sink?.Invoke($"[Aura] AI 站插桩异常本帧跳过（帧直通引擎）：{ex.Message}");
-            return false;
         }
+        return (aiFrame, fiFrame);
     }
 
     /// <summary>AI 资源懒建（渲染线程一次）：FBO+工作纹理+输出纹理+共享内存（HGlobal+DirectBuffer 包装）。</summary>
@@ -466,13 +495,28 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMinFilter, GLES20.GlLinear);
             GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMagFilter, GLES20.GlLinear);
 
-            // 共享内存：GL 读回与内核共用同一块（HGlobal + DirectBuffer 包装，零拷贝）
-            _aiInBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
+            // 插帧中间帧纹理（2D，320x180 同尺寸；能力独立 12-04）
+            int[] fiTex = new int[1];
+            GLES20.GlGenTextures(1, fiTex, 0);
+            _aiTexFi = fiTex[0];
+            GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexFi);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMinFilter, GLES20.GlLinear);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMagFilter, GLES20.GlLinear);
+
+            // 共享内存：GL 读回与内核共用同一块（HGlobal + DirectBuffer 包装，零拷贝）。
+            // 读回双缓冲 A/B 逐帧交替=prev/cur 帧对（免拷贝，能力独立 12-04）；超分输出与插帧中间帧各一块。
+            _aiInBufA = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
+            _aiInBufB = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
             _aiOutBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiOutW * AiOutH * 4);
-            _aiInBb = WrapDirectBuffer(_aiInBuf, AiWorkW * AiWorkH * 4);
+            _aiFiBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
+            _aiInBbA = WrapDirectBuffer(_aiInBufA, AiWorkW * AiWorkH * 4);
+            _aiInBbB = WrapDirectBuffer(_aiInBufB, AiWorkW * AiWorkH * 4);
             _aiOutBb = WrapDirectBuffer(_aiOutBuf, AiOutW * AiOutH * 4);
+            _aiFiBb = WrapDirectBuffer(_aiFiBuf, AiWorkW * AiWorkH * 4);
+            _aiPrevValid = false;
+            _aiReadFlip = false;
             _aiResReady = true;
-            AuraLog.Sink?.Invoke($"[Aura] AI 站资源就绪（工作 {AiWorkW}x{AiWorkH} → 输出上限 {AiOutW}x{AiOutH}）");
+            AuraLog.Sink?.Invoke($"[Aura] AI 站资源就绪（工作 {AiWorkW}x{AiWorkH} → 输出上限 {AiOutW}x{AiOutH}，双轨读回双缓冲）");
         }
         catch (Exception ex)
         {
@@ -500,20 +544,22 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             if (_aiFbo != 0) { GLES20.GlDeleteFramebuffers(1, new[] { _aiFbo }, 0); _aiFbo = 0; }
             if (_aiColorTex != 0) { GLES20.GlDeleteTextures(1, new[] { _aiColorTex }, 0); _aiColorTex = 0; }
             if (_aiTexOut != 0) { GLES20.GlDeleteTextures(1, new[] { _aiTexOut }, 0); _aiTexOut = 0; }
+            if (_aiTexFi != 0) { GLES20.GlDeleteTextures(1, new[] { _aiTexFi }, 0); _aiTexFi = 0; }
         }
         catch { /* GL 上下文已失等边界：HGlobal 释放不依赖 GL */ }
-        if (_aiInBuf != IntPtr.Zero)
+        foreach (var p in new[] { _aiInBufA, _aiInBufB, _aiOutBuf, _aiFiBuf })
         {
-            System.Runtime.InteropServices.Marshal.FreeHGlobal(_aiInBuf);
-            _aiInBuf = IntPtr.Zero;
+            if (p != IntPtr.Zero) System.Runtime.InteropServices.Marshal.FreeHGlobal(p);
         }
-        if (_aiOutBuf != IntPtr.Zero)
-        {
-            System.Runtime.InteropServices.Marshal.FreeHGlobal(_aiOutBuf);
-            _aiOutBuf = IntPtr.Zero;
-        }
-        _aiInBb = null;
+        _aiInBufA = IntPtr.Zero;
+        _aiInBufB = IntPtr.Zero;
+        _aiOutBuf = IntPtr.Zero;
+        _aiFiBuf = IntPtr.Zero;
+        _aiInBbA = null;
+        _aiInBbB = null;
         _aiOutBb = null;
+        _aiFiBb = null;
+        _aiPrevValid = false;
     }
 
     /// <summary>把任意 4x4 矩阵灌入上传缓冲并喂给着色器（AI 第二遍恒等矩阵用）。</summary>
@@ -526,7 +572,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         GLES20.GlUniformMatrix4fv(location, 1, false, _texMatrixBuf);
     }
 
-    private void RenderOutput(bool aiFrame = false)
+    private void RenderOutput(bool aiFrame = false, bool fiFrame = false)
     {
         if (_dpy is null || _ctx is null || _outSurface is null) return;
         // vc167 刀⑤：EGL 出口失败不再静默——MakeCurrent/SwapBuffers 任一失败连续超阈值即置失活旗，
@@ -538,13 +584,37 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             return;
         }
         GLES20.GlViewport(0, 0, _outW, _outH);
-        if (aiFrame)
+        DrawFrame(aiFrame, _aiTexOut);
+        if (!EGL14.EglSwapBuffers(_dpy, _outSurface))
         {
-            // AI 加工帧路径：2D 纹理（_aiTexOut）走同一套音画质映射（OutputFragSrc2D 与 OES 版逐字一致）。
-            // 变换矩阵用恒等——翻转/裁切已在第一遍 OES→FBO 时处理，第二遍不再套。
+            MarkEglFailure("SwapBuffers");
+            return;
+        }
+        _renderWatch.RecordSuccess(); // 出口恢复：清失败账，间歇失败不误伤
+
+        // 插帧中间帧二次出画（能力独立 12-04：30→60 帧倍增；同一套音画质映射，同一出口账）
+        if (fiFrame)
+        {
+            DrawFrame(aiPath: true, _aiTexFi);
+            if (!EGL14.EglSwapBuffers(_dpy, _outSurface))
+            {
+                MarkEglFailure("SwapBuffers");
+                return;
+            }
+            _renderWatch.RecordSuccess();
+        }
+    }
+
+    /// <summary>画一帧到当前出口：aiPath=true 走 2D 纹理（超分/插帧输出，恒等矩阵——翻转已在第一遍处理），
+    /// false 走原 OES 直渲（AI 关=零差异零开销）。</summary>
+    private void DrawFrame(bool aiPath, int aiTex)
+    {
+        if (aiPath)
+        {
+            // AI 加工帧路径：2D 纹理走同一套音画质映射（OutputFragSrc2D 与 OES 版逐字一致）。
             GLES20.GlUseProgram(_aiProgram);
             GLES20.GlActiveTexture(GLES20.GlTexture0);
-            GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexOut);
+            GLES20.GlBindTexture(GLES20.GlTexture2d, aiTex);
             GLES20.GlUniform1i(_aiLocTex, 0);
             UploadMatrix(_aiLocTexMatrix, _aiIdentity);
         }
@@ -557,13 +627,13 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             GLES20.GlUniform1i(_locTex, 0);
             UploadTexMatrix(_locTexMatrix); // vc167 刀④：套变换矩阵，画面正立
         }
-        int locExposure = aiFrame ? _aiLocExposure : _locExposure;
-        int locContrast = aiFrame ? _aiLocContrast : _locContrast;
-        int locSaturation = aiFrame ? _aiLocSaturation : _locSaturation;
-        int locPeak = aiFrame ? _aiLocPeak : _locPeak;
-        int locLocal = aiFrame ? _aiLocLocal : _locLocal;
-        int locStd = aiFrame ? _aiLocStd : _locStd;
-        int locGamma = aiFrame ? _aiLocGamma : _locGamma;
+        int locExposure = aiPath ? _aiLocExposure : _locExposure;
+        int locContrast = aiPath ? _aiLocContrast : _locContrast;
+        int locSaturation = aiPath ? _aiLocSaturation : _locSaturation;
+        int locPeak = aiPath ? _aiLocPeak : _locPeak;
+        int locLocal = aiPath ? _aiLocLocal : _locLocal;
+        int locStd = aiPath ? _aiLocStd : _locStd;
+        int locGamma = aiPath ? _aiLocGamma : _locGamma;
         GLES20.GlUniform1f(locExposure, _uniforms.Exposure);
         GLES20.GlUniform1f(locContrast, _uniforms.Contrast);
         GLES20.GlUniform1f(locSaturation, _uniforms.Saturation);
@@ -572,12 +642,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         GLES20.GlUniform1f(locStd, _uniforms.Standard);
         GLES20.GlUniform1f(locGamma, _uniforms.Gamma);
         DrawQuad();
-        if (!EGL14.EglSwapBuffers(_dpy, _outSurface))
-        {
-            MarkEglFailure("SwapBuffers");
-            return;
-        }
-        _renderWatch.RecordSuccess(); // 出口恢复：清失败账，间歇失败不误伤
     }
 
     /// <summary>vc167 刀⑤：EGL 出口失败计账（断账器纯逻辑见 AuraRenderWatch，控制台可模拟）。

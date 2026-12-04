@@ -835,6 +835,7 @@ public partial class MainActivity : Activity
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
             if (e.Session.CurrentChannel is { } failCh)
                 _healthBoard.ReportPlayback(failCh.Name, false); // 播放实测写穿（仅内存读数；库账归探活调度器统一落）
+            ReconcileCurrentIndex(); // 「正在看」对账（老板令 12-04）：失败沿以实播台回写索引，防高亮说谎
             // 断流终态静默续命·全场景化（老板令 2026-12-03 02:0x「静默重连把起播和切台也做了——所有会出现提示的场景都改静默重连」）：
             // 不再限「出过画+有水」——起播起不来、切台切不过去同样静默重试：不铺黑底不弹提示，
             // 内部直接触发「立即重试」同路（TryManualRetry=同源原样重连，接既有退避账）。
@@ -913,6 +914,7 @@ public partial class MainActivity : Activity
                 // 写穿端上健康板（仅内存读数；库账归 L3 探活调度器统一落，不留双写链）
                 _healthBoard.ReportPlayback(playingChannel.Name, true);
             }
+            ReconcileCurrentIndex(); // 「正在看」对账（老板令 12-04）：Playing 沿以实播台回写索引，防高亮说谎
             // 首帧撤遮罩由 HideSwitchVeil 承担（真机反馈批#2 修），载体不再显隐切换
         }
         else
@@ -1728,11 +1730,25 @@ public partial class MainActivity : Activity
         }
         else
         {
-            _manager.SwitchTo(ch, pinUrl);
+            _manager.SwitchTo(ch, pinUrl, OnSwitchRejected); // 静默丢弃补信号（老板令 12-04）：端壳对账回写
         }
         ShowLoading(ch);    // 亮牌（雷二·延迟亮）：0.8 秒没出首帧才亮，首帧落地即撤
         ShowToast(ch.Name); // 信息条：台名顶条闪现（vc53 口径；节目单走底部节目条）
         RefreshEpg(ch);     // 底部节目单：换台先清场再拉，有数据才亮
+    }
+
+    /// <summary>切台被静默丢弃的端壳对账（老板令 12-04）：索引回实播台+刷列表+信息条如实告知，
+    /// 不让「正在看」说谎。映射未挂起（待 Ready 冲账）与正常投递不走此路。</summary>
+    private void OnSwitchRejected(Channel rejected, string _)
+    {
+        _main.Post(() =>
+        {
+            ReconcileCurrentIndex();
+            var liveName = _manager?.Current?.CurrentChannel?.Name;
+            ShowToast(liveName is null
+                ? $"「{rejected.Name}」未收录"
+                : $"「{rejected.Name}」未收录，仍在播 {liveName}");
+        });
     }
 
     /// <summary>亮牌（雷二·延迟亮）：换台后 0.8 秒内没出首帧才亮，明确反馈「没死机」；
@@ -3173,6 +3189,21 @@ public partial class MainActivity : Activity
         for (var i = 0; i < list.Count; i++)
             if (list[i].Id == target.Id) return i;
         return -1;
+    }
+
+    /// <summary>「正在看」对账（老板令 12-04）：切台被静默丢弃或异常吞掉时索引失步——
+    /// 会话仍在播旧台，列表高亮却停在目标台。以会话实播台为准回写索引并刷列表；
+    /// 正常换台时索引已等于新台，本方法零动作（不出提示不抢焦点）。</summary>
+    private void ReconcileCurrentIndex()
+    {
+        var live = _manager?.Current?.CurrentChannel;
+        if (live is null || _currentIndex < 0 || _currentIndex >= _channels.Count) return;
+        if (_channels[_currentIndex].Id == live.Id) return;
+        var idx = IndexOfChannel(live, _channels);
+        if (idx < 0) return;
+        _currentIndex = idx;
+        if (_list?.Adapter is ChannelListAdapter adapter)
+            _main.Post(() => adapter.Refresh(_favorites, _tab, _favStore.Numbers));
     }
 
     /// <summary>列表内收藏/取消当前选中台（vc146 收藏全套，老板 2026-11-28 令「收藏的全套操作都落」）：

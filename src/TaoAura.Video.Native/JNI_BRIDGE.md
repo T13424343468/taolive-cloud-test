@@ -7,8 +7,8 @@ C# 侧：`src/TaoAura.Video/AuraAiEnhancer.cs` 的 `AuraAiEnhancer.INativeAiKern
 
 | C# INativeAiKernel | JNI（Java_com_taolive_kernel_TaoAiJni） | 语义 |
 |---|---|---|
-| `ProcessFrame(...)` | `nativeProcessFrame` | 超分一帧；返回 false=本帧放弃 AI（帧仍交引擎，不吞） |
-| `ApplyLevel(level)` | `nativeApplyLevel` | 切运行口径（Full=fp32 全尺寸 / Sd320=int8 / Off=停喂）；失败返回 false=保持原口径 |
+| `ProcessFrame(...)` | `nativeProcessFrame` | 超分一帧；返回 false=本帧放弃 AI（帧仍交引擎，不吞）。档位取 `nativeApplyLevel` 记账值（2026-12-04 修：此前硬编码 Sd320 致安卓端升降档失效）；`outBytes < srcW×srcH×64` 直接拒绝（防越界） |
+| `ApplyLevel(level)` | `nativeApplyLevel` | 切运行口径（记账成功才更新档位账；失败返回 false=保持原口径）。2026-12-04 起超分全档 fp32，档位暂不参与选网 |
 | `Dispose()` | `nativeDispose` | 释放全部 ncnn 网络与缓冲 |
 
 另有 `nativeInit(assetDir, numThreads)`：装载模型资产（对应 `init`），幂等。
@@ -38,5 +38,5 @@ g++ -O2 -std=c++17 \
   -I src tools/smoke_x86.cpp src/taoai_kernel.cpp <aibench>/ncnn/build/src/libncnn.a \
   -o smoke_x86 -lpthread
 ./smoke_x86 assets <aibench>/realframes/sr_320x180.ppm smoke_out.ppm
-# 预期：SMOKE_PASS 1280x720 MAE_vs_ref≈0（与 out_sr_i8fix_320.ppm 数值一致）
+# 预期：SMOKE_PASS 1280x720（2026-12-04 起内核全档 fp32，输出与 sr_test fp32 正源逐字节一致）
 ```

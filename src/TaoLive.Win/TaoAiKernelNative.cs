@@ -37,7 +37,7 @@ internal sealed class TaoAiKernelNative : TaoAura.Video.AuraAiEnhancer.INativeAi
     private static extern void taoai_dispose(IntPtr kernel);
 
     private IntPtr _kernel;
-    private int _level = 1; // 初始口径 Sd320（对齐内核默认档）
+    private int _level = 0; // 初始口径 Full（对齐 AuraAiGovernor 初始档与内核默认档，2026-12-04 对齐批）
 
     /// <summary>装载模型资产（主线程一次；幂等）。失败返回 false=AI 站关。</summary>
     public bool Init(string assetDir)
@@ -67,7 +67,7 @@ internal sealed class TaoAiKernelNative : TaoAura.Video.AuraAiEnhancer.INativeAi
     }
 
     /// <summary>切换运行口径（升降档时调用；切档失败返回 false=保持原口径）。
-    /// 记账后随下一帧 ProcessFrame 生效（内核口径：切档在 process_frame 内按 level 选网）。</summary>
+    /// 记账后随下一帧 ProcessFrame 生效（2026-12-04 起超分全档 fp32，档位暂不参与选网，记账口径三端一致保留）。</summary>
     public bool ApplyLevel(TaoAura.Video.AuraAiGovernor.RunLevel level)
     {
         _level = (int)level;

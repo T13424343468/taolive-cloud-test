@@ -50,7 +50,10 @@ jobs:
       - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
         run: |
           export DOTNET_gcServer=0
-          # 双32内核（老板令 2026-12-04）：默认已双出 arm+x86，x86_64 模拟器经 x86 ABI 可装，无需再加挂覆盖
+          # TV 云测 RID 加挂（csproj 注释口径恢复）：默认单出 android-arm，x86_64 模拟器装不上
+          # （android-tv 镜像无 ARM 转译，15:39/16:0x 两批 INSTALL_FAILED_NO_MATCHING_ABIS 实锤；
+          # 手机镜像带转译能装，故仅 TV 需加挂）。加挂 android-x64 后 AI 站在模拟器上按 lib 缺失关站兜底。
+          export TAOLIVE_TV_RIDS="android-arm;android-x64"
           dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
       - uses: actions/upload-artifact@v4
         with:

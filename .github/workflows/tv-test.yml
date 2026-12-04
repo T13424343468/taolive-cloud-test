@@ -43,14 +43,18 @@ jobs:
       - name: Build 32-bit delivery APK (android-arm，老板 2026-12-04 16:2x 令：电视端分 32/64 两包)
         run: |
           export DOTNET_gcServer=0
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-arm
+          # 命令行 -p:RuntimeIdentifiers 会波及全部依赖库（NU1101 实锤），走 csproj 认的 TAOLIVE_TV_RIDS 环境变量
+          export TAOLIVE_TV_RIDS="android-arm"
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
           cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-32bit.apk
           sha256sum /tmp/TaoLive-tv-32bit.apk
       - name: Build 64-bit delivery APK (android-arm64)
         run: |
           export DOTNET_gcServer=0
           rm -rf src/TaoLive.Tv/obj # RID 换向清残留（XA 构建坑口径）
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-arm64
+          # 命令行 -p:RuntimeIdentifiers 会波及全部依赖库（NU1101 实锤），走 csproj 认的 TAOLIVE_TV_RIDS 环境变量
+          export TAOLIVE_TV_RIDS="android-arm"
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false64
           cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-64bit.apk
           sha256sum /tmp/TaoLive-tv-64bit.apk
       - name: Build CI x64 APK (模拟器装机专用，不交付)
@@ -59,7 +63,8 @@ jobs:
           # CI 装机单出 x64，libtaoai.so 无 x86 架构→AI 站按 lib 缺失关站兜底（设计内降级），真机 AI 验证走真机批。
           rm -fv src/TaoLive.Tv/lib/*/libtaoai.so
           rm -rf src/TaoLive.Tv/obj
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false -p:RuntimeIdentifiers=android-x64
+          export TAOLIVE_TV_RIDS="android-x64"
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
           mkdir -p apk && cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk apk/TaoLive-tv-ci-x64.apk
       - uses: actions/upload-artifact@v4
         with:

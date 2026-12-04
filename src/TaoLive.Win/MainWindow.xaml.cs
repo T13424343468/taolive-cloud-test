@@ -615,7 +615,11 @@ public sealed partial class MainWindow : Window
             {
                 if (!TaoLive.App.AppHost.Initialized) return;
                 var probe = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>();
-                if (probe is not null) await probe.RunDueAsync(ct).ConfigureAwait(false);
+                if (probe is TaoLive.Services.ProbeScheduler ps)
+                {
+                    HookFrameProbe(ps); // 进程级幂等订阅（电视端同款，防重跑翻倍）
+                    await probe.RunDueAsync(ct).ConfigureAwait(false);
+                }
             },
         });
         _bgScheduler.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
@@ -659,6 +663,18 @@ public sealed partial class MainWindow : Window
     {
         _subEnabled = ((ToggleSwitch)sender).IsOn;
         _ = _settings?.SetSettingAsync("sub_enabled", _subEnabled ? "1" : "0", CancellationToken.None);
+    }
+
+    // ============ 轻量档取帧识别（原生取帧批 2026-12-04，老板拍板「开工」）：电视端同款接线 ============
+    // 探活批次收尾喂活源，后台串行取帧匹配台标，确认只增挂链；未命中/失败一律不动，宁缺毋滥。
+    // 进程级只订阅一次，防调度器重建事件翻倍。
+
+    private static bool _frameProbeHooked;
+    private static void HookFrameProbe(TaoLive.Services.ProbeScheduler probe)
+    {
+        if (_frameProbeHooked) return;
+        _frameProbeHooked = true;
+        probe.BatchCompleted += () => FrameProbeService.EnqueueAliveSources();
     }
 
     // ============ 音画质增强开关（Win 端 AI 落地批 2026-12-04）：对齐手机/电视版口径（aura_enabled，默认开） ============

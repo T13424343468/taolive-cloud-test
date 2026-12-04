@@ -46,6 +46,11 @@
          DLL 缺失时调用侧 try/catch 关 AI 站，播放不受影响。 -->
     <Content Include="native\taoai.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="taoai_models\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 轻量档取帧识别（原生取帧批 2026-12-04，老板拍板「开工」）：taoframe.dll（x64，mingw 交叉编译，
+         Media Foundation Source Reader 独立读流通道，与播放管线零共享）+ 内置台标 PNG 252 枚随包。
+         DLL 缺失/加载失败时调用侧关识别站，播放不受影响（taoai 同款口径）。 -->
+    <Content Include="native\taoframe.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="logos\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

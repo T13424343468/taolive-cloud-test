@@ -614,7 +614,9 @@ public sealed partial class MainWindow : Window
             Work = async ct =>
             {
                 if (!TaoLive.App.AppHost.Initialized) return;
-                var probe = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>();
+                // AppHost.Services 是 System.IServiceProvider（非泛型 GetService(Type)），云测实锤 CS0308
+                var probe = (TaoLive.Contracts.IProbeScheduler?)TaoLive.App.AppHost.Services
+                    .GetService(typeof(TaoLive.Contracts.IProbeScheduler));
                 if (probe is TaoLive.Services.ProbeScheduler ps)
                 {
                     HookFrameProbe(ps); // 进程级幂等订阅（电视端同款，防重跑翻倍）
@@ -630,7 +632,8 @@ public sealed partial class MainWindow : Window
             Work = async ct =>
             {
                 if (!TaoLive.App.AppHost.Initialized) return;
-                var feedSync = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IFeedSyncService>();
+                var feedSync = (TaoLive.Contracts.IFeedSyncService?)TaoLive.App.AppHost.Services
+                    .GetService(typeof(TaoLive.Contracts.IFeedSyncService));
                 if (feedSync is not null) await feedSync.SyncAllDueAsync(ct).ConfigureAwait(false);
             },
         });

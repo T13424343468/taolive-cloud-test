@@ -40,6 +40,13 @@ jobs:
           FP=$(python3 -c "import sqlite3; print(sqlite3.connect('src/TaoLive.App/Resources/prebuilt_taolive.db').execute(\"select value from settings where key='seed_fingerprint'\").fetchone()[0])")
           [ -n "$FP" ] || { echo "SEED_FINGERPRINT_MISSING"; exit 1; }
           echo "SEED_FINGERPRINT=$FP"
+      - name: Strip arm-only AI kernel libs (x86_64 emulator install path)
+        run: |
+          # 云测模拟器 x86_64：libtaoai.so 仅 arm 双架构，随包会让 x86_64 模拟器
+          # INSTALL_FAILED_NO_MATCHING_ABIS（2026-12-04 15:39 批实锤）。
+          # 云测口径=AI 站关兜底（lib 缺失→调用侧 try/catch 关 AI 站，播放无感，设计内降级）；
+          # 真机 AI 验证走真机批，主仓 lib/ 不动。
+          rm -fv src/TaoLive.Phone/lib/*/libtaoai.so
       - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
         run: |
           export DOTNET_gcServer=0

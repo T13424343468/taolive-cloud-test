@@ -34,6 +34,12 @@ jobs:
           dotnet-version: '10.0.404'
       - name: Install android workload
         run: dotnet workload install android
+      - name: Regenerate prebuilt seed DB (首装零灌种铁闸：库随包即在，出包必经——老板令 2026-12-04)
+        run: |
+          dotnet run --project tools/SeedBuilder -- src/TaoLive.App/Resources
+          FP=$(python3 -c "import sqlite3; print(sqlite3.connect('src/TaoLive.App/Resources/prebuilt_taolive.db').execute(\"select value from settings where key='seed_fingerprint'\").fetchone()[0])")
+          [ -n "$FP" ] || { echo "SEED_FINGERPRINT_MISSING"; exit 1; }
+          echo "SEED_FINGERPRINT=$FP"
       - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
         run: |
           export DOTNET_gcServer=0

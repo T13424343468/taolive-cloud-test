@@ -66,13 +66,15 @@ jobs:
           export TAOLIVE_TV_RIDS="android-x64"
           dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
           mkdir -p apk && cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk apk/TaoLive-tv-ci-x64.apk
+      - name: Flatten APKs (三包同目录上传，杜绝 artifact 前缀目录——902d18b 批实锤)
+        run: |
+          mkdir -p apkout
+          cp /tmp/TaoLive-tv-32bit.apk /tmp/TaoLive-tv-64bit.apk apk/TaoLive-tv-ci-x64.apk apkout/
+          ls -la apkout/
       - uses: actions/upload-artifact@v4
         with:
           name: taolive-next-tv-apk
-          path: |
-            /tmp/TaoLive-tv-32bit.apk
-            /tmp/TaoLive-tv-64bit.apk
-            apk/TaoLive-tv-ci-x64.apk
+          path: apkout/*
           if-no-files-found: error
 
   install-and-launch:
@@ -90,7 +92,7 @@ jobs:
       - name: Stage fresh APK
         run: |
           ls -la apk/
-          cp apk/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
+          cp apkout/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
           sha256sum TaoLive-tv.apk
 
       - name: Set up JDK 17

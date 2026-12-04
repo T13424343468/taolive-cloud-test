@@ -221,6 +221,29 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-ps.txt || true
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
+      - name: Seed library forensics (安装后种子库取证：DB 原样拉回对账，不改产品只取证)
+        if: always()
+        run: |
+          adb root || true; sleep 2
+          adb shell "ls -la /data/data/com.taolive.phone/files/" > seed-dir-listing.txt || true
+          adb shell "tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.phone/files taolive.db taolive.db-wal taolive.db-shm 2>/dev/null || tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.phone/files taolive.db" || true
+          adb pull /sdcard/seed-db.tar phone-seed-db.tar || true
+          tar -xf phone-seed-db.tar || true
+          ls -la taolive.db* seed-dir-listing.txt 2>/dev/null || true
+
+      - name: Upload seed forensics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seed-forensics-phone
+          path: |
+            phone-seed-db.tar
+            taolive.db
+            taolive.db-wal
+            taolive.db-shm
+            seed-dir-listing.txt
+          if-no-files-found: warn
+
 
       - name: Touch and layout forensics (老板真机两症状取证：画面比例+触摸呼出)
         run: |

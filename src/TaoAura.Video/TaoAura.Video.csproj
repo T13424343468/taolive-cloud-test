@@ -27,5 +27,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="TaoAura.Video.Tests" />
     <InternalsVisibleTo Include="TaoLive.Phone" />
+    <InternalsVisibleTo Include="TaoLive.Tv" />
   </ItemGroup>
 </Project>

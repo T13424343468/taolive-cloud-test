@@ -1853,13 +1853,47 @@ public partial class MainActivity : Activity
         _ => "#B5C4D0",                    // 列表页同款灰
     };
 
-    /// <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后。</summary>
+    /// <summary>水位文案挂圆点（列表页同款「●」+着色）：圆点占首字符，正文跟后。
+    /// 画质小字常驻圆点旁（老板 2026-12-04 令「电视=开画闸圆点旁小字常驻」）：跟在圆点后、正文前，
+    /// 小号灰字不抢主行；数据口径与手机同款（AI 后值优先→源数据→「—」），随秒泵同拍跟刷。</summary>
     private Android.Text.ISpannable GateDotLine(string body)
     {
-        var sp = new Android.Text.SpannableString($"● {body}");
+        var q = QualityReadout();
+        var sp = new Android.Text.SpannableString($"● {q}  {body}");
         sp.SetSpan(new Android.Text.Style.ForegroundColorSpan(Android.Graphics.Color.ParseColor(GateDotColor())),
             0, 1, Android.Text.SpanTypes.ExclusiveInclusive);
+        // 画质小字：圆点后 q 段缩号降灰（主行字号不动，只加画质）
+        int qStart = 2, qLen = q.Length;
+        if (qLen > 0)
+        {
+            sp.SetSpan(new Android.Text.Style.RelativeSizeSpan(0.72f), qStart, qStart + qLen, Android.Text.SpanTypes.ExclusiveInclusive);
+            sp.SetSpan(new Android.Text.Style.ForegroundColorSpan(Android.Graphics.Color.ParseColor("#9FB3C0")),
+                qStart, qStart + qLen, Android.Text.SpanTypes.ExclusiveInclusive);
+        }
         return sp;
+    }
+
+    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」，与手机同口径）：AI 站开着=AI 后值——
+    /// 超分开=AI 输出尺寸（Sd320 定档 1280×720）、插帧开=源帧率×2；AI 关/异常/拿不到 AI 后值=源数据
+    /// （解码器实际输出+源帧率）；连源数据都拿不到才「—」。随秒泵逐拍跟刷；任何异常不外溢（站口径）。</summary>
+    private string QualityReadout()
+    {
+        try
+        {
+            var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
+            float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
+            int w = _videoW, h = _videoH;
+            if (enh.SrActive) { w = TaoAura.Video.AuraVideoPipeline.AiOutW; h = TaoAura.Video.AuraVideoPipeline.AiOutH; }
+            float fps = srcFps ?? 0f;
+            if (fps > 0 && enh.FiActive) fps *= 2f; // 插帧 30→60 倍增（管线口径）
+            if (w <= 0 && fps <= 0) return "—";
+            string res = w > 0 ? (h >= 2000 ? "4K" : $"{h}P") : "";
+            string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            if (res.Length == 0) return fr;
+            if (fr.Length == 0) return res;
+            return $"{res}·{fr}";
+        }
+        catch { return "—"; }
     }
     private string _lastEpgClock = "";  // 上一拍节目单条画面时刻：读数不可靠期间保持显示（老板令 2026-11-17 EPG 播放页联动）
     private string? _epgNowTitle;       // 当前节目名：null=官方缺表降级（节目单条只显画面时刻）

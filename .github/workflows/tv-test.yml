@@ -53,8 +53,8 @@ jobs:
           export DOTNET_gcServer=0
           rm -rf src/TaoLive.Tv/obj # RID 换向清残留（XA 构建坑口径）
           # 命令行 -p:RuntimeIdentifiers 会波及全部依赖库（NU1101 实锤），走 csproj 认的 TAOLIVE_TV_RIDS 环境变量
-          export TAOLIVE_TV_RIDS="android-arm"
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false64
+          export TAOLIVE_TV_RIDS="android-arm64"
+          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
           cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-64bit.apk
           sha256sum /tmp/TaoLive-tv-64bit.apk
       - name: Build CI x64 APK (模拟器装机专用，不交付)

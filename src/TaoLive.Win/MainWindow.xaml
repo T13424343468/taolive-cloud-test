@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="TaoLive.Win"
     mc:Ignorable="d"
     Title="TaoLive">
 
@@ -157,9 +158,9 @@
                         <ListView x:Name="SourceList" MaxHeight="260" SelectionMode="None"
                                   IsItemClickEnabled="True" ItemClick="OnSourceClicked">
                             <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" FontSize="{StaticResource SizeCaption}"
-                                               Foreground="{ThemeResource Ink2Brush}" TextWrapping="Wrap" />
+                                <DataTemplate x:DataType="local:SourceRow">
+                                    <TextBlock Text="{x:Bind Text}" FontSize="{StaticResource SizeCaption}"
+                                               Foreground="{x:Bind RowBrush}" TextWrapping="Wrap" />
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
@@ -273,14 +274,18 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="通用" Style="{StaticResource KpiLabel}" />
                         <ToggleSwitch x:Name="SwAutostart" Header="开机自启动" Toggled="OnAutostartToggled" />
-                        <!-- 预检开关（PC对齐批⑱）：对齐电视版口径（precheck_enabled，默认开） -->
-                        <ToggleSwitch x:Name="SwPrecheck" Header="换台预检（先探后播）" Toggled="OnPrecheckToggled" />
+                        <!-- 预检开关（PC对齐批⑱）：对齐电视版口径（precheck_enabled，默认开）；文案精简令 2026-12-04：括号提示删 -->
+                        <ToggleSwitch x:Name="SwPrecheck" Header="换台预检" Toggled="OnPrecheckToggled" />
+                        <!-- 源订阅开关（PC对齐批 2026-12-04，老板令「差的东西盘清楚补上」）：对齐手机/电视口径
+                             （sub_enabled，默认开），管订阅源收录刷新；后台调度与开关同批补齐 -->
+                        <ToggleSwitch x:Name="SwSub" Header="源订阅（自动收录公开源）" Toggled="OnSubToggled" />
                         <!-- 音画质增强（Win 端 AI 落地批 2026-12-04，老板令「Win端也要全面对齐上云」）：
-                             对齐手机/电视版口径（aura_enabled，默认开） -->
-                        <ToggleSwitch x:Name="SwAura" Header="音画质增强（AI 优化 + 画质增强，默认开）" Toggled="OnAuraToggled" />
+                             对齐手机/电视版口径（aura_enabled，默认开）；文案精简令 2026-12-04：括号提示删 -->
+                        <ToggleSwitch x:Name="SwAura" Header="音画质增强" Toggled="OnAuraToggled" />
                         <!-- 多源叠加加速（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：即时生效不打断播放，
-                             关=回单链路；双通道=网线主路+WiFi 辅路（NetAssist 按水位档出手/退下） -->
-                        <ToggleSwitch x:Name="SwBoost" Header="多源叠加加速（网线主路+WiFi 辅路双通道）" Toggled="OnBoostToggled" />
+                             关=回单链路；双通道=网线主路+WiFi 辅路（NetAssist 按水位档出手/退下）；
+                             文案精简令 2026-12-04：括号提示删 -->
+                        <ToggleSwitch x:Name="SwBoost" Header="多源叠加加速" Toggled="OnBoostToggled" />
                     </StackPanel>
                     <StackPanel Spacing="8">
                         <TextBlock Text="关于" Style="{StaticResource KpiLabel}" />

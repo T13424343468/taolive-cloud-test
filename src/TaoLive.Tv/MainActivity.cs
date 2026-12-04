@@ -48,6 +48,7 @@ public partial class MainActivity : Activity
     private ListView _list = default!;
     private FrameLayout _playerPage = default!;
     private readonly List<TextView> _tabViews = new();
+    private LinearLayout? _tabRow; // 页签行整行引用（老板 2026-12-04 真机照片令：估宽口径漂移致末签被截，改实测行宽兜底）
     private ListTabs.Tab _tab = ListTabs.Tab.All;
     private long _healthLastAtMs;
     private readonly SwitchDebouncer _debouncer = new();
@@ -166,16 +167,24 @@ public partial class MainActivity : Activity
         // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；开关默认关，开了才拉合集
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
-        // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；同日电视端同步令）：开关默认关；
-        // 电视无蜂窝，接 WiFi 内多源竞速（会话层 ResolveFeedUrlAsync 按总闸路由共享水代理）
-        SharedSegmentLibrary.MasterEnabled = _prefs.GetBoolean("multisource_boost", false);
+        // 默认开令迁移（老板 2026-12-04 令「所有开关默认都开启的你要确认好」）：旧版默认关曾写档
+        // false 的，升级后一次性纠正为开；迁移只跑一次，此后显式关闭照常尊重（与手机端一比一）
+        if (!_prefs.GetBoolean("migrated_switches_default_on", false))
+        {
+            _prefs.Edit()?.PutBoolean("multisource_boost", true)?.Apply();
+            _prefs.Edit()?.PutBoolean("sub_enabled", true)?.Apply();
+            _prefs.Edit()?.PutBoolean("migrated_switches_default_on", true)?.Apply();
+        }
+        // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；同日电视端同步令）：默认开
+        // （默认开令 2026-12-04 重申）；电视无蜂窝，接 WiFi 内多源竞速（会话层 ResolveFeedUrlAsync 按总闸路由共享水代理）
+        SharedSegmentLibrary.MasterEnabled = _prefs.GetBoolean("multisource_boost", true);
         // 双通道竞速（老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：网线走系统默认路由不动，
         // WiFi 辅路套接字显式绑 WiFi 网，两条物理通道一起拉流；进程级一份，守卫泵喂水位账
         _wifiAssist = new WifiAssist(() => _manager.Current?.CurrentSource,
             SharedSegmentLibrary.Shared);   // 进程级共享库：主画面取水、三备进水、WiFi 辅路进水同吃一本账
         // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
         SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
-        _subEnabled = _prefs.GetBoolean("sub_enabled", false);
+        _subEnabled = _prefs.GetBoolean("sub_enabled", true); // 默认开令 2026-12-04 重申：与手机端一比一
         // 引擎装配（电视版 AI 落地批 2026-12-04，老板令「电视版Ai版落地，功能全面对齐手机端」）：
         // TaoAura 引擎（含 AI 优化站）接电视版播放链路，一比一对齐手机端 vc27 口径（默认开+R1 后台装载）；
         // 装配任何异常只落日志不挡启动，播放稳定性红线
@@ -531,7 +540,11 @@ public partial class MainActivity : Activity
             {
                 if (!TaoLive.App.AppHost.Initialized) return;
                 var probe = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>();
-                if (probe is not null) await probe.RunDueAsync(ct).ConfigureAwait(false);
+                if (probe is TaoLive.Services.ProbeScheduler ps)
+                {
+                    HookFrameProbe(ps); // 进程级幂等订阅（Recreate 换皮重跑 OnCreate 不翻倍）
+                    await probe.RunDueAsync(ct).ConfigureAwait(false);
+                }
             },
         });
         // 订阅同步进统一调度（vc8 全量接线令 2026-12-02）：24 小时一拍刷新到期订阅源，
@@ -1097,6 +1110,7 @@ public partial class MainActivity : Activity
         // 当前标签朱砂底高亮，点击/左右键切换）
         _tabViews.Clear();
         var tabRow = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        _tabRow = tabRow; // 实测行宽兜底用：ApplyListWidth 直接量这行的真实宽度
         tabRow.SetPadding(UiScale.Px(48), UiScale.Px(24), UiScale.Px(48), UiScale.Px(12)); // #15 尺寸令
         int tabIndex = 0;
         foreach (ListTabs.Tab t in Enum.GetValues(typeof(ListTabs.Tab)))
@@ -1119,16 +1133,29 @@ public partial class MainActivity : Activity
         _list.Selector = InkTranslucency.FocusDrawable();
         _list.Adapter = new ChannelListAdapter(this, _channels, _favorites, ch => _precheck.MarkOf(ch), () => _channels[_currentIndex].Id, favoriteOrder: _favStore.Numbers,
             currentUrlOf: () => _manager.Current?.CurrentEndpoint?.Url, playSource: PlayPinned);
+        // 格光标焦点同步（老板 2026-12-04 令）：焦点导航选中行变化即记位并重绑（格光标框跟行走）
+        _list.ItemSelected += (_, e) =>
+        {
+            if (_list.Adapter is ChannelListAdapter a && a.FocusedPosition != e.Position)
+            {
+                a.FocusedPosition = e.Position;
+                a.NotifyDataSetChanged(); // 重绑可见行：旧焦点行撤框、新焦点行画格光标
+            }
+        };
         _list.ItemClick += (_, e) =>
         {
-            // 展开选源批（老板令 12-02 电视版同步改）：按行型分流——源子行=钉该源出画；
+            // 展开选源批（老板令 12-02 电视版同步改）：按行型分流——源子行=按格光标列播当前格；
             // 台行首按=展开/收起源格，已展开再按确认=直接出画（老板令：首按展开、再按出画）
             var adapter = (ChannelListAdapter)_list.Adapter!;
             var row = adapter.RowAt(e.Position);
             if (row is null) return;
             if (row.SourceEp is { } ep)
             {
-                if (row.Channel is { } srcCh) PlayPinned(srcCh, ep);
+                // 格光标口径：确认=播当前格（右格空回左格，不落空）
+                var (pickCh, pickEp) = adapter.SourceCursorCol == 1 && row.SourceEp2 is { } ep2 && row.Channel is { } chR
+                    ? (chR, ep2)
+                    : (row.Channel!, ep);
+                if (pickCh is { } ch) PlayPinned(ch, pickEp);
                 return;
             }
             var channel = row.Channel;
@@ -1167,16 +1194,25 @@ public partial class MainActivity : Activity
         _listPage.Visibility = ViewStates.Visible;
         _onPlayerPage = false;
         UpdateWaterLevel(); // 老板令 2026-11-16：呼出即刷实时水位，不等下一拍
+        (_list.Adapter as ChannelListAdapter)?.RefreshHighlightIfNeeded(); // 打开即反选（老板 2026-12-04 令）：呼出瞬间先把在播源亮出来，不等下一拍
         SuppressEpgForDrawer(); // v22 第 13 项：抽屉打开先收节目单条，叠字从根上清掉
+        // 焦点默认落当前台行（方案书收口批②）：呼出即定位到正在看的台
+        var current = _channels[_currentIndex];
         if (_list.Adapter is ChannelListAdapter adapter)
         {
             adapter.Refresh(_favorites, _tab);
+            // 呼出即展开当前台源列表（老板 2026-12-04 令：光标默认只反选到频道并展开对应源列表）：
+            // 已展开不动（防呼出/收起反复横跳），未展开才展开；全局单展开口径由 ToggleExpand 自管
+            if (!adapter.IsExpanded(current.Id)) adapter.ToggleExpand(current.Id);
             ApplyListWidth(_channels); // vc65：恒定估宽（全表+页签行兜底），打开宽度不再随页签/收藏漂移
         }
-        // 焦点默认落当前台行（方案书收口批②）：呼出即定位到正在看的台
-        var current = _channels[_currentIndex];
+        // 焦点落当前台行：展开后行位置重算再落
         var pos = (_list.Adapter as ChannelListAdapter)?.PositionOf(current.Id) ?? -1;
-        if (pos >= 0) _list.SetSelection(pos);
+        if (pos >= 0)
+        {
+            _list.SetSelection(pos);
+            if (_list.Adapter is ChannelListAdapter a) a.FocusedPosition = pos; // 呼出即同步格光标锚（防 ItemSelected 未触发首帧无框）
+        }
         _list.RequestFocus();
     }
 
@@ -1284,6 +1320,17 @@ public partial class MainActivity : Activity
     {
         if (TaoLive.App.AppHost.Scheduler is not { } sched) return null;
         return await sched.AcquireAsync(lane, System.Threading.CancellationToken.None).ConfigureAwait(false);
+    }
+
+    // 轻量档取帧识别（老板 2026-12-04 令「轻量档先做」，手机端同款移植）：探活批次收尾喂活源，
+    // 后台串行取帧匹配台标，确认只增挂链；未命中/失败一律不动，宁缺毋滥。
+    // Recreate 换皮会重跑 OnCreate：进程级只订阅一次，防事件翻倍。
+    private static bool _frameProbeHooked;
+    private static void HookFrameProbe(TaoLive.Services.ProbeScheduler probe)
+    {
+        if (_frameProbeHooked) return;
+        _frameProbeHooked = true;
+        probe.BatchCompleted += () => FrameProbeService.EnqueueAliveSources();
     }
 
     private async Task<bool> ProbeChannelAsync(Channel ch)
@@ -1851,15 +1898,26 @@ public partial class MainActivity : Activity
     private void UpdateWaterLevel()
     {
         if (_waterLevelText is null) return;
+        var session = _manager.Current;
+        bool switched = !ReferenceEquals(session, _lastWaterSession); // 会话换代=切台（老板 2026-12-04 令：切台归零不算跳变，不吃「保持上一拍」的毛刺账）
+        _lastWaterSession = session;
         long? aheadMs = FaithfulAheadMs();
-        if (aheadMs is { } a) _lastHeadlineAheadMs = a;
+        if (switched)
+        {
+            // 切台瞬间：水位归零从新台重新涨（旧台读数不再挂屏）；画面时刻同拍归位到当前
+            _lastHeadlineAheadMs = 0;
+            if (aheadMs is null) aheadMs = 0;
+        }
+        else if (aheadMs is { } a) _lastHeadlineAheadMs = a;
         // 读不出≠没货：保持上一拍数值继续刷（圆点跟当前闸色、画面时刻跟钟走）——与节目单条同口径
-        // （vc3 手机真机实锤：中断态整行冻结，画面时刻与控制条/节目单条错位）
+        // （vc3 手机真机实锤：中断态整行冻结，画面时刻与控制条/节目单条错位）；
+        // 切台换代除外（上方归零口径）：新台从 0 起涨，不挂旧台账
         _lastWaterText = HeadlineLine(_lastHeadlineAheadMs ?? 0);
         _waterLevelText.TextFormatted = GateDotLine(_lastWaterText);
     }
 
-    private long? _lastHeadlineAheadMs; // 页头读数上一拍（读不出续刷不归零）
+    private long? _lastHeadlineAheadMs; // 页头读数上一拍（读不出续刷不归零；切台换代归零重涨）
+    private object? _lastWaterSession;  // 水位显示上一拍所属会话（切台检测锚：会话引用换代即归零）
 
     /// <summary>页头第二行文案单点：实时水位（整秒）+ 画面时刻（现在−水位，HH:mm:ss）。</summary>
     private static string HeadlineLine(long bufferedMs) =>
@@ -1953,7 +2011,11 @@ public partial class MainActivity : Activity
             {
                 if (_watchdogStopped) return; // OnDestroy 后停泵：不泄漏 Activity
                 _waterPumpBeats++;
-                if (_listOpen) UpdateWaterLevel(); // 读数每拍跟刷（250ms，对齐手机）
+                if (_listOpen)
+                {
+                    UpdateWaterLevel(); // 读数每拍跟刷（250ms，对齐手机）
+                    (_list.Adapter as ChannelListAdapter)?.RefreshHighlightIfNeeded(); // 在播源高亮实时跟刷（老板 2026-12-04 令：列表开着必须实时反选并保持）
+                }
                 else UpdateEpgClock(); // EPG 播放页联动令：抽屉关着时节目单条画面时刻随拍跟刷（抽屉开着节目单条已收起，无需刷）
                 if (_waterPumpBeats % 4 == 0) // 1 秒拍：稳闸账（非读数，拍频不变）
                     UpdateWaterStable(); // vc86：每拍驱动放行闸（在 UI 刷数之前，车道先知稳不稳）
@@ -2268,6 +2330,14 @@ public partial class MainActivity : Activity
                     ExitOrCollapseList(); // vc53 口径：菜单/返回=先收抽屉回画面，收完再按返回才弹退出确认
                     return true;
                 case Keycode.DpadLeft or Keycode.DpadRight:
+                    // 格光标分流（老板 2026-12-04 令「电视端独立选源」）：焦点在源行=左右挪格光标（框只画当前格），
+                    // 焦点在台行/分组行=照旧切页签（vc53 抽屉口径）
+                    var focusedRow = (_list.Adapter as ChannelListAdapter)?.RowAt(_list.SelectedItemPosition);
+                    if (focusedRow is { SourceEp: { } })
+                    {
+                        (_list.Adapter as ChannelListAdapter)?.MoveSourceCursor(keyCode == Keycode.DpadRight ? 1 : -1);
+                        return true;
+                    }
                     SelectTab(ListTabs.NextTab(_tab, keyCode == Keycode.DpadRight)); // 左右键切标签（vc53 抽屉口径）
                     return true;
                 case >= Keycode.Num0 and <= Keycode.Num9:
@@ -2691,16 +2761,30 @@ public partial class MainActivity : Activity
         }
         // 空态提示行同为恒定文案，取最长一并兜进（单行不换行口径下不被截断）
         max = Math.Max(max, 96 * scale + Estimate("收藏夹是空的，对着频道按确认可收藏", UiScale.Caption));
-        // 页签行最小宽兜底（vc65：面板窄于页签行时「地方台」被挤换行）——
-        // = 行左右 padding(48×2) + 五签文本(Item) + 每签内边距(12×2) + 非首签间距(8×4)
-        string[] tabLabels = { "全部", "央视", "卫视", "地方台", "收藏" };
-        float tabRowMin = 96 * scale + 4 * 8 * scale;
-        foreach (var label in tabLabels) tabRowMin += Estimate(label, UiScale.Item) + 24 * scale;
-        max = Math.Max(max, tabRowMin);
+        // 页签行最小宽兜底（vc65：面板窄于页签行时末签被挤换行）——
+        // 老板 2026-12-04 真机照片令：估宽口径与真实渲染有偏差（间距吃掉「海外」末签），
+        // 改为实测页签行：Unspecified 量一遍真实宽度（文本+每签内边距+签间距+行 padding 全在内），
+        // 零估算漂移；三档设置/屏宽缩放全在真实渲染里，量出来就是当前设备当前档的实宽；
+        // 以后增删页签自动跟准，不再手维护签数与间距口径。
+        float tabRowWidth = 0;
+        if (_tabRow is { } tabRowView)
+        {
+            tabRowView.Measure(
+                View.MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified),
+                View.MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified));
+            tabRowWidth = tabRowView.MeasuredWidth;
+            max = Math.Max(max, tabRowWidth);
+        }
         // ListMetrics（vc53 v1.0.8）：下限 300dp，上限半屏
         float total = max;
         float lo = 300f * density * scale;
         float hi = Resources.DisplayMetrics.WidthPixels / 2f;
+        // 页签行实测宽优先于半屏上限（老板 2026-12-04 令）：再窄的屏六签也要完整显示，宁宽不截
+        if (tabRowWidth > hi)
+        {
+            _listPage.LayoutParameters = new FrameLayout.LayoutParams((int)tabRowWidth, FrameLayout.LayoutParams.MatchParent, GravityFlags.Left);
+            return;
+        }
         int width = (int)Math.Clamp(total, Math.Min(lo, hi), Math.Max(lo, hi));
         _listPage.LayoutParameters = new FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.MatchParent, GravityFlags.Left);
     }
@@ -3117,7 +3201,34 @@ public partial class MainActivity : Activity
         /// <summary>源格绑定（电视版同步改 2026-12-03，与手机版一比一）：上行源名、下行「第X路」；
         /// 在播源格白字加粗+格级描边（#3D6E9E 圆角12，画在 cell.Background 不占整行）；
         /// 空格 Invisible 占位保半宽。</summary>
-        private void BindSourceCell(SourceCell cell, SourceEndpoint? ep, int ordinal, string? curUrl)
+        private string? _lastHighlightUrl; // 在播源高亮探针上一拍（老板 2026-12-04 令：列表开着高亮实时跟在播源）
+
+        // 格光标（老板 2026-12-04 令「电视端独立选源」）：源行一行两格，光标进源行后左右键在格间挪，
+        // 框只画当前格（半宽），确认键播当前格——替代旧整行框（两格被框一起、右格选不中）
+        public int SourceCursorCol { get; private set; } // 格光标列：0=左格、1=右格（跨行保持，进源行不重置）
+        public int FocusedPosition { get; set; } = -1;   // 焦点行位置（ItemSelected 同步，BindRow 画格光标用）
+
+        /// <summary>左右挪格光标（dir=-1 左 / +1 右）：右格为空不越界，挪动即重绑刷框。</summary>
+        public void MoveSourceCursor(int dir)
+        {
+            var next = SourceCursorCol + dir;
+            if (next < 0 || next > 1) return;
+            SourceCursorCol = next;
+            NotifyDataSetChanged();
+        }
+
+        /// <summary>在播源高亮实时跟刷（老板 2026-12-04 令「列表开着必须实时反选并保持，内部怎么切源外部实时看到」）：
+        /// 探针读当前会话在播 URL，变了才整表重绑（高亮格跟新 URL 走）；没变零开销。
+        /// 列表打开瞬间先刷一拍（打开即反选），此后由水位秒泵每拍驱动（250ms 拍，实时跟手）。</summary>
+        public void RefreshHighlightIfNeeded()
+        {
+            var cur = _currentUrlOf();
+            if (cur == _lastHighlightUrl) return;
+            _lastHighlightUrl = cur;
+            NotifyDataSetChanged();
+        }
+
+        private void BindSourceCell(SourceCell cell, SourceEndpoint? ep, int ordinal, string? curUrl, bool cursor = false)
         {
             if (ep is null)
             {
@@ -3127,20 +3238,24 @@ public partial class MainActivity : Activity
             }
             cell.Root.Visibility = ViewStates.Visible;
             bool epCur = curUrl is { } u && u == ep.Url;
+            // 在播源标记改文字口径（老板 2026-12-04 令）：不再描边加粗抢光标视觉——
+            // 光标选中=格光标框（半宽细边框+淡底，画在当前格），在播=源名旁「正播」金字，
+            // 两套视觉各管各的，光标走到在播格也不叠框
             cell.Name.Text = SourceLabels.Of(ep);
-            Style(cell.Name, epCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Caption);
-            cell.Name.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置，防上一行粗体残留
-            cell.Ord.Text = $"第 {ordinal} 路";
+            Style(cell.Name, InkTranslucency.TextSecondary, UiScale.Caption);
+            cell.Name.Typeface = Typeface.Default!; // 复用件显式回置，防上一行粗体残留
+            cell.Ord.Text = epCur ? $"正播 · 第 {ordinal} 路" : $"第 {ordinal} 路";
             Style(cell.Ord, epCur ? "#F0C563" : InkTranslucency.TextSecondary, UiScale.Caption);
-            cell.Ord.Typeface = Typeface.Default!; // 复用件显式回置
-            if (epCur)
+            cell.Ord.Typeface = epCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置
+            if (cursor)
             {
-                var cellBg = new Android.Graphics.Drawables.GradientDrawable();
-                cellBg.SetShape(Android.Graphics.Drawables.ShapeType.Rectangle);
-                cellBg.SetColor(Color.Transparent);
-                cellBg.SetStroke(UiScale.Px(1), Color.ParseColor("#3D6E9E"));
-                cellBg.SetCornerRadius(UiScale.Px(12));
-                cell.Root.Background = cellBg;
+                // 格光标框（半宽）：细边框+极淡底（与整行 Selector 同视觉语言，只画当前格）
+                var curBg = new Android.Graphics.Drawables.GradientDrawable();
+                curBg.SetShape(Android.Graphics.Drawables.ShapeType.Rectangle);
+                curBg.SetColor(Color.Argb(24, 255, 255, 255));
+                curBg.SetStroke(UiScale.Px(1), Color.ParseColor("#A9CFEC"));
+                curBg.SetCornerRadius(UiScale.Px(12));
+                cell.Root.Background = curBg;
             }
             else
             {
@@ -3148,7 +3263,7 @@ public partial class MainActivity : Activity
             }
         }
 
-        private void BindRow(RowHolder h, Row row)
+        private void BindRow(RowHolder h, Row row, int position)
         {
             var ctx = _ctx;
             if (row.Header != null)
@@ -3172,7 +3287,8 @@ public partial class MainActivity : Activity
             }
 
             // 源子行（老板令 12-02 电视版同步改）：隐藏全部频道元素，显示 SourceGrid；
-            // 左格=SourceEp（低序号）、右格=SourceEp2（可空）；在播源格白字加粗+格级描边（不占整行）
+            // 格光标口径（老板 2026-12-04 令）：行底改不透明面板色盖住整行 Selector（两格不再被整行框一起），
+            // 光标框只画当前格（半宽，BindSourceCell 内画）；在播源=「正播」金字（不画框，与光标分层）
             if (row.SourceEp is { } ep)
             {
                 h.Header.Visibility = ViewStates.Gone;
@@ -3184,11 +3300,12 @@ public partial class MainActivity : Activity
                 h.Pill.Visibility = ViewStates.Gone;
                 h.Dot.Visibility = ViewStates.Gone;
                 h.Name.Visibility = ViewStates.Gone;
-                h.Line.SetBackgroundColor(Color.Transparent); // 源子行不画整行描边，高亮改画在格上
+                h.Line.SetBackgroundColor(InkTranslucency.PanelColor(_ctx)); // 不透明底遮整行 Selector，光标只画格上
                 h.SourceGrid.Visibility = ViewStates.Visible;
                 var curUrl = _currentUrlOf();
-                BindSourceCell(h.SrcA, ep, row.SourceOrdinal, curUrl);
-                BindSourceCell(h.SrcB, row.SourceEp2, row.SourceOrdinal2, curUrl);
+                bool focusedRow = position == FocusedPosition; // 焦点行才画格光标框
+                BindSourceCell(h.SrcA, ep, row.SourceOrdinal, curUrl, focusedRow && SourceCursorCol == 0);
+                BindSourceCell(h.SrcB, row.SourceEp2, row.SourceOrdinal2, curUrl, focusedRow && SourceCursorCol == 1);
                 h.SrcAPayload = row.Channel is { } chA ? (chA, ep) : null;
                 h.SrcBPayload = row.Channel is { } chB && row.SourceEp2 is { } ep2 ? (chB, ep2) : null;
                 return;
@@ -3227,12 +3344,19 @@ public partial class MainActivity : Activity
             h.Star.Visibility = ViewStates.Visible;
 
             var isCur = _currentId() == ch.Id;
+            // 路源标（老板 2026-11-27 拍板「元素肯定都要」；电视版同步改 2026-12-03）：
+            // 显示该台实际可用源路数=主源+备援注册表候选（与播放备援队列 FallbackQueueSource 同口径）；0 路（异常态）不显
+            var srcCount = ch.SourceEndpoints.Count + FallbackQueueSource.FromRegistry(ch).Count;
             h.Name.Text = ch.Name;
             Style(h.Name, isCur ? "#FFFFFF" : InkTranslucency.TextSecondary, UiScale.Item);
             h.Name.Typeface = isCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件必须显式回置，防上一行粗体残留
-            h.Line.SetBackgroundColor(isCur
-                ? InkTranslucency.CurrentRowFill(ctx) // v1.0.9 第③项：当前台整行强调底
-                : Color.Transparent);
+            // 当前台标记改文字口径（老板 2026-12-04 令，与源行「正播」同分层）：撤整行强调底——
+            // 光标框（Selector）是唯一框，「正在看」金字表意，光标走到当前台行不再叠框
+            h.Line.SetBackgroundColor(Color.Transparent);
+            h.Pill.Text = isCur ? $"正在看 · {srcCount}路" : $"{srcCount}路";
+            h.Pill.Visibility = srcCount > 0 || isCur ? ViewStates.Visible : ViewStates.Gone;
+            Style(h.Pill, isCur ? "#F0C563" : InkTranslucency.TextSecondary, UiScale.Caption);
+            h.Pill.Typeface = isCur ? Typeface.DefaultBold! : Typeface.Default!; // 复用件显式回置
             h.Name.Visibility = ViewStates.Visible;
 
             // 可连状态标识（v1.0.8 预检握手）：绿点可用 · 灰点检测中/未探 · 红叉连不上
@@ -3246,12 +3370,6 @@ public partial class MainActivity : Activity
             h.Dot.Text = mark;
             Style(h.Dot, color, UiScale.Caption);
             h.Dot.Visibility = ViewStates.Visible;
-
-            // 路源标（老板 2026-11-27 拍板「元素肯定都要」；电视版同步改 2026-12-03）：
-            // 显示该台实际可用源路数=主源+备援注册表候选（与播放备援队列 FallbackQueueSource 同口径）；0 路（异常态）不显
-            var srcCount = ch.SourceEndpoints.Count + FallbackQueueSource.FromRegistry(ch).Count;
-            h.Pill.Text = $"{srcCount}路";
-            h.Pill.Visibility = srcCount > 0 ? ViewStates.Visible : ViewStates.Gone;
         }
 
         public override View GetView(int position, View? convertView, ViewGroup? parent)
@@ -3264,7 +3382,7 @@ public partial class MainActivity : Activity
                 convertView = holder.Line;
                 convertView.Tag = holder;
             }
-            BindRow(holder, row);
+            BindRow(holder, row, position);
             return holder.Line;
         }
 

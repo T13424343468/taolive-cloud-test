@@ -787,7 +787,7 @@ public partial class MainActivity
         // —— 开关组卡片（即时生效；默认值对齐 vc105 读盘持久化口径） ——
         var toggleCard = NewCard();
         // ⑤开机自启（方案书收口批②：BootReceiver+开关行）：安装默认开启，与 BootReceiver 同读一份偏好
-        var autoStartRow = NewCardRow(toggleCard, "开机自启", "开机进入应用（长按跳系统自启管理）", first: true);
+        var autoStartRow = NewCardRow(toggleCard, "开机自启", "", first: true);
         NewSwitch(autoStartRow, _prefs.GetBoolean("autostart_enabled", true), _ =>
         {
             ToggleAutoStart();
@@ -797,27 +797,27 @@ public partial class MainActivity
         // 收口批④开关合流：预热与预检两个开关管同一条车道必出一个死开关——只留本开关，
         // 预热（开机全量预热+换台邻台预取）随预检同起同停，不再单设开关。
         // vc105 老板令：以 93 为基线——入口接回（vc101 撤除令被「以93为基线」覆盖）。
-        var precheckRow = NewCardRow(toggleCard, "预检握手", "开播前先探活，预热同起同停", first: false);
+        var precheckRow = NewCardRow(toggleCard, "预检握手", "", first: false);
         NewSwitch(precheckRow, _precheckEnabled, _ => TogglePrecheck());
         // 内置订阅（老板 2026-11-26 拍板「只做内置订阅」；AI 版 vc27 老板 2026-12-03 令默认开）：长按=立即刷新合集
-        var subRow = NewCardRow(toggleCard, "源订阅", "自动收录公开源（默认开，长按立即刷新）", first: false);
+        var subRow = NewCardRow(toggleCard, "源订阅", "自动收录公开源", first: false);
         NewSwitch(subRow, _subEnabled, _ => ToggleSubscription());
         subRow.LongClick += (_, _) => RefreshSubscriptionNow();
         // 多源叠加加速（定稿六条，老板 2026-12-03 拍板）：开关默认关；蜂窝只做辅助（手机专属，
         // 无蜂窝能力设备整条流量链路旁路，兼容性：电视/电脑端没有蜂窝）
         var boostRow = NewCardRow(toggleCard, "多源叠加加速", BoostSubtitle(), first: false);
-        NewSwitch(boostRow, _prefs.GetBoolean("multisource_boost", false), _ => ToggleMultiSourceBoost());
+        NewSwitch(boostRow, _prefs.GetBoolean("multisource_boost", true), _ => ToggleMultiSourceBoost());
         // 引擎接入班（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：音画质增强开关接回——
         // 含 AI 优化 + 画质增强；AI 版 vc27 老板 2026-12-03 令「所有开关都默认开」：默认开。
-        var auraRow = NewCardRow(toggleCard, "音画质增强", "AI 优化 + 画质增强（默认开）", first: false);
+        var auraRow = NewCardRow(toggleCard, "音画质增强", "", first: false);
         NewSwitch(auraRow, AuraWiring.Enabled, _ => ToggleAura());
         toggleCard.AddView(CardLine()); // vc119：底横线收组
 
         // —— 入口组卡片（逐级进入；vc113 原型 03 节：运行统计/诊断日志/进阶调优/关于，各自独立子页） ——
         var entryCard = NewCard();
-        AddEntryRow(entryCard, "运行统计", "取票 / 换台 / 播放时长台账", ShowStatsPanel, first: true);
-        AddEntryRow(entryCard, "诊断日志", "运行台账 · 崩溃日志 · 自诊断", ShowDiagPanel, first: false);
-        AddEntryRow(entryCard, "进阶调优", "缓冲水位 · 出画门槛 · 预热车道", ShowAdvancedTuningPanel, first: false);
+        AddEntryRow(entryCard, "运行统计", null, ShowStatsPanel, first: true);
+        AddEntryRow(entryCard, "诊断日志", null, ShowDiagPanel, first: false);
+        AddEntryRow(entryCard, "进阶调优", null, ShowAdvancedTuningPanel, first: false);
         AddEntryRow(entryCard, "关于 · 开源许可", null, ShowLicensePanel, first: false);
         entryCard.AddView(CardLine()); // vc119：底横线收组
 
@@ -903,11 +903,11 @@ public partial class MainActivity
     /// 设备明示只走 WiFi 竞速（兼容性：电视/电脑端没有蜂窝）。</summary>
     private string BoostSubtitle()
     {
-        if (!CellularAssist.HasCellular) return "几路进水叠着喂画面（本机无蜂窝，仅 WiFi 竞速）";
+        if (!CellularAssist.HasCellular) return "多路叠加喂画面（本机无蜂窝，仅 WiFi）";
         var usedMb = (_cellularAssist?.BytesUsed ?? 0) / 1024.0 / 1024.0;
         return usedMb >= 0.1
             ? $"蜂窝辅助已用 {usedMb:0.0}MB · WiFi 优先"
-            : "几路进水叠着喂画面，蜂窝只做辅助";
+            : "多路叠加喂画面，蜂窝只做辅助";
     }
 
     /// <summary>多源叠加加速开关（定稿条 1/4，老板 2026-12-03 拍板）：即时生效不打断播放——
@@ -915,7 +915,7 @@ public partial class MainActivity
     /// 系统网络设置页（流量总闸应用无权代扳，安卓安全规矩），开完回来自动续上。</summary>
     private void ToggleMultiSourceBoost()
     {
-        var next = !_prefs.GetBoolean("multisource_boost", false);
+        var next = !_prefs.GetBoolean("multisource_boost", true);
         _prefs.Edit()?.PutBoolean("multisource_boost", next)?.Apply();
         SharedSegmentLibrary.MasterEnabled = next;
         if (!next) SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
@@ -1684,7 +1684,7 @@ public partial class MainActivity
 
             // vc111 老板令（v10 原型）：加减号旋钮改底部档位弹层——每项一行「名称：当前值 ›」+ 下挂说明行，
             // 点行弹底部档位选择（单选、当前档高亮、点选即生效、点遮罩收层）。
-            void AddTuningRow(string desc, int[] steps, Func<string> valueText, Func<int, string> gearLabel, Action<int> set, Func<int> cur)
+            void AddTuningRow(string desc, int[] steps, Func<string> valueText, Func<int, string> gearLabel, Action<int> set, Func<int> cur, Func<int, bool>? isDefault = null)
             {
                 // vc119 老板令（触发点令）：标题与说明整块可点——说明行同样挂弹层，点哪儿都触发
                 var row = new TextView(this) { TextSize = UiScale.Item };
@@ -1692,14 +1692,14 @@ public partial class MainActivity
                 row.SetPadding(Dp(24), Dp(8), Dp(24), Dp(2)); // vc137 老板令（「每一行元素压缩一点 不要出现滚动条」）：行上下距 12/4→8/2
                 row.Focusable = true;
                 InkTranslucency.ApplyReadabilityShadow(row);
-                row.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur);
+                row.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur, isDefault);
                 body.AddView(row);
 
                 var sub = new TextView(this) { Text = desc, TextSize = UiScale.Caption };
                 sub.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
                 InkTranslucency.ApplyReadabilityShadow(sub);
                 sub.SetPadding(Dp(24), 0, Dp(24), Dp(6)); // vc137 老板令：说明底距 10→6，滚动能力保留
-                sub.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur); // vc119：说明也可点
+                sub.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur, isDefault); // vc119：说明也可点
                 body.AddView(sub);
 
                 // vc120 老板令（2026-11-28「进阶调优那个选项页的横线」）：调优行间横线补回——
@@ -1718,59 +1718,59 @@ public partial class MainActivity
             // 旋钮⑥口径差修复（方案④，自决=改 UI 说明文案不动内核）：本旋钮实际只喂预防性换源
             // 触发线（弱灌线=min(7s, 档位×0.5s)），起播定位由内核按源窗口自动取最深、
             // 不随此档——原「播放落后」行名与说明误导口径，改「预防性换源灵敏度」如实告知。
-            AddTuningRow("预防性换源灵敏度：库存跌破触发线连续两拍即提前换备线——档位越小换得越勤越抗卡，越大越稳换得越少；起播定位由内核按源窗口自动取最深，不随此档（默认 0）",
+            AddTuningRow("换备线多勤快：越小越勤越抗卡",
                 AdvLagSecSteps,
                 () => $"预防换源灵敏度：{AdvancedTuning.LiveLagSec}",
                 v => $"预防换源灵敏度：{v}",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, v, AdvancedTuning.FailoverCapPerMin); PushTuningToRuntime(); },
-                () => AdvancedTuning.LiveLagSec);
-            AddTuningRow("一分钟内自动换源的次数上限——到顶冻结转慢恢复，防连环快切烧线：调低更稳但坏线恢复慢，调高坏线切得快；下限保底 1 次/分钟调不灭（默认 10）",
+                () => AdvancedTuning.LiveLagSec, v => v == AdvancedTuning.DefaultLiveLagSec);
+            AddTuningRow("每分钟换源上限，防连环快切",
                 AdvFailoverCapSteps,
                 () => $"防快切闸：{AdvancedTuning.FailoverCapPerMin} 次/分钟",
                 v => $"防快切闸：{v} 次/分钟",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, v); PushTuningToRuntime(); },
-                () => AdvancedTuning.FailoverCapPerMin);
+                () => AdvancedTuning.FailoverCapPerMin, v => v == AdvancedTuning.DefaultFailoverCapPerMin);
             // 断流重试次数（老板 12-03 令接回旋钮）：出画后连续致命错误判死档——判据（会话层停止重试收口）
             // 与提示（空态「自动重试中（X/N）」分母）同吃这一个真实设置变量，不写死（vc12 拆的是死旋钮，本行有现役消费点）。
-            AddTuningRow("出画后断流连续重试多少次才判死收口——调低死线来得快不空耗，调高更顽强救得回更多；空态提示「自动重试中（X/N）」的分母同此档（默认 6）",
+            AddTuningRow("断流救几次才判死换台",
                 AdvFailGateSteps,
                 () => $"断流重试次数：{AdvancedTuning.SelfHealFailGate} 次",
                 v => $"断流重试次数：{v} 次",
                 v => { AdvancedTuning.Apply(v, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, AdvancedTuning.StarvePreheatSec); PushTuningToRuntime(); },
-                () => AdvancedTuning.SelfHealFailGate);
+                () => AdvancedTuning.SelfHealFailGate, v => v == AdvancedTuning.DefaultFailGate);
             // 统一发令处饥饿阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：
             // 后台四车道（取票＞探活＞预热＞订阅）排队超过阈值即提到最高后台道插队，防高道常满饿死低道
-            AddTuningRow("后台探活排队多久算饿：探活在统一队列排队超过此时长就提到队头插队——调低探活更跟手，调高更让路给取票（默认 60 秒）",
+            AddTuningRow("探活排队多久提到队头",
                 AdvStarveProbeSteps,
                 () => $"探活插队阈值：{AdvancedTuning.StarveProbeSec} 秒",
                 v => $"探活插队阈值：{v} 秒",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, v, AdvancedTuning.StarvePreheatSec); PushTuningToRuntime(); },
-                () => AdvancedTuning.StarveProbeSec);
-            AddTuningRow("后台预热/订阅排队多久算饿：排队超过此时长就提到队头插队——调低预热订阅更跟手，调高更让路给取票探活（默认 120 秒）",
+                () => AdvancedTuning.StarveProbeSec, v => v == AdvancedTuning.DefaultStarveProbeSec);
+            AddTuningRow("预热订阅排队多久插队",
                 AdvStarvePreheatSteps,
                 () => $"预热订阅插队阈值：{AdvancedTuning.StarvePreheatSec} 秒",
                 v => $"预热订阅插队阈值：{v} 秒",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, v); PushTuningToRuntime(); },
-                () => AdvancedTuning.StarvePreheatSec);
+                () => AdvancedTuning.StarvePreheatSec, v => v == AdvancedTuning.DefaultStarvePreheatSec);
             // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 1.2s/30s/120s，上限档含不限制
-            AddTuningRow("出画门槛：缓冲攒到多少才出画面——调低出画快但容易开了又卡，调高起播更稳但等得久；改档后新开的台生效（默认 3 秒）",
+            AddTuningRow("缓冲攒几秒才出画面",
                 AdvBufStartSteps,
                 () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",
                 v => $"起播水位：{MsSecText(v)} 秒",
                 v => { AdvancedTuning.ApplyBuffer(v, AdvancedTuning.OngoingWatermarkMs, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
-                () => (int)AdvancedTuning.StartWatermarkMs);
-            AddTuningRow("播放中水位：手里存量跌破这条线就继续往下攒——攒得深抗网络抖动但直播延迟感重，攒得浅跟得紧；改档后新开的台生效（默认 60 秒）",
+                () => (int)AdvancedTuning.StartWatermarkMs, v => v == AdvancedTuning.DefaultStartWatermarkMs);
+            AddTuningRow("播放中存量跌破就继续攒",
                 AdvBufOngoingSteps,
                 () => $"播放中水位：{MsSecText(AdvancedTuning.OngoingWatermarkMs)} 秒",
                 v => $"播放中水位：{MsSecText(v)} 秒",
                 v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, v, AdvancedTuning.MaxBufferMs); PushBufferToKernel(); },
-                () => (int)AdvancedTuning.OngoingWatermarkMs);
-            AddTuningRow("缓冲上限：手里最多囤多少存量，防内存无界——调低省内存但抗抖差，调高更耐卡，不限制交内核按内存软顶兜底；改档后新开的台生效（默认 不限制）",
+                () => (int)AdvancedTuning.OngoingWatermarkMs, v => v == AdvancedTuning.DefaultOngoingWatermarkMs);
+            AddTuningRow("最多囤多少存量，防吃内存",
                 AdvBufMaxSteps,
                 () => $"缓冲上限：{MaxBufText(AdvancedTuning.MaxBufferMs)}",
                 v => $"缓冲上限：{MaxBufText(v)}",
                 v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v); PushBufferToKernel(); },
-                () => (int)AdvancedTuning.MaxBufferMs);
+                () => (int)AdvancedTuning.MaxBufferMs, v => v == AdvancedTuning.DefaultMaxBufferMs);
 
             var tip = new TextView(this)
             {
@@ -1827,7 +1827,7 @@ public partial class MainActivity
     /// 挂 _root 顶层；vc117 令12：弹层与底层进阶调优页互斥——弹层挂顶后收底层页，
     /// 收层（点选/点遮罩/返回键）回进阶调优页重建（重建即读到新值）。
     /// </summary>
-    private void ShowGearSheet(string title, int[] steps, Func<int, string> gearLabel, Action<int> set, Func<int> cur)
+    private void ShowGearSheet(string title, int[] steps, Func<int, string> gearLabel, Action<int> set, Func<int> cur, Func<int, bool>? isDefault = null)
     {
         CloseAdvGearSheetOnly(); // 窗口唯一令同口径：先收旧层
         try
@@ -1873,7 +1873,8 @@ public partial class MainActivity
                 bool selected = step == curVal;
                 var opt = new TextView(this)
                 {
-                    Text = selected ? $"{gearLabel(step)}（当前）" : gearLabel(step),
+                    Text = selected ? $"{gearLabel(step)}（当前）"
+                    : (isDefault?.Invoke(step) == true ? $"{gearLabel(step)}（默认）" : gearLabel(step)),
                     TextSize = UiScale.Item,
                     Gravity = GravityFlags.CenterVertical,
                 };

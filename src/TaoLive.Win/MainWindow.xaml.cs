@@ -31,8 +31,10 @@ public sealed partial class MainWindow : Window
     private string? _qualityTier;          // PC对齐批④：当前画质档名（换源重套码率上限用）
 
     private readonly ObservableCollection<string> _channelItems = new();
-    private readonly ObservableCollection<string> _sourceItems = new();
+    private readonly ObservableCollection<SourceRow> _sourceItems = new();
     private readonly ObservableCollection<string> _epgItems = new();
+    private List<SourceInfo> _channelSourceList = new(); // 当前台源清单（在播源标记跟刷用，与备源列表同序）
+    private string? _markedSourceUrl; // 在播源标记上一拍（URL 变了才重刷，老板 2026-12-04 令）
 
     private IReadOnlyList<ChannelInfo> _loaded = [];
     private string? _category;
@@ -146,6 +148,8 @@ public sealed partial class MainWindow : Window
 
         BuildCategoryTabs();
         BuildSettingsDrawer();
+        StartBackgroundJobs();                    // 后台调度补齐（PC对齐批 2026-12-04）：探活/订阅两拍，手机电视同款
+        _ = StartupSubscriptionRefreshAsync();    // 源订阅启动刷新（PC对齐批 2026-12-04）：开关默认开
         _ = LoadChannelsAsync(reset: true);
         _ = ApplyTuningFromStoreAsync();          // 死旋钮下发（PC对齐批③）：启动读档即生效
         _ = ApplyAppearanceFromStoreAsync();      // 主题/字号档（PC对齐批⑤）：启动读档
@@ -164,8 +168,17 @@ public sealed partial class MainWindow : Window
         if (_settings is null) return;
         try
         {
+            // 默认开令迁移（老板 2026-12-04 令「所有开关默认都开启的你要确认好」）：旧版默认关曾写档
+            // "0" 的，升级后一次性纠正为开；迁移只跑一次，此后显式关闭照常尊重（与手机/电视端一比一）
+            var migrated = await _settings.GetSettingAsync("migrated_switches_default_on", CancellationToken.None);
+            if (migrated != "1")
+            {
+                await _settings.SetSettingAsync("multisource_boost", "1", CancellationToken.None);
+                await _settings.SetSettingAsync("autostart", "1", CancellationToken.None);
+                await _settings.SetSettingAsync("migrated_switches_default_on", "1", CancellationToken.None);
+            }
             var v = await _settings.GetSettingAsync("multisource_boost", CancellationToken.None);
-            var on = v == "1";
+            var on = v != "0"; // 默认开令 2026-12-04 重申：未存档=开，显式关过才关（对齐音画质口径）
             TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
             SwBoost.IsOn = on;   // 回填显示（触发 Toggled 写回同值，幂等无害）
         }
@@ -210,7 +223,7 @@ public sealed partial class MainWindow : Window
         if (_settings is not null)
         {
             var v = await _settings.GetSettingAsync("autostart", CancellationToken.None);
-            SwAutostart.IsOn = v == "1";
+            SwAutostart.IsOn = v != "0"; // 默认开令 2026-12-04 重申：未存档=开，对齐手机/电视口径
             var pc = await _settings.GetSettingAsync("precheck_enabled", CancellationToken.None);
             SwPrecheck.IsOn = pc != "0"; // 预检开关（PC对齐批⑱）：对齐电视版口径默认开
             _precheckEnabled = pc != "0";
@@ -502,7 +515,39 @@ public sealed partial class MainWindow : Window
         KpiDuration.Text = _playingSince is { } since
             ? $"{(DateTime.UtcNow - since).TotalSeconds:0}s"
             : "—";
+        RefreshSourceHighlight(); // 在播源标记跟刷（老板 2026-12-04 令：电脑版补在播源标记，1 秒拍实时跟）
         if (DiagPanel.Visibility == Visibility.Visible) RefreshDiag();
+    }
+
+    /// <summary>在播源标记跟刷（老板 2026-12-04 令「电脑版补在播源标记」）：读当前会话在播源 URL，
+    /// 与备源列表同序比对，在播行加「▶」前缀并提亮金色；URL 没变零开销，换源一拍内换行。</summary>
+    private void RefreshSourceHighlight()
+    {
+        var cur = (_sessions?.Current as TaoLive.Session.PlaybackSession)?.CurrentSource?.Url;
+        if (cur == _markedSourceUrl) return;
+        _markedSourceUrl = cur;
+        for (int i = 0; i < _channelSourceList.Count && i < _sourceItems.Count; i++)
+            _sourceItems[i] = BuildSourceRow(_channelSourceList[i]);
+    }
+
+    private SourceRow BuildSourceRow(SourceInfo s)
+    {
+        bool live = _markedSourceUrl is not null && s.Url == _markedSourceUrl; // 在播行=URL 与当前会话在播源一致
+        return new SourceRow
+        {
+            Text = (live ? "▶ " : "") + $"#{s.Priority} {s.SourceType} {s.Status} 评分{s.QualityScore:0.0}",
+            Live = live,
+        };
+    }
+
+    /// <summary>备源列表行（在播源标记批 2026-12-04）：Text=行文案，Live=在播行（金色+▶ 前缀由 Text 携带）。</summary>
+    public sealed class SourceRow
+    {
+        public string Text { get; set; } = "";
+        public bool Live { get; set; }
+        public Microsoft.UI.Xaml.Media.Brush RowBrush => Live
+            ? (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GoldBrush"]
+            : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Ink2Brush"];
     }
 
     // ============ 缓冲/换线浮层（PC对齐批⑨） ============
@@ -548,6 +593,72 @@ public sealed partial class MainWindow : Window
     {
         _precheckEnabled = ((ToggleSwitch)sender).IsOn; // PC对齐批⑱：开关即时生效，不等重启
         _ = _settings?.SetSettingAsync("precheck_enabled", _precheckEnabled ? "1" : "0", CancellationToken.None);
+    }
+
+    // ============ 后台调度 + 源订阅（PC对齐批 2026-12-04，老板令「差的东西盘清楚补上」） ============
+    // 手机/电视同款两拍：探活 60 秒一拍（侦察档，供血基建不随预检开关走）、订阅同步 24 小时一拍（常规档）。
+    // 源订阅开关（sub_enabled，默认开令 2026-12-04）：关=不拉源不并入（启动+手动同停），探活照跑。
+
+    private TaoLive.Scheduler.BackgroundScheduler? _bgScheduler;
+    private bool _subEnabled = true;
+
+    /// <summary>后台调度两拍（手机/电视同款移植）：进程级常驻，随进程生死。</summary>
+    private void StartBackgroundJobs()
+    {
+        _bgScheduler = new TaoLive.Scheduler.BackgroundScheduler((tier, work, ct) => work(ct));
+        _bgScheduler.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
+        {
+            Name = "probe-scheduler",
+            Interval = TimeSpan.FromSeconds(60),
+            Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Scout,
+            Work = async ct =>
+            {
+                if (!TaoLive.App.AppHost.Initialized) return;
+                var probe = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IProbeScheduler>();
+                if (probe is not null) await probe.RunDueAsync(ct).ConfigureAwait(false);
+            },
+        });
+        _bgScheduler.Register(new TaoLive.Scheduler.BackgroundScheduler.Job
+        {
+            Name = "feed-sync",
+            Interval = TimeSpan.FromHours(24),
+            Tier = TaoLive.Scheduler.BackgroundScheduler.ScheduleTier.Standard,
+            Work = async ct =>
+            {
+                if (!TaoLive.App.AppHost.Initialized) return;
+                var feedSync = TaoLive.App.AppHost.Services.GetService<TaoLive.Contracts.IFeedSyncService>();
+                if (feedSync is not null) await feedSync.SyncAllDueAsync(ct).ConfigureAwait(false);
+            },
+        });
+        _ = Task.Run(() => _bgScheduler.RunAsync(CancellationToken.None));
+    }
+
+    /// <summary>源订阅启动刷新（对齐手机 KickSubscriptionRefresh 口径）：读档回填开关，开机让路 20 秒再拉。</summary>
+    private async Task StartupSubscriptionRefreshAsync()
+    {
+        try
+        {
+            if (_settings is null) return;
+            var sub = await _settings.GetSettingAsync("sub_enabled", CancellationToken.None);
+            _subEnabled = sub != "0"; // 默认开令 2026-12-04：未存档=开，显式关过才关
+        }
+        catch { _subEnabled = true; }
+        SwSub.IsOn = _subEnabled; // 回填显示（触发 Toggled 写回同值，幂等无害）
+        if (!_subEnabled) return;
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(20)); // 启动让路：首屏与起播稳住再拉
+            if (!_subEnabled || !TaoLive.App.AppHost.Initialized) return;
+            await _channels!.RefreshChannelsAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch { /* 订阅刷新失败不挡启动：下个周期再拉 */ }
+    }
+
+    /// <summary>源订阅开关：即时生效，关=停拉源（进行中的拉取并入前再查一道）。</summary>
+    private void OnSubToggled(object sender, RoutedEventArgs args)
+    {
+        _subEnabled = ((ToggleSwitch)sender).IsOn;
+        _ = _settings?.SetSettingAsync("sub_enabled", _subEnabled ? "1" : "0", CancellationToken.None);
     }
 
     // ============ 音画质增强开关（Win 端 AI 落地批 2026-12-04）：对齐手机/电视版口径（aura_enabled，默认开） ============
@@ -804,9 +915,11 @@ public sealed partial class MainWindow : Window
         try
         {
             var sources = _sources is null ? [] : await _sources.GetSourcesAsync(channelId, CancellationToken.None);
+            _channelSourceList = sources.ToList();
+            _markedSourceUrl = null; // 换台重挂标记账，下一拍跟刷到位
             _sourceItems.Clear();
             foreach (var s in sources)
-                _sourceItems.Add($"#{s.Priority} {s.SourceType} {s.Status} 评分{s.QualityScore:0.0}");
+                _sourceItems.Add(BuildSourceRow(s));
             KpiSources.Text = sources.Count.ToString(CultureInfo.InvariantCulture);
 
             var fav = _favorites is null
@@ -1011,7 +1124,7 @@ public sealed partial class MainWindow : Window
         // 点源=手动选源（老板令 12-02 19:2x 展开选源，手机同批口径同步）：
         // 同台在播原地切线，否则钉住该线起播；面板按序号对应 GetSourcesAsync 结果
         if (_playback is null || _currentChannelId == 0) return;
-        var idx = _sourceItems.IndexOf(e.ClickedItem as string ?? string.Empty);
+        var idx = e.ClickedItem is SourceRow row ? _sourceItems.IndexOf(row) : -1;
         if (idx < 0) return;
         var list = await _sources!.GetSourcesAsync(_currentChannelId, CancellationToken.None);
         if (idx < list.Count) await _playback.PlaySourceAsync(_currentChannelId, list[idx].SourceId, CancellationToken.None);

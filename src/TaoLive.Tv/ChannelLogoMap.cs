@@ -219,4 +219,7 @@ public static class ChannelLogoMap
 
     /// <summary>映射表条数（与搬运的 367 枚 PNG 一一对应，同流异名去重后口径）。</summary>
     public static int Count => Map.Count;
+
+    /// <summary>全量枚举（轻量档取帧批 2026-12-04）：台名 + drawable 资源名，供取帧识别建模板库。</summary>
+    public static IEnumerable<KeyValuePair<string, string>> AllLogos() => Map;
 }

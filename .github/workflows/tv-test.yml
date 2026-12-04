@@ -92,7 +92,7 @@ jobs:
       - name: Stage fresh APK
         run: |
           ls -la apk/
-          cp apkout/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
+          cp apk/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
           sha256sum TaoLive-tv.apk
 
       - name: Set up JDK 17

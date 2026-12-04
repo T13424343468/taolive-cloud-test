@@ -90,8 +90,8 @@ public sealed class AuraAiEnhancer : IDisposable
 
     /// <summary>
     /// 启动判档（主线程一次）：只读系统信息，毫秒级零负载；三层识别落初始档。
-    /// 档位定起步口径：S=(超分Full,插帧开) A=(超分320,插帧开) B=(超分关,插帧开) C=(全关)——
-    /// 「能吃什么吃什么」；起步后各轨按实际帧耗时独立升降（老板 2026-12-04 令）。
+    /// 档位只定起步档（2026-12-04 六条拍板令「全档全开」）：四档双轨全开——
+    /// S=(超分Full,插帧开) A/B/C=(超分Sd320,插帧开)；起步后各轨按实际帧耗时独立升降（调速器管上下）。
     /// nativeKernel 为 null（内核未装载）时站保持关闭，不影响引擎其余部分。
     /// </summary>
     public void Initialize(string? socModel, string? gpuRenderer, long totalMemBytes, int cpuCores, INativeAiKernel? nativeKernel)
@@ -115,21 +115,23 @@ public sealed class AuraAiEnhancer : IDisposable
                 AuraLog.Sink?.Invoke("[AuraAI] 内核未装载，双轨全关（帧直通引擎）");
                 return;
             }
-            // 档位 → 双轨起步口径（能吃什么吃什么）
+            // 档位 → 双轨起步口径（2026-12-04 六条拍板令「全档全开：档位只定起步档，超分+插帧不再硬关，
+            // 智能调度管上下」）：四档双轨全开，档位只定超分起步档（S=全尺寸，A/B/C=Sd320），
+            // 起步后各轨按实际帧耗时独立升降（调速器管上下，关轨周期探测回升）
             (_srOff, _fiOff) = _tier switch
             {
                 AuraAiTier.S => (false, false),
                 AuraAiTier.A => (false, false),
-                AuraAiTier.B => (true, false),
-                _ => (true, true), // C：全关，只保流畅播放
+                AuraAiTier.B => (false, false),
+                _ => (false, false), // C：全档全开（不再硬关），起步档由调速器管上下
             };
             if (!_srOff)
             {
                 _srGovernor = new AuraAiGovernor(_budgetMs);
-                // A 档超分从 320 档起步（老板四档口径）
-                if (_tier == AuraAiTier.A) _srGovernor.Downgrade();
+                // 非 S 档超分从 320 档起步（档位只定起步档，老板四档口径）
+                if (_tier != AuraAiTier.S) _srGovernor.Downgrade();
             }
-            AuraLog.Sink?.Invoke($"[AuraAI] 判档={_tier} 起步口径=超分{(_srOff ? "关" : _tier == AuraAiTier.A ? "320" : "全尺寸")}+插帧{(_fiOff ? "关" : "开")}（双轨独立记账，关轨周期探测回升）");
+            AuraLog.Sink?.Invoke($"[AuraAI] 判档={_tier} 起步口径=超分{(_tier == AuraAiTier.S ? "全尺寸" : "Sd320")}+插帧开（全档全开，双轨独立记账，调速器管上下）");
         }
     }
 
@@ -155,10 +157,10 @@ public sealed class AuraAiEnhancer : IDisposable
                 // 探测达标线：单帧 ≤ 预算×2（对齐调速器「真超」口径）
                 if (sw.Elapsed.TotalMilliseconds <= _budgetMs * 2 && ++_srProbeOkStreak >= ProbeOkStreakToUpgrade)
                 {
-                    _srGovernor = new AuraAiGovernor(_budgetMs); // 回升后重开账（A 档起步 320 的机型从 Sd320 续）
-                    if (_tier == AuraAiTier.A) _srGovernor.Downgrade();
+                    _srGovernor = new AuraAiGovernor(_budgetMs); // 回升后重开账（非 S 档起步 320 的机型从 Sd320 续）
+                    if (_tier != AuraAiTier.S) _srGovernor.Downgrade();
                     _srOff = false;
-                    AuraLog.Sink?.Invoke($"[AuraAI] 超分轨探测回升 → {(_tier == AuraAiTier.A ? "Sd320" : "Full")}（连续达标 {ProbeOkStreakToUpgrade} 次）");
+                    AuraLog.Sink?.Invoke($"[AuraAI] 超分轨探测回升 → {(_tier == AuraAiTier.S ? "Full" : "Sd320")}（连续达标 {ProbeOkStreakToUpgrade} 次）");
                     _srProbeOkStreak = 0;
                 }
                 return true; // 探测帧加工成功照常上屏（不白探）

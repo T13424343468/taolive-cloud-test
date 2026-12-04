@@ -281,6 +281,8 @@ public partial class MainActivity : Activity
 
         // 服务图进程级只建一次：会话管理器/内核跨 Recreate 存活（#15 原地换皮的核心——
         // 换档旧路径 Recreate 把播放会话连带销毁，重新取流=真机「切尺寸重连」）
+        // 圆点翻绿恢复账（六条拍板令②）：声明须在内核工厂调用点之前（编译器定值分析）
+        int gateDotRecoverStreak = 0;
         if (_processServices is null)
         {
         // 新底层组合根点火（加速令 2026-12-01）：建库+灌内置台单+装配 L0~L4 服务图，后台跑不挡起播；
@@ -375,7 +377,8 @@ public partial class MainActivity : Activity
         }
 
         // 开画闸圆点接线（老板 2026-12-02 定稿）：首帧已出=绿（救回也走这条变绿）；内核报错=红。
-        // 守卫 ReferenceEquals 当前会话内核
+        // 2026-12-04 六条拍板令「圆点报错翻红后，画面恢复连续出帧自动翻回绿」：帧脉冲 10Hz 节流，
+        // 红态下连续 3 拍有帧（≈画面恢复连续出帧）即自动翻绿，不等下次首帧事件；守卫 ReferenceEquals 当前会话内核
         void WireGateDot(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
         {
             kernel.FirstFrameRendered += (_, _) => _main.Post(() =>
@@ -387,6 +390,17 @@ public partial class MainActivity : Activity
             {
                 if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _gateDot = GateDotState.Faulted;
+                gateDotRecoverStreak = 0; // 翻红即清恢复账，重新数连续出帧
+            });
+            kernel.FrameTick += (_, _) => _main.Post(() =>
+            {
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
+                if (_gateDot != GateDotState.Faulted) return;
+                if (++gateDotRecoverStreak >= 3)
+                {
+                    _gateDot = GateDotState.Opened; // 画面恢复连续出帧，自动翻回绿（六条拍板令）
+                    gateDotRecoverStreak = 0;
+                }
             });
         }
 
@@ -2483,9 +2497,12 @@ public partial class MainActivity : Activity
     private static string PersistentReadoutLine(long aheadMs) =>
         $"实时水位·{(int)Math.Round(aheadMs / 1000.0)}秒｜画面时刻·{DateTime.Now.AddMilliseconds(-aheadMs).ToString("HH'时'mm'分'ss'秒'", System.Globalization.CultureInfo.InvariantCulture)}";
 
-    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」）：AI 站开着=AI 后值——超分开=AI 输出尺寸
-    /// （Sd320 定档 1280×720）、插帧开=源帧率×2；AI 关/异常/拿不到 AI 后值=源数据（解码器实际输出+源帧率）；
-    /// 连源数据都拿不到才「—」。逐秒跟刷由秒泵驱动，本函数只算当前一拍；任何异常不外溢（站口径）。</summary>
+    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」＋六条拍板令「分辨率+码率双读数、
+    /// AI 带档位标记、判档结果上屏」）：AI 站开着=AI 后值——超分开=AI 输出目标（屏幕真实分辨率，
+    /// 系统实读无人为上限）、插帧开=屏幕真实刷新率（同令「目标跟屏走，8K/165 也照追」）；
+    /// AI 关/异常/拿不到 AI 后值=源数据（解码器实际输出+源帧率）；码率=智能账当前生效上限（真实管理值）；
+    /// AI 在干活带档位标记（如 1080P·8M·AI·S），判档结果直接上屏；连源数据都拿不到才「—」。
+    /// 逐秒跟刷由秒泵驱动，本函数只算当前一拍；任何异常不外溢（站口径）。</summary>
     private string QualityReadout()
     {
         try
@@ -2495,13 +2512,21 @@ public partial class MainActivity : Activity
             int w = _videoW, h = _videoH;
             if (enh.SrActive) { w = TaoAura.Video.AuraVideoPipeline.AiOutW; h = TaoAura.Video.AuraVideoPipeline.AiOutH; }
             float fps = srcFps ?? 0f;
-            if (fps > 0 && enh.FiActive) fps *= 2f; // 插帧 30→60 倍增（管线口径）
+            if (enh.FiActive) fps = TaoAura.Video.AuraVideoEngine.DisplayRefresh; // 插帧目标跟屏真实刷新率走（系统实读，无人为上限）
             if (w <= 0 && fps <= 0) return "—";
-            string res = w > 0 ? (h >= 2000 ? "4K" : $"{h}P") : "";
+            // 分辨率档按短边计（竖屏屏高 2400 不误标 4K；横竖屏同值，1080 屏恒 1080P）
+            string res = w > 0 ? (Math.Min(w, h) >= 2000 ? "4K" : $"{Math.Min(w, h)}P") : "";
             string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
-            if (res.Length == 0) return fr;
-            if (fr.Length == 0) return res;
-            return $"{res}·{fr}";
+            string core = res.Length == 0 ? fr : (fr.Length == 0 ? res : $"{res}·{fr}");
+            if (core.Length == 0) return "—";
+            // 码率（六条拍板令「分辨率+码率双读数」）：智能账当前生效上限，真实管理值不虚标
+            string br = _smartBitrate is { } smart ? $"{Math.Round(smart.CurrentCap / 1_000_000.0)}M" : "";
+            // AI 标+档位（六条拍板令）：AI 在干活带档位标记，判档结果一眼看清
+            string ai = enh.Active ? $"AI·{enh.Tier}" : "";
+            var parts = new List<string>(3) { core };
+            if (br.Length > 0) parts.Add(br);
+            if (ai.Length > 0) parts.Add(ai);
+            return string.Join("·", parts);
         }
         catch { return "—"; }
     }
@@ -2575,7 +2600,7 @@ public partial class MainActivity : Activity
         // 横屏左侧黑区：绿点+画质竖排栈独立成块挂 _playerPage——读数两列整体搬右侧后，圆点留左侧
         //（老板 12-04 令「横屏把水位挪到右侧，但是绿点不挪」）；竖屏整块隐藏（圆点走行内字符点）。
         _readoutLeft = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        _readoutLeft.SetGravity(GravityFlags.CenterHorizontal);
+        _readoutLeft.SetGravity(GravityFlags.Center); // 横屏左黑区内水平+垂直居中（2026-12-04 六条拍板令「各自居中」，与右侧同款对称口径）
         var dotLp = new LinearLayout.LayoutParams(UiScale.Dp(12), UiScale.Dp(12));
         dotLp.BottomMargin = UiScale.Dp(3);
         _readoutLeft.AddView(_readoutDot, dotLp);
@@ -2640,12 +2665,13 @@ public partial class MainActivity : Activity
             if (_persistentReadout.PaddingLeft != 0 || _persistentReadout.PaddingTop != 0
                 || _persistentReadout.PaddingRight != safeRight || _persistentReadout.PaddingBottom != 0)
                 _persistentReadout.SetPadding(0, 0, safeRight, 0);
-            // 两列贴右安全边排（原「贴左」口径镜像，第二列不溢进画面区）
+            // 两列居右黑区正中（2026-12-04 六条拍板令「横屏左右黑区读数各自居中、两列配平，看着对称」：
+            // 原贴右安全边改黑区内水平居中，与左侧圆点+画质同款居中口径，左右对称）
             if (_readoutStack is { } stackL && stackL.LayoutParameters is FrameLayout.LayoutParams stackLpL)
             {
-                if (stackLpL.Gravity != (GravityFlags.Right | GravityFlags.CenterVertical))
+                if (stackLpL.Gravity != (GravityFlags.CenterHorizontal | GravityFlags.CenterVertical))
                 {
-                    stackLpL.Gravity = GravityFlags.Right | GravityFlags.CenterVertical;
+                    stackLpL.Gravity = GravityFlags.CenterHorizontal | GravityFlags.CenterVertical;
                     stackL.LayoutParameters = stackLpL;
                 }
             }

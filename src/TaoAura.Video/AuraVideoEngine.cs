@@ -31,11 +31,38 @@ public sealed class AuraVideoEngine
     /// <summary>当前档位（诊断页读数用）。</summary>
     public AuraTier Tier => _tier;
 
+    /// <summary>设备屏幕真实分辨率（系统实读，无人为上限；AI 超分输出目标与画质读数取数口，
+    /// 老板 2026-12-04 六条拍板令「超分与插帧目标跟设备屏幕真实分辨率走，8K 也照追」）。</summary>
+    public static int DisplayW { get; private set; } = 1280;
+    public static int DisplayH { get; private set; } = 720;
+
+    /// <summary>设备屏幕真实刷新率（系统实读支持档最大值，无人为上限，165Hz 也照追；
+    /// 插帧目标与画质读数取数口，同令）。</summary>
+    public static float DisplayRefresh { get; private set; } = 60f;
+
+    /// <summary>屏幕目标已由宿主首装账灌入（DeviceCaps 首装读一次落盘口径，老板 2026-12-04 令
+    /// 「首装读设备能力的边可以直接用，没必要每次去读」）：true=ProbeDisplay 直读兜底不再重复跑。</summary>
+    public static bool DisplayProbed { get; private set; }
+
+    /// <summary>宿主灌屏幕目标（首装账优先路径）：端壳从 DeviceCaps 取长短边+刷新率灌入，
+    /// 引擎不再读设备；灌入即视为已探测。</summary>
+    public static void SetDisplayTarget(int width, int height, float refresh)
+    {
+        if (width > 0 && height > 0)
+        {
+            DisplayW = width; DisplayH = height;
+            AuraVideoPipeline.AiOutW = width; AuraVideoPipeline.AiOutH = height;
+        }
+        if (refresh > 0) DisplayRefresh = refresh;
+        DisplayProbed = true;
+    }
+
     /// <summary>探测与判档（启动时一次，主线程；运行中不反复探测）。</summary>
     public void Initialize(Activity activity)
     {
         _caps = AuraDeviceProbe.Probe(activity);
         _tier = AuraTierPolicy.Decide(_caps);
+        ProbeDisplay(activity);
         // AI 优化站判档（零微基准：只读系统信息；原生内核未装载前站保持关闭，帧直通引擎）
         string? soc = null;
         try { if (OperatingSystem.IsAndroidVersionAtLeast(31)) soc = Build.SocModel; } catch { soc = null; }
@@ -46,6 +73,43 @@ public sealed class AuraVideoEngine
             cpuCores: 0,
             nativeKernel: null);
         AuraLog.Info($"[Aura] 判档={_tier}（HDR屏={_caps.HdrScreen} GPU高档={_caps.GpuHighTier} 硬解={_caps.DecodeCapable}）");
+        AuraLog.Info($"[Aura] 屏幕实读={DisplayW}x{DisplayH}@{DisplayRefresh:0.##}Hz（超分/插帧目标跟屏走，无人为上限）");
+    }
+
+    /// <summary>屏幕实读（兜底路径，老板 2026-12-04 令「首装账直接用，没必要每次去读」）：
+    /// 宿主已灌首装账（DisplayProbed=true）即跳过；未灌才直读——分辨率取窗口真实度量
+    /// （API30+ CurrentWindowMetrics，兜底 Display.GetRealMetrics），刷新率取当前值直读；任何异常保底值不外溢。
+    /// 读数落 AuraVideoPipeline.AiOutW/H（超分输出目标）。</summary>
+    private static void ProbeDisplay(Activity activity)
+    {
+        if (DisplayProbed) return; // 首装账已灌，不重复读设备
+        try
+        {
+            int w = 0, h = 0;
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            {
+                var metrics = activity.WindowManager?.CurrentWindowMetrics;
+                if (metrics is { } wm) { w = wm.Bounds.Width(); h = wm.Bounds.Height(); }
+            }
+            else
+            {
+                var dm = new Android.Util.DisplayMetrics();
+                activity.WindowManager?.DefaultDisplay?.GetRealMetrics(dm);
+                if (dm.WidthPixels > 0) { w = dm.WidthPixels; h = dm.HeightPixels; }
+            }
+            if (w > 0) { DisplayW = w; DisplayH = h; }
+            float maxRefresh = 0f;
+            var disp = activity.WindowManager?.DefaultDisplay;
+            if (disp is { } d) maxRefresh = d.RefreshRate; // 兜底=当前刷新率（主路径走宿主首装账直灌）
+            if (maxRefresh > 0) DisplayRefresh = maxRefresh;
+            // 超分输出目标=屏幕真实分辨率（无人为上限，8K 屏也照追）
+            AuraVideoPipeline.AiOutW = DisplayW;
+            AuraVideoPipeline.AiOutH = DisplayH;
+        }
+        catch (Exception ex)
+        {
+            AuraLog.Info($"[Aura] 屏幕实读失败保底 1280x720@60：{ex.Message}");
+        }
     }
 
     /// <summary>视频挂点工厂（宿主接给内核 VideoSinkFactory）。关闭/直出档/创建失败 → null=直出。</summary>

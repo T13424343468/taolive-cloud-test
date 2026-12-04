@@ -42,7 +42,10 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     // SurfaceTexture 无帧尺寸 getter，固定工作尺寸与最终几何解耦：OES→320x180 FBO 拉伸
     // 不影响输出面映射（两遍都是全纹理→全视口，纵横比守恒）。
     private const int AiWorkW = 320, AiWorkH = 180;
-    public const int AiOutW = 1280, AiOutH = 720; // 超分输出上限公开（画质读数取数口，老板 12-04 令「显示 AI 优化后画面」）
+    // 超分输出目标（画质读数取数口，老板 12-04 令「显示 AI 优化后画面」）：
+    // 2026-12-04 六条拍板令「超分目标跟设备屏幕真实分辨率走，系统实读、无人为上限，8K 也照追」——
+    // 引擎 Initialize 实读屏幕真实分辨率落账（AuraVideoEngine.DisplayW/H），此处只留兜底初值。
+    public static int AiOutW = 1280, AiOutH = 720;
 
     private readonly SurfaceTexture _texture;
     private readonly Surface _inputSurface;

@@ -29,7 +29,24 @@ public static class AuraWiring
         {
             // AI 装载证据接线（2026-12-04 死线对账单第 4 步）：引擎 [AuraAI] 日志出口全仓只有 Win 接了，
             // 手机/TV 不接则云上/真机 logcat 永远查不到装载证据。
-            AuraLog.Sink ??= message => Android.Util.Log.Info("TaoLiveAura", message);
+            // 2026-12-04 六条拍板令「诊断入口抓判档日志」：[AuraAI] 判档/升降档台账同步落诊断日志
+            //（CrashNet.Record 同缓存层台账出口口径），诊断页日志页签直接可查判档结果。
+            AuraLog.Sink ??= message =>
+            {
+                Android.Util.Log.Info("TaoLiveAura", message);
+                CrashNet.Record(message);
+            };
+            // 屏幕目标首装账直灌（老板 2026-12-04 令「首装读设备能力的边直接用，没必要每次去读」）：
+            // DeviceCaps 首装采一次落盘，这里取长短边+刷新率灌引擎（按当前方向取对应边），
+            // 引擎不再读设备；首装账未装载才走引擎兜底直读（ProbeDisplay）
+            DeviceCaps.EnsureLoaded(context);
+            if (DeviceCaps.Loaded && DeviceCaps.ScreenShortSide > 0 && DeviceCaps.ScreenLongSide > 0)
+            {
+                bool landscape = context.Resources?.Configuration?.Orientation == Android.Content.Res.Orientation.Landscape;
+                int dw = landscape ? DeviceCaps.ScreenLongSide : DeviceCaps.ScreenShortSide;
+                int dh = landscape ? DeviceCaps.ScreenShortSide : DeviceCaps.ScreenLongSide;
+                AuraVideoEngine.SetDisplayTarget(dw, dh, DeviceCaps.RefreshRate);
+            }
             // AI 版评估分支（老板 2026-12-03 令「所有开关都默认开」）：默认开 + 上岗证门在本分支放行
             // （主线 vc 口径不变：主线仍默认关且未认证不生效；本分支为 AI 真机评估专用）
             AuraVideoEngine.Certified = true;

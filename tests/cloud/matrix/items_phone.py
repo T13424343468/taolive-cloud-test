@@ -239,7 +239,7 @@ def i_P15():
     d = pixel_diff(a, b)
     if d is None:
         return "EVID", "降级证据走查", ["P15-before.png", "P15-digit1.png"]
-    return ("PASS", f"数字键响应像素差 {d:.2%}") if d > 0.005 else ("EVID", "差不大，留走查（可能同台）", ["P15-before.png", "P15-digit1.png"])
+    return ("PASS", f"数字键响应像素差 {d:.2%}", ["P15-before.png", "P15-digit1.png"]) if d > 0.005 else ("EVID", "差不大，留走查（可能同台）", ["P15-before.png", "P15-digit1.png"])
 
 
 def i_P16():
@@ -270,14 +270,26 @@ def i_P17():
 
 
 def i_P18():
-    # DpadCenter/Enter 焦点确认
-    _open_drawer()
-    key(20)  # down
-    key(23)  # center
+    # 焦点确认（tap 口径；手机端禁 DPAD 注入——云测 47190309682 实锤 DPAD_DOWN 5 秒未 ACK 致 ANR）
+    d = _open_drawer()
+    if not d:
+        return "FAIL", "抽屉未打开，tap 确认前置不成立", ["P18-no-drawer.png"]
+    rows = d[0].children() if hasattr(d[0], "children") else []
+    target = None
+    for n in rows:
+        b = n.get("bounds") or ""
+        if b.startswith("[") and "0" not in b:
+            pass
+        target = n
+        break
+    if target and target.get("bounds"):
+        tap_node(target)
+    else:
+        tap(540, 500)  # 抽屉首行频道兜底坐标
     time.sleep(2)
     ok = alive()
     shot("P18-center")
-    return ("EVID" if ok else "FAIL", "Dpad 导航已施+存活，确认行为留走查" if ok else "Dpad 确认后进程消失", ["P18-center.png"])
+    return ("EVID" if ok else "FAIL", "tap 选台已施+存活，确认行为留走查" if ok else "tap 选台后进程消失", ["P18-center.png"])
 
 
 def i_P19():
@@ -289,7 +301,7 @@ def i_P19():
     lic = find(text="许可", contains=True) or find(desc="许可", contains=True)
     if lic:
         tap_node(lic[0])
-        key(20)
+        swipe(540, 1800, 540, 600, 400, 1.5)  # 手势滚动（禁 DPAD）
         shot("P19-license")
         key(4)
     key(4)

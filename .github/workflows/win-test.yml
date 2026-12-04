@@ -417,6 +417,9 @@ jobs:
         run: pip install --quiet pywinauto pillow numpy
       - name: Full-function matrix (W01-W18 全功能全机制实弹)
         shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
         run: |
           $exe = Get-ChildItem "src/TaoLive.Win/bin" -Recurse -Filter "TaoLive.Win.exe" | Select-Object -First 1
           if (-not $exe) { Write-Host "WIN_EXE_NOT_FOUND"; exit 1 }

@@ -13,6 +13,13 @@ import sys
 import time
 from pathlib import Path
 
+# 云端控制台 cp1252 打中文直接崩溃吞整轮结果——入口强制 UTF-8（2026-12-04 对账单第 2 步）
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 from PIL import ImageGrab
 
 EXE = sys.argv[1] if len(sys.argv) > 1 else ""

@@ -112,6 +112,8 @@ jobs:
           grep -q '^hw.gpu.mode=' "$CFG" && sed -i 's|^hw.gpu.mode=.*|hw.gpu.mode=off|' "$CFG" || echo 'hw.gpu.mode=off' >> "$CFG"
           grep -q '^hw.cpu.ncore=' "$CFG" && sed -i 's|^hw.cpu.ncore=.*|hw.cpu.ncore=4|' "$CFG" || echo 'hw.cpu.ncore=4' >> "$CFG"
           grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=2048|' "$CFG" || echo 'hw.ramSize=2048' >> "$CFG"
+          # 手机端禁 DPad（ANR 治理：DPAD_DOWN 5 秒未 ACK 实锤，转译层幽灵输入嫌疑）
+          grep -q '^hw.dPad=' "$CFG" && sed -i 's|^hw.dPad=.*|hw.dPad=no|' "$CFG" || echo 'hw.dPad=no' >> "$CFG"
           grep -q '^disk.dataPartition.size=' "$CFG" && sed -i 's|^disk.dataPartition.size=.*|disk.dataPartition.size=2048MB|' "$CFG" || echo 'disk.dataPartition.size=2048MB' >> "$CFG"
           grep -q '^disk.cachePartition.size=' "$CFG" && sed -i 's|^disk.cachePartition.size=.*|disk.cachePartition.size=128MB|' "$CFG" || echo 'disk.cachePartition.size=128MB' >> "$CFG"
           cat "$CFG"
@@ -192,7 +194,9 @@ jobs:
           sleep 40
           # 多开通道（老板2026-12-04令「可以多开几台真机通道没必要排队」）：按 slot 下切 N 个台，各通道不同台并行取证
           SLOT=${{ github.event.inputs.slot || '0' }}
-          i=0; while [ "$i" -lt "$SLOT" ] 2>/dev/null; do adb shell input keyevent 20; sleep 35; i=$((i+1)); done
+          # slot 下切改 tap 口径（禁 DPAD）：抽屉行高约 76px，首行 y≈460，slot N=点第 N+1 行
+          adb shell input swipe 20 1200 700 1200 400; sleep 3
+          i=0; while [ "$i" -le "$SLOT" ] 2>/dev/null; do Y=$((460 + i * 76)); adb shell input tap 540 $Y; sleep 35; i=$((i+1)); done
           echo "CHANNEL_SLOT=$SLOT"
           sleep 60
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-on-1.png || true
@@ -223,7 +227,8 @@ jobs:
           adb shell monkey -p com.taolive.phone -c android.intent.category.LAUNCHER 1 || true
           sleep 40
           SLOT=${{ github.event.inputs.slot || '0' }}
-          i=0; while [ "$i" -lt "$SLOT" ] 2>/dev/null; do adb shell input keyevent 20; sleep 35; i=$((i+1)); done
+          adb shell input swipe 20 1200 700 1200 400; sleep 3
+          i=0; while [ "$i" -le "$SLOT" ] 2>/dev/null; do Y=$((460 + i * 76)); adb shell input tap 540 $Y; sleep 35; i=$((i+1)); done
           sleep 60
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-off-1.png || true
           sleep 20
@@ -232,12 +237,20 @@ jobs:
           adb shell screencap -p /sdcard/t.png && adb pull /sdcard/t.png ai-off-3.png || true
           adb logcat -d > logcat-full.txt || true
 
-      - name: AI 内核装载取证（logcat 关键行）
+      - name: AI 内核装载取证（logcat [Aura 模式）+ 装载断言
         run: |
-          grep -iE "taoai|aura|AI内核|AI 站|音画质|AiKernel" logcat-phaseA.txt > ai-log-phaseA.txt || true
-          grep -iE "taoai|aura|AI内核|AI 站|音画质|AiKernel" logcat-phaseB.txt > ai-log-phaseB.txt || true
+          # 装载证据接线后引擎日志走 [Aura 前缀（AuraLog.Sink → TaoLiveAura tag）
+          grep -E '\[Aura' logcat-phaseA.txt > ai-log-phaseA.txt || true
+          grep -E '\[Aura' logcat-phaseB.txt > ai-log-phaseB.txt || true
           wc -l ai-log-phaseA.txt ai-log-phaseB.txt || true
           tail -40 ai-log-phaseA.txt || true
+          NA=$(wc -l < ai-log-phaseA.txt || echo 0)
+          echo "AURA_LINES_PHASE_A=$NA"
+          if [ "$NA" -eq 0 ]; then
+            echo "AI_LOAD_EVIDENCE_ZERO: Phase A 无 [Aura 装载证据——接线未生效或引擎未初始化，按对账单口径如实挂账"
+          else
+            echo "AI_LOAD_EVIDENCE_OK"
+          fi
 
       - name: Upload AI A/B evidence
         uses: actions/upload-artifact@v4

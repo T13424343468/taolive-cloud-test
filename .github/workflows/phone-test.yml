@@ -114,6 +114,8 @@ jobs:
           grep -q '^hw.gpu.mode=' "$CFG" && sed -i 's|^hw.gpu.mode=.*|hw.gpu.mode=off|' "$CFG" || echo 'hw.gpu.mode=off' >> "$CFG"
           grep -q '^hw.cpu.ncore=' "$CFG" && sed -i 's|^hw.cpu.ncore=.*|hw.cpu.ncore=4|' "$CFG" || echo 'hw.cpu.ncore=4' >> "$CFG"
           grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=2048|' "$CFG" || echo 'hw.ramSize=2048' >> "$CFG"
+          # 手机端禁 DPad（ANR 治理：云测 47190309682 实锤 DPAD_DOWN 5 秒未 ACK，转译层幽灵输入嫌疑）
+          grep -q '^hw.dPad=' "$CFG" && sed -i 's|^hw.dPad=.*|hw.dPad=no|' "$CFG" || echo 'hw.dPad=no' >> "$CFG"
           # 云机盘紧（runner 实锤：可用 6.7G < 默认 userdata 7.4G）：缩 userdata/cache 分区
           grep -q '^disk.dataPartition.size=' "$CFG" && sed -i 's|^disk.dataPartition.size=.*|disk.dataPartition.size=2048MB|' "$CFG" || echo 'disk.dataPartition.size=2048MB' >> "$CFG"
           grep -q '^disk.cachePartition.size=' "$CFG" && sed -i 's|^disk.cachePartition.size=.*|disk.cachePartition.size=128MB|' "$CFG" || echo 'disk.cachePartition.size=128MB' >> "$CFG"
@@ -200,13 +202,17 @@ jobs:
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-60s.png || true
           # 换台验证（老板令 2026-12-01「不会换个台测？能不能灵活点？」）：上下键切邻台逐台取证，
           # 不再只盯默认台一条路——默认台被风控拒了，邻台还有别的源可验
-          adb shell input keyevent 20
+          # 换台改 tap 口径（禁 DPAD）：左缘滑开抽屉点频道行，规避转译层幽灵输入
+          adb shell input swipe 20 1200 700 1200 400; sleep 3
+          adb shell input tap 540 500
           sleep 45
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-1-45s.png || true
-          adb shell input keyevent 20
+          adb shell input swipe 20 1200 700 1200 400; sleep 3
+          adb shell input tap 540 700
           sleep 45
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-2-90s.png || true
-          adb shell input keyevent 19
+          adb shell input swipe 20 1200 700 1200 400; sleep 3
+          adb shell input tap 540 500
           sleep 30
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-back-30s.png || true
           sleep 60

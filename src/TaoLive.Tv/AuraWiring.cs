@@ -28,6 +28,9 @@ public static class AuraWiring
     {
         try
         {
+            // AI 装载证据接线（2026-12-04 死线对账单第 4 步）：引擎 [AuraAI] 日志出口全仓只有 Win 接了，
+            // 手机/TV 不接则云上/真机 logcat 永远查不到装载证据。
+            AuraLog.Sink ??= message => Android.Util.Log.Info("TaoLiveAura", message);
             // AI 版评估分支（老板 2026-12-03 令「所有开关都默认开」+ 2026-12-04 令全线默认开）：
             // 默认开 + 上岗证门在本分支放行（主线 vc 口径不变：主线仍默认关且未认证不生效）
             AuraVideoEngine.Certified = true;

@@ -30,6 +30,12 @@ int taoai_inited(void* kernel)
     return static_cast<taoai::TaoAiKernel*>(kernel)->inited() ? 1 : 0;
 }
 
+int taoai_is_gpu(void* kernel)
+{
+    if (!kernel) return 0;
+    return static_cast<taoai::TaoAiKernel*>(kernel)->is_gpu() ? 1 : 0;
+}
+
 int taoai_process_frame(void* kernel,
                         const unsigned char* rgba, int stride, int src_w, int src_h,
                         unsigned char* out_rgba, int out_stride, int* out_w, int* out_h,

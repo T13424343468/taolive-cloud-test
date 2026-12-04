@@ -164,30 +164,58 @@ public class SessionCoreTests
     public async Task 断流硬上限_出画连击5次收口带码不再换线()
     {
         // 老板 12-02 拍板③：出画后连续致命错误达上限停止重试，终态收口提示，不走 ForceFailover 空转
-        // 老板 12-03 令：上限接「断流重试次数」旋钮（出厂 6，判据与提示同账）——本用例按出厂档验证
-        var (session, kernel, _) = MakeSession(
-            "http://s.example/a", "http://s.example/b", "http://s.example/c",
-            "http://s.example/d", "http://s.example/e", "http://s.example/f",
-            "http://s.example/g");
-        var reasons = new List<string>();
-        session.StateChanged += (_, e) => { if (e.NewState == PlaybackState.Error) reasons.Add(e.Reason); };
+        // 老板 12-03 令：上限接「断流重试次数」旋钮（判据与提示同账）——本用例显式设 6 验证判死机制
+        // （老板 12-04 令：出厂改「不限制」，判死档须显式下发才收口，见下条不限制用例）
+        L3PlaybackSession.FatalErrorStreakCapOverride = 6;
+        try
+        {
+            var (session, kernel, _) = MakeSession(
+                "http://s.example/a", "http://s.example/b", "http://s.example/c",
+                "http://s.example/d", "http://s.example/e", "http://s.example/f",
+                "http://s.example/g");
+            var reasons = new List<string>();
+            session.StateChanged += (_, e) => { if (e.NewState == PlaybackState.Error) reasons.Add(e.Reason); };
+            await session.StartAsync(CancellationToken.None, "http://s.example/a");
+            kernel.EmitFirstFrame();
+
+            for (var i = 2; i <= 6; i++)   // 前 5 错各换一线，第 6 错触发硬上限
+            {
+                kernel.EmitError("断流");
+                await WaitUntilAsync(() => kernel.LoadCount >= i);
+                await Task.Delay(50);   // 等换线任务收尾放守卫，避免第 6 错与在途换线交叉
+            }
+
+            kernel.EmitError("断流");
+            await WaitUntilAsync(() => session.State == PlaybackState.Error);
+
+            Assert.Equal(PlaybackState.Error, session.State);
+            Assert.Contains(reasons, r => r.StartsWith("fatal_error_cap"));   // 硬上限收口原因
+            Assert.Contains(reasons, r => r.Contains("last_error=Internal:断流"));   // 错误提示带码（拍板②）
+            Assert.Equal(6, kernel.LoadCount);   // 第 6 错收口，不再装载换线
+        }
+        finally { L3PlaybackSession.FatalErrorStreakCapOverride = null; }   // 静态覆盖档还原：不污染同班用例
+    }
+
+    [Fact]
+    public async Task 断流硬上限_不限制档永不收口()
+    {
+        // 老板 12-04 令：档位含「不限制」（哨兵 0）且默认不限制——未下发覆盖档时连击再多也不判死，
+        // 只计数不收口，一直走换线自救（备源试尽另有收口，不在本用例口径）。
+        var (session, kernel, _) = MakeSession(Enumerable.Range(0, 12)
+            .Select(i => $"http://s.example/{(char)('a' + i)}").ToArray());
+        session.FailoverCapPerMin = 20;   // 测试口径放开：连击换线不触闸
         await session.StartAsync(CancellationToken.None, "http://s.example/a");
         kernel.EmitFirstFrame();
 
-        for (var i = 2; i <= 6; i++)   // 前 5 错各换一线，第 6 错触发硬上限
+        for (var i = 2; i <= 10; i++)   // 连击 9（远超旧出厂 6）
         {
             kernel.EmitError("断流");
             await WaitUntilAsync(() => kernel.LoadCount >= i);
-            await Task.Delay(50);   // 等换线任务收尾放守卫，避免第 6 错与在途换线交叉
+            await Task.Delay(50);
         }
 
-        kernel.EmitError("断流");
-        await WaitUntilAsync(() => session.State == PlaybackState.Error);
-
-        Assert.Equal(PlaybackState.Error, session.State);
-        Assert.Contains(reasons, r => r.StartsWith("fatal_error_cap"));   // 硬上限收口原因
-        Assert.Contains(reasons, r => r.Contains("last_error=Internal:断流"));   // 错误提示带码（拍板②）
-        Assert.Equal(6, kernel.LoadCount);   // 第 6 错收口，不再装载换线
+        Assert.NotEqual(PlaybackState.Error, session.State);   // 不限制档：不判死收口
+        Assert.Equal(10, kernel.LoadCount);   // 第 10 错仍换线自救
     }
 
     [Fact]

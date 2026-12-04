@@ -32,6 +32,9 @@ public:
     bool init(const char* asset_dir, int num_threads);
     bool inited() const;
 
+    /// <summary>GPU 推理在班否（老板 2026-12-04 丙令数据源）：init 自检失败回 CPU 后=false，调用方据此降输入档。</summary>
+    bool is_gpu() const { return _gpu; }
+
     /// <summary>超分一帧：RGBA 输入（0-255），修正口径归一化链路；输出 4× RGBA。失败返回 false（不吞帧，调用方直通引擎）。</summary>
     bool process_frame(const unsigned char* rgba, int stride, int src_w, int src_h,
                        unsigned char* out_rgba, int out_stride, int* out_w, int* out_h, Level level);
@@ -48,7 +51,11 @@ public:
     void dispose();
 
 private:
+    int sr_once_whole(ncnn::Net& net, const ncnn::Mat& in, ncnn::Mat* out_store);
     int sr_once_norm2(ncnn::Net& net, const ncnn::Mat& in, int tile, ncnn::Mat* out_store);
+    bool load_nets(const std::string& dir, int num_threads); // 网络装载（GPU 自检失败回 CPU 重装复用）
+    bool process_frame_unlocked(const unsigned char* rgba, int stride, int src_w, int src_h,
+                                unsigned char* out_rgba, int out_stride, int* out_w, int* out_h, Level level);
     void dispose_nets();
 
     ncnn::Net* _sr_net = nullptr;      // 修正口径 int8（备选，2026-12-04 起全档切 fp32 暂不选网）
@@ -57,6 +64,10 @@ private:
     Level _level = Level::Full;        // 初始档对齐 AuraAiGovernor（Full），此前 Sd320 与 C# 初始档不一致
     int _threads = 2;
     bool _inited = false;
+    bool _gpu = false;                 // GPU 全开（老板 2026-12-04 令「根据设备能力有就都开」）：设备有 Vulkan 就开
+    int _gpu_index = -1;               // Vulkan 设备索引（init 时探测，无 GPU 保持 -1 走 CPU）
+    unsigned _sr_fail_count = 0;       // 超分连续失败账（老板 18:44 令「失败必留痕」：首失败+每 100 次落日志）
+    unsigned _sr_whole_fail = 0;       // 整帧直进失败账（失败回退切块，回退也留痕）
     std::string _asset_dir;
     mutable std::mutex _mtx;
 };

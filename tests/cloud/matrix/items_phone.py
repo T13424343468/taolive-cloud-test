@@ -4,8 +4,10 @@
 判定口径：PASS=机械断言过；EVID=刺激已施+证据已取，判定留亲看走查；FAIL=断言未过。
 屏幕基线：竖屏 1080x2400（tier2 720x1600 由 harness 按比例换算）。
 """
+import re
+import subprocess
+from pathlib import Path
 from harness import *  # noqa: F401,F403
-from harness import _nodes  # 下划线名不随 * 导入，显式补
 
 
 def _w():
@@ -58,7 +60,7 @@ def i_P04():
     d = pixel_diff(a, b)
     if d is None:
         return "EVID", "PIL 缺失，降级证据走查", ["P04-before.png", "P04-after.png"]
-    return ("PASS", f"全屏像素差 {d:.2%}", ["P04-before.png", "P04-after.png"]) if d > 0.01 else ("EVID", f"差 {d:.2%} 不显著，留走查", ["P04-before.png", "P04-after.png"])
+    return ("PASS", f"全屏像素差 {d:.2%}") if d > 0.01 else ("EVID", f"差 {d:.2%} 不显著，留走查", ["P04-before.png", "P04-after.png"])
 
 
 def i_P05():
@@ -239,7 +241,7 @@ def i_P15():
     d = pixel_diff(a, b)
     if d is None:
         return "EVID", "降级证据走查", ["P15-before.png", "P15-digit1.png"]
-    return ("PASS", f"数字键响应像素差 {d:.2%}", ["P15-before.png", "P15-digit1.png"]) if d > 0.005 else ("EVID", "差不大，留走查（可能同台）", ["P15-before.png", "P15-digit1.png"])
+    return ("PASS", f"数字键响应像素差 {d:.2%}") if d > 0.005 else ("EVID", "差不大，留走查（可能同台）", ["P15-before.png", "P15-digit1.png"])
 
 
 def i_P16():
@@ -270,26 +272,14 @@ def i_P17():
 
 
 def i_P18():
-    # 焦点确认（tap 口径；手机端禁 DPAD 注入——云测 47190309682 实锤 DPAD_DOWN 5 秒未 ACK 致 ANR）
-    d = _open_drawer()
-    if not d:
-        return "FAIL", "抽屉未打开，tap 确认前置不成立", ["P18-no-drawer.png"]
-    rows = d[0].children() if hasattr(d[0], "children") else []
-    target = None
-    for n in rows:
-        b = n.get("bounds") or ""
-        if b.startswith("[") and "0" not in b:
-            pass
-        target = n
-        break
-    if target and target.get("bounds"):
-        tap_node(target)
-    else:
-        tap(540, 500)  # 抽屉首行频道兜底坐标
+    # DpadCenter/Enter 焦点确认
+    _open_drawer()
+    key(20)  # down
+    key(23)  # center
     time.sleep(2)
     ok = alive()
     shot("P18-center")
-    return ("EVID" if ok else "FAIL", "tap 选台已施+存活，确认行为留走查" if ok else "tap 选台后进程消失", ["P18-center.png"])
+    return ("EVID" if ok else "FAIL", "Dpad 导航已施+存活，确认行为留走查" if ok else "Dpad 确认后进程消失", ["P18-center.png"])
 
 
 def i_P19():
@@ -301,7 +291,7 @@ def i_P19():
     lic = find(text="许可", contains=True) or find(desc="许可", contains=True)
     if lic:
         tap_node(lic[0])
-        swipe(540, 1800, 540, 600, 400, 1.5)  # 手势滚动（禁 DPAD）
+        key(20)
         shot("P19-license")
         key(4)
     key(4)
@@ -476,6 +466,81 @@ def i_P30():
     return ("PASS" if (alive_ok and not bad) else "FAIL",
             "长断网无字+存活" if (alive_ok and not bad) else f"终态口径违: 文案={bad[:2]} 存活={alive_ok}",
             ["P30-final.png"])
+
+
+
+# ============ AI 机制矩阵批（2026-12-04 老板令「测试要覆盖到全功能全机制」） ============
+
+def _open_settings_phone():
+    """呼出控制栏→点设置钮（desc=设置）。返回是否进设置面板。"""
+    tap(_w() // 2, _h() // 2, wait=1.5)
+    node = find(desc="设置")
+    if node is None:
+        shot("P31-bar-no-gear")
+        return False
+    tap_node(node, wait=2.0)
+    return True
+
+
+def i_P31():
+    # 设置页音画质增强开关行可见（AI 落地批 vc27）
+    if not _open_settings_phone():
+        return ("FAIL", "设置面板未呼出，前置不成立", ["P31-no-settings.png"])
+    shot("P31-settings")
+    node = find(text="音画质增强", contains=True)
+    return ("PASS" if node else "EVID",
+            "音画质增强行在设置页" if node else "未检出音画质增强行，留走查",
+            ["P31-settings.png"])
+
+
+def i_P32():
+    # 开关切换持久化：切关→杀进程重启→设置页仍为关
+    if not _open_settings_phone():
+        return ("FAIL", "设置面板未呼出", ["P32-no-settings.png"])
+    row = find(text="音画质增强", contains=True)
+    if row is None:
+        return ("EVID", "未检出音画质增强行，留走查", ["P32-no-row.png"])
+    tap_node(row, wait=1.5)
+    shot("P32-toggled")
+    subprocess.run(["adb", "shell", "am", "force-stop", PKG], capture_output=True, text=True, timeout=30)
+    time.sleep(3)
+    launch_app()
+    if not _open_settings_phone():
+        return ("EVID", "重启后设置面板未呼出，持久化判定留走查", ["P32-restart.png"])
+    shot("P32-after-restart")
+    return ("EVID", "切换+重启已施，开关态留亲看走查（行副题为静态文案，机械读态留对账）", ["P32-toggled.png", "P32-after-restart.png"])
+
+
+def i_P33():
+    # AI 内核装载 logcat 取证：taoai/aura/AiKernel 任一命中即有装载痕迹
+    subprocess.run(["adb", "logcat", "-c"], capture_output=True, timeout=30)
+    subprocess.run(["adb", "shell", "am", "force-stop", PKG], capture_output=True, timeout=30)
+    time.sleep(2)
+    launch_app()
+    time.sleep(15)
+    log = adb("logcat", "-d", timeout=60)
+    hits = [ln for ln in log.splitlines() if re.search(r"taoai|aura|AiKernel|AiEnhancer", ln, re.I)]
+    Path("matrix-evidence").mkdir(exist_ok=True)
+    (Path("matrix-evidence") / "P33-ai-logcat.txt").write_text("\n".join(hits[:200]), encoding="utf-8")
+    return ("EVID" if hits else "FAIL",
+            f"AI 装载痕迹 {len(hits)} 行，留亲看走查" if hits else "logcat 无任何 AI 装载痕迹（x86_64 转译环境装载失败嫌疑，如实报）",
+            ["P33-ai-logcat.txt"])
+
+
+def i_P34():
+    # 开关恢复默认开：切回开→重启→存活
+    if not _open_settings_phone():
+        return ("FAIL", "设置面板未呼出", ["P34-no-settings.png"])
+    row = find(text="音画质增强", contains=True)
+    if row is None:
+        return ("EVID", "未检出音画质增强行", ["P34-no-row.png"])
+    tap_node(row, wait=1.5)
+    shot("P34-restored")
+    subprocess.run(["adb", "shell", "am", "force-stop", PKG], capture_output=True, timeout=30)
+    time.sleep(2)
+    launch_app()
+    ok = alive()
+    return ("PASS" if ok else "FAIL", "切回后重启存活" if ok else "切回后重启进程消失", ["P34-restored.png"])
 
 
 ITEMS = [

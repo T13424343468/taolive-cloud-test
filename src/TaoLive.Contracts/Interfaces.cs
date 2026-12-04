@@ -72,6 +72,20 @@ public interface IPlaybackSpeedKernel
     Task<bool> SetSpeedAsync(float speed, CancellationToken ct);
 }
 
+/// <summary>
+/// 对帧寻位能力（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：换屏/重连/换线后按旧播放
+/// 位置寻位续播，消除「出过画又倒回两秒再出」与重连跳直播头的内容跳变。内核不支持此能力时
+/// 会话层跳过对准（现状口径），不挡换线不挡起播。
+/// </summary>
+public interface IPositionSeekKernel
+{
+    /// <summary>窗口内绝对寻位（毫秒，相对当前清单窗口头）。时间轴未就绪挂账，就绪沿自动落位；
+    /// 越界由内核按可寻窗口钳制。喂水窗口头已按 PDT 裁到目标段时，偏移即段内微调（亚秒级）。</summary>
+    Task SeekToWindowOffsetAsync(long offsetMs, CancellationToken ct);
+    /// <summary>从当前播放位置回退（毫秒）。未就绪挂账，就绪沿自动落位；直播窗口头钳制。</summary>
+    Task SeekBackAsync(long backMs, CancellationToken ct);
+}
+
 // ============ L2 会话层接口（内部层接口，不对界面暴露） ============
 // L2 只经 L3 只读快照拿源列表，紧急换源走申请（由 L3 执行写），杜绝两处写竞争。
 

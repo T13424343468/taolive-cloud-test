@@ -35,6 +35,11 @@ public static class DeviceCaps
     public static string SoC { get; private set; } = "";
     public static int Cores { get; private set; }
     public static long RamTotalMb { get; private set; }
+    public static string GpuRenderer { get; private set; } = "";
+
+    /// <summary>AI 推理线程数（老板 2026-12-04 令「线程自适应偏激进，默认可以跑到6成以上，只要不会卡设备」）：
+    /// 按核数六成向上取整，2~6 封顶；扛不住由调速器降档兜底。派生自 Cores，不单独落盘。</summary>
+    public static int AiThreads => Math.Clamp((int)Math.Ceiling(Math.Max(1, Cores) * 0.6), 2, 6);
 
     // —— 硬件解码（直播流主流口径：H.264 必备、H.265/AV1 决定高清档路径） ——
     public static bool HwAvc { get; private set; }
@@ -71,6 +76,7 @@ public static class DeviceCaps
             SoC = prefs.GetString("caps_soc", "") ?? "";
             Cores = prefs.GetInt("caps_cores", 0);
             RamTotalMb = prefs.GetLong("caps_ram", 0);
+            GpuRenderer = prefs.GetString("caps_gpu", "") ?? "";
             HwAvc = prefs.GetBoolean("caps_hw_avc", false);
             HwHevc = prefs.GetBoolean("caps_hw_hevc", false);
             HwAv1 = prefs.GetBoolean("caps_hw_av1", false);
@@ -82,6 +88,14 @@ public static class DeviceCaps
                 var fix = Capture(ctx);
                 ScreenShortSide = fix.ScreenShortSide;
                 ScreenLongSide = fix.ScreenLongSide;
+                Persist(prefs, fix);
+            }
+            // 芯片/GPU 字段空缺（旧存档无此键）回落现采补档：AI 判档底账，宁可补也不带病用
+            if (string.IsNullOrEmpty(SoC) || string.IsNullOrEmpty(GpuRenderer))
+            {
+                var fix = Capture(ctx);
+                if (string.IsNullOrEmpty(SoC)) SoC = fix.SoC;
+                if (string.IsNullOrEmpty(GpuRenderer)) GpuRenderer = fix.GpuRenderer;
                 Persist(prefs, fix);
             }
         }
@@ -118,9 +132,13 @@ public static class DeviceCaps
             AndroidRelease = Build.VERSION.Release ?? "",
             Manufacturer = Build.Manufacturer ?? "",
             Model = Build.Model ?? "",
-            SoC = !string.IsNullOrEmpty(Build.Hardware) ? Build.Hardware : (Build.Board ?? ""),
+            SoC = OperatingSystem.IsAndroidVersionAtLeast(31) && !string.IsNullOrEmpty(Build.SocModel)
+                ? Build.SocModel
+                : (!string.IsNullOrEmpty(Build.Hardware) ? Build.Hardware : (Build.Board ?? "")),
             Cores = System.Environment.ProcessorCount,
         };
+        try { dto.GpuRenderer = Android.Opengl.GLES10.GlGetString(0x1F01) ?? ""; } // 0x1F01=GL_RENDERER（Xamarin 未绑常量，用原值）
+        catch { dto.GpuRenderer = ""; }
         var appDm = ctx.Resources!.DisplayMetrics!;
         dto.Density = appDm.Density;
         dto.DensityDpi = (int)appDm.DensityDpi; // 绑定枚举 DisplayMetricsDensity 显式转 int 存档
@@ -214,6 +232,7 @@ public static class DeviceCaps
         e.PutString("caps_soc", d.SoC);
         e.PutInt("caps_cores", d.Cores);
         e.PutLong("caps_ram", d.RamTotalMb);
+        e.PutString("caps_gpu", d.GpuRenderer);
         e.PutBoolean("caps_hw_avc", d.HwAvc);
         e.PutBoolean("caps_hw_hevc", d.HwHevc);
         e.PutBoolean("caps_hw_av1", d.HwAv1);
@@ -237,6 +256,7 @@ public static class DeviceCaps
         SoC = d.SoC;
         Cores = d.Cores;
         RamTotalMb = d.RamTotalMb;
+        GpuRenderer = d.GpuRenderer;
         HwAvc = d.HwAvc;
         HwHevc = d.HwHevc;
         HwAv1 = d.HwAv1;
@@ -259,6 +279,7 @@ public static class DeviceCaps
         public string SoC = "";
         public int Cores;
         public long RamTotalMb;
+        public string GpuRenderer = "";
         public bool HwAvc;
         public bool HwHevc;
         public bool HwAv1;

@@ -61,7 +61,7 @@ public static class DiagLog
     }
 
     public static string BuildSnapshot(string versionLine, string clockLine, string networkLine,
-        string sessionLine, string kernelLine, string startupLine, string recentFailures) =>
+        string sessionLine, string kernelLine, string aiLine, string startupLine, string recentFailures) =>
         $"""
          ══ TaoLive 自诊断（只读）══
          {versionLine}
@@ -69,6 +69,7 @@ public static class DiagLog
          {networkLine}
          {sessionLine}
          {kernelLine}
+         {aiLine}
          {startupLine}
 
          —— 最近失败打点 ——

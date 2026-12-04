@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -212,7 +212,7 @@ public sealed partial class MainWindow : Window
     private async void BuildSettingsDrawer()
     {
         // 死旋钮下发（PC对齐批③）：每个档位选择即落档并即时下发运行时（AdvancedTuning/内核/调度器）
-        BuildSeg(SegBufTier, new[] { "1.2s", "30s", "120s", "不限制" }, "buf_tier", "30s", ApplyBufTier);
+        BuildSeg(SegBufTier, new[] { "1.2s", "7s", "30s", "120s", "不限制" }, "buf_tier", "7s", ApplyBufTier); // 老板 12-04 令：加 7s 档并设为默认
         BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能", ApplyQualityCap);
         BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6", ApplyCapPerMin);
         BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s", ApplyProbeHunger);
@@ -318,12 +318,13 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>缓冲档位（PC对齐批③）：档值=出画门槛（起播水位），映射缓冲三档后即时下发内核——
-    /// 1.2s=出厂快出画；30s/120s 抬门槛换更稳起播；不限制=不设出画门槛立即出画。
+    /// 7s=出厂默认（老板 12-04 令）；1.2s=快出画；30s/120s 抬门槛换更稳起播；不限制=不设出画门槛立即出画。
     /// ApplyBuffer 内部钳制 起播≤播放中≤上限，乱序档位自动归位。</summary>
     private void ApplyBufTier(string opt)
     {
         var startMs = opt switch
         {
+            "7s" => 7_000L,
             "1.2s" => 1_200L,
             "30s" => 30_000L,
             "120s" => 120_000L,

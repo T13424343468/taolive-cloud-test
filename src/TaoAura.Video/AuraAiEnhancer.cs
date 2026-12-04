@@ -59,6 +59,16 @@ public sealed class AuraAiEnhancer : IDisposable
     private long _fiLastProbeMs;
     private int _fiProbeOkStreak;
 
+    // 产出账（审计风险一修法）：各轨最近一次真出帧时刻（TickCount64；0=从未产出）。
+    // 读数判据用「近几秒真有产出」而非「内核装载」——装载但每帧失败时读数不得虚挂 AI 标记。
+    private long _lastSrOkMs;
+    private long _lastFiOkMs;
+
+    // 实际输出尺寸账（审计风险二修法）：超分最近一次真出帧的实际输出宽高（0=无产出）。
+    // 读数优先用实际输出，不用 AiOutW/H 目标值冒充实际值。
+    private int _lastOutW;
+    private int _lastOutH;
+
     private readonly object _lock = new();
 
     /// <summary>初始档（启动判档结果，诊断读数；运行后各轨独立升降，档位不再锁死能力）。</summary>
@@ -72,6 +82,41 @@ public sealed class AuraAiEnhancer : IDisposable
 
     /// <summary>站是否有任一能力在加工（诊断读数；管线 gating 用 SrActive/FiActive/ProbeDue 细粒度口径）。</summary>
     public bool Active => SrActive || FiActive;
+
+    /// <summary>产出判据窗口（毫秒）：近此窗口内真出过帧才算「在产出」（审计风险一修法）。</summary>
+    public const int ProducingWindowMs = 3000;
+
+    /// <summary>超分轨近几秒真有产出帧（读数判据：装载≠产出，每帧失败不虚挂 AI 标记）。</summary>
+    public bool SrProducing => _lastSrOkMs != 0 && Environment.TickCount64 - _lastSrOkMs <= ProducingWindowMs;
+
+    /// <summary>插帧轨近几秒真有产出帧（读数判据同上）。</summary>
+    public bool FiProducing => _lastFiOkMs != 0 && Environment.TickCount64 - _lastFiOkMs <= ProducingWindowMs;
+
+    /// <summary>超分最近一次实际输出宽（0=无产出；读数优先实际值，不用目标值冒充）。</summary>
+    public int LastOutW => _lastOutW;
+
+    /// <summary>超分最近一次实际输出高（0=无产出）。</summary>
+    public int LastOutH => _lastOutH;
+
+    /// <summary>超分最近一次实际输入宽（0=无产出；输入跟源口径读数，老板 2026-12-04 令）。</summary>
+    public int LastInW { get; private set; }
+
+    /// <summary>超分最近一次实际输入高（0=无产出）。</summary>
+    public int LastInH { get; private set; }
+
+    /// <summary>超分轨最近窗口均值毫秒（运行统计读数；0=无账）。</summary>
+    public double SrMeanMs => _srGovernor?.MeanMs ?? 0;
+
+    /// <summary>超分轨当前运行档文案（Full/Sd320/Off；运行统计读数）。</summary>
+    public string SrLevelText => _srGovernor is null ? "—" : _srGovernor.Level.ToString();
+
+    /// <summary>实测账回灌口（宿主接线 AuraAiProfile.Report；每满 ReportBatchFrames 帧真产出调一次）。</summary>
+    public static Action<double, double, int, int>? ProfileReporter;
+
+    /// <summary>实测账回灌批大小（帧）：约 10 秒一账（30fps 口径），越用越准不刷屏。</summary>
+    public const int ReportBatchFrames = 300;
+
+    private int _srOkSinceReport;
 
     /// <summary>
     /// 是否有关轨到点该探测了（管线每帧问一次，零开销）：任一关轨距上次探测 ≥ 间隔即 true。
@@ -99,12 +144,22 @@ public sealed class AuraAiEnhancer : IDisposable
         lock (_lock)
         {
             _tier = AuraAiTierPolicy.Decide(socModel, gpuRenderer, totalMemBytes, cpuCores);
+            // 实测账修正起步档（老板 2026-12-04 令「落设备能力表、越用越准」）：历史账够且实测吃得下
+            // 全尺寸输入的机器直接 S 起步，不再被查表档连坐；账不足维持查表档（宁可保守不错升）。
+            AuraAiProfile.EnsureLoaded();
+            if (AuraAiProfile.RecommendTier(_budgetMs) is { } profileTier && profileTier > _tier)
+            {
+                AuraLog.Sink?.Invoke($"[AuraAI] 实测账修正起步档：{_tier} → {profileTier}（{AuraAiProfile.Snapshot}）");
+                _tier = profileTier;
+            }
             _kernel = nativeKernel;
             _srGovernor = null;
             _srProbeOkStreak = 0;
             _fiProbeOkStreak = 0;
             _fiOverStreak = 0;
             _fiSampleCount = 0;
+            _lastSrOkMs = 0; _lastFiOkMs = 0; // 换内核清产出账，防旧账虚挂读数
+            _lastOutW = 0; _lastOutH = 0;
             // 关轨探测计时起步即到点（关掉的轨首帧就可试吃，能吃就升档——老板令「起步后可自动升档」）
             _srLastProbeMs = Environment.TickCount64 - ProbeIntervalMs;
             _fiLastProbeMs = Environment.TickCount64 - ProbeIntervalMs;
@@ -153,6 +208,8 @@ public sealed class AuraAiEnhancer : IDisposable
                 if (!kernel.ProcessFrame(frameBuf, frameBytes, srcW, srcH, outBuf, outBytes, out var pw, out var ph))
                     { _srProbeOkStreak = 0; return false; }
                 outW = pw; outH = ph;
+                _lastSrOkMs = Environment.TickCount64; // 产出账：探测帧真出也算产出
+                _lastOutW = pw; _lastOutH = ph;
                 sw.Stop();
                 // 探测达标线：单帧 ≤ 预算×2（对齐调速器「真超」口径）
                 if (sw.Elapsed.TotalMilliseconds <= _budgetMs * 2 && ++_srProbeOkStreak >= ProbeOkStreakToUpgrade)
@@ -184,8 +241,17 @@ public sealed class AuraAiEnhancer : IDisposable
                 return false;
             }
             outW = w; outH = h;
+            _lastSrOkMs = Environment.TickCount64; // 产出账：真出帧才记
+            _lastOutW = w; _lastOutH = h;
+            LastInW = srcW; LastInH = srcH; // 输入跟源口径读数（老板 2026-12-04 令）
             watch.Stop();
             var changed = gov.RecordFrame(watch.Elapsed.TotalMilliseconds);
+            // 实测账回灌（老板 2026-12-04 令「落设备能力表、越用越准」）：每满一批真产出帧报一次窗口均值
+            if (++_srOkSinceReport >= ReportBatchFrames)
+            {
+                _srOkSinceReport = 0;
+                try { ProfileReporter?.Invoke(gov.MeanMs, _fiMeanMs, srcW, srcH); } catch { /* 账本异常不挡帧 */ }
+            }
             if (changed)
             {
                 if (gov.Level == AuraAiGovernor.RunLevel.Off)
@@ -222,6 +288,7 @@ public sealed class AuraAiEnhancer : IDisposable
             {
                 if (!kernel.Interpolate(rgbaA, rgbaB, w, h, 0.5f, outBuf, outBytes))
                     { _fiProbeOkStreak = 0; return false; }
+                _lastFiOkMs = Environment.TickCount64; // 产出账：探测帧真出也算产出
                 sw.Stop();
                 if (sw.Elapsed.TotalMilliseconds <= _budgetMs * 2 && ++_fiProbeOkStreak >= ProbeOkStreakToUpgrade)
                 {
@@ -246,6 +313,7 @@ public sealed class AuraAiEnhancer : IDisposable
         {
             if (!kernel.Interpolate(rgbaA, rgbaB, w, h, 0.5f, outBuf, outBytes))
                 return false; // 内核放弃本帧：不吞帧不计账
+            _lastFiOkMs = Environment.TickCount64; // 产出账：真出帧才记
             watch.Stop();
             RecordFi(watch.Elapsed.TotalMilliseconds);
             if (_fiMeanMs > _budgetMs * 2 && ++_fiOverStreak >= FiOverStreakToDowngrade)
@@ -316,6 +384,8 @@ public sealed class AuraAiEnhancer : IDisposable
         {
             _srOff = true;
             _fiOff = true;
+            _lastSrOkMs = 0; _lastFiOkMs = 0; // 站关清产出账
+            _lastOutW = 0; _lastOutH = 0;
             try { _kernel?.Dispose(); } catch { }
             _kernel = null;
             _srGovernor = null;

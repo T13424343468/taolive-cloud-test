@@ -52,9 +52,22 @@ public sealed class AuraVideoEngine
         {
             DisplayW = width; DisplayH = height;
             AuraVideoPipeline.AiOutW = width; AuraVideoPipeline.AiOutH = height;
+            SetSrCap(width, height);
         }
         if (refresh > 0) DisplayRefresh = refresh;
         DisplayProbed = true;
+    }
+
+    /// <summary>超分输出封顶（老板 2026-12-04 令「屏 1.5K 输出 2K 封顶，165 就 165 封顶，分辨率多 0.5」）：
+    /// 封顶=屏幕分辨率上浮半档（短边口径 ×4/3：1.5K→2K、720P→960、1080P→1440）；
+    /// 插帧目标封顶=屏幕刷新率（不超屏刷）。源×4 超封顶时输入等比收到封顶/4，低清源仍全尺寸跟源。</summary>
+    public static int SrCapW { get; private set; }
+    public static int SrCapH { get; private set; }
+
+    private static void SetSrCap(int width, int height)
+    {
+        SrCapW = Math.Max(2, width * 4 / 3);
+        SrCapH = Math.Max(2, height * 4 / 3);
     }
 
     /// <summary>探测与判档（启动时一次，主线程；运行中不反复探测）。</summary>
@@ -97,7 +110,7 @@ public sealed class AuraVideoEngine
                 activity.WindowManager?.DefaultDisplay?.GetRealMetrics(dm);
                 if (dm.WidthPixels > 0) { w = dm.WidthPixels; h = dm.HeightPixels; }
             }
-            if (w > 0) { DisplayW = w; DisplayH = h; }
+            if (w > 0) { DisplayW = w; DisplayH = h; SetSrCap(DisplayW, DisplayH); }
             float maxRefresh = 0f;
             var disp = activity.WindowManager?.DefaultDisplay;
             if (disp is { } d) maxRefresh = d.RefreshRate; // 兜底=当前刷新率（主路径走宿主首装账直灌）
@@ -113,12 +126,61 @@ public sealed class AuraVideoEngine
     }
 
     /// <summary>视频挂点工厂（宿主接给内核 VideoSinkFactory）。关闭/直出档/创建失败 → null=直出。</summary>
+    private AuraVideoPipeline? _currentPipeline; // 当前挂点（源尺寸账转发口）
+
+    /// <summary>最近一次视频真实宽高（内核 VideoSizeChanged 账；管线创建时灌入，换源即更新）。</summary>
+    public static int LastVideoW { get; private set; }
+    public static int LastVideoH { get; private set; }
+
+    /// <summary>灌源视频尺寸（宿主从内核 VideoSizeChanged 转接；老板 2026-12-04 令「源是多少就以多少输入」）：
+    /// 记账 + 转发当前挂点（挂点未建时先记账，创建时灌入）。CPU 回退机按 AiInputCap 等比压档（丙令）。</summary>
+    public void SetVideoSize(int width, int height)
+    {
+        if (width < 1 || height < 1) return;
+        LastVideoW = width;
+        LastVideoH = height;
+        (width, height) = ApplyAiInputCap(width, height);
+        _currentPipeline?.SetAiSourceSize(width, height);
+    }
+
+    /// <summary>AI 输入档封顶（丙令数据账）：null=不封顶（GPU 机）；CPU 回退机=(640,360)。宿主装载内核后按 is_gpu 置。</summary>
+    public static (int W, int H)? AiInputCap { get; private set; }
+
+    /// <summary>按封顶档等比压输入尺寸（丙令）：GPU 机不设限（源是多少就以多少输入）。</summary>
+    private static (int, int) ApplyAiInputCap(int width, int height)
+    {
+        if (AiInputCap is { } cap && (width > cap.W || height > cap.H))
+        {
+            double scale = Math.Min((double)cap.W / width, (double)cap.H / height);
+            width = Math.Max(1, (int)(width * scale));
+            height = Math.Max(1, (int)(height * scale));
+        }
+        return (width, height);
+    }
+
+    /// <summary>置 AI 输入档封顶（丙令）：置账后按最近源尺寸重推当前挂点（已建挂点也立即生效）。</summary>
+    public void SetAiInputCap(int w, int h)
+    {
+        AiInputCap = (w, h);
+        AuraLog.Info($"[Aura] AI 输入档封顶 {w}x{h}（CPU 回退机，丙令）");
+        if (LastVideoW > 0 && LastVideoH > 0)
+            SetVideoSize(LastVideoW, LastVideoH); // 重推：已建挂点按封顶档重建
+    }
+
     public IAuraVideoSink? CreateVideoSink(Surface target)
     {
         if (!HdrEnabled || !AuraTierPolicy.IsEnhancing(_tier)) return null;
         try
         {
-            return new AuraVideoPipeline(target, _tier, AiEnhancer);
+            var pipeline = new AuraVideoPipeline(target, _tier, AiEnhancer);
+            _currentPipeline = pipeline;
+            if (LastVideoW > 0 && LastVideoH > 0)
+            {
+                // 会话中途建挂点也带上源尺寸账；直灌同样过封顶档（丙令：CPU 回退机不绕道）
+                (var w, var h) = ApplyAiInputCap(LastVideoW, LastVideoH);
+                pipeline.SetAiSourceSize(w, h);
+            }
+            return pipeline;
         }
         catch (Exception ex)
         {

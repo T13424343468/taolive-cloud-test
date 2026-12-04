@@ -38,10 +38,15 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     private const int StatsSize = 16;      // 统计通道分辨率（16x16=1KB 读回）
     private const int StatsEveryN = 15;    // 每 15 帧统计一次（省电）
 
-    // AI 站工作尺寸（AI增强内置方案 12-03：Sd320 档固定口径——320 输入→1280 输出）。
-    // SurfaceTexture 无帧尺寸 getter，固定工作尺寸与最终几何解耦：OES→320x180 FBO 拉伸
-    // 不影响输出面映射（两遍都是全纹理→全视口，纵横比守恒）。
-    private const int AiWorkW = 320, AiWorkH = 180;
+    // AI 站工作尺寸（老板 2026-12-04 令「源是多少就以多少输入」）：跟源走，宿主经引擎灌入视频真实宽高，
+    // 渲染线程下一帧应用并重建 AI 资源；源尺寸未到账前兜底 320x180（旧口径，首帧尺寸账到手即换）。
+    // OES→源尺寸 FBO 全纹理映射（纵横比守恒），AI 吃原生分辨率不再丢源素质。
+    private const int AiFallbackW = 320, AiFallbackH = 180;
+    private int _aiW = AiFallbackW, _aiH = AiFallbackH;
+    private int _pendingAiW, _pendingAiH;   // 宿主线程灌入，渲染线程应用
+    private bool _aiSizeDirty;
+    private long _aiOutBytes;               // 内核输出缓冲字节数（源×4 口径，模型固定 4 倍上采样）
+    private bool _aiOversize;               // 内存保护账：源×4 输出超限不喂 AI（读数注明，帧直通）
     // 超分输出目标（画质读数取数口，老板 12-04 令「显示 AI 优化后画面」）：
     // 2026-12-04 六条拍板令「超分目标跟设备屏幕真实分辨率走，系统实读、无人为上限，8K 也照追」——
     // 引擎 Initialize 实读屏幕真实分辨率落账（AuraVideoEngine.DisplayW/H），此处只留兜底初值。
@@ -100,6 +105,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     private AuraHdrUniforms _uniforms = new(1f, 1.15f, 1.1f, 0f, 0f, 0f, 2.2f);
     private int _frameCount;
     private long _lastHeartbeatMs = Environment.TickCount64; // 渲染线程心跳（R1）：每轮循环刷新，挂起即老化
+    private int _aiBusy; // AI 推理在班旗（2138 班甲）：1=渲染线程正跑 AI 推理（忙非死，探针放宽判据）
 
     public Surface InputSurface => _inputSurface;
 
@@ -109,6 +115,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     /// <summary>渲染线程心跳年龄（毫秒）（R1）：线程活着每轮 ≤100ms 刷新；EGL/Surface 阻塞挂起即持续增长，
     /// 内核探针据此识别「卡死但未抛异常」的渲染线程（IsFailed 只认异常置败，挂起期失明）。</summary>
     public long HeartbeatAgeMs => Environment.TickCount64 - Volatile.Read(ref _lastHeartbeatMs);
+    public bool AiBusy => Volatile.Read(ref _aiBusy) == 1; // 2138 班甲：忙≠死，内核探针据此放宽心跳判据
 
     public AuraVideoPipeline(Surface target, AuraTier tier, AuraAiEnhancer? aiEnhancer = null)
     {
@@ -156,6 +163,36 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     }
 
     // —— 渲染线程 ——
+
+    /// <summary>灌源视频尺寸（宿主经引擎转接内核 VideoSizeChanged；渲染线程下一帧应用并重建 AI 资源）。
+    /// 老板 2026-12-04 令「源是多少就以多少输入」：AI 吃原生分辨率，不再压 320x180 丢源素质；
+    /// 同令输出封顶（屏上浮半档，1.5K→2K）：源×4 超封顶时输入等比收到封顶/4，低清源仍全尺寸跟源。</summary>
+    public void SetAiSourceSize(int w, int h)
+    {
+        if (w < 1 || h < 1) return;
+        // 老板令：源是多少就以多少输入，不因输出封顶缩输入——封顶在显示端天然成立
+        // （内核输出=源×4，上屏时 GPU 按屏视口映射，SrCapW/H 仅作读数口径）。
+        // 内存保护线在 EnsureAiResources：源×4 输出缓冲超 384MB 触发保护直通。
+        lock (_faceLock)
+        {
+            _pendingAiW = w;
+            _pendingAiH = h;
+            _aiSizeDirty = true;
+        }
+    }
+
+    /// <summary>渲染线程应用源尺寸账：尺寸变化即释放旧 AI 资源（下一轮 EnsureAiResources 按新尺寸重建）。</summary>
+    private void ApplyAiSourceSize()
+    {
+        bool dirty;
+        lock (_faceLock)
+        {
+            dirty = _aiSizeDirty;
+            _aiSizeDirty = false;
+            if (dirty) { _aiW = _pendingAiW; _aiH = _pendingAiH; }
+        }
+        if (dirty && _aiResReady) FreeAiResources(); // 旧尺寸资源作废，按新源尺寸重建
+    }
 
     private void RenderLoop()
     {
@@ -214,10 +251,23 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
                 // 双轨全关=零开销走原 OES 路径。轨内异常只关那轨，帧照常走完管线（不吞帧、不绕引擎）。
                 bool aiFrame = false, fiFrame = false;
                 var enhancer = _aiEnhancer;
+                ApplyAiSourceSize(); // 源尺寸账先应用（老板 2026-12-04 令「源是多少就以多少输入」）
                 if (enhancer is not null && (enhancer.SrActive || enhancer.FiActive || enhancer.ProbeDue))
                 {
-                    if (!_aiResReady) EnsureAiResources();
-                    if (_aiResReady) (aiFrame, fiFrame) = TryAiInsert(enhancer);
+                    // AI 在班旗（2138 班甲）：推理属「忙」非「死」——整帧直进后单帧耗时长（首帧含 Vulkan
+                    // 编译+大分配，CPU 回退机更达数十秒），期间心跳不刷，看门狗按 5 秒线会误判线程挂起
+                    // 摘引擎回直出，AI 标永不出现。置旗放宽判据 + 推理返回补拍心跳，双保险。
+                    Volatile.Write(ref _aiBusy, 1);
+                    try
+                    {
+                        if (!_aiResReady) EnsureAiResources();
+                        if (_aiResReady) (aiFrame, fiFrame) = TryAiInsert(enhancer);
+                    }
+                    finally
+                    {
+                        Volatile.Write(ref _aiBusy, 0);
+                        Volatile.Write(ref _lastHeartbeatMs, Environment.TickCount64); // 推理返回即补拍（与 242 行同式）
+                    }
                 }
 
                 RenderOutput(aiFrame, fiFrame);
@@ -407,6 +457,9 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     /// <summary>喂 AI 站一帧；返回 (超分帧就绪, 插帧中间帧就绪)——超分帧渲 _aiTexOut，插帧帧渲 _aiTexFi。</summary>
     private (bool aiFrame, bool fiFrame) TryAiInsert(AuraAiEnhancer enhancer)
     {
+        // 内存保护账（老板令「源是多少就以多少输入」的兜底红线）：内核输出固定源×4，
+        // 4K 源输出 15360x8640 RGBA≈530MB 超限——不喂 AI（帧直通），读数注明，播放永不被 AI 挤爆。
+        if (_aiOversize) return (false, false);
         bool aiFrame = false, fiFrame = false;
         try
         {
@@ -419,7 +472,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
             // 第一遍：OES → AI FBO（320x180，中性 uniform=恒等映射，AI 输入吃原始帧）
             GLES20.GlBindFramebuffer(GlFramebuffer, _aiFbo);
-            GLES20.GlViewport(0, 0, AiWorkW, AiWorkH);
+            GLES20.GlViewport(0, 0, _aiW, _aiH);
             GLES20.GlUseProgram(_aiProgram);
             GLES20.GlActiveTexture(GLES20.GlTexture0);
             GLES20.GlBindTexture(GlTextureExternalOes, _oesTex);
@@ -434,12 +487,12 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             GLES20.GlUniform1f(_aiLocGamma, 1f);
             DrawQuad();
             curBb.Rewind();
-            GLES20.GlReadPixels(0, 0, AiWorkW, AiWorkH, GlRgba, GlUnsignedByte, curBb);
+            GLES20.GlReadPixels(0, 0, _aiW, _aiH, GlRgba, GlUnsignedByte, curBb);
             GLES20.GlBindFramebuffer(GlFramebuffer, 0);
 
             // 超分轨（独立开关：轨关且未到探测点时站内快速返回，帧走原路径）
-            if (enhancer.TryProcessFrame(curBuf, AiWorkW * AiWorkH * 4, AiWorkW, AiWorkH,
-                    _aiOutBuf, AiOutW * AiOutH * 4, out var outW, out var outH))
+            if (enhancer.TryProcessFrame(curBuf, _aiW * _aiH * 4, _aiW, _aiH,
+                    _aiOutBuf, (int)_aiOutBytes, out var outW, out var outH))
             {
                 if (outW > 0 && outH > 0)
                 {
@@ -453,13 +506,13 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             }
 
             // 插帧轨（独立开关：prev+cur 帧对喂 RIFE，中间帧二次出画）
-            if (_aiPrevValid && enhancer.TryInterpolate(prevBuf, curBuf, AiWorkW, AiWorkH,
-                    _aiFiBuf, AiWorkW * AiWorkH * 4))
+            if (_aiPrevValid && enhancer.TryInterpolate(prevBuf, curBuf, _aiW, _aiH,
+                    _aiFiBuf, _aiW * _aiH * 4))
             {
                 _aiFiBb!.Rewind();
                 GLES20.GlActiveTexture(GLES20.GlTexture0);
                 GLES20.GlBindTexture(GLES20.GlTexture2d, _aiTexFi);
-                GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, AiWorkW, AiWorkH, 0, GlRgba, GlUnsignedByte, _aiFiBb);
+                GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, _aiW, _aiH, 0, GlRgba, GlUnsignedByte, _aiFiBb);
                 fiFrame = true;
             }
             _aiPrevValid = true;
@@ -482,7 +535,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             GLES20.GlGenTextures(1, tex, 0);
             _aiColorTex = tex[0];
             GLES20.GlBindTexture(GLES20.GlTexture2d, _aiColorTex);
-            GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, AiWorkW, AiWorkH, 0, GlRgba, GlUnsignedByte, null);
+            GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, _aiW, _aiH, 0, GlRgba, GlUnsignedByte, null);
             int[] fbo = new int[1];
             GLES20.GlGenFramebuffers(1, fbo, 0);
             _aiFbo = fbo[0];
@@ -508,18 +561,49 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
             // 共享内存：GL 读回与内核共用同一块（HGlobal + DirectBuffer 包装，零拷贝）。
             // 读回双缓冲 A/B 逐帧交替=prev/cur 帧对（免拷贝，能力独立 12-04）；超分输出与插帧中间帧各一块。
-            _aiInBufA = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
-            _aiInBufB = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
-            _aiOutBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiOutW * AiOutH * 4);
-            _aiFiBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal(AiWorkW * AiWorkH * 4);
-            _aiInBbA = WrapDirectBuffer(_aiInBufA, AiWorkW * AiWorkH * 4);
-            _aiInBbB = WrapDirectBuffer(_aiInBufB, AiWorkW * AiWorkH * 4);
-            _aiOutBb = WrapDirectBuffer(_aiOutBuf, AiOutW * AiOutH * 4);
-            _aiFiBb = WrapDirectBuffer(_aiFiBuf, AiWorkW * AiWorkH * 4);
+            // 输出缓冲按内核实际输出（源×4，模型固定 4 倍上采样）分配；超限走内存保护账不建
+            long outW4 = (long)_aiW * 4, outH4 = (long)_aiH * 4;
+            _aiOutBytes = outW4 * outH4 * 4;
+            if (_aiOutBytes > 384L * 1024 * 1024)
+            {
+                _aiOversize = true;
+                AuraLog.Sink?.Invoke($"[Aura] AI 站内存保护：源 {_aiW}x{_aiH} 输出 {outW4}x{outH4} 超限（{_aiOutBytes / 1024 / 1024}MB），超分/插帧不喂帧直通");
+                return;
+            }
+            _aiInBufA = System.Runtime.InteropServices.Marshal.AllocHGlobal((nint)((long)_aiW * _aiH * 4));
+            _aiInBufB = System.Runtime.InteropServices.Marshal.AllocHGlobal((nint)((long)_aiW * _aiH * 4));
+            _aiOutBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal((nint)_aiOutBytes);
+            _aiFiBuf = System.Runtime.InteropServices.Marshal.AllocHGlobal((nint)((long)_aiW * _aiH * 4));
+            _aiInBbA = WrapDirectBuffer(_aiInBufA, (int)((long)_aiW * _aiH * 4));
+            _aiInBbB = WrapDirectBuffer(_aiInBufB, (int)((long)_aiW * _aiH * 4));
+            _aiOutBb = WrapDirectBuffer(_aiOutBuf, (int)_aiOutBytes);
+            _aiFiBb = WrapDirectBuffer(_aiFiBuf, (int)((long)_aiW * _aiH * 4));
             _aiPrevValid = false;
             _aiReadFlip = false;
             _aiResReady = true;
-            AuraLog.Sink?.Invoke($"[Aura] AI 站资源就绪（工作 {AiWorkW}x{AiWorkH} → 输出上限 {AiOutW}x{AiOutH}，双轨读回双缓冲）");
+            // 整帧预热（乙令 2026-12-04 拍板）：建站后立即空跑一帧内核，把模型首帧初始化（算子编译/内存池等）
+            // 摊在这里，不落到用户第一帧。复用已分配的 _aiInBufA（内容无所谓，只为触发初始化）作输入、_aiOutBuf 作输出；
+            // 计时落日志作首帧耗时基线数据点。非致命：预热失败不关站，后续真实帧照常走 TryAiInsert。
+            // 本方法在渲染循环 AiBusy try 块内被调（看门狗已按 AiBusy 放宽），预热耗时不会误摘挂点。
+            try
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                if (_aiEnhancer?.TryProcessFrame(_aiInBufA, (int)((long)_aiW * _aiH * 4), _aiW, _aiH,
+                        _aiOutBuf, (int)_aiOutBytes, out var pw, out var ph) == true)
+                {
+                    sw.Stop();
+                    AuraLog.Sink?.Invoke($"[Aura] AI 站预热完成：首帧内核耗时 {sw.ElapsedMilliseconds}ms（{_aiW}x{_aiH} → {pw}x{ph}，乙令整帧预热）");
+                }
+                else
+                {
+                    AuraLog.Sink?.Invoke("[Aura] AI 站预热未过（内核返回 false），不关站，真实帧照常尝试");
+                }
+            }
+            catch (Exception preheatEx)
+            {
+                AuraLog.Sink?.Invoke($"[Aura] AI 站预热异常不致命，帧直通兜底：{preheatEx.Message}");
+            }
+            AuraLog.Sink?.Invoke($"[Aura] AI 站资源就绪（输入跟源 {_aiW}x{_aiH} → 输出 {_aiW * 4}x{_aiH * 4}，封顶 {AuraVideoEngine.SrCapW}x{AuraVideoEngine.SrCapH}，双轨读回双缓冲）");
         }
         catch (Exception ex)
         {

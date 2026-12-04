@@ -480,10 +480,21 @@ public class FramePulse
 {
     public const int P95ThresholdMs = 250;
     private readonly Queue<double> _gaps = new();
+    private DateTimeOffset _last;
     public void Record(DateTimeOffset atUtc)
     {
-        _gaps.Enqueue(atUtc.UtcTicks);
-        while (_gaps.Count > 60) _gaps.Dequeue();
+        // 真机实锤（2026-12-04 老板日志 P95=2147483647ms）：原实现把绝对 UtcTicks 当间隔入队，
+        // 截 int 溢出恒超阈。改记相邻两次回调的真实帧间隔；首拍只记时刻不出数，挂起/时钟跳变大间隔不入窗。
+        if (_last != default)
+        {
+            var gapMs = (atUtc - _last).TotalMilliseconds;
+            if (gapMs >= 0 && gapMs < 60_000)
+            {
+                _gaps.Enqueue(gapMs);
+                while (_gaps.Count > 60) _gaps.Dequeue();
+            }
+        }
+        _last = atUtc;
     }
     public int? WindowP95Ms()
     {

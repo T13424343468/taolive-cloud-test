@@ -22,6 +22,7 @@ extern "C" {
 TAOAI_API void* taoai_create(void);
 TAOAI_API int   taoai_init(void* kernel, const char* asset_dir, int num_threads);
 TAOAI_API int   taoai_inited(void* kernel);
+TAOAI_API int   taoai_is_gpu(void* kernel); // GPU 推理在班否（老板 2026-12-04 丙令：CPU 回退机调用方降输入档）
 TAOAI_API int   taoai_process_frame(void* kernel,
                                     const unsigned char* rgba, int stride, int src_w, int src_h,
                                     unsigned char* out_rgba, int out_stride, int* out_w, int* out_h,

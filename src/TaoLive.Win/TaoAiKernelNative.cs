@@ -39,12 +39,14 @@ internal sealed class TaoAiKernelNative : TaoAura.Video.AuraAiEnhancer.INativeAi
     private IntPtr _kernel;
     private int _level = 0; // 初始口径 Full（对齐 AuraAiGovernor 初始档与内核默认档，2026-12-04 对齐批）
 
-    /// <summary>装载模型资产（主线程一次；幂等）。失败返回 false=AI 站关。</summary>
-    public bool Init(string assetDir)
+    /// <summary>装载模型资产（主线程一次；幂等）。失败返回 false=AI 站关。
+    /// 线程自适应偏激进（老板 2026-12-04 令「默认可以跑到6成以上，只要不会卡设备」，三端同口径）：
+    /// 线程数由宿主能力账传入（核数六成向上取整，2~6 封顶）；扛不住由调速器降档兜底。</summary>
+    public bool Init(string assetDir, int numThreads)
     {
         _kernel = taoai_create();
         if (_kernel == IntPtr.Zero) return false;
-        return taoai_init(_kernel, assetDir, 2);
+        return taoai_init(_kernel, assetDir, Math.Clamp(numThreads, 1, 6));
     }
 
     /// <summary>超分一帧；返回 false=本帧放弃 AI（帧仍交引擎，不吞）。

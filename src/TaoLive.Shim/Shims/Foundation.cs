@@ -1,4 +1,4 @@
-// 适配层（新写，2026-12-01 加速令）：旧界面契约 → 新底层。
+﻿// 适配层（新写，2026-12-01 加速令）：旧界面契约 → 新底层。
 // IPlayer 及事件参数为界面层与内核的契约形状；实现一律转调新内核（Phone 班 KernelAdapter）。
 namespace TaoLive.Foundation;
 
@@ -69,6 +69,15 @@ public interface IVideoSinkDiagnostics
 {
     event EventHandler<string>? VideoSinkUnhealthy;
     void DetachVideoSink();
+
+    /// <summary>引擎挂点是否在班（老板 2026-12-04 拍板「必须过 AI 出」口径：诊断读数+壳层守卫让路判据）。</summary>
+    bool IsEngineAttached { get; }
+
+    /// <summary>AI 推理在班读数（真=渲染线程正跑推理，忙非死——壳层零帧守卫据此让路不递进）。</summary>
+    bool EngineAiBusy { get; }
+
+    /// <summary>最近一次摘引擎原因（诊断读数；null=从未摘过）。</summary>
+    string? LastEngineDetachReason { get; }
 }
 
 /// <summary>起播水位档位（界面层传给内核的闸门口径）。</summary>
@@ -108,18 +117,19 @@ public static class BufferPolicy
 /// <summary>进阶调参（界面层设置页旋钮落点；出厂值即口径）。</summary>
 public static class AdvancedTuning
 {
-    public const int DefaultFailGate = 6; // 断流重试次数出厂 6：对齐空态提示「自动重试中（X/6）」现口径（老板 12-03 令判据与提示同账）
+    public const int FailGateUnlimitedSentinel = 0; // 断流重试次数「不限制」档哨兵：0=永不判死（老板 12-04 令：加 30/不限制两档，默认不限制）
+    public const int DefaultFailGate = FailGateUnlimitedSentinel; // 断流重试次数出厂改「不限制」（老板 12-04 令；原 6 对齐空态提示口径，提示分母随哨兵改 ∞）
     public const long DefaultReprobeMs = 30_000;
     public const int DefaultListCacheSec = 300;
     public const long DefaultRetryBaseMs = 120_000; // 出厂 120 秒：与端壳旋钮默认档（adv_retry_base_sec=120）同源
     public const long DefaultRetryMaxMs = 60_000;
     public const int DefaultPrefetchWindowSec = 12;
     // 出厂默认固化（老板 2026-12-03 令「设置页当前选中值固化为出厂默认，所有端统一」）：
-    // 灵敏度 0 / 防快切 10 次/分 / 起播 3s / 播放中 60s / 上限不限制；断流 6、探活 60、预热 120 维持原档
+    // 灵敏度 0 / 防快切 10 次/分 / 起播 7s / 播放中 60s / 上限不限制；断流不限制（老板 12-04 令：加 30/不限制两档且默认不限制）、探活 60、预热 120 维持原档（起播 7s：老板 12-04 令加 7 秒档并设为默认）
     public const int DefaultLiveLagSec = 0;
     public const int DefaultFailoverCapPerMin = 10;
     // 缓冲三档（上限档含「不限制」哨兵 0，下发走 SetBufferConfigAsync）
-    public const long DefaultStartWatermarkMs = 3_000;
+    public const long DefaultStartWatermarkMs = 7_000; // 老板 12-04 令：起播出画加 7 秒档并设为默认选中
     public const long DefaultOngoingWatermarkMs = 60_000;
     public const long DefaultMaxBufferMs = MaxBufferUnlimitedSentinelMs;
     // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：探活道 60 秒、预热/订阅道 120 秒

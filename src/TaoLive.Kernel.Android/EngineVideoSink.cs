@@ -22,4 +22,7 @@ public interface IEngineVideoSink : IDisposable
 
     /// <summary>渲染线程心跳年龄毫秒（R1）：挂起（未抛异常）即持续增长，探针判据 IsFailed||心跳超时。</summary>
     long HeartbeatAgeMs { get; }
+
+    /// <summary>AI 推理在班旗（2138 班甲）：真=渲染线程正跑 AI 推理（忙非死），探针放宽心跳判据防慢帧误摘。</summary>
+    bool AiBusy { get; }
 }

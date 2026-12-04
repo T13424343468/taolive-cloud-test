@@ -28,7 +28,7 @@ namespace TaoLive.Kernel.Android;
 /// 引擎挂点（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：宿主注入 VideoSinkFactory 时，
 /// 解码输出经引擎管线（AI 优化→音画质收尾→上屏）；工厂未注入/挂点失败/失活=直出，播放永不被引擎挡住。
 /// </summary>
-public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IPlaybackSpeedKernel, IDecoderCapacity, IVideoSinkDiagnostics
+public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPreloadCapableKernel, IPlaybackSpeedKernel, IPositionSeekKernel, IDecoderCapacity, IVideoSinkDiagnostics
 {
     private readonly Context _context;
     private readonly Handler _main = new Handler(Looper.MainLooper!);
@@ -44,6 +44,9 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private IReadOnlyDictionary<string, string>? _headers;
     private long _bufferedMsSnapshot; // 主线程快照：读数经主线程刷新，后台线程读缓存值
     private bool _hasReadingSnapshot = true; // 读数通道账（三备弱灌判定口径）：快照是否来自真实读数
+    private long _positionPdtMsSnapshot; // 播放位置绝对时刻快照（历元毫秒；0=无 PDT 或未就绪）——对帧对准锚点
+    private int _pendingSeekMode; // 对帧寻位挂账（对帧精度批）：0=无 1=窗口偏移 2=位置回退
+    private long _pendingSeekMs;  // 对帧寻位挂账数值（毫秒）
 
     // 对帧切换预装载账（老板 12-02 令）：第二实例离屏解码，首帧到手才激活换屏
     private IExoPlayer? _prePlayer;
@@ -79,6 +82,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             {
                 ReleasePreload();   // 换台/重装优先弃预装载：新装载取代在途切回，防双实例打架
                 ReleasePlayer();
+                ClearPendingSeek();   // 新装载清旧寻位账（对帧精度批）：对准装载在装载后再挂新账
                 var forwarder = new Forwarder(this);
                 _forwarder = forwarder;
 
@@ -284,6 +288,61 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     /// <summary>预装载首帧沿（Forwarder 改道入口）：帧已到手，就绪账置真。</summary>
     internal void OnPreloadFirstFrame() => _preReadyTcs?.TrySetResult(true);
 
+    // —— 对帧寻位（对帧精度批 2026-12-04，老板令「进来对准，秒内」）———————————————————
+    // 换屏/重连/换线后按旧播放位置寻位：时间轴未就绪先挂账，就绪沿自动落位，落位失败不致命。
+
+    /// <summary>窗口内绝对寻位：偏移相对当前清单窗口头。喂水窗口头已按 PDT 裁到目标段时，
+    /// 偏移即段内微调（亚秒级）；未就绪挂账等就绪沿。</summary>
+    public Task SeekToWindowOffsetAsync(long offsetMs, CancellationToken ct)
+    {
+        _pendingSeekMode = 1;
+        _pendingSeekMs = System.Math.Max(0, offsetMs);
+        _main.Post(() => { try { ApplyPendingSeek(); } catch { /* 寻位失败保持现状位置 */ } });
+        return Task.CompletedTask;
+    }
+
+    /// <summary>从当前播放位置回退：未就绪挂账，就绪沿按当时位置落位（直播窗口头钳制）。</summary>
+    public Task SeekBackAsync(long backMs, CancellationToken ct)
+    {
+        _pendingSeekMode = 2;
+        _pendingSeekMs = System.Math.Max(0, backMs);
+        _main.Post(() => { try { ApplyPendingSeek(); } catch { /* 寻位失败保持现状位置 */ } });
+        return Task.CompletedTask;
+    }
+
+    /// <summary>清对帧寻位挂账（新装载/停机沿调用）：换台等非对准装载不带旧寻位账。</summary>
+    private void ClearPendingSeek()
+    {
+        _pendingSeekMode = 0;
+        _pendingSeekMs = 0;
+    }
+
+    /// <summary>落位挂账寻位（主线程）：窗口偏移按清单窗口头直接落；位置回退按当时播放位置落。
+    /// 位置未就绪（TIME_UNSET）保留挂账等下次就绪沿；落位即清账，失败也清账不重试（现状位置兜底）。</summary>
+    private void ApplyPendingSeek()
+    {
+        var p = _player;
+        var mode = _pendingSeekMode;
+        var val = _pendingSeekMs;
+        if (p is null || mode == 0) return;
+        try
+        {
+            if (mode == 1)
+            {
+                p.SeekTo(System.Math.Max(0, val));   // 越界由播放器按可寻窗口钳制
+            }
+            else
+            {
+                var pos = p.CurrentPosition;
+                if (pos < 0) return;   // 未就绪：保留挂账等就绪沿
+                p.SeekTo(System.Math.Max(0, pos - val));
+            }
+        }
+        catch { /* 寻位失败保持现状位置 */ }
+        ClearPendingSeek();
+    }
+
+
     /// <summary>预装载失败沿（Forwarder 改道入口）：装载/解码失败，就绪账置假，会话层降级。</summary>
     internal void OnPreloadFailed() => _preReadyTcs?.TrySetResult(false);
 
@@ -345,13 +404,18 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         return Task.FromResult(SnapshotStats());
     }
 
-    private BufferStats SnapshotStats() => new()
+    private BufferStats SnapshotStats()
     {
-        BufferedDurationMs = Volatile.Read(ref _bufferedMsSnapshot),
-        BufferedBytes = 0, // Media3 不直接给字节数；抖动检测走毫秒水位
-        ThroughputBytesPerSecond = -1,
-        HasReading = Volatile.Read(ref _hasReadingSnapshot),   // 三备弱灌判定：未上报不判，上报真实 0 判
-    };
+        var pdt = Volatile.Read(ref _positionPdtMsSnapshot);
+        return new BufferStats()
+        {
+            BufferedDurationMs = Volatile.Read(ref _bufferedMsSnapshot),
+            BufferedBytes = 0, // Media3 不直接给字节数；抖动检测走毫秒水位
+            ThroughputBytesPerSecond = -1,
+            HasReading = Volatile.Read(ref _hasReadingSnapshot),   // 三备弱灌判定：未上报不判，上报真实 0 判
+            PositionPdtMs = pdt > 0 ? pdt : null,   // 对帧对准锚点：0=清单无 PDT 或未就绪
+        };
+    }
 
     /// <summary>解码器并发上限（三备机型降级判据）：系统视频解码器 maxSupportedInstances 探得；
     /// 探不到按 3 兜底（方案档五.4 口径）。</summary>
@@ -481,7 +545,8 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     private void ReleasePlayer()
     {
         if (_player is null) return;
-        RetireEngineSink(); // 引擎挂点（AI 版基线纠偏批）：停机拆挂点（GL 线程退场），下次挂面按新面重建
+        RetireEngineSink("内核释放"); // 引擎挂点（AI 版基线纠偏批）：停机拆挂点（GL 线程退场），下次挂面按新面重建
+        ClearPendingSeek();   // 对帧寻位挂账随实例退场清账（对帧精度批）：停机不带旧寻位
         try { _player.ClearVideoFrameMetadataListener(null); } catch { }
         try { _player.ClearVideoSurface(); } catch { }
         try { _player.Release(); } catch { }
@@ -500,12 +565,18 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     /// <summary>挂点心跳失明阈值（毫秒）：渲染线程活着每轮 ≤100ms 必刷心跳；超此值=线程挂起，摘引擎回直出（R1）。</summary>
     private const long EngineSinkStaleMs = 5000;
 
+    /// <summary>AI 推理在班期心跳失明阈值（毫秒）（2138 班甲）：整帧直进后单帧推理可达秒级（首帧含 Vulkan
+    /// 编译+大分配，CPU 回退机达数十秒），属「忙」非「死」——在班期按放宽线判挂起，仍保留真挂起兜底。</summary>
+    private const long EngineSinkStaleAiMs = 120000;
+
     /// <summary>挂点探针轮询节拍（毫秒），与失明阈值同量级。</summary>
     private const long EngineProbeIntervalMs = 5000;
 
     private IEngineVideoSink? _engineSink;   // 引擎挂点：开=解码输出经引擎管线
     private global::Android.Views.Surface? _engineSinkTarget; // 挂点当前目标面（同面复用，避免换台反复拆建 GL 管线）
     private bool _engineProbeScheduled;      // 探针在班账（自终止轮询）
+    private string? _lastDetachReason;       // 最近摘引擎原因（诊断读数，老板 2026-12-04 拍板口径）
+    private bool _engineRetryScheduled;      // 直出态重试在班账（帧恢复沿重挂：兜底直出后周期重试回归）
 
     /// <summary>经引擎挂解码输出：成功=true（解码器配引擎中间面）；false=直出。任何异常只落台账不外抛。</summary>
     private bool AttachViaEngine(IExoPlayer player, global::Android.Views.Surface target)
@@ -517,13 +588,13 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             if (_engineSink is { } existing)
             {
                 bool sameFace = _engineSinkTarget is not null && target.Equals(_engineSinkTarget);
-                bool alive = !existing.IsFailed && existing.HeartbeatAgeMs <= EngineSinkStaleMs;
+                bool alive = !existing.IsFailed && existing.HeartbeatAgeMs <= (existing.AiBusy ? EngineSinkStaleAiMs : EngineSinkStaleMs);
                 if (sameFace && alive)
                 {
                     player.SetVideoSurface(existing.InputSurface);
                     return true;
                 }
-                RetireEngineSink(); // 失活/换面：旧挂点退场，按新面重建
+                RetireEngineSink("换面重建"); // 失活/换面：旧挂点退场，按新面重建
             }
             var created = factory(target);
             if (created is null) return false; // 引擎判直出（关/直出档/创建失败），现状口径
@@ -535,16 +606,17 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         }
         catch (System.Exception ex)
         {
-            RetireEngineSink();
+            RetireEngineSink($"挂接失败：{ex.Message}");
             global::Android.Util.Log.Info("TaoLive", $"[引擎挂点] 挂接失败降级直出：{ex.Message}");
             return false;
         }
     }
 
     /// <summary>摘引擎挂点回直出：挂点自释放（GL 线程退场，后台线程做防主线程卡顿），解码器输出面由调用方重配。重复调无害。</summary>
-    private void RetireEngineSink()
+    private void RetireEngineSink(string reason)
     {
         if (_engineSink is not { } sink) return;
+        _lastDetachReason = reason; // 摘因落账（诊断读数，老板 2026-12-04 拍板口径）
         _engineSink = null;
         _engineSinkTarget = null;
         var retire = new System.Threading.Thread(() => { try { sink.Dispose(); } catch { /* 退场竞态无害 */ } })
@@ -563,12 +635,13 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             if (_engineSink is null) return; // 直出态不续探
             try
             {
-                if (_engineSink is { } sink && (sink.IsFailed || sink.HeartbeatAgeMs > EngineSinkStaleMs))
+                if (_engineSink is { } sink && (sink.IsFailed || sink.HeartbeatAgeMs > (sink.AiBusy ? EngineSinkStaleAiMs : EngineSinkStaleMs)))
                 {
-                    RetireEngineSink();
+                    RetireEngineSink(sink.IsFailed ? "渲染线程失活" : "心跳超时（挂起）");
                     global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 探针判失活，摘引擎回直出（B15/R1）");
                     RaiseVideoSinkUnhealthy("engine sink stale or failed");
                     if (_surfaceHandle != IntPtr.Zero) _ = AttachSurfaceAsync(_surfaceHandle); // 重挂：探针再判，工厂不可用即直出
+                    EnsureEngineRetry(); // 兜底直出起周期重试（老板 2026-12-04 拍板：兜底不是终态，AI 缓过来自动回归）
                     return;
                 }
             }
@@ -577,15 +650,15 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
         }, EngineProbeIntervalMs);
     }
 
-    /// <summary>分诊口（IVideoSinkDiagnostics）：零帧守卫摘引擎回直出（vc172 水位闸口径）——
-    /// 有货零帧时端壳调此口摘挂点，帧恢复沿一到重挂。重复调无害。</summary>
+    /// <summary>分诊口（IVideoSinkDiagnostics）：外部请求摘引擎回直出。重复调无害；
+    /// 摘后起周期重试（兜底不是终态，老板 2026-12-04 拍板口径）。</summary>
     public void DetachVideoSink()
     {
         _main.Post(() =>
         {
             if (_engineSink is not { } sink) return;
-            RetireEngineSink();
-            global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 分诊口摘引擎回直出（vc172 水位闸）");
+            RetireEngineSink("外部分诊请求");
+            global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 分诊口摘引擎回直出");
             if (_surfaceHandle != IntPtr.Zero && _player is not null)
             {
                 try
@@ -595,8 +668,39 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 }
                 catch { /* 挂面失败走错误沿自救 */ }
             }
+            EnsureEngineRetry(); // 兜底直出起周期重试（AI 缓过来自动回归，不靠换台）
         });
     }
+
+    /// <summary>引擎挂点在班读数（IVideoSinkDiagnostics）：诊断与壳层守卫让路判据用。</summary>
+    public bool IsEngineAttached => _engineSink is not null;
+
+    /// <summary>AI 推理在班读数（IVideoSinkDiagnostics）：真=渲染线程正跑推理（忙非死）。</summary>
+    public bool EngineAiBusy => _engineSink is { } s && s.AiBusy;
+
+    /// <summary>最近一次摘引擎原因（IVideoSinkDiagnostics 诊断读数；null=从未摘过）。</summary>
+    public string? LastEngineDetachReason => _lastDetachReason;
+
+    /// <summary>直出态周期重试（自终止轮询）：兜底直出后每 30 秒试一次重挂，挂回即停——
+    /// 老板 2026-12-04 拍板「兜底不是终态，AI 缓过来自动回归」。工厂不在（引擎关）不重试。</summary>
+    private void EnsureEngineRetry()
+    {
+        if (_engineRetryScheduled) return;
+        if (VideoSinkFactory is null) return; // 引擎关（设置开关/未认证）：直出是本意，不重试
+        _engineRetryScheduled = true;
+        _main.PostDelayed(() =>
+        {
+            _engineRetryScheduled = false;
+            if (_player is null || _engineSink is not null) return; // 已释放/已重挂：重试终局
+            if (_surfaceHandle == IntPtr.Zero) return;        // 无面可挂：等下次挂面沿
+            global::Android.Util.Log.Info("TaoLive", "[引擎挂点] 直出态周期重试重挂（帧恢复沿回归口径）");
+            _ = AttachSurfaceAsync(_surfaceHandle); // 挂回成功=探针自然续班；再失败=下轮再试
+            EnsureEngineRetry(); // 未挂回前续排（AttachViaEngine 成功后 _engineSink 非空，下轮自终止）
+        }, EngineRetryIntervalMs);
+    }
+
+    /// <summary>直出态重试间隔（毫秒）：30 秒一试，代价有界（一次解码器换面）。</summary>
+    private const long EngineRetryIntervalMs = 30_000;
 
     /// <summary>分诊事件（IVideoSinkDiagnostics）：挂点失活沿，端壳据此对账。</summary>
     public event EventHandler<string>? VideoSinkUnhealthy;
@@ -611,10 +715,16 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
     /// <summary>源帧率读数（画质显示用）：逐帧回调格式参数，未探得 null。</summary>
     public float? SrcFrameRate => _srcFrameRate;
 
+    private long _renderedFrames; // 全量出帧账（12-04 真机实锤：10Hz 节流拍把 25 帧源数成 8——实测帧率必须数帧不数拍）
+
+    /// <summary>全量出帧计数（每帧自增，不受 10Hz 节流限制）：实测帧率滑窗取差值用。</summary>
+    public long RenderedFrames => System.Threading.Volatile.Read(ref _renderedFrames);
+
     /// <summary>帧回调上报（vc189 接线，老线 vc76 口径 10Hz 节流）：渲染线程高频回调按 100ms 拍合并；
     /// 内核已释放（_player 为空）后的在途回调即弃。帧率先记账再节流（每帧都更新，不受拍限制）。</summary>
     internal void HandleFrameAboutToBeRendered(float? frameRate)
     {
+        System.Threading.Interlocked.Increment(ref _renderedFrames); // 全量出帧账先行（每帧都记，节流只限事件拍）
         if (frameRate is { } fr && fr > 0) _srcFrameRate = fr;
         if (_player is null) return;
         var now = DateTimeOffset.UtcNow;
@@ -645,11 +755,28 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
             }
             Volatile.Write(ref _bufferedMsSnapshot, System.Math.Max(0, buffered - position));
             Volatile.Write(ref _hasReadingSnapshot, true);
+            // 播放位置绝对时刻（对帧精度批）：窗口头 PDT + 窗口内偏移=内容绝对时刻；无 PDT 清单按 0（无锚点）
+            long pdtMs = 0;
+            try
+            {
+                // Media3 绑定口径（1.11.1 实核）：Timeline 无 Window 实例属性，getWindow(int, Window) 为填充式——
+                // 先建空 Window 再 GetWindow(当前媒体项序号, window) 回填，读窗口头 PDT（对帧精度批）
+                if (_player.CurrentTimeline is { } timeline)
+                {
+                    var window = new Timeline.Window();
+                    timeline.GetWindow(_player.CurrentMediaItemIndex, window);
+                    var startMs = window.WindowStartTimeMs;
+                    if (startMs > 0) pdtMs = startMs + position;
+                }
+            }
+            catch { /* 时间轴未就绪按无锚点 */ }
+            Volatile.Write(ref _positionPdtMsSnapshot, pdtMs);
         }
         catch
         {
             Volatile.Write(ref _bufferedMsSnapshot, 0L);   // 内核已释放等边界：按无读数
             Volatile.Write(ref _hasReadingSnapshot, false);
+            Volatile.Write(ref _positionPdtMsSnapshot, 0L);
         }
     }
 
@@ -676,6 +803,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 case BasePlayer.InterfaceConsts.StateReady:
                     _owner.SetState(KernelState.Playing);
                     _owner.RaiseBuffering(new BufferStats { BufferedDurationMs = Volatile.Read(ref _owner._bufferedMsSnapshot) }, false);
+                    _owner.ApplyPendingSeek();   // 对帧寻位落位沿（对帧精度批）：时间轴就绪即按挂账寻位
                     break;
                 case BasePlayer.InterfaceConsts.StateEnded:
                     _owner.SetState(KernelState.Ended);

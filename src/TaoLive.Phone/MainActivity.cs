@@ -84,9 +84,8 @@ public partial class MainActivity : Activity
     private bool _watchdogStopped;
     private long _lastVideoFrameAtMs;   // #75 音画同出兜底：最近一次视频帧单调时刻（0=尚未出过帧）
     private int _stallRebuildCount;     // #75：同源快速重建连续计数（有帧即清账，2 次封顶切线路）
-    private int _zeroFrameWaterDetaches; // vc172：零帧兜底水位闸摘引擎计数（有帧/换台清账，2 次封顶交回重建）
     private int _silentReviveCount;     // 断流终态静默续命计数（老板令 2026-12-03：出画后有水断流内部代点「立即重试」；Playing/换台清账，封顶对齐「断流重试次数」旋钮）
-    private static int SilentReviveCap => MainPlaybackManager.SelfHealMaxAttempts; // 与判据/提示同账：断流重试次数旋钮（出厂 6）
+    private static int SilentReviveCap => MainPlaybackManager.SelfHealMaxAttempts; // 与判据/提示同账：断流重试次数旋钮（默认不限制，哨兵 0=不封顶）
     private long? _zeroFrameSinceMs;    // vc160 刀②⑤：开画放行后从未出帧的首帧宽限账起点（有帧/递进/换台/过渡/挂面即清）
     private readonly FrameStopJudge _frameJudge = new(); // vc160 刀④：帧停/卡顿分判器（基线静态账跨壳存活）
     private long? _failoverAtMs; // 换源黑屏埋点账（黑屏镜黄④）：换源起点 → Playing 出画恢复时长落运行台账
@@ -226,6 +225,9 @@ public partial class MainActivity : Activity
         // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
         SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
         _subEnabled = _prefs.GetBoolean("sub_enabled", true); // AI 版 vc27（老板 2026-12-03 令「所有开关都默认开」）：默认开
+        // 会话层台账出口先接再装配（2026-12-04 装载排查批）：AI 内核装载走后台线程，出口后接会丢装载失败原因——
+        // 老板真机日志只有「内核未装载」没有失败原因行，就是这条竞态
+        TaoLive.Session.SessionTrace.Sink = m => CrashNet.Record(m);
         // 引擎装配（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：TaoAura 引擎（含 AI 优化站）接回播放链路；
         // 装配任何异常只落日志不挡启动，播放稳定性红线
         AuraWiring.Attach(this, _prefs!);
@@ -358,6 +360,8 @@ public partial class MainActivity : Activity
                 if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _videoW = e.Width;
                 _videoH = e.Height;
+                // 源尺寸灌引擎（老板 2026-12-04 令「源是多少就以多少输入」）：AI 站输入跟源走
+                TaoAura.Video.AuraVideoEngine.Current.SetVideoSize(e.Width, e.Height);
                 ApplyVideoAspect(); // 真实比例到手即重算
             });
         }
@@ -421,16 +425,32 @@ public partial class MainActivity : Activity
                 // List/Queue 并发读写即断；注释「渲染线程回调落主线程执行」自本修起为真。
                 _main.Post(() =>
                 {
-                // vc66：帧账只认当前会话的内核——非当前内核的帧不替当前台续零帧账（只出声兜底不失明）
-                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
+                // vc66：帧账只认当前会话的内核——非当前内核的帧不替当前台续零帧账（只出声兜底不失明）；
+                // 实测帧率账同口径清零（换内核/换台不留旧账，读数不串台）
+                if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel))
+                {
+                    _fpsWinStartMs = null; _fpsWinLastTotal = 0; _measuredFps = 0f;
+                    return;
+                }
                 _lastVideoFrameAtMs = System.Environment.TickCount64; // #75 音画同出兜底：视频帧活着，账随帧走
                 _zeroFrameSinceMs = null; // vc160 刀②⑤：帧活着，首帧宽限账清
                 _stallRebuildCount = 0; // vc178：真帧到达才清重建递进账（原在守卫窗口分支清，被「介入即重置」自清死锁，递进永远「第 1 次」）
-                _zeroFrameWaterDetaches = 0; // vc178：同口径，真帧到达才清水位闸账（连摘 2 次升级才能走到）
                 // vc160 刀④：帧判器事件驱动记账（换台/换线清零在 SwitchToCurrent/换线钩子）
                 _frameJudge.Reset(c.CurrentChannel?.Id ?? "", c.CurrentLineIndex);
                 _frameJudge.RecordFrame(atUtc);
                 pulse.Record(atUtc);
+                // 实测帧率滑窗（老板 12-04 令「不要码率 要帧率FPS」）：2 秒窗实测出帧率。
+                // 12-04 真机实锤（老板点破）：账必须数内核全量出帧（每帧自增），不能数本事件 10Hz 节流拍——
+                // 数拍把 25 帧源记成 8，假低。拍只当采样钟，帧数取 RenderedFrames 差值。
+                long fpsNowMs = System.Environment.TickCount64;
+                long totalNow = kernel.RenderedFrames;
+                if (_fpsWinStartMs is null || fpsNowMs - _fpsWinStartMs.Value >= 2000)
+                {
+                    if (_fpsWinStartMs is { } ws && fpsNowMs > ws && totalNow >= _fpsWinLastTotal)
+                        _measuredFps = (float)((totalNow - _fpsWinLastTotal) / ((fpsNowMs - ws) / 1000.0));
+                    _fpsWinStartMs = fpsNowMs;
+                    _fpsWinLastTotal = totalNow;
+                }
                 // 起播流畅台账（真机反馈批#12 统计令 2026-11-15，统计不能少）：首帧出画到平稳的时长落
                 // 运行台账，修复效果（门槛 12 秒+预取让路）真机验收按此行核。平稳判据=首帧满 20 秒且
                 // 当前无疑点游程；窗内有疑点如实带出，不美化。
@@ -574,7 +594,7 @@ public partial class MainActivity : Activity
         _ = Task.Run(() => _scheduler!.RunAsync(CancellationToken.None)); // 进程级常驻：随进程生死
         // 埋点补充（真机反馈批 2026-11-15）：会话/管理器/取票/预热/内核各层台账出口统一接 CrashNet——
         // 层向纪律由静态委托承接（Session/Catalog/Players 不反向依赖 Tv），未接线的层打点此前只进 logcat。
-        TaoLive.Session.SessionTrace.Sink = m => CrashNet.Record(m);
+        // 会话层出口已提前至引擎装配前（2026-12-04 装载排查批），此处不再重复赋值
         TaoLive.Cache.CacheTrace.Sink = m => CrashNet.Record(m); // vc164 诊断刀：缓存层台账同出口
         TaoLive.Catalog.TicketResolver.Reporter = m => CrashNet.Record(m);
         TaoLive.Catalog.ChannelWarmer.Reporter = m => CrashNet.Record(m);
@@ -867,8 +887,9 @@ public partial class MainActivity : Activity
             // 已出过画=画面保持最后一帧；未出过画=维持 Loading/遮罩现状，不升级空态。
             // 后台闸（vc117 口径沿用）：后台冻结期静默重连不发起——重连=重播内核=后台出声后门
             // （切后台偶发音频残留实锤归因：后台断流被静默续命救活继续出声），回前台 OnResume 统一续播/重接。
-            // 静默续命连败达「断流重试次数」封顶（救不回），按原样铺底+空态。
-            if (!_isBackgrounded && _silentReviveCount < SilentReviveCap)
+            // 静默续命连败达「断流重试次数」封顶（救不回），按原样铺底+空态；
+            // 老板 12-04 令：档位含「不限制」（哨兵 0）——0=不封顶，一直静默续命。
+            if (!_isBackgrounded && (SilentReviveCap <= 0 || _silentReviveCount < SilentReviveCap))
             {
                 _silentReviveCount++;
                 ResetQualityRampForRebuild(); // 静默重连归零重爬（老板 12-03 令）：从最低档重走升档
@@ -1747,7 +1768,6 @@ public partial class MainActivity : Activity
         _zeroFrameSinceMs = null; // vc160 刀②⑤：换台清首帧宽限账，新台重新起算
         _stallRebuildCount = 0;
         _silentReviveCount = 0; // 换台清静默续命账（新台重新起算，旧台续命账不带入）
-        _zeroFrameWaterDetaches = 0; // vc172：换台清水位闸账
         _videoW = 0; _videoH = 0; // 换台清视频宽高账（老板 2026-12-02 令）：新台探得前回落 16:9
         _gateDot = GateDotState.Accumulating; // 换台圆点回灰（攒流中），首帧到沿变绿
         // 频道上下文由内核 Play 自取（每会话独享内核，双实例不共用上下文）
@@ -2311,17 +2331,10 @@ public partial class MainActivity : Activity
             }
             return;
         }
-        // 主信号闸（vc172，老板 2026-12-01 04:53 令「为什么有水还换源」）：零帧递进前先问水位——
-        // 有货（≥1秒）不重建不清窗，摘引擎回直出走分诊；连摘 2 次仍零帧才交回重建。
-        // 真机 04:52 实锤：14.9 秒存货零帧重建，整窗清零后官方源 403 灌不进、备源不可达，
-        // 有货白扔且再灌不回——水位闸拦住这一刀，货还在，帧恢复沿一到就出画。
-        if (FaithfulAheadMs() is { } waterMs && waterMs >= 1_000 && _zeroFrameWaterDetaches < 2)
-        {
-            _zeroFrameWaterDetaches++;
-            CrashNet.Record($"[只出声兜底] 零帧但水位 {waterMs}ms≥1000ms——有货不重建，摘引擎回直出（第 {_zeroFrameWaterDetaches} 次）");
-            (cur.Kernel as IVideoSinkDiagnostics)?.DetachVideoSink();
-            return; // _lastVideoFrameAtMs 已重置：重计 20 秒窗给恢复沿证明时间
-        }
+        // 水位闸摘引擎退场（老板 2026-12-04 拍板「无论水多水少必须过 AI 出」）：vc172 口径作废——
+        // 零帧不再因「有货」摘引擎回直出；AI 在班让路（下两行），AI 不在班仍零帧交回源侧递进（重建/切线/换源）。
+        // AI 推理在班让路（2138 班甲同源口径）：忙非死，宽限窗内静默等首帧/预热，不递进不清账。
+        if (cur.Kernel is IVideoSinkDiagnostics diag && diag.EngineAiBusy) return;
         if (_stallRebuildCount < 2)
         {
             // vc179 断粮快切第二刀（vc178 云测实锤：备源挂起型断供——首帧后断供但无 403 不入冷却账，
@@ -2492,16 +2505,20 @@ public partial class MainActivity : Activity
     private string _lastQuality = "";         // 画质上一拍（转屏重建用）
     private long? _lastReadoutAheadMs;        // 读数上一拍：读不出保持上一拍，不闪归零
     private bool _readoutLandscape;           // 当前竖排/横排模式（转屏切换重建文本）
+    private long? _fpsWinStartMs;             // 实测帧率滑窗起点（老板 12-04 令「不要码率 要帧率FPS」：内核不报帧率时用实测账）
+    private long _fpsWinLastTotal;            // 滑窗起点时的内核全量出帧计数（12-04 实锤：数 10Hz 节流拍把 25 帧源记成 8，改数帧不数拍）
+    private float _measuredFps;               // 最近一窗实测帧率（换内核/会话清账，真实不虚标）
 
     /// <summary>常驻读数文案单点（定稿版6）：时间用时分秒汉字单位，不用全角冒号。</summary>
     private static string PersistentReadoutLine(long aheadMs) =>
         $"实时水位·{(int)Math.Round(aheadMs / 1000.0)}秒｜画面时刻·{DateTime.Now.AddMilliseconds(-aheadMs).ToString("HH'时'mm'分'ss'秒'", System.Globalization.CultureInfo.InvariantCulture)}";
 
-    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」＋六条拍板令「分辨率+码率双读数、
-    /// AI 带档位标记、判档结果上屏」）：AI 站开着=AI 后值——超分开=AI 输出目标（屏幕真实分辨率，
-    /// 系统实读无人为上限）、插帧开=屏幕真实刷新率（同令「目标跟屏走，8K/165 也照追」）；
-    /// AI 关/异常/拿不到 AI 后值=源数据（解码器实际输出+源帧率）；码率=智能账当前生效上限（真实管理值）；
-    /// AI 在干活带档位标记（如 1080P·8M·AI·S），判档结果直接上屏；连源数据都拿不到才「—」。
+    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」＋12-04 改口令「不要码率 要帧率FPS」）：
+    /// AI 真在产出（近 3 秒真出过帧，12-04 审计风险一修法：装载≠产出，每帧失败不虚挂）=AI 后值——
+    /// 超分产出=AI 实际输出尺寸（12-04 审计风险二修法：用内核回写实际值，不用 AiOutW/H 目标值冒充）、
+    /// 插帧产出=屏幕真实刷新率（「目标跟屏走，8K/165 也照追」）；
+    /// AI 关/异常/装载但无产出=源数据（解码器实际输出+源帧率，内核不报帧率时用 2 秒滑窗实测账，真实不虚标）；
+    /// AI 真在产出带档位标记（如 1080P·25·AI·S），判档结果直接上屏；连源数据都拿不到才「—」。
     /// 逐秒跟刷由秒泵驱动，本函数只算当前一拍；任何异常不外溢（站口径）。</summary>
     private string QualityReadout()
     {
@@ -2510,23 +2527,24 @@ public partial class MainActivity : Activity
             var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
             float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
             int w = _videoW, h = _videoH;
-            if (enh.SrActive) { w = TaoAura.Video.AuraVideoPipeline.AiOutW; h = TaoAura.Video.AuraVideoPipeline.AiOutH; }
-            float fps = srcFps ?? 0f;
-            if (enh.FiActive) fps = TaoAura.Video.AuraVideoEngine.DisplayRefresh; // 插帧目标跟屏真实刷新率走（系统实读，无人为上限）
+            if (enh.SrProducing)
+            {
+                // 实际输出优先（风险二修法）：内核没回写实际值时回退源尺寸，不拿目标值冒充
+                if (enh.LastOutW > 0) { w = enh.LastOutW; h = enh.LastOutH; }
+            }
+            // 实测优先（12-04 真机实锤：CCTV1 源自报帧率 8，实播 25 稳如水位 14 秒——元数据假值不虚标）：
+            // 2 秒滑窗有账用实测账；实测未成形（起播头几秒）才用解码器自报值过渡
+            float fps = _measuredFps > 0 ? _measuredFps : (srcFps ?? 0f);
+            if (enh.FiProducing) fps = TaoAura.Video.AuraVideoEngine.DisplayRefresh; // 插帧产出跟屏真实刷新率走（系统实读，无人为上限）
             if (w <= 0 && fps <= 0) return "—";
             // 分辨率档按短边计（竖屏屏高 2400 不误标 4K；横竖屏同值，1080 屏恒 1080P）
             string res = w > 0 ? (Math.Min(w, h) >= 2000 ? "4K" : $"{Math.Min(w, h)}P") : "";
             string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
             string core = res.Length == 0 ? fr : (fr.Length == 0 ? res : $"{res}·{fr}");
             if (core.Length == 0) return "—";
-            // 码率（六条拍板令「分辨率+码率双读数」）：智能账当前生效上限，真实管理值不虚标
-            string br = _smartBitrate is { } smart ? $"{Math.Round(smart.CurrentCap / 1_000_000.0)}M" : "";
-            // AI 标+档位（六条拍板令）：AI 在干活带档位标记，判档结果一眼看清
-            string ai = enh.Active ? $"AI·{enh.Tier}" : "";
-            var parts = new List<string>(3) { core };
-            if (br.Length > 0) parts.Add(br);
-            if (ai.Length > 0) parts.Add(ai);
-            return string.Join("·", parts);
+            // AI 标+档位（六条拍板令）：AI 真在产出才带档位标记（风险一修法：装载但无产出不虚挂）
+            string ai = enh.SrProducing || enh.FiProducing ? $"AI·{enh.Tier}" : "";
+            return ai.Length == 0 ? core : $"{core}·{ai}";
         }
         catch { return "—"; }
     }
@@ -4590,7 +4608,9 @@ public partial class MainActivity : Activity
     {
         var session = _manager.Current;
         int attempts = session?.SelfHealAttempts ?? 0;
-        _emptyLeft.Text = $"信号中断 · 自动重试中（{attempts}/{MainPlaybackManager.SelfHealMaxAttempts}）"
+        // 老板 12-04 令：断流重试次数档含「不限制」（哨兵 0）——分母显 ∞，不显 0 误导
+        string capText = MainPlaybackManager.SelfHealMaxAttempts <= 0 ? "∞" : $"{MainPlaybackManager.SelfHealMaxAttempts}";
+        _emptyLeft.Text = $"信号中断 · 自动重试中（{attempts}/{capText}）"
             + (string.IsNullOrEmpty(extra) ? "" : $"\n{extra}");
         var right = new SpannableStringBuilder();
         AppendEmptyLink(right, "立即重试", RetryFromEmptyState);

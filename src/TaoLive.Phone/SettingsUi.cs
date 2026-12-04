@@ -236,6 +236,9 @@ public partial class MainActivity
 
         // 设置开关卡（流式行：一行摆多项）
         _settingsScroll = new MaxHeightScrollView(this, int.MaxValue);
+        // 滚动条修法（2026-12-04 老板真机截图令）：竖条常驻贴着开关/箭头列像压线（实测距控件仅 ~12px），
+        // 本页隐藏滚动条——滚动能力不变，视觉让位给右侧控件。
+        _settingsScroll.VerticalScrollBarEnabled = false;
         _settingsFlow = new FlowLayout(this, Dp(4), Dp(2));
         _settingsScroll.AddView(_settingsFlow, new FrameLayout.LayoutParams(-1, -2));
         page.AddView(_settingsScroll, new LinearLayout.LayoutParams(-1, -2));
@@ -564,6 +567,44 @@ public partial class MainActivity
             lines.Add($"✓ 内核：ExoPlayer 本地流内核 · 缓冲上限 {MaxBufText(AdvancedTuning.MaxBufferMs)} · 总内存 {mi.TotalMem / (1024L * 1024L * 1024L)}GB");
         }
         catch (Exception ex) { lines.Add($"! 内核检查失败：{ex.Message}"); }
+        // AI 能力账（老板 12-04 令「AI 优化后的质量数据」）：站状态+前后对比一行看清，生效与否不靠猜。
+        // 箭头左=源（AI 加工前），右=AI 后值；内核未装载如实写「原样直出」，不冒充有提升。
+        // 12-04 审计风险一修法：判据用「近 3 秒真有产出」而非「内核装载」——装载但每帧失败时如实写回直出。
+        // 12-04 审计风险二修法：超分右值用内核回写实际输出尺寸，无产出回退源尺寸，不拿 AiOutW/H 目标值冒充。
+        try
+        {
+            var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
+            // 引擎挂点在班读数（老板 2026-12-04 拍板「必须过 AI 出」）：直出=五条例外之一，如实标注是哪条+重试中
+            var diag = _processKernel as IVideoSinkDiagnostics;
+            if (!enh.Active)
+            {
+                // 装载结论直读（2026-12-04 排查批）：失败原因不用翻日志，诊断页一眼见分晓
+                lines.Add($"! AI：内核未装载（{TaoLive.Phone.AuraWiring.LastAttachNote}）· 超分/插帧全关（画面原样直出，无 AI 后值）");
+            }
+            else if (diag is { } d && !d.IsEngineAttached)
+            {
+                // 兜底直出（老板 12-04 拍板口径）：只有 AI 异常才直出，摘因如实带出+周期重试中
+                lines.Add($"! AI：异常兜底直出（摘因：{d.LastEngineDetachReason ?? "未知"}）· 每 30 秒重试重挂中，挂回即回归 AI");
+            }
+            else if (!enh.SrProducing && !enh.FiProducing)
+            {
+                lines.Add("! AI：内核已装载但近 3 秒无产出帧 · 画面原样直出（AI 每帧失败或预热中，如实显示不虚标）");
+            }
+            else
+            {
+                float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
+                float srcF = srcFps ?? (_measuredFps > 0 ? _measuredFps : 0f);
+                string srPart = enh.SrProducing
+                    ? $"超分 {(enh.LastInW > 0 ? $"{enh.LastInW}x{enh.LastInH}" : (_videoW > 0 ? $"{_videoW}x{_videoH}" : "—"))}→{(enh.LastOutW > 0 ? $"{enh.LastOutW}x{enh.LastOutH}" : (_videoW > 0 ? $"{_videoW}x{_videoH}" : "—"))}（{enh.SrLevelText} 均 {enh.SrMeanMs:F1}ms/帧）"
+                    : "超分关";
+                string fiPart = enh.FiProducing
+                    ? $"插帧 {(srcF > 0 ? $"{srcF:F0}" : "—")}→{TaoAura.Video.AuraVideoEngine.DisplayRefresh:F0} 帧（均耗 {enh.FiMeanMs:F1}ms）"
+                    : "插帧关";
+                lines.Add($"✓ AI：档 {enh.Tier} · {srPart} · {fiPart}");
+                lines.Add($"✓ {TaoAura.Video.AuraAiProfile.Snapshot}");
+            }
+        }
+        catch (Exception ex) { lines.Add($"! AI 账读取失败：{ex.Message}"); }
         // vc146 刀④（老板 2026-11-28 20:23 批）：内核小库存读数挪统计页做参考——页头水位已改读缓存层真实库存
         // 开画闸三色（老板 2026-12-02 定稿）：快照纯文本以文字态呈现（绿=首帧已出/灰=攒流中/红=异常）
         lines.Add(BufferedMsNow() is { } kb
@@ -757,17 +798,26 @@ public partial class MainActivity
             // vc117 令15：行间 20dp（行上下留白撑开行距）+ 卡片留白加大（左右 12→20，内容离描边更远）
             // vc141 老板令（2026-11-28 17:41 真机截图「设置页的内容边距又多了 都没有跟标题对齐」）：
             // vc119 撤描边框后行内左右 20dp 成了叠边距（面板 20+行内 20=40dp，标题才 20dp）——
-            // 行内左右清 0，行内容落面板 20dp 边线与标题/分隔线对齐；上下 20dp 行距不动。
-            row.SetPadding(0, Dp(20), 0, Dp(20));
+            // 行内左右清 0，行内容落面板 20dp 边线与标题/分隔线对齐。
+            // 行高收敛（2026-12-04 老板真机截图令「每一行需要这么高吗」）：单行内容行上下 20dp 全是空白，
+            // 一屏装不下几行——上下收 14dp（行高仍 ≥48dp 触控下限），双行行随内容自适应。
+            row.SetPadding(0, Dp(14), 0, Dp(14));
             var txt = new LinearLayout(this) { Orientation = Orientation.Vertical };
             var n = new TextView(this) { Text = title, TextSize = UiScale.Item };
             n.SetTextColor(InkTranslucency.TextPrimary(this));
             InkTranslucency.ApplyReadabilityShadow(n);
             txt.AddView(n);
-            var d = new TextView(this) { Text = subtitle, TextSize = UiScale.Caption };
-            d.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
-            InkTranslucency.ApplyReadabilityShadow(d);
-            txt.AddView(d, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(UiScale.RowGapDp) }); // vc119 统一行距 10dp
+            // 对齐修法（2026-12-04 老板真机截图令「左右侧内容水平对齐了吗」）：副标题为空不再占位——
+            // 空 TextView 仍吃一行行高，把单行行标题顶离行中心（实测文字中心比开关/箭头中心高约 19px）：
+            // 右侧控件垂直居中、左侧文字被幽灵副标题垫起，看起来文字浮在控件上方。副标题只在有内容时入列，
+            // 单行行标题与右侧控件同中心对齐，行高同步回落一档。
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                var d = new TextView(this) { Text = subtitle, TextSize = UiScale.Caption };
+                d.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
+                InkTranslucency.ApplyReadabilityShadow(d);
+                txt.AddView(d, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(UiScale.RowGapDp) }); // vc119 统一行距 10dp
+            }
             row.AddView(txt, new LinearLayout.LayoutParams(0, -2, 1f));
             card.AddView(row);
             BindPressFeedback(row);
@@ -1611,11 +1661,15 @@ public partial class MainActivity
     /// vc12 死旋钮清理令：自愈门槛/回探/重试节奏/预取库存四组档位随行拆除（行无消费点，旋钮已死）。</summary>
     private static readonly int[] AdvLagSecSteps = { 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 }; // 落后目标 5 秒一档（老板令 2026-11-16）
     private static readonly int[] AdvFailoverCapSteps = { 1, 2, 3, 4, 5, 6, 8, 10 }; // 防快切闸：下限 1 次/分钟全局钳死（蓝图 v2.5），上限 10
-    private static readonly int[] AdvFailGateSteps = { 3, 4, 5, 6, 8, 10 }; // 断流重试次数：出画后连续致命错误判死档（老板 12-03 令接回旋钮，判据与提示同账）
+    private static readonly int[] AdvFailGateSteps = { 3, 4, 5, 6, 8, 10, 30, 0 }; // 断流重试次数：出画后连续致命错误判死档；0=不限制哨兵（老板 12-04 令：加 30/不限制两档，默认不限制）
+
+    /// <summary>断流重试次数文案：哨兵 0 显「不限制」，其余按次（与缓冲上限 MaxBufText 同口径）。</summary>
+    private static string FailGateText(int v) => v == AdvancedTuning.FailGateUnlimitedSentinel ? "不限制" : $"{v} 次";
+
     private static readonly int[] AdvStarveProbeSteps = { 30, 60, 120, 300 }; // 统一发令处探活道饥饿阈值（老板 2026-12-02 拍板加旋钮）
     private static readonly int[] AdvStarvePreheatSteps = { 60, 120, 300, 600 }; // 预热/订阅道饥饿阈值
-    // 缓冲三档（老板 2026-12-02 定稿：起播 1.2s / 播放中 30s / 上限 120s+不限制；毫秒存档，界面按秒展示）
-    private static readonly int[] AdvBufStartSteps = { 600, 800, 1000, 1200, 1500, 2000, 3000 };
+    // 缓冲三档（老板 2026-12-02 定稿接旋钮；起播默认改 7s：老板 12-04 令加 7 秒档并设为默认；毫秒存档，界面按秒展示）
+    private static readonly int[] AdvBufStartSteps = { 600, 800, 1000, 1200, 1500, 2000, 3000, 7000 };
     private static readonly int[] AdvBufOngoingSteps = { 8000, 15000, 30000, 45000, 60000 };
     private static readonly int[] AdvBufMaxSteps = { 60000, 120000, 240000, 0 }; // 0=不限制哨兵（Foundation.MaxBufferUnlimitedSentinelMs）
 
@@ -1734,8 +1788,8 @@ public partial class MainActivity
             // 与提示（空态「自动重试中（X/N）」分母）同吃这一个真实设置变量，不写死（vc12 拆的是死旋钮，本行有现役消费点）。
             AddTuningRow("断流救几次才判死换台",
                 AdvFailGateSteps,
-                () => $"断流重试次数：{AdvancedTuning.SelfHealFailGate} 次",
-                v => $"断流重试次数：{v} 次",
+                () => $"断流重试次数：{FailGateText(AdvancedTuning.SelfHealFailGate)}",
+                v => $"断流重试次数：{FailGateText(v)}",
                 v => { AdvancedTuning.Apply(v, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, AdvancedTuning.StarvePreheatSec); PushTuningToRuntime(); },
                 () => AdvancedTuning.SelfHealFailGate, v => v == AdvancedTuning.DefaultFailGate);
             // 统一发令处饥饿阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：
@@ -1752,7 +1806,7 @@ public partial class MainActivity
                 v => $"预热订阅插队阈值：{v} 秒",
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, v); PushTuningToRuntime(); },
                 () => AdvancedTuning.StarvePreheatSec, v => v == AdvancedTuning.DefaultStarvePreheatSec);
-            // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 1.2s/30s/120s，上限档含不限制
+            // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 7s/30s/120s（老板 12-04 令），上限档含不限制
             AddTuningRow("缓冲攒几秒才出画面",
                 AdvBufStartSteps,
                 () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",

@@ -67,6 +67,10 @@ public sealed class BufferStats
     /// <summary>读数通道是否真实上报（三备弱灌判定口径，老板 12-02 令）：false=内核无读数（未就绪/已释放），
     /// 会话层未上报不判弱灌；true 且水位 0=上报真实 0，判弱灌（半死源不报错但没水）。</summary>
     public bool HasReading { get; set; } = true;
+    /// <summary>当前播放位置绝对时刻（历元毫秒，PROGRAM-DATE-TIME 口径；null=清单无 PDT 或未就绪）。
+    /// 对帧对准锚点（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：换屏/重连/换线按此时刻
+    /// 寻位续播，不按水位估算——水位估不准 CDN 时差，PDT 是内容本身的绝对时刻。</summary>
+    public long? PositionPdtMs { get; set; }
 }
 
 public sealed class BufferConfig

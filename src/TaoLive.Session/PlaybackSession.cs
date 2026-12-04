@@ -36,10 +36,11 @@ public sealed class PlaybackSession : IPlaybackSession
     private const long SourceCoolingWindowMs = 30_000;
     /// <summary>断流硬上限（老板 12-03 令「判据与提示同吃一个真实设置变量，不写死」）：
     /// 出画后连续致命错误达此数停止重试、终态收口提示。端壳经 PushTuningToRuntime 下发
-    /// 「断流重试次数」旋钮（AdvancedTuning.SelfHealFailGate，出厂 6）；未下发按出厂值。</summary>
+    /// 「断流重试次数」旋钮（AdvancedTuning.SelfHealFailGate，出厂不限制）；未下发按出厂值。
+    /// 老板 12-04 令：加 30/不限制两档且默认不限制——哨兵 0=永不判死（Foundation.FailGateUnlimitedSentinel 同口径）。</summary>
     public static int? FatalErrorStreakCapOverride { get; set; }
     public static int FatalErrorStreakCap => FatalErrorStreakCapOverride ?? DefaultFatalErrorStreakCap;
-    internal const int DefaultFatalErrorStreakCap = 6;
+    internal const int DefaultFatalErrorStreakCap = 0; // 0=不限制哨兵（老板 12-04 令默认不限制）
     /// <summary>弱灌预警线（毫秒，静默重连极致化拍板 D，老板 2026-12-03 令）：水位低于此线即预热
     /// 热备（第二实例解码到首帧待命），真换屏时激活零等待——介入动作从「检测后才开始」变「提前备好」。</summary>
     public const int PreWarnFloorMs = 3_000;
@@ -465,6 +466,9 @@ public sealed class PlaybackSession : IPlaybackSession
             RaiseLineAdvanced(from, newSource, _failoverCount, reason);
             // 喂水窗口对齐（拍板 B）：旧水位=落后直播头深度，新会话起播位置≈旧播放位置
             target.SetFeedWindowMs(Interlocked.Read(ref _bufferedStockMs));
+            // 对帧对准（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：旧播放位置按 PDT 锚定——
+            // 喂水窗口头先裁到目标段，切换后按窗口偏移寻位；无 PDT 锚点回退水位回退口径
+            var (alignOffsetMs, alignBackMs) = await PrepareAlignAsync(target, ct).ConfigureAwait(false);
             var feedUrl = target.TakeFeedUrl() ?? newSource.Url;   // 本地水整包喂入；非 HLS 直连原址
             var headers = BuildLoadHeaders(newSource, feedUrl);
             // 对帧原子切换（拍板 A）：预热命中直接激活；未命中现场预装载——旧画面全程播到激活沿，零冻结
@@ -474,6 +478,7 @@ public sealed class PlaybackSession : IPlaybackSession
                 _lastHeaders = headers;
                 _preloadedRoute = null;   // 预热实例已转正
                 _chasing = false;
+                await SeekAlignedAsync(alignOffsetMs, alignBackMs).ConfigureAwait(false);   // 激活即寻位
                 if (from is not null) _pool.AdoptStandby(from);
                 return true;
             }
@@ -485,11 +490,53 @@ public sealed class PlaybackSession : IPlaybackSession
             _chasing = false;
             await _kernel.LoadAsync(_lastLoadedUrl, _lastHeaders, CancellationToken.None).ConfigureAwait(false);
             await _kernel.PlayAsync(CancellationToken.None).ConfigureAwait(false);
+            await SeekAlignedAsync(alignOffsetMs, alignBackMs).ConfigureAwait(false);   // 降级路同口径寻位
             // 旧源处置（铁律 9）：活着转热备继续攒水（已在池幂等不动），确认死了交池补位
             if (from is not null) _pool.AdoptStandby(from);
             return true;
         }
         finally { Interlocked.Exchange(ref _failoverInFlight, 0); }
+    }
+
+    /// <summary>对帧对准准备（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：换屏前取旧播放位置
+    /// 绝对时刻（PDT 锚点）——热备喂水窗口头裁到目标段，算出窗口内寻位偏移（亚秒级段内微调）；
+    /// 无 PDT 锚点回退水位回退口径（出过画且读数可靠才给，防攒流期大水位倒回）。返回 (窗口偏移, 回退量)。</summary>
+    private async Task<(long OffsetMs, long BackMs)> PrepareAlignAsync(StandbyWater target, CancellationToken ct)
+    {
+        long backMs = 0;
+        if (_everDrawn && Interlocked.Read(ref _bufferedStockMs) > 500)
+            backMs = Math.Min(Interlocked.Read(ref _bufferedStockMs) + 300, 15_000);
+        try
+        {
+            var stats = await _kernel.GetBufferStatsAsync(ct).ConfigureAwait(false);
+            if (stats.PositionPdtMs is not { } oldPosPdt || oldPosPdt <= 0) return (0, backMs);
+            target.AlignToPdtMs(oldPosPdt);   // 窗口头先裁到目标段（尽力对齐，绝不硬凑）
+            if (target.HeadPdtMs is not { } headPdt) return (0, backMs);
+            var off = oldPosPdt - headPdt;
+            var winDur = target.WindowDurationMs;
+            if (off < 0 || winDur <= 1500) return (0, backMs);   // 目标已滚出窗口：交内核沿窗口头钳制
+            SessionTrace.Emit($"[对帧] 换屏对准：目标PDT={oldPosPdt} 窗头={headPdt} 偏移={off}ms 窗长={winDur}ms");
+            return (Math.Min(off, winDur - 1500), backMs);
+        }
+        catch (Exception _ex) { SessionTrace.Emit($"[对帧] 对准准备失败按回退口径：{_ex.Message}"); return (0, backMs); }
+    }
+
+    /// <summary>对帧寻位（对帧精度批）：窗口偏移优先（PDT 锚点，亚秒级）；无锚点回退水位回退。
+    /// 内核不支持寻位能力=现状口径（不寻位不挡换屏）。</summary>
+    private async Task SeekAlignedAsync(long? windowOffsetMs, long fallbackBackMs)
+    {
+        if (_kernel is not IPositionSeekKernel seek) return;
+        try
+        {
+            if (windowOffsetMs is { } off)
+                await seek.SeekToWindowOffsetAsync(off, CancellationToken.None).ConfigureAwait(false);
+            else if (fallbackBackMs > 0)
+            {
+                SessionTrace.Emit($"[对帧] 无PDT锚点按水位回退对准：{fallbackBackMs}ms");
+                await seek.SeekBackAsync(fallbackBackMs, CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+        catch (Exception _ex) { SessionTrace.Emit($"[对帧] 寻位失败不致命：{_ex.Message}"); }
     }
 
     /// <summary>对帧原子切换（拍板 A）：预热命中零等待激活；未命中现场预装载（第二实例离屏解码到
@@ -587,6 +634,7 @@ public sealed class PlaybackSession : IPlaybackSession
         if (_sourceIndex + 1 < _sources.Count)
         {
             var from = _currentSource;
+            var alignBackMs = CaptureAlignBackMs();   // 对帧对准（对帧精度批）：换线前记旧播放深度
             _sourceIndex++;
             _retryCountOnCurrentSource = 0;
             _failoverCount++;
@@ -594,6 +642,7 @@ public sealed class PlaybackSession : IPlaybackSession
             RaiseLineAdvanced(from, _sources[_sourceIndex], _failoverCount, reason);
             await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
             await PlayCurrentSourceAsync(ct).ConfigureAwait(false);
+            await SeekAlignedAsync(null, alignBackMs).ConfigureAwait(false);   // 对帧对准：回退旧水位续播
         }
         else
         {
@@ -601,11 +650,14 @@ public sealed class PlaybackSession : IPlaybackSession
         }
     }
 
-    /// <summary>手动重试（Shim RebuildSameSource 口径）：当前源原样重连，不推进队列。</summary>
+    /// <summary>手动重试（Shim RebuildSameSource 口径）：当前源原样重连，不推进队列。
+    /// 对帧对准（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：重连后从直播边回退旧水位续播，
+    /// 消除重连跳直播头的内容前跳；未出画/零帧重建读数不可靠跳过（防攒流期大水位倒回）。</summary>
     internal async Task RebuildSameSourceAsync(CancellationToken ct)
     {
         if (_stopped || _currentSource is null) return;
         _retryCountOnCurrentSource = 0;
+        var alignBackMs = CaptureAlignBackMs();
         await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
         SetState(PlaybackState.Loading, "manual_retry");
         // 取票闸：同源重连也先换新票（死票重装同撞）；换不到按原地址走（直连源原样重连）
@@ -623,20 +675,31 @@ public sealed class PlaybackSession : IPlaybackSession
         var feedUrl = await ResolveFeedUrlAsync(_currentSource, url, ct).ConfigureAwait(false);
         await _kernel.LoadAsync(feedUrl, _lastHeaders, ct).ConfigureAwait(false);
         await _kernel.PlayAsync(ct).ConfigureAwait(false);
+        await SeekAlignedAsync(null, alignBackMs).ConfigureAwait(false);   // 对帧对准：回退旧水位续播
     }
 
-    /// <summary>手动换线（界面备源列表点选）：切到指定线重连。</summary>
+    /// <summary>手动换线（界面备源列表点选）：切到指定线重连。
+    /// 对帧对准（对帧精度批）：换线后按旧播放位置回退续播（跨源尽力，PDT 对不上按水位口径）。</summary>
     internal async Task SwitchLineAsync(int lineIndex, CancellationToken ct, string reason = "手动换线")
     {
         if (_stopped || lineIndex < 0 || lineIndex >= _sources.Count) return;
         var from = _currentSource;
+        var alignBackMs = CaptureAlignBackMs();
         _sourceIndex = lineIndex;
         _retryCountOnCurrentSource = 0;
         _failoverCount++;
         RaiseLineAdvanced(from, _sources[lineIndex], _failoverCount, reason);
         await _kernel.StopAsync(CancellationToken.None).ConfigureAwait(false);
         await PlayCurrentSourceAsync(ct).ConfigureAwait(false);
+        await SeekAlignedAsync(null, alignBackMs).ConfigureAwait(false);   // 对帧对准：回退旧水位续播
     }
+
+    /// <summary>对帧回退量（对帧精度批）：出过画且水位读数可靠才给（旧水位+300ms 余量，上限 15 秒）；
+    /// 未出画/攒流期读数不可靠返回 0（防大水位倒回重放）。</summary>
+    private long CaptureAlignBackMs()
+        => _everDrawn && Interlocked.Read(ref _bufferedStockMs) > 500
+            ? Math.Min(Interlocked.Read(ref _bufferedStockMs) + 300, 15_000)
+            : 0;
 
     /// <summary>按 URL 换线（老板令 12-02 19:2x 手动选源）：列表点选源行按地址定位，找不到不动。</summary>
     public async Task SwitchToUrlAsync(string url, CancellationToken ct)
@@ -787,7 +850,9 @@ public sealed class PlaybackSession : IPlaybackSession
         {
             // 断流硬上限（老板 12-02 拍板③）：出画后连续致命错误达 5 次，停止重试终态收口提示，
             // 不再走 ForceFailover 空转；首帧恢复出画即清零重计。
-            if (Interlocked.Increment(ref _fatalErrorStreak) >= FatalErrorStreakCap)
+            // 老板 12-04 令：档位含「不限制」（哨兵 0）——0=永不判死，只计数不收口。
+            var fatalCap = FatalErrorStreakCap;
+            if (fatalCap > 0 && Interlocked.Increment(ref _fatalErrorStreak) >= fatalCap)
             {
                 _ = Task.Run(async () =>
                 {

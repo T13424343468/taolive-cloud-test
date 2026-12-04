@@ -16,6 +16,7 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
     // 类引用进程级一次（单实例内核，类引用随进程生命周期，不随实例删——删错引用语义风险大于一个类引用）
     private static IntPtr _class;
     private static IntPtr _midInit, _midProcess, _midInterpolate, _midLevel, _midDispose;
+    private static IntPtr _midLoadNative, _midLoadLibrary, _midIsGpu;
     private static readonly object ClassInitLock = new();
 
     // DirectBuffer 包装缓存（零拷贝，AI 站插桩 12-03）：调用方（引擎管线）传稳定 HGlobal 指针，
@@ -45,15 +46,39 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
                 "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;IIFLjava/nio/ByteBuffer;I)Z");
             _midLevel = JNIEnv.GetStaticMethodID(_class, "nativeApplyLevel", "(I)Z");
             _midDispose = JNIEnv.GetStaticMethodID(_class, "nativeDispose", "()V");
+            _midLoadNative = JNIEnv.GetStaticMethodID(_class, "loadNative", "(Ljava/lang/String;)V");
+            _midLoadLibrary = JNIEnv.GetStaticMethodID(_class, "loadLibrary", "(Ljava/lang/String;)V");
+            _midIsGpu = JNIEnv.GetStaticMethodID(_class, "nativeIsGpu", "()Z");
         }
     }
 
-    /// <summary>装载模型资产（nativeInit，主线程一次；幂等）。失败返回 false=AI 站关。</summary>
+    /// <summary>装载原生库（装载修法 B，2026-12-04 真机实锤）：System.load 挪进随包 Java 类
+    /// com.taolive.kernel.TaoAiJni 内执行——Java 栈最近帧是 TaoAiJni 自身（PathClassLoader 加载），
+    /// ART 解析库归属类加载器不再依赖调用线程的 Java 帧；纯托管后台线程直调 JavaSystem.Load
+    /// 会因 VMStack.getStackClass1() 拿不到调用帧返回 null 类而 NPE（真机 getClassLoader null 实锤）。</summary>
+    public static void LoadNative(string libPath)
+    {
+        EnsureClass();
+        using var jstr = new Java.Lang.String(libPath);
+        JNIEnv.CallStaticVoidMethod(_class, _midLoadNative, new JValue(jstr));
+    }
+
+    /// <summary>按库名装载（同修法 B）：LoadLibrary 走本类帧解析，目录异常兜底路径同样确定性。</summary>
+    public static void LoadLibrary(string name)
+    {
+        EnsureClass();
+        using var jstr = new Java.Lang.String(name);
+        JNIEnv.CallStaticVoidMethod(_class, _midLoadLibrary, new JValue(jstr));
+    }
+
+    /// <summary>装载模型资产（nativeInit，主线程一次；幂等）。失败返回 false=AI 站关。
+    /// 线程自适应偏激进（老板 2026-12-04 令「默认可以跑到6成以上，只要不会卡设备」，电视端同步手机）：
+    /// 线程数统一取首装表 AiThreads（核数六成向上取整，2~6 封顶）；扛不住由调速器降档兜底。</summary>
     public bool Init(string assetDir)
     {
         EnsureClass();
         using var jstr = new Java.Lang.String(assetDir);
-        return JNIEnv.CallStaticBooleanMethod(_class, _midInit, new JValue(jstr), new JValue(2));
+        return JNIEnv.CallStaticBooleanMethod(_class, _midInit, new JValue(jstr), new JValue(DeviceCaps.AiThreads));
     }
 
     /// <summary>超分一帧；返回 false=本帧放弃 AI（帧仍交引擎，不吞）。
@@ -120,6 +145,17 @@ internal sealed class TaoAiKernelJni : TaoAura.Video.AuraAiEnhancer.INativeAiKer
     {
         EnsureClass();
         return JNIEnv.CallStaticBooleanMethod(_class, _midLevel, new JValue((int)level));
+    }
+
+    /// <summary>GPU 推理在班否（老板 2026-12-04 丙令）：init 自检失败回 CPU 后=false，调用方据此降输入档。
+    /// 查询失败按 CPU 口径返回 false（降档保守侧，宁可慢帧不爆帧）。</summary>
+    public bool IsGpu
+    {
+        get
+        {
+            try { EnsureClass(); return JNIEnv.CallStaticBooleanMethod(_class, _midIsGpu); }
+            catch { return false; }
+        }
     }
 
     public void Dispose()

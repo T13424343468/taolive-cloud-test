@@ -20,6 +20,9 @@ public static class AuraWiring
     /// <summary>引擎是否启用（壳层偏好读数；引擎上岗证 Certified 未过时读数不生效）。</summary>
     public static bool Enabled { get; private set; }
 
+    /// <summary>最近一次 AI 内核装载结论（诊断页直读；装载失败原因不用翻日志，2026-12-04 排查批）。</summary>
+    public static string LastAttachNote { get; private set; } = "装载中";
+
     /// <summary>启动装配（OnCreate 服务图建立后调用一次）：读偏好、初始化引擎总控（含 AI 站判档）、
     /// 注入视频挂点工厂、装载 AI 原生内核。
     /// 引擎初始化任何异常只落日志，不挡启动——播放稳定性红线。</summary>
@@ -51,6 +54,18 @@ public static class AuraWiring
             // （主线 vc 口径不变：主线仍默认关且未认证不生效；本分支为 AI 真机评估专用）
             AuraVideoEngine.Certified = true;
             Enabled = prefs.GetBoolean(PrefKey, true);
+            // 设备能力 AI 实测账接线（老板 2026-12-04 令「落设备能力表、可更新、越用越准」）：
+            // 账本落 taolive_prefs:caps_ai_profile，EMA 更新，判档时读账修正起步档
+            TaoAura.Video.AuraAiProfile.Wire(
+                load: () => prefs.GetString("caps_ai_profile", null),
+                save: s => prefs.Edit()?.PutString("caps_ai_profile", s)?.Apply());
+            TaoAura.Video.AuraAiEnhancer.ProfileReporter = TaoAura.Video.AuraAiProfile.Report;
+            // 能力表全量上诊断页（老板 2026-12-04 令「写完了就要用上，不要漏」）：硬解/芯片/GPU/内存账随装配落台账，
+            // 真机验收与判档排查有账可查，不再只躺在表里
+            TaoLive.Session.SessionTrace.Sink?.Invoke(
+                $"[Aura] 能力账：SoC={DeviceCaps.SoC} GPU={DeviceCaps.GpuRenderer} 核={DeviceCaps.Cores} " +
+                $"内存={DeviceCaps.RamTotalMb}MB 硬解avc={DeviceCaps.HwAvc} hevc={DeviceCaps.HwHevc} av1={DeviceCaps.HwAv1} " +
+                $"刷新={DeviceCaps.RefreshRate} 网络={DeviceCaps.NetworkType} AI线程={DeviceCaps.AiThreads}");
             if (!Enabled) return;
             if (context is Android.App.Activity activity)
                 AuraVideoEngine.Current.Initialize(activity);
@@ -111,16 +126,30 @@ public static class AuraWiring
                 "flownet.param", "flownet.bin",
             ];
             System.IO.Directory.CreateDirectory(assetDir);
-            using var assets = context.Assets;
+            var assets = context.Assets;
             if (assets == null) return false;
             foreach (var name in files)
             {
+                var rel = $"taoai_models/{name}";
                 var target = System.IO.Path.Combine(assetDir, name);
-                using var src = assets.Open($"taoai_models/{name}");
-                long expected = src.Length;
-                if (System.IO.File.Exists(target) && new System.IO.FileInfo(target).Length == expected) continue;
-                using var dst = System.IO.File.Create(target);
-                src.CopyTo(dst);
+                // 真机实锤（2026-12-04 老板日志）：资产流不可定位，Stream.Length 抛 NotSupportedException
+                // → 落位恒败 → AI 内核从未装载。长度探测改走 OpenFd（未压缩资产拿原长，快路径跳过）；
+                // 拿不到（压缩资产）整读内存取长比对，同长跳过、异长整写覆盖。
+                long? fdLen = null;
+                try { using var fd = assets.OpenFd(rel); fdLen = fd?.Length; } catch { /* 压缩资产无 fd，走整读 */ }
+                if (fdLen is long len && len > 0)
+                {
+                    if (System.IO.File.Exists(target) && new System.IO.FileInfo(target).Length == len) continue;
+                    using var src = assets.Open(rel);
+                    using var dst = System.IO.File.Create(target);
+                    src.CopyTo(dst);
+                    continue;
+                }
+                using var src2 = assets.Open(rel);
+                using var ms = new System.IO.MemoryStream();
+                src2.CopyTo(ms);
+                if (System.IO.File.Exists(target) && new System.IO.FileInfo(target).Length == ms.Length) continue;
+                System.IO.File.WriteAllBytes(target, ms.ToArray());
             }
             return true;
         }
@@ -152,6 +181,7 @@ public static class AuraWiring
             }
             if (emulator)
             {
+                LastAttachNote = "模拟器环境不装载";
                 TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] 模拟器环境（x86 翻译层），AI 内核不装载，AI 站关帧直通引擎");
                 return;
             }
@@ -159,26 +189,43 @@ public static class AuraWiring
             var assetDir = System.IO.Path.Combine(context.FilesDir?.AbsolutePath ?? ".", "taoai_models");
             if (!TryExtractModelAssets(context, assetDir))
             {
+                LastAttachNote = "模型资产落位失败";
                 TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 模型资产落位失败，AI 站关，帧直通引擎");
                 return;
             }
-            Java.Lang.JavaSystem.LoadLibrary("taoai"); // libtaoai.so 随包（NDK 产物；缺=AI 关，播放不受影响）
+            // 装载方式收口（2026-12-04 装载失败排查）：JavaSystem.LoadLibrary 依赖 JNI 调用栈的类加载器解析，
+            // 从无 Java 帧的后台线程调用时可能解析到 BootClassLoader → 包内 libtaoai.so 找不到 → UnsatisfiedLinkError。
+            // 改走 System.load 绝对路径直装（不走类加载器找库路径，确定性装载）；目录异常才回退原路径，异常统一落账。
+            string nativeDir = context.ApplicationInfo?.NativeLibraryDir ?? "";
+            string libPath = System.IO.Path.Combine(nativeDir, "libtaoai.so");
+            if (!string.IsNullOrEmpty(nativeDir) && System.IO.File.Exists(libPath))
+                TaoAiKernelJni.LoadNative(libPath); // 装载修法 B（2026-12-04 真机实锤）：System.load 挪进随包 Java 类，后台线程装载不再 NPE
+            else
+                TaoAiKernelJni.LoadLibrary("taoai"); // 兜底：目录异常时走类内 LoadLibrary（异常统一落账）
             var kernel = new TaoAiKernelJni(); // 所有权移交 AI 站（站释放时统一 Dispose，此处不 using）
             if (!kernel.Init(assetDir))
             {
+                LastAttachNote = "内核初始化失败（nativeInit=false）";
                 TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 内核初始化失败，AI 站关，帧直通引擎");
                 return;
             }
-            // 经公开接缝注入（引擎 Initialize 先以 null 判档，宿主装载成功后重判开站）
+            // 经公开接缝注入（引擎 Initialize 先以 null 判档，宿主装载成功后重判开站）；
+            // 设备能力统一走首装表（老板 2026-12-04 令「有这个表就统一用这个表，不要到处都去单独获取」）
             var engine = AuraVideoEngine.Current;
-            string? soc = null;
-            try { if (OperatingSystem.IsAndroidVersionAtLeast(31)) soc = Android.OS.Build.SocModel; } catch { soc = null; }
-            engine.AiEnhancer.Initialize(socModel: soc, gpuRenderer: null, totalMemBytes: 0, cpuCores: 0, nativeKernel: kernel);
+            // 丙令（2026-12-04 拍板）：CPU 回退机把 AI 输入档封到 640×360 实时档；GPU 机不设限（源是多少就以多少输入）。
+            // IsGpu 查询失败按 false=CPU 保守侧（包装层已兜），封顶置账后建挂点/换源均按封顶档等比压。
+            if (!kernel.IsGpu) engine.SetAiInputCap(640, 360);
+            string? soc = string.IsNullOrEmpty(DeviceCaps.SoC) ? null : DeviceCaps.SoC;
+            string? gpuRenderer = string.IsNullOrEmpty(DeviceCaps.GpuRenderer) ? null : DeviceCaps.GpuRenderer;
+            engine.AiEnhancer.Initialize(socModel: soc, gpuRenderer: gpuRenderer,
+                totalMemBytes: DeviceCaps.RamTotalMb * 1024L * 1024L, cpuCores: DeviceCaps.Cores, nativeKernel: kernel);
             engine.AiEnhancer.OnModelAssetsReady(true);
+            LastAttachNote = "装载完成";
             TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] AI 原生内核装载完成，AI 站开");
         }
         catch (System.Exception ex)
         {
+            LastAttachNote = $"装载异常：{ex.Message}";
             TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] AI 原生内核未装载（AI 站关，帧直通引擎）：{ex.Message}");
         }
     }
@@ -191,5 +238,6 @@ internal sealed class AuraSinkAdapter(IAuraVideoSink sink) : IEngineVideoSink
     public void SetOutputSurface(Android.Views.Surface? target) => sink.SetOutputSurface(target);
     public bool IsFailed => sink.IsFailed;
     public long HeartbeatAgeMs => sink.HeartbeatAgeMs;
+    public bool AiBusy => sink.AiBusy; // 2138 班甲：忙≠死，内核探针据此放宽心跳判据
     public void Dispose() => sink.Dispose();
 }

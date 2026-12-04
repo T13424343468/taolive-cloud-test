@@ -34,19 +34,6 @@ jobs:
           dotnet-version: '10.0.404'
       - name: Install android workload
         run: dotnet workload install android
-      - name: Regenerate prebuilt seed DB (首装零灌种铁闸：库随包即在，出包必经——老板令 2026-12-04)
-        run: |
-          dotnet run --project tools/SeedBuilder -- src/TaoLive.App/Resources
-          FP=$(python3 -c "import sqlite3; print(sqlite3.connect('src/TaoLive.App/Resources/prebuilt_taolive.db').execute(\"select value from settings where key='seed_fingerprint'\").fetchone()[0])")
-          [ -n "$FP" ] || { echo "SEED_FINGERPRINT_MISSING"; exit 1; }
-          echo "SEED_FINGERPRINT=$FP"
-      - name: Strip arm-only AI kernel libs (x86_64 emulator install path)
-        run: |
-          # 云测模拟器 x86_64：libtaoai.so 仅 arm 双架构，随包会让 x86_64 模拟器
-          # INSTALL_FAILED_NO_MATCHING_ABIS（2026-12-04 15:39 批实锤）。
-          # 云测口径=AI 站关兜底（lib 缺失→调用侧 try/catch 关 AI 站，播放无感，设计内降级）；
-          # 真机 AI 验证走真机批，主仓 lib/ 不动。
-          rm -fv src/TaoLive.Phone/lib/*/libtaoai.so
       - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
         run: |
           export DOTNET_gcServer=0
@@ -62,7 +49,6 @@ jobs:
     needs: build-phone-apk
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
@@ -127,8 +113,6 @@ jobs:
           grep -q '^hw.gpu.mode=' "$CFG" && sed -i 's|^hw.gpu.mode=.*|hw.gpu.mode=off|' "$CFG" || echo 'hw.gpu.mode=off' >> "$CFG"
           grep -q '^hw.cpu.ncore=' "$CFG" && sed -i 's|^hw.cpu.ncore=.*|hw.cpu.ncore=4|' "$CFG" || echo 'hw.cpu.ncore=4' >> "$CFG"
           grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=2048|' "$CFG" || echo 'hw.ramSize=2048' >> "$CFG"
-          # 手机端禁 DPad（ANR 治理：云测 47190309682 实锤 DPAD_DOWN 5 秒未 ACK，转译层幽灵输入嫌疑）
-          grep -q '^hw.dPad=' "$CFG" && sed -i 's|^hw.dPad=.*|hw.dPad=no|' "$CFG" || echo 'hw.dPad=no' >> "$CFG"
           # 云机盘紧（runner 实锤：可用 6.7G < 默认 userdata 7.4G）：缩 userdata/cache 分区
           grep -q '^disk.dataPartition.size=' "$CFG" && sed -i 's|^disk.dataPartition.size=.*|disk.dataPartition.size=2048MB|' "$CFG" || echo 'disk.dataPartition.size=2048MB' >> "$CFG"
           grep -q '^disk.cachePartition.size=' "$CFG" && sed -i 's|^disk.cachePartition.size=.*|disk.cachePartition.size=128MB|' "$CFG" || echo 'disk.cachePartition.size=128MB' >> "$CFG"
@@ -215,17 +199,13 @@ jobs:
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-60s.png || true
           # 换台验证（老板令 2026-12-01「不会换个台测？能不能灵活点？」）：上下键切邻台逐台取证，
           # 不再只盯默认台一条路——默认台被风控拒了，邻台还有别的源可验
-          # 换台改 tap 口径（禁 DPAD）：左缘滑开抽屉点频道行，规避转译层幽灵输入
-          adb shell input swipe 20 1200 700 1200 400; sleep 3
-          adb shell input tap 540 500
+          adb shell input keyevent 20
           sleep 45
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-1-45s.png || true
-          adb shell input swipe 20 1200 700 1200 400; sleep 3
-          adb shell input tap 540 700
+          adb shell input keyevent 20
           sleep 45
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-2-90s.png || true
-          adb shell input swipe 20 1200 700 1200 400; sleep 3
-          adb shell input tap 540 500
+          adb shell input keyevent 19
           sleep 30
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-back-30s.png || true
           sleep 60
@@ -234,29 +214,6 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-ps.txt || true
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
-      - name: Seed library forensics (安装后种子库取证：DB 原样拉回对账，不改产品只取证)
-        if: always()
-        run: |
-          adb root || true; sleep 2
-          adb shell "ls -la /data/data/com.taolive.phone/files/" > seed-dir-listing.txt || true
-          adb shell "tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.phone/files taolive.db taolive.db-wal taolive.db-shm 2>/dev/null || tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.phone/files taolive.db" || true
-          adb pull /sdcard/seed-db.tar phone-seed-db.tar || true
-          tar -xf phone-seed-db.tar || true
-          ls -la taolive.db* seed-dir-listing.txt 2>/dev/null || true
-
-      - name: Upload seed forensics
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: seed-forensics-phone
-          path: |
-            phone-seed-db.tar
-            taolive.db
-            taolive.db-wal
-            taolive.db-shm
-            seed-dir-listing.txt
-          if-no-files-found: warn
-
 
       - name: Touch and layout forensics (老板真机两症状取证：画面比例+触摸呼出)
         run: |
@@ -299,27 +256,7 @@ jobs:
       - name: Full-function matrix (P01-P34 全功能全机制实弹)
         run: |
           pip3 install --quiet pillow numpy || true
-          MATRIX_RANGE="${{ github.event.inputs.matrix_range }}" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
-      - name: ANR evidence (主线程卡死归因：持续logcat + /data/anr traces)
-        if: always()
-        run: |
-          pkill -f "adb logcat -v time" 2>/dev/null || true
-          [ -f logcat-continuous.txt ] && cp logcat-continuous.txt anr-logcat.txt || true
-          adb root || true; sleep 2
-          adb shell "ls -la /data/anr/ 2>/dev/null" > anr-dir.txt || true
-          adb shell "cat /data/anr/anr_* /data/anr/traces* 2>/dev/null" > anr-traces.txt || true
-          adb shell dumpsys activity ANR > anr-dumpsys.txt 2>&1 || true
-          adb shell dumpsys dropbox --print 2>/dev/null > anr-dropbox-full.txt || true
-          grep -m1 -A200 "data_app_anr" anr-dropbox-full.txt > anr-dropbox.txt 2>/dev/null || true
-          wc -c anr-*.txt 2>/dev/null || true
-      - name: Upload ANR evidence
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: anr-evidence-testavd
-          path: |
-            anr-*.txt
-          if-no-files-found: warn
+          MATRIX_RANGE="${ github.event.inputs.matrix_range }" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()

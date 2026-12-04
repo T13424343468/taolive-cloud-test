@@ -66,6 +66,14 @@ Java_com_taolive_kernel_TaoAiJni_nativeInterpolate(JNIEnv* env, jclass,
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
+Java_com_taolive_kernel_TaoAiJni_nativeIsGpu(JNIEnv*, jclass)
+{
+    // GPU 推理在班否（老板 2026-12-04 丙令）：init 自检失败回 CPU 后=false，C# 侧据此降输入档
+    if (!g_kernel) return JNI_FALSE;
+    return g_kernel->is_gpu() ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
 Java_com_taolive_kernel_TaoAiJni_nativeApplyLevel(JNIEnv*, jclass, jint level)
 {
     if (!g_kernel) return JNI_FALSE;

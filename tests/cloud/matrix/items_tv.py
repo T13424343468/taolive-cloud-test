@@ -3,8 +3,10 @@
 
 屏幕基线：1920x1080 横屏；刺激以 Dpad 键为主（KEYCODE: 19上 20下 21左 22右 23中 4Back 82Menu 166Info）。
 """
+import re
+import subprocess
+from pathlib import Path
 from harness import *  # noqa: F401,F403
-from harness import _nodes  # 下划线名不随 * 导入，显式补
 
 
 def _list_open():
@@ -337,6 +339,86 @@ def i_T26():
     adb("svc", "wifi", "enable")
     wait(10)
     return ("EVID" if alive() else "FAIL", f"断网 Menu 呼出={opened}，存活", ["T26-menu-offline.png"])
+
+
+
+# ============ AI 机制矩阵批（2026-12-04 老板令「测试要覆盖到全功能全机制」三端同标） ============
+
+def _aura_row_text():
+    """从 ui dump 找音画质增强行，返回行文本（TV 行文案自带 开/关 态）。"""
+    for n in _nodes():
+        if "音画质增强" in n.get("text", ""):
+            return n["text"]
+    return None
+
+
+def _open_settings_tv():
+    """Menu 呼出设置面板（T03 同口径）。"""
+    key(82)
+    wait(2)
+    return _list_open() or _aura_row_text() is not None
+
+
+def i_T27():
+    # 设置面板音画质增强行可见（电视版 AI 落地批 2026-12-04）
+    if not _open_settings_tv():
+        return ("FAIL", "设置面板未呼出，前置不成立", ["T27-no-settings.png"])
+    shot("T27-settings")
+    txt = _aura_row_text()
+    return ("PASS" if txt else "EVID",
+            f"音画质增强行在面板：{txt[:30]}" if txt else "未检出音画质增强行，留走查",
+            ["T27-settings.png"])
+
+
+def i_T28():
+    # 开关切换持久化：Center 切关→重启→行文案应为「关」
+    if not _open_settings_tv():
+        return ("FAIL", "设置面板未呼出", ["T28-no-settings.png"])
+    before = _aura_row_text()
+    if before is None:
+        return ("EVID", "未检出音画质增强行", ["T28-no-row.png"])
+    node = find(text="音画质增强", contains=True)
+    if node is not None:
+        tap_node(node, wait=1.5)
+    shot("T28-toggled")
+    after_toggle = _aura_row_text()
+    subprocess.run(["adb", "shell", "am", "force-stop", PKG], capture_output=True, timeout=30)
+    time.sleep(3)
+    launch_app()
+    if not _open_settings_tv():
+        return ("EVID", "重启后面板未呼出，持久化留走查", ["T28-restart.png"])
+    shot("T28-after-restart")
+    after_restart = _aura_row_text() or ""
+    flipped = ("关" in after_toggle) if after_toggle else None
+    persisted = ("关" in after_restart) if after_restart else None
+    if flipped and persisted:
+        return ("PASS", f"切关生效且重启保持：{after_restart[:30]}", ["T28-toggled.png", "T28-after-restart.png"])
+    return ("EVID", f"切换已施：前={before[:20]} 后={after_restart[:30]}，态读留走查", ["T28-toggled.png", "T28-after-restart.png"])
+
+
+def i_T29():
+    # AI 内核装载 logcat 取证 + 开关恢复默认开
+    subprocess.run(["adb", "logcat", "-c"], capture_output=True, timeout=30)
+    subprocess.run(["adb", "shell", "am", "force-stop", PKG], capture_output=True, timeout=30)
+    time.sleep(2)
+    launch_app()
+    time.sleep(15)
+    log = adb("logcat", "-d", timeout=60)
+    hits = [ln for ln in log.splitlines() if re.search(r"taoai|aura|AiKernel|AiEnhancer", ln, re.I)]
+    Path("matrix-evidence").mkdir(exist_ok=True)
+    (Path("matrix-evidence") / "T29-ai-logcat.txt").write_text("\n".join(hits[:200]), encoding="utf-8")
+    # 恢复默认开：若当前为关则 Center 切回
+    if _open_settings_tv():
+        txt = _aura_row_text() or ""
+        if "关" in txt:
+            node = find(text="音画质增强", contains=True)
+            if node is not None:
+                tap_node(node, wait=1.5)
+            shot("T29-restored")
+        key(4)
+    return ("EVID" if hits else "FAIL",
+            f"AI 装载痕迹 {len(hits)} 行，留亲看走查" if hits else "logcat 无 AI 装载痕迹（x86_64 转译环境嫌疑，如实报）",
+            ["T29-ai-logcat.txt", "T29-restored.png"])
 
 
 ITEMS = [

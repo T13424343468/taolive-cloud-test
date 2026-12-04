@@ -54,6 +54,34 @@ public sealed class StandbyWater : IAsyncDisposable
     private readonly List<BufferedSegment> _window = new();  // 喂水滑动窗口（拍板 B）：暴露给内核的分片账
     private long _mediaSequence;                        // 喂水清单 MEDIA-SEQUENCE（窗口头淘汰递增）
     private long _feedWindowMs = DefaultFeedWindowMs;   // 喂水窗口毫秒（换屏前由会话层按旧播放深度对齐）
+    private long _alignTargetPdtMs;                     // 对帧对准目标（历元毫秒，对帧精度批）：0=未设；窗口头裁剪基准
+
+    /// <summary>窗口头段绝对时刻（历元毫秒；null=窗口空或头段无 PDT 账）。对帧寻位基准（对帧精度批）。</summary>
+    public long? HeadPdtMs
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (_window.Count == 0 || _window[0].PdtSec is not { } pdt) return null;
+                return (long)(pdt * 1000.0);
+            }
+        }
+    }
+
+    /// <summary>窗口总时长（毫秒）：对帧寻位越界钳制用。</summary>
+    public long WindowDurationMs
+    {
+        get
+        {
+            lock (_lock)
+            {
+                long total = 0;
+                foreach (var seg in _window) total += seg.DurationMs;
+                return total;
+            }
+        }
+    }
 
     /// <summary>热备源。</summary>
     public SourceInfo Source => _source;
@@ -437,6 +465,35 @@ public sealed class StandbyWater : IAsyncDisposable
         lock (_lock)
         {
             _feedWindowMs = Math.Clamp(windowMs, MinFeedWindowMs, MaxFeedWindowMs);
+        }
+    }
+
+    /// <summary>对帧对准（对帧精度批，老板 2026-12-04 令「进来对准，秒内」）：窗口头裁到目标时刻所在段，
+    /// 起播位置≈旧播放位置；头段无 PDT 账不动（尽力对齐，绝不硬凑）。目标早于窗口头（旧位置已滚出
+    /// 攒水账）不裁不追，交内核寻位沿窗口头钳制。</summary>
+    public void AlignToPdtMs(long targetPdtMs)
+    {
+        if (targetPdtMs <= 0) return;
+        lock (_lock)
+        {
+            _alignTargetPdtMs = targetPdtMs;
+            TrimWindowHeadLocked();
+        }
+    }
+
+    /// <summary>窗口头裁剪（锁内）：头段完整落在目标时刻之前才裁（保留与目标重叠的段作头），
+    /// MEDIA-SEQUENCE 同步递增防清单回退。</summary>
+    private void TrimWindowHeadLocked()
+    {
+        if (_alignTargetPdtMs <= 0) return;
+        var targetSec = _alignTargetPdtMs / 1000.0;
+        while (_window.Count > 1)
+        {
+            var head = _window[0];
+            if (head.PdtSec is not { } pdt) break;   // 头段无 PDT 账：停裁（绝不硬凑）
+            if (pdt + head.DurationMs / 1000.0 > targetSec) break;   // 头段与目标重叠：保留作头
+            _window.RemoveAt(0);
+            _mediaSequence++;
         }
     }
 

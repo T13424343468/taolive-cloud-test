@@ -22,6 +22,37 @@ public static class AuraWiring
 
     private static AuraAiEnhancer? _aiEnhancer;
 
+    // 设备能力账（Win 端首装表等价物，老板 2026-12-04 令「有表统一用表，不散读」）：启动读一次全生命周期共用
+    private static string? _soc;
+    private static string? _gpuRenderer;
+    private static long _totalMemBytes;
+    private static int _aiThreads = 2;
+
+    /// <summary>读设备能力账（启动一次）：内存走运行时账（TotalAvailableMemoryBytes=物理内存总量），
+    /// 芯片/GPU 名走注册表；任何读失败保持空值，判档按兜底口径走，不挡装配。</summary>
+    private static (string? Soc, string? Gpu, long MemBytes, int Threads) ReadDeviceCaps()
+    {
+        string? soc = null, gpu = null;
+        long mem = 0;
+        try { mem = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes; } catch { mem = 0; }
+        try
+        {
+            soc = Microsoft.Win32.Registry.GetValue(
+                @"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", null) as string;
+        }
+        catch { soc = null; }
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000");
+            gpu = key?.GetValue("DriverDesc") as string;
+        }
+        catch { gpu = null; }
+        // 线程自适应偏激进（老板 2026-12-04 令「默认可以跑到6成以上，只要不会卡设备」，三端同口径）：核数六成向上取整，2~6 封顶
+        int threads = Math.Clamp((int)Math.Ceiling(Math.Max(1, Environment.ProcessorCount) * 0.6), 2, 6);
+        return (string.IsNullOrWhiteSpace(soc) ? null : soc, string.IsNullOrWhiteSpace(gpu) ? null : gpu, mem, threads);
+    }
+
     /// <summary>引擎是否启用（壳层偏好读数；Win 帧通路与原生内核落地前，AI 站保持站关帧直通）。</summary>
     public static bool Enabled { get; private set; }
 
@@ -39,9 +70,10 @@ public static class AuraWiring
             var v = await settings.GetSettingAsync(PrefKey, CancellationToken.None).ConfigureAwait(false);
             Enabled = v != "0"; // 默认开（未存档=开；显式关过才关）
             _aiEnhancer = new AuraAiEnhancer();
-            // 启动判档（零微基准，只读系统信息）：Win 端芯片/GPU 串未接（AuraDeviceProbe 为安卓件），
-            // 按兜底口径落保守档（内存账未接=0 → C 档 AI 全关），真机验证批回灌档位表后再放档。
-            _aiEnhancer.Initialize(socModel: null, gpuRenderer: null, totalMemBytes: 0,
+            // 设备能力账（老板 2026-12-04 令「根据设备能力有就都开」+「有表统一用表，不散读」）：
+            // Win 端启动读一次存静态账（内存走运行时账，芯片/GPU 名走注册表），装配与内核装载共用，不散读
+            (_soc, _gpuRenderer, _totalMemBytes, _aiThreads) = ReadDeviceCaps();
+            _aiEnhancer.Initialize(socModel: _soc, gpuRenderer: _gpuRenderer, totalMemBytes: _totalMemBytes,
                 cpuCores: Environment.ProcessorCount, nativeKernel: null);
             // 原生内核后台装载（R1 口径：模型 IO 不挡启动首帧；装载完成重判注入接缝）
             _ = TryAttachAiKernelAsync();
@@ -91,7 +123,7 @@ public static class AuraWiring
                 return;
             }
             var kernel = new TaoAiKernelNative();
-            var ok = await Task.Run(() => kernel.Init(assetDir)).ConfigureAwait(false);
+            var ok = await Task.Run(() => kernel.Init(assetDir, _aiThreads)).ConfigureAwait(false);
             if (!ok)
             {
                 kernel.Dispose();

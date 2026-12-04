@@ -107,21 +107,19 @@ public class AuraAiEnhancerTests
     // —— 能力独立（老板 2026-12-04 令）：双轨护栏 ——
 
     [Fact]
-    public void TierB_SrOffFiOn_CanEatWhatItCan()
+    public void TierB_BothTracksOn_SrStartsSd320()
     {
+        // 六条拍板令（2026-12-04「全档全开」）：B 档不再硬关超分——双轨全开，档位只定超分起步档（Sd320），
+        // 起步后各轨按实际帧耗时独立升降（调速器管上下）
         using var enhancer = new AuraAiEnhancer();
         var kernel = new FakeKernel();
         enhancer.Initialize("TCL 50V8G", "Mali-G52 MP2", 0, 0, kernel); // 实测锚：B 档
         Assert.Equal(AuraAiTier.B, enhancer.Tier);
-        Assert.False(enhancer.SrActive); // B 档：超分吃不动直接关（起步口径）
-        Assert.True(enhancer.FiActive);  // 插帧照开
-        // 超分轨关但起步即到点：首帧是探测帧（试吃，能吃就升档）
+        Assert.True(enhancer.SrActive);  // 全档全开：超分轨开
+        Assert.True(enhancer.FiActive);  // 插帧轨开
+        Assert.Equal("Sd320", enhancer.SrLevelText); // 非 S 档超分从 320 档起步（档位只定起步档）
         var sr = enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _);
-        Assert.True(sr);   // 探测帧加工成功照常上屏（不白探）
-        Assert.Equal(1, kernel.ProcessCalls);
-        Assert.False(enhancer.SrActive); // 单次达标不回升（连续 3 次才升）
-        // 未到下次探测间隔：不吃帧
-        Assert.False(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _));
+        Assert.True(sr);   // 喂帧加工照常
         Assert.Equal(1, kernel.ProcessCalls);
         // 插帧轨独立照跑
         var fi = enhancer.TryInterpolate(IntPtr.Zero, IntPtr.Zero, 320, 180, IntPtr.Zero, 0);
@@ -130,21 +128,21 @@ public class AuraAiEnhancerTests
     }
 
     [Fact]
-    public void TierC_BothOff_ProbeCanRecover()
+    public void TierC_BothTracksOn_SrStartsSd320()
     {
+        // 六条拍板令（2026-12-04「全档全开」）：C 档不再硬关双轨——兜底保守档同样双轨全开，
+        // 起步档 Sd320，实际吃不吃得动由调速器按帧耗时独立升降
         using var enhancer = new AuraAiEnhancer();
         var kernel = new FakeKernel();
         enhancer.Initialize(null, null, 1024L * 1024 * 1024, 2, kernel); // 兜底保守档=C
         Assert.Equal(AuraAiTier.C, enhancer.Tier);
-        Assert.False(enhancer.SrActive);
-        Assert.False(enhancer.FiActive);
-        Assert.True(enhancer.ProbeDue);   // 关轨起步即到点：能吃就升档（老板令「都…可自动升档」）
+        Assert.True(enhancer.SrActive);
+        Assert.True(enhancer.FiActive);
+        Assert.Equal("Sd320", enhancer.SrLevelText); // C 档起步档同为 Sd320
         Assert.True(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _));
         Assert.Equal(1, kernel.ProcessCalls);
         Assert.True(enhancer.TryInterpolate(IntPtr.Zero, IntPtr.Zero, 320, 180, IntPtr.Zero, 0));
         Assert.Equal(1, kernel.InterpolateCalls);
-        Assert.False(enhancer.SrActive);  // 单次探测不回升
-        Assert.False(enhancer.FiActive);
     }
 
     [Fact]
@@ -188,25 +186,27 @@ public class AuraAiEnhancerTests
     [Fact]
     public void OffTrack_ProbesAfterInterval_AndRecoversAfterStreak()
     {
+        // 关轨探测回升护栏（六条拍板令后仍现役）：轨被异常/超预算关掉后，到点探测、
+        // 连续达标 ProbeOkStreakToUpgrade 次即回升——兜底不是终态（老板 2026-12-04 拍板口径）。
+        // 全档全开后起步无关轨，本用例用异常杀超分轨构造 Off 态。
         using var enhancer = new AuraAiEnhancer();
-        var kernel = new FakeKernel();
-        enhancer.Initialize("TCL 50V8G", "Mali-G52 MP2", 0, 0, kernel); // B 档：超分起步关
-        // 起步即到点：第 1 次探测（达标，不回升）
-        Assert.True(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _));
-        Assert.Equal(1, kernel.ProcessCalls);
-        Assert.False(enhancer.SrActive);
+        var kernel = new FakeKernel { ProcessThrow = new InvalidOperationException("超分炸了") };
+        enhancer.Initialize("TCL 50V8G", "Mali-G52 MP2", 0, 0, kernel); // B 档双轨开
+        Assert.False(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _)); // 异常帧不吞：返回 false 帧直通
+        Assert.False(enhancer.SrActive); // 异常杀轨：超分关（插帧不陪葬，见 SrException 用例）
+        kernel.ProcessThrow = null;      // 内核缓过来：探测帧可加工
         // 模拟到点：探测间隔常量 5 秒，测试用反射拨 _srLastProbeMs 到过去
         var field = typeof(AuraAiEnhancer).GetField("_srLastProbeMs",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         // 连续 3 次到点探测达标 → 超分轨回升
-        for (int i = 1; i < AuraAiEnhancer.ProbeOkStreakToUpgrade; i++)
+        for (int i = 0; i < AuraAiEnhancer.ProbeOkStreakToUpgrade; i++)
         {
             field.SetValue(enhancer, Environment.TickCount64 - AuraAiEnhancer.ProbeIntervalMs - 1);
             Assert.True(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _));
         }
         Assert.True(enhancer.SrActive); // 从 Off 探测回升（老板令「可自动升档」）
         Assert.True(enhancer.TryProcessFrame(IntPtr.Zero, 0, 320, 180, IntPtr.Zero, 0, out _, out _));
-        Assert.Equal(AuraAiEnhancer.ProbeOkStreakToUpgrade + 1, kernel.ProcessCalls);
+        Assert.Equal(AuraAiEnhancer.ProbeOkStreakToUpgrade + 2, kernel.ProcessCalls); // 杀轨 1 + 探测 3 + 回升后 1
     }
 
     [Fact]

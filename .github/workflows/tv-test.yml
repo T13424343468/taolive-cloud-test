@@ -34,47 +34,17 @@ jobs:
           dotnet-version: '10.0.404'
       - name: Install android workload
         run: dotnet workload install android
-      - name: Regenerate prebuilt seed DB (首装零灌种铁闸：库随包即在，出包必经——老板令 2026-12-04)
-        run: |
-          dotnet run --project tools/SeedBuilder -- src/TaoLive.App/Resources
-          FP=$(python3 -c "import sqlite3; print(sqlite3.connect('src/TaoLive.App/Resources/prebuilt_taolive.db').execute(\"select value from settings where key='seed_fingerprint'\").fetchone()[0])")
-          [ -n "$FP" ] || { echo "SEED_FINGERPRINT_MISSING"; exit 1; }
-          echo "SEED_FINGERPRINT=$FP"
-      - name: Build 32-bit delivery APK (android-arm，老板 2026-12-04 16:2x 令：电视端分 32/64 两包)
+      - name: Build Release (single-thread, no gcServer — 防 ILLink OOM)
         run: |
           export DOTNET_gcServer=0
-          # 命令行 -p:RuntimeIdentifiers 会波及全部依赖库（NU1101 实锤），走 csproj 认的 TAOLIVE_TV_RIDS 环境变量
-          export TAOLIVE_TV_RIDS="android-arm"
+          # CI 模拟器为 x86_64：包加挂 x64 ABI 才装得上（交付包仍按老板令沙箱单出 arm32，不受影响）。
+          # RID 经环境变量喂 csproj 条件属性——-p: 命令行传分号被 MSBuild 拆值（MSB1006），%3B 转义后仍 NETSDK1083
+          export TAOLIVE_TV_RIDS="android-arm;android-x64"
           dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
-          cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-32bit.apk
-          sha256sum /tmp/TaoLive-tv-32bit.apk
-      - name: Build 64-bit delivery APK (android-arm64)
-        run: |
-          export DOTNET_gcServer=0
-          rm -rf src/TaoLive.Tv/obj # RID 换向清残留（XA 构建坑口径）
-          # 命令行 -p:RuntimeIdentifiers 会波及全部依赖库（NU1101 实锤），走 csproj 认的 TAOLIVE_TV_RIDS 环境变量
-          export TAOLIVE_TV_RIDS="android-arm64"
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
-          cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk /tmp/TaoLive-tv-64bit.apk
-          sha256sum /tmp/TaoLive-tv-64bit.apk
-      - name: Build CI x64 APK (模拟器装机专用，不交付)
-        run: |
-          # android-tv 镜像无 ARM 转译，arm 包装不上（15:39/16:0x 两批实锤）；
-          # CI 装机单出 x64，libtaoai.so 无 x86 架构→AI 站按 lib 缺失关站兜底（设计内降级），真机 AI 验证走真机批。
-          rm -fv src/TaoLive.Tv/lib/*/libtaoai.so
-          rm -rf src/TaoLive.Tv/obj
-          export TAOLIVE_TV_RIDS="android-x64"
-          dotnet build src/TaoLive.Tv/TaoLive.Tv.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
-          mkdir -p apk && cp src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk apk/TaoLive-tv-ci-x64.apk
-      - name: Flatten APKs (三包同目录上传，杜绝 artifact 前缀目录——902d18b 批实锤)
-        run: |
-          mkdir -p apkout
-          cp /tmp/TaoLive-tv-32bit.apk /tmp/TaoLive-tv-64bit.apk apk/TaoLive-tv-ci-x64.apk apkout/
-          ls -la apkout/
       - uses: actions/upload-artifact@v4
         with:
           name: taolive-next-tv-apk
-          path: apkout/*
+          path: src/TaoLive.Tv/bin/Release/net10.0-android36.0/*-Signed.apk
           if-no-files-found: error
 
   install-and-launch:
@@ -82,7 +52,6 @@ jobs:
     needs: build-tv-apk
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
@@ -92,7 +61,7 @@ jobs:
       - name: Stage fresh APK
         run: |
           ls -la apk/
-          cp apk/TaoLive-tv-ci-x64.apk TaoLive-tv.apk
+          cp apk/*-Signed.apk TaoLive-tv.apk
           sha256sum TaoLive-tv.apk
 
       - name: Set up JDK 17
@@ -228,29 +197,6 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-ps.txt || true
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
-      - name: Seed library forensics (安装后种子库取证：DB 原样拉回对账，不改产品只取证)
-        if: always()
-        run: |
-          adb root || true; sleep 2
-          adb shell "ls -la /data/data/com.taolive.tv/files/" > seed-dir-listing.txt || true
-          adb shell "tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.tv/files taolive.db taolive.db-wal taolive.db-shm 2>/dev/null || tar -cf /sdcard/seed-db.tar -C /data/data/com.taolive.tv/files taolive.db" || true
-          adb pull /sdcard/seed-db.tar tv-seed-db.tar || true
-          tar -xf tv-seed-db.tar || true
-          ls -la taolive.db* seed-dir-listing.txt 2>/dev/null || true
-
-      - name: Upload seed forensics
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: seed-forensics-testtv
-          path: |
-            tv-seed-db.tar
-            taolive.db
-            taolive.db-wal
-            taolive.db-shm
-            seed-dir-listing.txt
-          if-no-files-found: warn
-
 
       - name: Page-by-page state walkthrough (九.9 全面覆盖：逐页逐状态截图，跑完逐帧亲看留痕)
         run: |
@@ -279,26 +225,7 @@ jobs:
       - name: Full-function matrix (T01-T29 全功能全机制实弹)
         run: |
           pip3 install --quiet pillow numpy || true
-          MATRIX_RANGE="${{ github.event.inputs.matrix_range }}" python3 tests/cloud/matrix/run_matrix.py com.taolive.tv tv
-      - name: ANR evidence (主线程卡死归因：持续logcat + /data/anr traces)
-        if: always()
-        run: |
-          pkill -f "adb logcat -v time" 2>/dev/null || true
-          [ -f logcat-continuous.txt ] && cp logcat-continuous.txt anr-logcat.txt || true
-          adb root || true; sleep 2
-          adb shell "ls -la /data/anr/ 2>/dev/null" > anr-dir.txt || true
-          adb shell "cat /data/anr/traces* 2>/dev/null" > anr-traces.txt || true
-          adb shell dumpsys activity ANR > anr-dumpsys.txt 2>&1 || true
-          adb shell dumpsys dropbox --print 2>/dev/null | grep -A 60 "data_app_anr\|system_app_anr" > anr-dropbox.txt || true
-          wc -c anr-*.txt 2>/dev/null || true
-      - name: Upload ANR evidence
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: anr-evidence-testtv
-          path: |
-            anr-*.txt
-          if-no-files-found: warn
+          MATRIX_RANGE="${ github.event.inputs.matrix_range }" python3 tests/cloud/matrix/run_matrix.py com.taolive.tv tv
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()

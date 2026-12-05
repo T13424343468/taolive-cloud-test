@@ -5,19 +5,9 @@
 
 #include <mutex>
 
-namespace taoai {
-
-extern const struct { } TaoWarp_layer_creator_stub; // 占位（实际由 DEFINE_LAYER_CREATOR 生成）
-
-} // namespace taoai
-
 #include "net.h"
 
 namespace taoai {
-
-// ncnn 自定义层创建器（DEFINE_LAYER_CREATOR 展开为 TaoWarp_layer_creator 函数）
-ncnn::Layer* TaoWarp_layer_creator_func(void* userdata);
-#define TaoWarp_layer_creator TaoWarp_layer_creator_func
 
 class TaoAiKernel
 {
@@ -28,7 +18,7 @@ public:
     TaoAiKernel();
     ~TaoAiKernel();
 
-    /// <summary>装载模型资产（asset_dir 含 int8fix/fp32/flownet 六件套+量化表）；成功后 inited()=true。</summary>
+    /// <summary>装载模型资产（asset_dir 含 ifrnet 插帧网 + 超分网）；成功后 inited()=true。</summary>
     bool init(const char* asset_dir, int num_threads);
     bool inited() const;
 
@@ -39,7 +29,7 @@ public:
     bool process_frame(const unsigned char* rgba, int stride, int src_w, int src_h,
                        unsigned char* out_rgba, int out_stride, int* out_w, int* out_h, Level level);
 
-    /// <summary>RIFE 插帧：两帧 [0,1] 归一化输入，t∈[0,1]，输出中间帧 RGBA。</summary>
+    /// <summary>IFRNet 插帧：两帧 [0,1] 归一化输入，t∈[0,1]，输出中间帧 RGBA。</summary>
     bool interpolate(const unsigned char* rgba_a, int stride_a,
                      const unsigned char* rgba_b, int stride_b,
                      int w, int h, float t,
@@ -53,14 +43,14 @@ public:
 private:
     int sr_once_whole(ncnn::Net& net, const ncnn::Mat& in, ncnn::Mat* out_store);
     int sr_once_norm2(ncnn::Net& net, const ncnn::Mat& in, int tile, ncnn::Mat* out_store);
+    ncnn::Mat downscale_planar(const ncnn::Mat& in, int target_w); // Sd320 档输入盒式缩样（≤320 宽等比）
     bool load_nets(const std::string& dir, int num_threads); // 网络装载（GPU 自检失败回 CPU 重装复用）
     bool process_frame_unlocked(const unsigned char* rgba, int stride, int src_w, int src_h,
                                 unsigned char* out_rgba, int out_stride, int* out_w, int* out_h, Level level);
     void dispose_nets();
 
-    ncnn::Net* _sr_net = nullptr;      // 修正口径 int8（备选，2026-12-04 起全档切 fp32 暂不选网）
-    ncnn::Net* _sr_fp32_net = nullptr; // fp32 通用款（全档位超分正选）
-    ncnn::Net* _rife_net = nullptr;    // RIFE 插帧
+    ncnn::Net* _sr_fp32_net = nullptr; // fp32 通用款（全档位超分正选；SPAN 2x 就位后退位）
+    ncnn::Net* _fi_net = nullptr;      // IFRNet 插帧（2026-12-05 老板令换装，RIFE 退位）
     Level _level = Level::Full;        // 初始档对齐 AuraAiGovernor（Full），此前 Sd320 与 C# 初始档不一致
     int _threads = 2;
     bool _inited = false;

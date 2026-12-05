@@ -1,0 +1,87 @@
+package crc64498e9bc45e39a552;
+
+
+public class MainActivity
+	extends android.app.Activity
+	implements
+		mono.android.IGCUserPeer
+{
+
+	public MainActivity ()
+	{
+		super ();
+		if (getClass () == MainActivity.class) {
+			mono.android.TypeManager.Activate ("TaoLive.Tv.MainActivity, TaoLive.Tv", "", this, new java.lang.Object[] {  });
+		}
+	}
+
+	public void onCreate (android.os.Bundle p0)
+	{
+		n_onCreate (p0);
+	}
+
+	private native void n_onCreate (android.os.Bundle p0);
+
+	public void onResume ()
+	{
+		n_onResume ();
+	}
+
+	private native void n_onResume ();
+
+	public void onPause ()
+	{
+		n_onPause ();
+	}
+
+	private native void n_onPause ();
+
+	public void onTrimMemory (int p0)
+	{
+		n_onTrimMemory (p0);
+	}
+
+	private native void n_onTrimMemory (int p0);
+
+	public void onDestroy ()
+	{
+		n_onDestroy ();
+	}
+
+	private native void n_onDestroy ();
+
+	public boolean onKeyDown (int p0, android.view.KeyEvent p1)
+	{
+		return n_onKeyDown (p0, p1);
+	}
+
+	private native boolean n_onKeyDown (int p0, android.view.KeyEvent p1);
+
+	public boolean onKeyUp (int p0, android.view.KeyEvent p1)
+	{
+		return n_onKeyUp (p0, p1);
+	}
+
+	private native boolean n_onKeyUp (int p0, android.view.KeyEvent p1);
+
+	public boolean onKeyLongPress (int p0, android.view.KeyEvent p1)
+	{
+		return n_onKeyLongPress (p0, p1);
+	}
+
+	private native boolean n_onKeyLongPress (int p0, android.view.KeyEvent p1);
+
+	private java.util.ArrayList refList;
+	public void monodroidAddReference (java.lang.Object obj)
+	{
+		if (refList == null)
+			refList = new java.util.ArrayList ();
+		refList.add (obj);
+	}
+
+	public void monodroidClearReferences ()
+	{
+		if (refList != null)
+			refList.clear ();
+	}
+}

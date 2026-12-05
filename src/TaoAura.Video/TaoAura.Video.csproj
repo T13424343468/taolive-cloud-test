@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- TaoAura 画质引擎独立包（引擎轮子班 2026-12-01）：HDR 画质映射 + GPU 着色器管线。
          零网络红线：本程序集禁止出现任何网络类型与网络调用（与 Kernel 同口径，验收=编译期扫描）。 -->

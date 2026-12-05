@@ -39,7 +39,7 @@ public static class DeviceCaps
 
     /// <summary>AI 推理线程数（老板 2026-12-04 令「线程自适应偏激进，默认可以跑到6成以上，只要不会卡设备」）：
     /// 按核数六成向上取整，2~6 封顶；扛不住由调速器降档兜底。派生自 Cores，不单独落盘。</summary>
-    public static int AiThreads => Math.Clamp((int)Math.Ceiling(Math.Max(1, Cores) * 0.6), 2, 6);
+    public static int FxThreads => Math.Clamp((int)Math.Ceiling(Math.Max(1, Cores) * 0.6), 2, 6);
 
     // —— 硬件解码（直播流主流口径：H.264 必备、H.265/AV1 决定高清档路径） ——
     public static bool HwAvc { get; private set; }
@@ -98,6 +98,19 @@ public static class DeviceCaps
                 if (string.IsNullOrEmpty(GpuRenderer)) GpuRenderer = fix.GpuRenderer;
                 Persist(prefs, fix);
             }
+            // 存档偏小补正（2026-12-05 令「全部用设备能力表」）：旧存档可能采到智能切换降档后的当前档位，
+            // 比面板物理档小；补采物理档取大者落盘一次（能力表只认面板真值，宁可补也不带病用）
+            if (ctx is Activity actCaps && ProbePhysicalScreen(actCaps) is { } phys)
+            {
+                bool fixScreen = phys.ShortSide > ScreenShortSide || phys.LongSide > ScreenLongSide;
+                bool fixRefresh = phys.RefreshRate > RefreshRate;
+                if (fixScreen || fixRefresh)
+                {
+                    if (fixScreen) { ScreenShortSide = phys.ShortSide; ScreenLongSide = phys.LongSide; }
+                    if (fixRefresh) RefreshRate = phys.RefreshRate;
+                    PersistCurrent(prefs);
+                }
+            }
         }
         else
         {
@@ -124,6 +137,68 @@ public static class DeviceCaps
         catch { NetworkType = "unknown"; }
     }
 
+    /// <summary>面板物理档探测（2026-12-05 令「全部用设备能力表」）：系统支持档位里取像素数最高的模式
+    /// 与最大刷新率（智能切换只动当前档，物理档不变）；拿不到支持档位退回整屏度量旧口径。</summary>
+    private static (int ShortSide, int LongSide, float RefreshRate)? ProbePhysicalScreen(Activity act)
+    {
+        try
+        {
+            var disp = OperatingSystem.IsAndroidVersionAtLeast(30) ? act.Display : act.WindowManager?.DefaultDisplay;
+            int w = 0, h = 0;
+            float refresh = 0f;
+            if (OperatingSystem.IsAndroidVersionAtLeast(23) && disp?.GetSupportedModes() is { Length: > 0 } modes)
+            {
+                foreach (var m in modes)
+                {
+                    if ((long)m.PhysicalWidth * m.PhysicalHeight > (long)w * h)
+                    {
+                        w = m.PhysicalWidth;
+                        h = m.PhysicalHeight;
+                    }
+                    if (m.RefreshRate > refresh) refresh = m.RefreshRate;
+                }
+            }
+            if (w <= 0)
+            {
+#pragma warning disable CS0618, CA1422 // GetRealMetrics/DefaultDisplay：支持档位拿不到时的整屏兜底（唯一旧口径）
+                var dm = new DisplayMetrics();
+                (act.WindowManager?.DefaultDisplay ?? disp)?.GetRealMetrics(dm);
+#pragma warning restore CS0618
+                if (dm.WidthPixels > 0) { w = dm.WidthPixels; h = dm.HeightPixels; }
+                refresh = disp?.RefreshRate ?? 0f;
+            }
+            return w > 0 ? (Math.Min(w, h), Math.Max(w, h), refresh) : null;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>按当前静态类状态落盘（存档偏小补正用：不重采，账里有什么存什么）。</summary>
+    private static void PersistCurrent(ISharedPreferences prefs)
+    {
+        Persist(prefs, new CapsDto
+        {
+            ScreenShortSide = ScreenShortSide,
+            ScreenLongSide = ScreenLongSide,
+            Density = Density,
+            DensityDpi = DensityDpi,
+            RefreshRate = RefreshRate,
+            HdrSupported = HdrSupported,
+            SdkInt = SdkInt,
+            AndroidRelease = AndroidRelease,
+            Manufacturer = Manufacturer,
+            Model = Model,
+            SoC = SoC,
+            Cores = Cores,
+            RamTotalMb = RamTotalMb,
+            GpuRenderer = GpuRenderer,
+            HwAvc = HwAvc,
+            HwHevc = HwHevc,
+            HwAv1 = HwAv1,
+            PipSupported = PipSupported,
+            FreeformSupported = FreeformSupported,
+        });
+    }
+
     private static CapsDto Capture(Context ctx)
     {
         var dto = new CapsDto
@@ -145,31 +220,19 @@ public static class DeviceCaps
 
         if (ctx is Activity act)
         {
-            // 整屏口径（含挖孔完整屏）：API30+ 走最大窗口边界；旧系统走整屏度量（唯一旧口径）
-            Android.Views.Display? disp;
-            if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            // 整屏口径（含挖孔完整屏）：首装账取面板物理档（2026-12-05 令「全部用设备能力表」：
+            // 智能切换降档时当前档位偏小，物理档才是面板真值，落盘终身用不受系统档位摆布）
+            if (ProbePhysicalScreen(act) is { } p)
             {
-                var b = act.WindowManager!.MaximumWindowMetrics!.Bounds;
-                dto.ScreenShortSide = Math.Min(b.Width(), b.Height());
-                dto.ScreenLongSide = Math.Max(b.Width(), b.Height());
-                disp = act.Display;
-                dto.RefreshRate = disp?.RefreshRate ?? 0f;
-            }
-            else
-            {
-#pragma warning disable CS0618, CA1422 // GetRealMetrics/DefaultDisplay：API<30 取整屏（含挖孔）唯一口径
-                var dm = new DisplayMetrics();
-                disp = act.WindowManager!.DefaultDisplay!;
-                disp.GetRealMetrics(dm);
-                dto.ScreenShortSide = Math.Min(dm.WidthPixels, dm.HeightPixels);
-                dto.ScreenLongSide = Math.Max(dm.WidthPixels, dm.HeightPixels);
-                dto.RefreshRate = disp.RefreshRate;
-#pragma warning restore CS0618
+                dto.ScreenShortSide = p.ShortSide;
+                dto.ScreenLongSide = p.LongSide;
+                dto.RefreshRate = p.RefreshRate;
             }
             try
             {
+                var dispHdr = OperatingSystem.IsAndroidVersionAtLeast(30) ? act.Display : act.WindowManager?.DefaultDisplay;
 #pragma warning disable CS0618, CA1422 // GetHdrCapabilities：判 HDR 支持唯一口径
-                dto.HdrSupported = disp?.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
+                dto.HdrSupported = dispHdr?.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
 #pragma warning restore CS0618
             }
             catch { dto.HdrSupported = false; }

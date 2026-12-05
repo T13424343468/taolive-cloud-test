@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<api api-source="JavaTypeSystem">
+  <package name="com.taolive.kernel" jni-name="com/taolive/kernel">
+    <class abstract="false" deprecated="not deprecated" extends="java.lang.Object" extends-generic-aware="java.lang.Object" jni-extends="Ljava/lang/Object;" final="true" name="TaoAiJni" static="false" visibility="public" jni-signature="Lcom/taolive/kernel/TaoAiJni;">
+      <method abstract="false" deprecated="not deprecated" final="false" name="loadLibrary" jni-signature="(Ljava/lang/String;)V" bridge="false" native="false" return="void" jni-return="V" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.lang.String" jni-type="Ljava/lang/String;" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="loadNative" jni-signature="(Ljava/lang/String;)V" bridge="false" native="false" return="void" jni-return="V" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.lang.String" jni-type="Ljava/lang/String;" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeApplyLevel" jni-signature="(I)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="int" jni-type="I" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeAudioInit" jni-signature="(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.lang.String" jni-type="Ljava/lang/String;" />
+        <parameter name="p1" type="java.lang.String" jni-type="Ljava/lang/String;" />
+        <parameter name="p2" type="java.lang.String" jni-type="Ljava/lang/String;" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeAudioProcess" jni-signature="([SII[S)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="short[]" jni-type="[S" />
+        <parameter name="p1" type="int" jni-type="I" />
+        <parameter name="p2" type="int" jni-type="I" />
+        <parameter name="p3" type="short[]" jni-type="[S" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeAudioReady" jni-signature="()Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public" />
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeDispose" jni-signature="()V" bridge="false" native="true" return="void" jni-return="V" static="true" synchronized="false" synthetic="false" visibility="public" />
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeInit" jni-signature="(Ljava/lang/String;I)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.lang.String" jni-type="Ljava/lang/String;" />
+        <parameter name="p1" type="int" jni-type="I" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeInterpolate" jni-signature="(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;IIFLjava/nio/ByteBuffer;I)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.nio.ByteBuffer" jni-type="Ljava/nio/ByteBuffer;" />
+        <parameter name="p1" type="java.nio.ByteBuffer" jni-type="Ljava/nio/ByteBuffer;" />
+        <parameter name="p2" type="int" jni-type="I" />
+        <parameter name="p3" type="int" jni-type="I" />
+        <parameter name="p4" type="float" jni-type="F" />
+        <parameter name="p5" type="java.nio.ByteBuffer" jni-type="Ljava/nio/ByteBuffer;" />
+        <parameter name="p6" type="int" jni-type="I" />
+      </method>
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeIsGpu" jni-signature="()Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public" />
+      <method abstract="false" deprecated="not deprecated" final="false" name="nativeProcessFrame" jni-signature="(Ljava/nio/ByteBuffer;IILjava/nio/ByteBuffer;III[I)Z" bridge="false" native="true" return="boolean" jni-return="Z" static="true" synchronized="false" synthetic="false" visibility="public">
+        <parameter name="p0" type="java.nio.ByteBuffer" jni-type="Ljava/nio/ByteBuffer;" />
+        <parameter name="p1" type="int" jni-type="I" />
+        <parameter name="p2" type="int" jni-type="I" />
+        <parameter name="p3" type="java.nio.ByteBuffer" jni-type="Ljava/nio/ByteBuffer;" />
+        <parameter name="p4" type="int" jni-type="I" />
+        <parameter name="p5" type="int" jni-type="I" />
+        <parameter name="p6" type="int" jni-type="I" />
+        <parameter name="p7" type="int[]" jni-type="[I" />
+      </method>
+    </class>
+  </package>
+</api>

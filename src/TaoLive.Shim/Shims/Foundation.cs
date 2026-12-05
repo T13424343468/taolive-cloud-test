@@ -74,7 +74,7 @@ public interface IVideoSinkDiagnostics
     bool IsEngineAttached { get; }
 
     /// <summary>AI 推理在班读数（真=渲染线程正跑推理，忙非死——壳层零帧守卫据此让路不递进）。</summary>
-    bool EngineAiBusy { get; }
+    bool EngineStageBusy { get; }
 
     /// <summary>最近一次摘引擎原因（诊断读数；null=从未摘过）。</summary>
     string? LastEngineDetachReason { get; }
@@ -132,9 +132,10 @@ public static class AdvancedTuning
     public const long DefaultStartWatermarkMs = 7_000; // 老板 12-04 令：起播出画加 7 秒档并设为默认选中
     public const long DefaultOngoingWatermarkMs = 60_000;
     public const long DefaultMaxBufferMs = MaxBufferUnlimitedSentinelMs;
-    // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」）：探活道 60 秒、预热/订阅道 120 秒
-    public const int DefaultStarveProbeSec = 60;
-    public const int DefaultStarvePreheatSec = 120;
+    // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」；
+    // 2026-12-06 道序调整令对调：预取道 60 秒、探活道 120 秒）
+    public const int DefaultStarveProbeSec = 120;
+    public const int DefaultStarvePreheatSec = 60;
     /// <summary>缓冲上限「不限制」档哨兵：0=不设上限（内核转 int.MaxValue + 内存软顶兜底）。</summary>
     public const long MaxBufferUnlimitedSentinelMs = 0;
 

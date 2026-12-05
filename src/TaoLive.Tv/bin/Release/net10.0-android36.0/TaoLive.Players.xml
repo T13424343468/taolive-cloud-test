@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TaoLive.Players</name>
+    </assembly>
+    <members>
+        <member name="T:TaoLive.Players.MediaCache">
+            <summary>媒体缓存兼容面：界面层水位读数与备清单接线口（实现归新底层缓存层）。</summary>
+        </member>
+        <member name="F:TaoLive.Players.MediaCache.BackupPlaylistResolver">
+            <summary>备清单解析器（vc165 坏票轮换接线口）：新底层缓存层换装时承接。</summary>
+        </member>
+        <member name="P:TaoLive.Players.MediaCache.CurrentAheadMs">
+            <summary>未播可播水位（毫秒）：null=清单未换代（界面按 0 计，不回退上一拍账）。</summary>
+        </member>
+        <member name="T:TaoLive.Players.RacingDataSourceFactory">
+            <summary>竞速源工厂兼容面：换票接线口（新底层取票器频控自管）。</summary>
+        </member>
+        <member name="F:TaoLive.Players.RacingDataSourceFactory.TicketReissuer">
+            <summary>坏票轮换器（vc165）：清单 403 换新票，频控由取票器自管。</summary>
+        </member>
+        <member name="M:TaoLive.Players.ExoPlayerPlayer.IsReissueEligible(System.String)">
+            <summary>坏票轮换资格：清单 4xx（票失效/防盗链拒绝）或直播流提前结束——都按「票死了」处理换新票。</summary>
+        </member>
+        <member name="M:TaoLive.Players.ExoPlayerPlayer.ReissueAndReloadAsync">
+            <summary>换新票重装同源：换不到新票或重装再败则上抛交自救，绝不无限轮换。</summary>
+        </member>
+        <member name="T:TaoLive.Players.SegmentHttpTransport">
+            <summary>分片传输（界面契约保留；新底层探活走 L3，此处保灌水器构造签名）。</summary>
+        </member>
+        <member name="T:TaoLive.Players.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>

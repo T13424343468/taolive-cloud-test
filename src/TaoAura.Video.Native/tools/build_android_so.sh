@@ -39,7 +39,7 @@ LINK_FLAGS="-fPIC -g -DANDROID -fdata-sections -ffunction-sections -funwind-tabl
 
 mkdir -p "$BUILD/CMakeFiles/taoai_kernel.dir/src"
 OBJS=""
-for f in taoai_kernel.cpp taoai_c_api.cpp taoai_jni.cpp; do
+for f in taoai_kernel.cpp taoai_warp.cpp taoai_c_api.cpp taoai_jni.cpp; do
   OBJ="$BUILD/CMakeFiles/taoai_kernel.dir/src/${f}.o"
   echo "[compile] $f"
   "$CLANGXX" $TARGET --sysroot="$NDK/sysroot" $COMMON_FLAGS $INCLUDES -Dtaoai_kernel_EXPORTS -c "$SRC/$f" -o "$OBJ"

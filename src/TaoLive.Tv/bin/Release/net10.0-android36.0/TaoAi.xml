@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TaoAi</name>
+    </assembly>
+    <members>
+        <member name="T:TaoAi.TaoAiKernelJni">
+            <summary>
+            AI 原生内核 JNI 包装（引擎接入班 2026-12-03，按 TaoAura.Video.Native/JNI_BRIDGE.md 签名）：
+            com.taolive.kernel.TaoAiJni（Java 源随包装包）↔ libtaoai.so（NDK 产物，随包或按需）。
+            实现 AuraAiEnhancer.INativeAiKernel 接缝；任何异常向上抛由 AI 站关站兜底（帧直通引擎）。
+            线程约束（JNI_BRIDGE.md）：单实例串行喂帧，与引擎渲染线程对齐。
+            </summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.LoadNative(System.String)">
+            <summary>装载原生库（装载修法 B，2026-12-04 真机实锤）：System.load 挪进随包 Java 类
+            com.taolive.kernel.TaoAiJni 内执行——Java 栈最近帧是 TaoAiJni 自身（PathClassLoader 加载），
+            ART 解析库归属类加载器不再依赖调用线程的 Java 帧；纯托管后台线程直调 JavaSystem.Load
+            会因 VMStack.getStackClass1() 拿不到调用帧返回 null 类而 NPE（真机 getClassLoader null 实锤）。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.LoadLibrary(System.String)">
+            <summary>按库名装载（同修法 B）：LoadLibrary 走本类帧解析，目录异常兜底路径同样确定性。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.Init(System.String,System.Int32)">
+            <summary>装载模型资产（nativeInit，主线程一次；幂等）。失败返回 false=AI 站关。
+            线程自适应偏激进（老板 2026-12-04 令「默认可以跑到6成以上，只要不会卡设备」）：
+            线程数由宿主传入（分树 2026-12-05：能力表归宿主，模块不反向依赖）；扛不住由调速器降档兜底。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.ProcessFrame(System.IntPtr,System.Int32,System.Int32,System.Int32,System.IntPtr,System.Int32,System.Int32@,System.Int32@)">
+            <summary>超分一帧；返回 false=本帧放弃 AI（帧仍交引擎，不吞）。
+            零拷贝：DirectBuffer 直接包调用方内存（渲染线程单实例串行喂帧，包装按指针+尺寸缓存复用）。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.GetWrap(Java.Nio.ByteBuffer@,System.IntPtr@,System.Int32@,System.IntPtr,System.Int32)">
+            <summary>取 DirectBuffer 包装：同指针同尺寸复用，否则重包（调用方内存稳定期由调用方保证）。
+            JNIEnv.NewDirectByteBuffer 返回本地引用 nint，转托管包装交 GC 托管生命周期。
+            包装失败直接抛——零拷贝是接缝前提，半拷贝会让输出帧到不了调用方；异常交 AI 站关站兜底（帧直通引擎）。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.Interpolate(System.IntPtr,System.IntPtr,System.Int32,System.Int32,System.Single,System.IntPtr,System.Int32)">
+            <summary>RIFE 插帧：两帧 RGBA 输入，t∈[0,1]，输出中间帧 RGBA（同尺寸）。
+            零拷贝同超分口径；返回 false=本帧放弃插帧（帧仍交引擎，不吞）。</summary>
+        </member>
+        <member name="M:TaoAi.TaoAiKernelJni.ApplyLevel(TaoAura.Video.AuraAiGovernor.RunLevel)">
+            <summary>切换运行口径（升降档时调用；切档失败返回 false=保持原口径）。</summary>
+        </member>
+        <member name="P:TaoAi.TaoAiKernelJni.IsGpu">
+            <summary>GPU 推理在班否（老板 2026-12-04 丙令）：init 自检失败回 CPU 后=false，调用方据此降输入档。
+            查询失败按 CPU 口径返回 false（降档保守侧，宁可慢帧不爆帧）。</summary>
+        </member>
+        <member name="T:TaoAi.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+        <member name="T:Com.Taolive.Kernel.TaoAiJni">
+            <summary>TaoAI 原生内核 JNI 声明（引擎接入班 2026-12-03，按 TaoAura.</summary>
+        </member>
+        <member name="M:Com.Taolive.Kernel.TaoAiJni.LoadLibrary(System.String)">
+            <summary>同修法 B 的按名装载路径：System.</summary>
+        </member>
+        <member name="M:Com.Taolive.Kernel.TaoAiJni.LoadNative(System.String)">
+            <summary>装载修法 B（2026-12-04 真机实锤）：System.</summary>
+        </member>
+        <member name="M:Com.Taolive.Kernel.TaoAiJni.NativeIsGpu">
+            <summary>GPU 推理在班否（老板 2026-12-04 丙令）：init 自检失败回 CPU 后=false，C# 侧据此降输入档。</summary>
+        </member>
+    </members>
+</doc>

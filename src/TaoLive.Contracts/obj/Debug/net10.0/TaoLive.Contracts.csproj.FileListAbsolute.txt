@@ -1,0 +1,12 @@
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/bin/Debug/net10.0/TaoLive.Contracts.deps.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/bin/Debug/net10.0/TaoLive.Contracts.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/bin/Debug/net10.0/TaoLive.Contracts.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.AssemblyInfoInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.AssemblyInfo.cs
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.csproj.CoreCompileInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.sourcelink.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/refint/TaoLive.Contracts.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/TaoLive.Contracts.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoLive.Contracts/obj/Debug/net10.0/ref/TaoLive.Contracts.dll

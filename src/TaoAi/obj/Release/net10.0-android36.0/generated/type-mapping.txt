@@ -1,0 +1,12 @@
+com/taolive/kernel/TaoAiJni = Com.Taolive.Kernel.TaoAiJni
+  loadLibrary(Ljava/lang/String;)V = LoadLibrary(string)
+  loadNative(Ljava/lang/String;)V = LoadNative(string)
+  nativeApplyLevel(I)Z = NativeApplyLevel(int)
+  nativeAudioInit(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z = NativeAudioInit(string, string, string)
+  nativeAudioProcess([SII[S)Z = NativeAudioProcess(short[], int, int, short[])
+  nativeAudioReady()Z = NativeAudioReady()
+  nativeDispose()V = NativeDispose()
+  nativeInit(Ljava/lang/String;I)Z = NativeInit(string, int)
+  nativeInterpolate(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;IIFLjava/nio/ByteBuffer;I)Z = NativeInterpolate(Java.Nio.ByteBuffer, Java.Nio.ByteBuffer, int, int, float, Java.Nio.ByteBuffer, int)
+  nativeIsGpu()Z = NativeIsGpu()
+  nativeProcessFrame(Ljava/nio/ByteBuffer;IILjava/nio/ByteBuffer;III[I)Z = NativeProcessFrame(Java.Nio.ByteBuffer, int, int, Java.Nio.ByteBuffer, int, int, int, int[])

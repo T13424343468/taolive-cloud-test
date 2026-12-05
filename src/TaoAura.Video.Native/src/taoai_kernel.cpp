@@ -1,11 +1,13 @@
 // TaoAura AI 原生内核（老板 2026-12-03 令：内置模型引擎）
-// 推理链正源：aibench/dump_i8fix.cpp（修正口径 int8，MAE 3.91）+ aibench/stab.cpp（RIFE TaoWarp 层）
+// 2026-12-05 老板令 AI 内核换装：插帧 RIFE→IFRNet（官方 ncnn 端侧包，零转换集成，TaoWarp 自定义层随 RIFE 退位）；
+// 超分 int8 款与通用备选款资产清理（定稿：SPAN 2x 就位后接任，fp32 款过渡在班）。
+// 推理链正源：aibench/dump_i8fix.cpp（修正口径 int8，MAE 3.91）+ aibench/stab.cpp（RIFE TaoWarp 层，已退位）
 // 铁律：归一化输入（/255）→ 推理 → 反归一化（×255）——勿回退旧口径（旧口径输出偏蓝发暗，线上超分一直是坏的）
 // 线程约束：TaoAiKernel 非线程安全，单实例串行调用；多路播放各建实例。
 // 本文件纯 C++（ncnn 依赖），JNI 桥在 taoai_jni.cpp（安卓侧编译）。
 
 #include "taoai_kernel.h"
-
+#include "taoai_warp.h" // IFRNet 自定义 Warp 层（2026-12-05 闪退修复批：模型含 8 处 ifrnet.Warp，缺层=装载半态→前向段错误）
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -28,49 +30,8 @@
 
 namespace taoai {
 
-// ---- TaoWarp 自定义层（与 aibench/stab.cpp 一字不差，RIFE 流场后处理）----
-class TaoWarp : public ncnn::Layer {
-public:
-    int forward(const std::vector<ncnn::Mat>& bottom_blobs, std::vector<ncnn::Mat>& top_blobs, const ncnn::Option& opt) const
-    {
-        const ncnn::Mat& image = bottom_blobs[0];
-        const ncnn::Mat& flow = bottom_blobs[1];
-        const int w = image.w, h = image.h, c = image.c;
-        ncnn::Mat top(w, h, c, 4u, opt.workspace_allocator);
-        const float* fx = flow.channel(0);
-        const float* fy = flow.c >= 2 ? flow.channel(1) : flow.channel(0);
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float sx = x + fx[(size_t)y * w + x];
-                float sy = y + fy[(size_t)y * w + x];
-                if (sx < 0.f) sx = 0.f;
-                if (sx > w - 1) sx = w - 1;
-                if (sy < 0.f) sy = 0.f;
-                if (sy > h - 1) sy = h - 1;
-                int x0 = (int)sx, y0 = (int)sy;
-                int x1 = x0 < w - 1 ? x0 + 1 : x0;
-                int y1 = y0 < h - 1 ? y0 + 1 : y0;
-                float dx = sx - x0, dy = sy - y0;
-                for (int ch = 0; ch < c; ch++)
-                {
-                    const float* p = image.channel(ch);
-                    top.channel(ch)[(size_t)y * w + x] =
-                        p[(size_t)y0 * w + x0] * (1 - dx) * (1 - dy)
-                      + p[(size_t)y0 * w + x1] * dx * (1 - dy)
-                      + p[(size_t)y1 * w + x0] * (1 - dx) * dy
-                      + p[(size_t)y1 * w + x1] * dx * dy;
-                }
-            }
-        }
-        top_blobs[0] = top;
-        return 0;
-    }
-};
-
-// DEFINE_LAYER_CREATOR(TaoWarp) 展开等价（签名对齐 ncnn::layer_creator_func）
-ncnn::Layer* TaoWarp_layer_creator(void*) { return new TaoWarp; }
+// IFRNet 插帧网（2026-12-05 换装）：官方 ncnn 端侧包直出中间帧，无需自定义层；
+// RIFE 的 TaoWarp 流场后处理层随 RIFE 一并退位（定稿：清理掉备替换的模型）。
 
 TaoAiKernel::TaoAiKernel() = default;
 TaoAiKernel::~TaoAiKernel() { dispose(); }
@@ -133,20 +94,8 @@ bool TaoAiKernel::load_nets(const std::string& dir, int num_threads)
 {
     // 超分网（2026-12-04 老板令修块状瑕疵：实测真源帧 int8 PSNR 25.99dB 低于无AI基线 26.86dB，
     // 字幕/平坦亮区块状瑕疵坐实；全档位切 fp32（27.78dB，高于基线 0.92dB）。
-    // int8 网保留装载作备选，暂不参与选网——回切须重过真源帧对照实验。）
-    _sr_net = new ncnn::Net();
-    _sr_net->opt.num_threads = num_threads;
-    _sr_net->opt.use_fp16_packed = true;
-    _sr_net->opt.use_fp16_storage = true;
-    _sr_net->opt.use_fp16_arithmetic = true;
-#if NCNN_VULKAN
-    _sr_net->opt.use_vulkan_compute = _gpu;
-    if (_gpu) _sr_net->set_vulkan_device(_gpu_index);
-#endif
-    if (_sr_net->load_param((dir + "/realesr-animevideov3-x4-int8.param").c_str())) goto fail;
-    if (_sr_net->load_model((dir + "/realesr-animevideov3-x4-int8.bin").c_str())) goto fail;
-
-    // fp32 通用款（Full 档用；与 int8 同链路，仅模型不同）
+    // 2026-12-05 换装批：int8 款与通用备选款资产已清理（定稿），仅装载 fp32 过渡款；
+    // SPAN 2x（切块推理）就位后接任超分正选。）
     _sr_fp32_net = new ncnn::Net();
     _sr_fp32_net->opt.num_threads = num_threads;
     _sr_fp32_net->opt.use_fp16_packed = true;
@@ -159,19 +108,28 @@ bool TaoAiKernel::load_nets(const std::string& dir, int num_threads)
     if (_sr_fp32_net->load_param((dir + "/realesr-animevideov3-x4.param").c_str())) goto fail;
     if (_sr_fp32_net->load_model((dir + "/realesr-animevideov3-x4.bin").c_str())) goto fail;
 
-    // RIFE 插帧网（需注册 TaoWarp 自定义层）
-    _rife_net = new ncnn::Net();
-    _rife_net->opt.num_threads = num_threads;
-    _rife_net->opt.use_fp16_packed = true;
-    _rife_net->opt.use_fp16_storage = true;
-    _rife_net->opt.use_fp16_arithmetic = true;
-    _rife_net->register_custom_layer("rife.Warp", TaoWarp_layer_creator);
+    // IFRNet 插帧网（2026-12-05 换装：官方 ncnn 端侧包，输入 in0/in1/in2 → 输出 out0，与旧 RIFE 接口同形）。
+    // 2026-12-05 闪退修复批（真机实锤+沙箱冒烟复现）：模型含 8 处 ifrnet.Warp 自定义光流扭曲算子，
+    // 换装批误删自定义层实现 → 装载半态（ncnn 对缺层只告警不中止）→ 后续前向段错误=真机闪退。
+    // 修法：注册官方正源 Warp 层（taoai_warp.cpp，2026-12-05 GPU 全量批：CPU+Vulkan 双前向齐备，
+    // 三着色器随层编译，整网驻留 GPU——不再 VkMat↔Mat 混跑搬运，v30 真机三连崩根因即混跑路径）。
+    _fi_net = new ncnn::Net();
+    _fi_net->opt.num_threads = num_threads;
+    _fi_net->opt.use_fp16_packed = true;
+    _fi_net->opt.use_fp16_storage = true;
+    _fi_net->opt.use_fp16_arithmetic = true;
+    // 2026-12-05 闪退修复批冒烟实锤：局部池分配器在提取器析构时仍有产出未归还（FATAL ERROR
+    // pool allocator destroyed too early）——改用网级池（随网存活，生命周期覆盖全部提取器用法）。
+    _fi_net->opt.use_local_pool_allocator = false;
+    // 2026-12-05 老板令「不要保守」：插帧网照超分网同口径走 GPU（设备有 Vulkan 就开），
+    // Warp 层官方 Vulkan 前向兜住 GPU 路径；无 Vulkan 设备自动回 CPU 前向（官方同款）。
 #if NCNN_VULKAN
-    _rife_net->opt.use_vulkan_compute = _gpu;
-    if (_gpu) _rife_net->set_vulkan_device(_gpu_index);
+    _fi_net->opt.use_vulkan_compute = _gpu;
+    if (_gpu) _fi_net->set_vulkan_device(_gpu_index);
 #endif
-    if (_rife_net->load_param((dir + "/flownet.param").c_str())) goto fail;
-    if (_rife_net->load_model((dir + "/flownet.bin").c_str())) goto fail;
+    _fi_net->register_custom_layer("ifrnet.Warp", Warp_layer_creator);
+    if (_fi_net->load_param((dir + "/ifrnet.param").c_str())) goto fail;
+    if (_fi_net->load_model((dir + "/ifrnet.bin").c_str())) goto fail;
 
     return true;
 fail:
@@ -230,6 +188,40 @@ int TaoAiKernel::sr_once_norm2(ncnn::Net& net, const ncnn::Mat& in, int tile, nc
     return 0;
 }
 
+// Sd320 档输入缩样（2026-12-05 真机实锤：降档此前在内核是空操作，level 被丢弃 → 调速器降到 Sd320
+// 成本一点不降，真机全尺寸切块一帧十几秒=出音不出画）。盒式缩样（面积均值）到 ≤320 宽等比，
+// 输出=缩样×4（16:9 源=1280x720），切块数从几十块降到 2 块，真机 CPU 也进秒内。
+ncnn::Mat TaoAiKernel::downscale_planar(const ncnn::Mat& in, int target_w)
+{
+    if (in.w <= target_w) return in; // 小源不缩（Sd320≈Full）
+    int ow = target_w;
+    int oh = (int)((float)in.h * target_w / in.w + 0.5f);
+    if (oh < 1) oh = 1;
+    ncnn::Mat out(ow, oh, 3);
+    for (int ch = 0; ch < 3; ch++)
+        for (int y = 0; y < oh; y++)
+        {
+            int sy0 = (int)((float)y * in.h / oh);
+            int sy1 = (int)((float)(y + 1) * in.h / oh);
+            if (sy1 <= sy0) sy1 = sy0 + 1;
+            float* d = (float*)out.channel(ch) + (size_t)y * ow;
+            for (int x = 0; x < ow; x++)
+            {
+                int sx0 = (int)((float)x * in.w / ow);
+                int sx1 = (int)((float)(x + 1) * in.w / ow);
+                if (sx1 <= sx0) sx1 = sx0 + 1;
+                float acc = 0.f;
+                for (int sy = sy0; sy < sy1; sy++)
+                {
+                    const float* row = (const float*)in.channel(ch) + (size_t)sy * in.w;
+                    for (int sx = sx0; sx < sx1; sx++) acc += row[sx];
+                }
+                d[x] = acc / ((sx1 - sx0) * (sy1 - sy0));
+            }
+        }
+    return out;
+}
+
 bool TaoAiKernel::process_frame(const unsigned char* rgba, int stride, int src_w, int src_h,
                                 unsigned char* out_rgba, int out_stride, int* out_w, int* out_h, Level level)
 {
@@ -254,31 +246,33 @@ bool TaoAiKernel::process_frame_unlocked(const unsigned char* rgba, int stride, 
 
     ncnn::Mat out;
     // 2026-12-04 老板令修块状瑕疵：超分全档位统一 fp32（int8 画质低于无AI基线，见 init 注释）。
-    // level 参数保留接口兼容（Off=调用方停喂，不会到这）；分档选网如恢复，须以 _level/实参口径三端一致为前提。
-    (void)level;
+    // 2026-12-05 换装批定稿（老板拍板「切块推理」）：整帧直进退位——沙箱实测 720P 整帧爆内存（>3.5GB），
+    // 与真机黑屏同根，物理性不可行；切块内存有界（tile=256），1080P 源不压源全分辨率。
+    // 切块失败（显存不足等）留痕后返回 false，调用方直通引擎，播放永不被挡。
+    // 2026-12-05 Sd320 落地（真机实锤降档空操作）：Sd320 档输入盒式缩样到 ≤320 宽再切块，
+    // Full 档跟源全尺寸——降档从此真降成本，调速器降档立即见效。
     ncnn::Net* net = _sr_fp32_net;
-    // 整帧直进优先（老板 21:34 令「根本不用切」）；失败（显存不足等）回退切块保出帧，两级都留痕
-    int rc = sr_once_whole(*net, in, &out);
-    if (rc != 0)
+    ncnn::Mat src;
+    if (level == Level::Sd320)
+        src = downscale_planar(in, 320);
+    else
+        src = in; // Full：源是多少就以多少输入（老板 2026-12-04 令）
+    if (sr_once_norm2(*net, src, 256, &out) != 0)
     {
-        _sr_whole_fail++;
-        if (_sr_whole_fail == 1 || _sr_whole_fail % 100 == 0)
-            TAOAI_LOGE("whole-frame SR failed rc=%d (count=%u) %dx%d, fallback to tiled", rc, _sr_whole_fail, src_w, src_h);
-        if (sr_once_norm2(*net, in, 256, &out) != 0)
-        {
-            _sr_fail_count++;
-            if (_sr_fail_count == 1 || _sr_fail_count % 100 == 0)
-                TAOAI_LOGE("SR failed both paths (count=%u) %dx%d gpu=%d", _sr_fail_count, src_w, src_h, (int)_gpu);
-            return false;
-        }
+        _sr_fail_count++;
+        if (_sr_fail_count == 1 || _sr_fail_count % 100 == 0)
+            TAOAI_LOGE("SR tiled failed (count=%u) %dx%d gpu=%d", _sr_fail_count, src_w, src_h, (int)_gpu);
+        return false;
     }
 
     *out_w = out.w; *out_h = out.h;
     _sr_fail_count = 0; // 真出帧清连续失败账（留痕口径：连续失败才升级告警）
-    // planar RGB → RGBA（0-255 → 0-255，钳位）
+    // planar RGB → RGBA（0-255 → 0-255，钳位）。行进按输出宽打包（out.w*4）：
+    // Full 档 out.w*4 == out_stride（4× 源宽），与旧口径逐字节一致；Sd320 档输出小于源 4×，
+    // 打包行是唯一与 C# GlTexImage2D(outW,outH) 顺序读一致的布局。
     for (int y = 0; y < out.h; y++)
     {
-        unsigned char* row = out_rgba + (size_t)y * out_stride;
+        unsigned char* row = out_rgba + (size_t)y * out.w * 4;
         for (int x = 0; x < out.w; x++)
         {
             for (int ch = 0; ch < 3; ch++)
@@ -300,27 +294,40 @@ bool TaoAiKernel::interpolate(const unsigned char* rgba_a, int stride_a,
     std::lock_guard<std::mutex> lk(_mtx);
     if (!_inited || !rgba_a || !rgba_b || !out_rgba || w < 1 || h < 1) return false;
 
-    auto to_planar = [&](const unsigned char* src, int stride, ncnn::Mat& dst) {
-        dst.create(w, h, 3);
+    // 2026-12-05 闪退修复批：按官方 ifrnet-ncnn-vulkan process_cpu 正源逐条对齐（此前三处错口径，
+    // 沙箱 ASan 实锤 Concat 写越界=真机闪退同根）：
+    // ① 输入补边到 32 的倍数（模型 5 级降采样，非 32n 内部尺寸不齐→Concat 撑爆）；
+    // ② 归一化 = /255 再 -0.5（模型输入域 [-0.5,0.5]，此前只除 255 → 画面发白）；
+    // ③ 时间图分辨率 = 补边后宽高各 /16（此前错喂全分辨率，尺寸错 16 倍=越界元凶）；
+    // ④ 输出裁边回 w×h，反归一化 = (v+0.5)*255+0.5。
+    const int wp = (w + 31) / 32 * 32;
+    const int hp = (h + 31) / 32 * 32;
+
+    auto to_planar_pad = [&](const unsigned char* src, int stride, ncnn::Mat& dst) {
+        dst.create(wp, hp, 3);
         for (int ch = 0; ch < 3; ch++)
-            for (int y = 0; y < h; y++)
+            for (int y = 0; y < hp; y++)
             {
+                float* d = (float*)dst.channel(ch) + (size_t)y * wp;
+                if (y >= h) { for (int x = 0; x < wp; x++) d[x] = 0.f; continue; } // 补边区填 0（官方同款）
                 const unsigned char* row = src + (size_t)y * stride;
-                float* d = (float*)dst.channel(ch) + (size_t)y * w;
-                for (int x = 0; x < w; x++) d[x] = (float)row[(size_t)x * 4 + ch] / 255.f; // RIFE 输入 [0,1]
+                int x = 0;
+                for (; x < w; x++) d[x] = (float)row[(size_t)x * 4 + ch] / 255.f - 0.5f; // 官方归一化口径
+                for (; x < wp; x++) d[x] = 0.f; // 补边区填 0
             }
     };
     ncnn::Mat m0, m1;
-    to_planar(rgba_a, stride_a, m0);
-    to_planar(rgba_b, stride_b, m1);
-    ncnn::Mat mt(w, h, 1);
-    for (int i = 0; i < w * h; i++) mt[i] = t;
+    to_planar_pad(rgba_a, stride_a, m0);
+    to_planar_pad(rgba_b, stride_b, m1);
+    ncnn::Mat mt(wp / 16, hp / 16, 1); // 官方口径：时间图=补边尺寸各 /16
+    mt.fill(t);
 
-    ncnn::Extractor ex = _rife_net->create_extractor();
+    ncnn::Extractor ex = _fi_net->create_extractor();
     ex.input("in0", m0); ex.input("in1", m1); ex.input("in2", mt);
     ncnn::Mat out;
     if (ex.extract("out0", out) != 0) return false;
 
+    // 裁边 + 反归一化（官方口径：(v+0.5)*255+0.5）
     for (int y = 0; y < h; y++)
     {
         unsigned char* row = out_rgba + (size_t)y * out_stride;
@@ -328,7 +335,7 @@ bool TaoAiKernel::interpolate(const unsigned char* rgba_a, int stride_a,
         {
             for (int ch = 0; ch < 3; ch++)
             {
-                float v = out.channel(ch)[(size_t)y * w + x] * 255.f; // 反归一化
+                float v = (out.channel(ch)[(size_t)y * wp + x] + 0.5f) * 255.f + 0.5f;
                 row[(size_t)x * 4 + ch] = (unsigned char)(v < 0.f ? 0 : v > 255.f ? 255 : v);
             }
             row[(size_t)x * 4 + 3] = 255;
@@ -347,9 +354,8 @@ bool TaoAiKernel::apply_level(Level level)
 
 void TaoAiKernel::dispose_nets()
 {
-    if (_sr_net) { delete _sr_net; _sr_net = nullptr; }
     if (_sr_fp32_net) { delete _sr_fp32_net; _sr_fp32_net = nullptr; }
-    if (_rife_net) { delete _rife_net; _rife_net = nullptr; }
+    if (_fi_net) { delete _fi_net; _fi_net = nullptr; }
 }
 
 void TaoAiKernel::dispose()

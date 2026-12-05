@@ -61,18 +61,17 @@ public static class DiagLog
     }
 
     public static string BuildSnapshot(string versionLine, string clockLine, string networkLine,
-        string sessionLine, string kernelLine, string aiLine, string startupLine, string recentFailures) =>
-        $"""
+        string sessionLine, string kernelLine, string aiLine, string startupLine, string recentFailures)
+    {
+        // 分树 2026-12-05：空段（如无加工站版本的 aiLine）不占位，快照不留空行
+        var segs = new[] { versionLine, clockLine, networkLine, sessionLine, kernelLine, aiLine, startupLine }
+            .Where(l => !string.IsNullOrWhiteSpace(l));
+        return $"""
          ══ TaoLive 自诊断（只读）══
-         {versionLine}
-         {clockLine}
-         {networkLine}
-         {sessionLine}
-         {kernelLine}
-         {aiLine}
-         {startupLine}
+         {string.Join("\n", segs)}
 
          —— 最近失败打点 ——
          {recentFailures}
          """;
+    }
 }

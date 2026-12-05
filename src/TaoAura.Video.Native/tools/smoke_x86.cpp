@@ -67,6 +67,21 @@ int main(int argc, char** argv)
     }
     if (!save_ppm(out_path, out_rgb, ow, oh)) { printf("SMOKE_FAIL save\n"); return 1; }
 
+    // 2026-12-05 闪退修复批：插帧路径真跑一遍（上批漏验=IFRNet 缺自定义层装载半态→真机闪退）。
+    // 两帧纯色图 t=0.5，产出即过（防崩+出图即验收）。
+    {
+        std::vector<unsigned char> a((size_t)w * h * 4), b((size_t)w * h * 4);
+        for (size_t i = 0; i < a.size(); i += 4)
+        {
+            a[i] = 30; a[i+1] = 90; a[i+2] = 160; a[i+3] = 255;
+            b[i] = 200; b[i+1] = 120; b[i+2] = 40; b[i+3] = 255;
+        }
+        std::vector<unsigned char> fi_out((size_t)w * h * 4);
+        if (!k.interpolate(a.data(), w * 4, b.data(), w * 4, w, h, 0.5f, fi_out.data(), w * 4))
+        { printf("SMOKE_FAIL interpolate\n"); return 1; }
+        printf("interpolate ok %dx%d\n", w, h);
+    }
+
     // 数值核对：与正源输出 out_sr_i8fix_320.ppm 比 MAE
     std::vector<unsigned char> ref;
     int rw = 0, rh = 0;

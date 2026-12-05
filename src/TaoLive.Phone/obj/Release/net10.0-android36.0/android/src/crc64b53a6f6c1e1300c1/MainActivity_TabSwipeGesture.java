@@ -1,0 +1,53 @@
+package crc64b53a6f6c1e1300c1;
+
+
+public class MainActivity_TabSwipeGesture
+	extends android.view.GestureDetector.SimpleOnGestureListener
+	implements
+		mono.android.IGCUserPeer
+{
+
+	public MainActivity_TabSwipeGesture ()
+	{
+		super ();
+		if (getClass () == MainActivity_TabSwipeGesture.class) {
+			mono.android.TypeManager.Activate ("TaoLive.Phone.MainActivity+TabSwipeGesture, TaoLive.Phone", "", this, new java.lang.Object[] {  });
+		}
+	}
+
+	public MainActivity_TabSwipeGesture (crc64b53a6f6c1e1300c1.MainActivity p0)
+	{
+		super ();
+		if (getClass () == MainActivity_TabSwipeGesture.class) {
+			mono.android.TypeManager.Activate ("TaoLive.Phone.MainActivity+TabSwipeGesture, TaoLive.Phone", "TaoLive.Phone.MainActivity, TaoLive.Phone", this, new java.lang.Object[] { p0 });
+		}
+	}
+
+	public boolean onDown (android.view.MotionEvent p0)
+	{
+		return n_onDown (p0);
+	}
+
+	private native boolean n_onDown (android.view.MotionEvent p0);
+
+	public boolean onScroll (android.view.MotionEvent p0, android.view.MotionEvent p1, float p2, float p3)
+	{
+		return n_onScroll (p0, p1, p2, p3);
+	}
+
+	private native boolean n_onScroll (android.view.MotionEvent p0, android.view.MotionEvent p1, float p2, float p3);
+
+	private java.util.ArrayList refList;
+	public void monodroidAddReference (java.lang.Object obj)
+	{
+		if (refList == null)
+			refList = new java.util.ArrayList ();
+		refList.add (obj);
+	}
+
+	public void monodroidClearReferences ()
+	{
+		if (refList != null)
+			refList.clear ();
+	}
+}

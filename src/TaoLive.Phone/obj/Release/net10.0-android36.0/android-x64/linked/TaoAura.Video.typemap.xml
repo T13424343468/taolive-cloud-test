@@ -1,0 +1,7 @@
+<api type="release" assembly-name="TaoAura.Video" mvid="1d59d96ca7544e7ebceb285e323b993c">
+  <module assembly-name="TaoAura.Video" mvid="1d59d96ca7544e7ebceb285e323b993c" mvid-bytes="bNlZHVSnfk686yheMjuZPA==">
+    <types-scratch>
+      <entry key="crc6408f0b57705c448da/AuraVideoPipeline_FrameListener" java-name="crc6408f0b57705c448da/AuraVideoPipeline_FrameListener" managed-type-name="TaoAura.Video.AuraVideoPipeline/FrameListener" token="33554451" />
+    </types-scratch>
+  </module>
+</api>

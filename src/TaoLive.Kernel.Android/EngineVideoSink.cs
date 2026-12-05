@@ -24,5 +24,5 @@ public interface IEngineVideoSink : IDisposable
     long HeartbeatAgeMs { get; }
 
     /// <summary>AI 推理在班旗（2138 班甲）：真=渲染线程正跑 AI 推理（忙非死），探针放宽心跳判据防慢帧误摘。</summary>
-    bool AiBusy { get; }
+    bool StageBusy { get; }
 }

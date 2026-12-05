@@ -55,6 +55,8 @@ public partial class MainActivity : Activity
     private readonly SwitchDebouncer _debouncer = new();
     private TextureView _videoView = default!; // 视频载体（真机反馈批#6 修）：TextureView 在视图树内可被盖，SurfaceView 独立窗口层被盖即整层不渲染
     private Surface? _textureSurface; // 自建 Surface（SurfaceTexture 就绪后创建，生命周期归壳层）
+    private SurfaceTexture? _carrierTexture; // 载体纹理本体（缓冲尺寸保护 2026-12-05 老板批：直出态钉尺寸用）
+    private int _pinnedW, _pinnedH; // 已钉尺寸账（幂等防重钉；换纹理/布局变化即清账重钉）
     private LinearLayout _toast = default!;      // 提示胶囊（v28 老板令：灵动岛式，胶囊包住摄像头孔、孔上无字、文字两侧）
     private TextView _toastLeft = default!;       // 胶囊左段文字（主文案）
     private TextView _toastRight = default!;      // 胶囊右段文字（副文案/图标位，默认空）
@@ -222,14 +224,17 @@ public partial class MainActivity : Activity
         // 内置订阅源库（老板 2026-11-26 拍板「只做内置订阅」）：载入落盘档案；AI 版 vc27 老板 2026-12-03 令「所有开关都默认开」
         SubscriptionSourceStore.Shared.Load(FilesDir!.AbsolutePath);
         SubscriptionSourceStore.Reporter = msg => Android.Util.Log.Info("TaoLive", msg);
-        // 换台耗时埋点接线（竞品对标批⑤）：按键→出画毫秒数进 logcat，云测可量化对标
-        SessionManager.TuneLatencyReporter = msg => Android.Util.Log.Info("TaoLiveTune", msg);
+        // 日志瘦身令 2026-12-06：换台耗时埋点撤线（正常流水不落账，logcat 同静音）
         _subEnabled = _prefs.GetBoolean("sub_enabled", true); // AI 版 vc27（老板 2026-12-03 令「所有开关都默认开」）：默认开
         // 会话层台账出口先接再装配（2026-12-04 装载排查批）：AI 内核装载走后台线程，出口后接会丢装载失败原因——
         // 老板真机日志只有「内核未装载」没有失败原因行，就是这条竞态
         TaoLive.Session.SessionTrace.Sink = m => CrashNet.Record(m);
-        // 引擎装配（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：TaoAura 引擎（含 AI 优化站）接回播放链路；
-        // 装配任何异常只落日志不挡启动，播放稳定性红线
+        // 常规版回 vc26 口径（老板 2026-12-05 令「对比VC26」）：摘引擎装配——vc26 无引擎，解码器直出
+        // TextureView 真机实证正常；引擎渲染链真机对角裁切实锤，且 [Aura] 日志被老板指为 AI 残留。
+        // 内核 VideoSinkFactory 不注入=挂点工厂恒空=解码器直出，与 vc26 渲染路径逐字节同口径。
+        // 实弹接入（画质引擎独立项目 2026-12-05，老板令「全绿了就可以做实弹接入测试」）：
+        // 本副本=常规版实弹副本，引擎回接播放链路做三道判据实测（直通零差异→开关切换→增强开跑）；
+        // 装配任何异常只落日志不挡启动，播放稳定性红线。原件（3222696 常规线）不受影响。
         AuraWiring.Attach(this, _prefs!);
         // 启动错峰（老板令「拉源避开播放」）：开机先让预热/断点回看跑稳，90s 后再拉源；届时若在播照旧挂起
         if (_subEnabled)
@@ -314,6 +319,19 @@ public partial class MainActivity : Activity
                 // 音轨诊断打点（老板 2026-12-03 23:3x 令「部分源出画不出音找软件自身问题」）：
                 // 内核音轨盘点落日志，真机复现时按「声明/选中」归因（源无音轨/解码器不支持/软件正常）
                 kernel.AudioTrackDiag += msg => Android.Util.Log.Info("TaoLiveAudio", msg);
+                // 内核错误码镜像进诊断日志流（老板 2026-12-06 令「先全落常规版」）：
+                // 内核 OnPlayerError 错误码经静态出口镜像进 CrashNet 诊断流，真机日志可查内核侧归因
+                TaoLive.Kernel.Android.ExoPlayerKernel.DiagSink = msg => CrashNet.Record(msg);
+                // 正播让路接线（老板 2026-12-06 令「正播不判死」）：探活前查源 URL 是否属正播台，
+                // 命中让路重排队缓判——正播实测即真相，探活不抢判死
+                TaoLive.Services.ProbeScheduler.PlayingChannelUrlGuard = url =>
+                {
+                    var ch = _manager?.Current?.CurrentChannel;
+                    if (ch is null) return false;
+                    foreach (var s in ch.Sources)
+                        if (string.Equals(s.Url, url, StringComparison.Ordinal)) return true;
+                    return false;
+                };
                 return kernel;
             },
             FilesDir!.AbsolutePath);
@@ -344,6 +362,13 @@ public partial class MainActivity : Activity
                 {
                     return; // 非当前会话本内核，或已不在播：账归守卫原口径管，不掺和
                 }
+                // 判死改真·分诊（老板 2026-12-06 令）：内部渲染类错误不判零帧账过期、不进健康线——
+                // 源没死有水，守卫按水位分诊兜底；真断联类错误照原口径递进
+                if (e.IsInternalRender)
+                {
+                    CrashNet.Record($"[只出声兜底] 内核内部渲染类错误：{e.Message}——不判零帧账，守卫水位分诊兜底");
+                    return;
+                }
                 CrashNet.Record($"[只出声兜底] 内核错误：{e.Message}——零帧账判过期，守卫下一拍递进");
                 _lastVideoFrameAtMs = System.Environment.TickCount64 - 60_000;
                 _smartBitrate?.OnFault(System.Environment.TickCount64); // 智能档事后兜底：报错降档记账（接线4，回台续账）
@@ -360,6 +385,8 @@ public partial class MainActivity : Activity
                 if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 _videoW = e.Width;
                 _videoH = e.Height;
+                // 解码缓冲钉尺寸（缓冲尺寸保护 2026-12-05 老板批）：探得源尺寸即钉载体纹理
+                PinDecodeBufferSize(e.Width, e.Height);
                 // 源尺寸灌引擎（老板 2026-12-04 令「源是多少就以多少输入」）：AI 站输入跟源走
                 TaoAura.Video.AuraVideoEngine.Current.SetVideoSize(e.Width, e.Height);
                 ApplyVideoAspect(); // 真实比例到手即重算
@@ -376,7 +403,7 @@ public partial class MainActivity : Activity
                 if (_manager.Current is not { } c || !ReferenceEquals(c.Kernel, kernel)) return;
                 if (_smartBitrate is not { } smart) return;
                 if (smart.OnSegmentLoaded(System.Environment.TickCount64))
-                    ApplyKernelBitrateCap(smart.CurrentCap, $"逐片爬升→{BitrateCapLadder.Names[smart.Index]}（智能闸放行）");
+                    ApplyKernelBitrateCap(smart.CurrentCap);
             });
         }
 
@@ -460,9 +487,9 @@ public partial class MainActivity : Activity
                     if (atUtc - t0 >= TimeSpan.FromSeconds(20) && !pulse.StallSuspicion)
                     {
                         startupReported = true;
-                        CrashNet.Record(startupStallSeen
-                            ? $"[起播流畅] 首帧到平稳 {(atUtc - t0).TotalSeconds:F1}s（起播窗含卡顿疑点）"
-                            : $"[起播流畅] 首帧到平稳 {(atUtc - t0).TotalSeconds:F1}s（无卡顿疑点）");
+                        // 日志瘦身令 2026-12-06：正常不落账，只记起播窗含卡顿疑点的
+                        if (startupStallSeen)
+                            CrashNet.Record($"[起播流畅] 首帧到平稳 {(atUtc - t0).TotalSeconds:F1}s（起播窗含卡顿疑点）");
                     }
                 }
                 else if (startupFirstTick is null)
@@ -483,10 +510,9 @@ public partial class MainActivity : Activity
                 // vc70 慢帧流接线：平稳疑点交会话记账（画面平稳优先令：壳层只埋点，攒满判线归预防泵）——
                 // 台账三张定案「画面不停地抖」=慢帧流坏线，既有自救全不触发，靠平稳账单独定罪换源
                 if (pulse.StallSuspicion) c.NotifySmoothnessSuspect();
-                // 台账行带台名（vc70）：此前[画面平稳]行不带台名，真机账对不上是哪台的账
-                CrashNet.Record(pulse.StallSuspicion
-                    ? $"[画面平稳] {c.CurrentChannel?.Name ?? c.CurrentChannel?.Id ?? "?"} 疑似卡顿：连续 3 窗帧间隔 P95 {ms}ms 超阈 {FramePulse.P95ThresholdMs}ms"
-                    : $"[画面平稳] {c.CurrentChannel?.Name ?? c.CurrentChannel?.Id ?? "?"} 帧间隔 P95 {ms}ms（阈 {FramePulse.P95ThresholdMs}ms）");
+                // 日志瘦身令 2026-12-06：正常帧间隔行不落账（每 10 秒一条刷屏），只记疑似卡顿
+                if (pulse.StallSuspicion)
+                    CrashNet.Record($"[画面平稳] {c.CurrentChannel?.Name ?? c.CurrentChannel?.Id ?? "?"} 疑似卡顿：连续 3 窗帧间隔 P95 {ms}ms 超阈 {FramePulse.P95ThresholdMs}ms");
                 });
             };
         }
@@ -878,8 +904,11 @@ public partial class MainActivity : Activity
             // 此前 ReportSourceResult 生产零接线，播放正常的台健康账永远不涨（圆点全灰实锤之一）；
             // 时间戳=Unix 毫秒（真机日志镜修 2026-11-15：CheckedAtMs 契约为跨启动可比的 Unix 时基，
             // 误传单调钟会把账本时间戳写花，健康提示排序与落盘合并全错账）
-            if (e.Session.CurrentChannel is { } failCh)
-                _healthBoard.ReportPlayback(failCh.Name, false); // 播放实测写穿（仅内存读数；库账归探活调度器统一落）
+            // 判死改真（老板 2026-12-06 令）：健康账红叉只认真断联——最近错误为内部渲染类的收口
+            // 不写红叉（台没死，是本机内部问题，不冤标台；真断联照原口径写穿）
+            // 正播不判死（老板 2026-12-06 令「先全落常规版」）：播放失败终态撤健康账红叉回写——
+            // 正播实测即真相，失败多为本机/瞬时问题，不冤标台；台死活归探活调度器统一落账
+            // （探活线对正播中的台已让路缓判，见 ProbeScheduler.PlayingChannelUrlGuard）
             ReconcileCurrentIndex(); // 「正在看」对账（老板令 12-04）：失败沿以实播台回写索引，防高亮说谎
             // 断流终态静默续命·全场景化（老板令 2026-12-03 02:0x「静默重连把起播和切台也做了——所有会出现提示的场景都改静默重连」）：
             // 不再限「出过画+有水」——起播起不来、切台切不过去同样静默重试：不铺黑底不弹提示，
@@ -1069,6 +1098,8 @@ public partial class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
+        TaoLive.Contracts.RunProfile.SetBackground(false);   // 前后台切档（老板 12-06 令）：回前台=前台档
+        StandbyWaterOptions.MaintainDefaultStandby = !IsMeteredNetwork();   // 保水按网络类型：计量网不保水
         _pipExitPending = false; // 真机反馈②：展开回全屏先于此清退出账，OnStop 不误杀
         _isBackgrounded = false; // vc117：泵与静默重连同闸回前台撤
         _frameJudge.Suspended = false; // vc160 刀④：回前台帧判器复岗（账保留，纯音频挂起撤）
@@ -1084,7 +1115,7 @@ public partial class MainActivity : Activity
                 // vc148 回前台重接（2026-11-28 真机实锤）：暂停超 10 秒直播窗口已滚走，原地续播会卡死
                 // （水位 0 不回爬），改走既有重接路径回直播边缘；短暂停仍原地续播（原口径）。
                 _manager?.Current?.ResumeAfterBackground(pausedMs);
-                CrashNet.Record($"[生命周期] 回前台续播（后台暂停 {pausedMs / 1000}s，{(pausedMs > MainPlaybackManager.BackgroundResyncThresholdMs ? "重接直播边缘" : "原地续播")}）");
+                // 日志瘦身令 2026-12-06：回前台续播属正常流程，不落账（恢复失败仍落账）
             }
             catch (Exception ex) { CrashNet.Record($"[生命周期] 回前台恢复失败：{ex.Message}"); }
         }
@@ -1094,6 +1125,7 @@ public partial class MainActivity : Activity
     {
         base.OnPause();
         if (InPipMode) return; // 画中画模式：进小窗不冻结音画（画面续播口径，定稿条目 5），OnPause 只服务真后台
+        TaoLive.Contracts.RunProfile.SetBackground(true);   // 前后台切档（老板 12-06 令）：真后台=后台档（画中画不算后台，早退分支之后才切）
         _isBackgrounded = true; // vc117：泵与静默重连同闸置位
         _frameJudge.Suspended = true; // vc160 刀④：后台纯音频模式帧判器挂起（账保留，回前台复岗）
         // 切后台音画即停（2026-11-27 真机反馈第8条）：静音冻结出声出画，内核照常灌水位，切回续播。
@@ -1143,7 +1175,7 @@ public partial class MainActivity : Activity
         base.OnStop();
         if (_pipExitPending || _inPipMode) // 双账兜底：个别 ROM 先落 OnStop 后派发小窗模式回调，单靠退出账会放过（真机反馈②二修）
         {
-            CrashNet.Record($"[画中画] 小窗关闭判退出账（pending={_pipExitPending}，inPip={_inPipMode}），Finish 彻底退出");
+            // 日志瘦身令 2026-12-06：小窗关闭判退出属正常流程，不落账
             _pipExitPending = false;
             _inPipMode = false;
             Finish(); // IsFinishing=true 进 OnDestroy → _manager.Shutdown() 完整清场（幂等）
@@ -1185,7 +1217,7 @@ public partial class MainActivity : Activity
         if (!_keepAliveOn) return;
         try { StopService(new Intent(this, typeof(KeepAliveService))); } catch { }
         _keepAliveOn = false;
-        CrashNet.Record("[生命周期] 后台保活服务撤（回前台）");
+        // 日志瘦身令 2026-12-06：保活服务撤属正常流程，不落账（起失败仍落账）
     }
 
     /// <summary>
@@ -1293,6 +1325,12 @@ public partial class MainActivity : Activity
         //（v4 走查实锤：横屏视频带 1079×607 = 竖屏 16:9 尺寸）——挂播放页布局变化，尺寸真落地后再重算
         _playerPage.LayoutChange += (_, _) => ApplyVideoAspect();
         _videoView.SurfaceTextureListener = new TextureHook(this);
+
+        // 内容认证钩子装配（共享水源级认证+换屏终检，老板 12-06 令）：在屏取帧=TextureView 当前画面
+        // 归一；源取帧=MediaMetadataRetriever 按源 URL 取帧归一（FrameProbeService 同范式）。
+        // 未装配=认证放行（旧口径），装配后认证是闸不是墙，取帧失败照样放行
+        ContentCertify.CaptureOnScreen = CaptureScreenFrame;
+        ContentCertify.CaptureSource = CaptureSourceFrame;
 
         // 1.5 起播亮牌（雷二·延迟亮）+ 换台遮罩（真机反馈批#2 修：底固定不透明，盖住 GPU 残留旧画面）：
         // 换台后 0.8 秒内没出首帧才亮字，亮了带台名，首帧落地才撤（vc53 LoadingPanel 同款水墨深底）
@@ -2043,8 +2081,38 @@ public partial class MainActivity : Activity
     {
         _textureSurface?.Release();
         _textureSurface = new Surface(texture);
+        _carrierTexture = texture;
+        _pinnedW = 0; _pinnedH = 0; // 新纹理默认缓冲已回视图大小，清账强制重钉
+        if (_videoW > 0 && _videoH > 0) PinDecodeBufferSize(_videoW, _videoH); // 换纹理重钉（尺寸账还在）
         _zeroFrameSinceMs = null; // vc160 刀②⑤：挂面清首帧宽限账（surface 重建宽限，出画重新起算）
         AttachSurfaceIfShown();
+    }
+
+    /// <summary>解码缓冲钉尺寸（缓冲尺寸保护 2026-12-05 老板批，TaoPlay2 v15 同款修法）：
+    /// 直出态把载体纹理默认缓冲钉到片源尺寸——部分机型解码器（c2.qti 系）不把画面缓冲设成
+    /// 片源尺寸，缓冲保持载体视图大小，片源被硬拉变形（1280x720 被拉 3.9 倍实锤）。
+    /// 引擎态由引擎中间面自钉（AuraVideoEngine.SetVideoSize 路径），此处钉载体纹理两态皆无害。
+    /// 幂等：同尺寸不重钉；TextureView 布局变化会重置默认缓冲，纹理就绪/尺寸变化沿清账重钉。</summary>
+    private void PinDecodeBufferSize(int w, int h)
+    {
+        if (w < 1 || h < 1) return;
+        if (w == _pinnedW && h == _pinnedH) return;
+        _pinnedW = w; _pinnedH = h;
+        try
+        {
+            _carrierTexture?.SetDefaultBufferSize(w, h);
+            CrashNet.Record($"[画质] 解码缓冲钉尺寸: {w}x{h}");
+        }
+        catch { /* 钉尺寸不致命，不碍播放 */ }
+    }
+
+    /// <summary>画面视图尺寸变化（转屏/进出小窗，TextureHook 转接）：灌给出画管线更新视口账，
+    /// 下一拍出画按新尺寸画满（2026-12-05 真机实锤：原视口只在挂点创建时定死，横屏画面缩在左下角）。
+    /// 缓冲尺寸保护（2026-12-05 老板批）：布局变化会重置纹理默认缓冲，按源尺寸账重钉。</summary>
+    private void OnTextureSizeChanged(int width, int height)
+    {
+        TaoAura.Video.AuraVideoEngine.Current.OnOutputSurfaceResized(width, height);
+        if (_videoW > 0 && _videoH > 0) { _pinnedW = 0; _pinnedH = 0; PinDecodeBufferSize(_videoW, _videoH); }
     }
 
     /// <summary>SurfaceTexture 销毁：摘会话面并释放自建 Surface；返回 true 纹理随销毁释放。</summary>
@@ -2053,6 +2121,7 @@ public partial class MainActivity : Activity
         _manager.Current?.DetachSurface();
         _textureSurface?.Release();
         _textureSurface = null;
+        _carrierTexture = null; // 纹理随销毁释放，钉尺寸账一并作废（新纹理就绪沿重钉）
         return true;
     }
 
@@ -2063,7 +2132,8 @@ public partial class MainActivity : Activity
 
         public bool OnSurfaceTextureDestroyed(SurfaceTexture surface) => owner.OnTextureDestroyed();
 
-        public void OnSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) { }
+        public void OnSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height)
+            => owner.OnTextureSizeChanged(width, height);
 
         public void OnSurfaceTextureUpdated(SurfaceTexture surface) { }
     }
@@ -2076,13 +2146,12 @@ public partial class MainActivity : Activity
         (key, val) => _prefs.Edit()?.PutString(key, val)?.Apply());
 
     /// <summary>内核套码率上限：当前会话内核在播才套（热备攒流不掺）。</summary>
-    private void ApplyKernelBitrateCap(long? capBps, string why)
+    private void ApplyKernelBitrateCap(long? capBps)
     {
         if (_manager.Current is not { } cur) return;
         if (cur.Kernel is not TaoLive.Kernel.Android.ExoPlayerKernel player) return;
         player.ApplyMaxVideoBitrate(capBps);
-        var capText = capBps is long c ? $"{c / 1_000_000}M" : "智能";
-        CrashNet.Record($"[画质] 套码率上限 {capText}（{why}）");
+        // 日志瘦身令 2026-12-06：套上限属正常操作流水，不落账
     }
 
     private string? _rampKey; // 已起爬源键（老板 2026-12-02 令「逐片爬升」）：同源换档不重爬，换源才归零重爬
@@ -2108,15 +2177,11 @@ public partial class MainActivity : Activity
         {
             smart.ResetForSourceLoad(ceilingIdx, holdOnly: manual is not null);
             _rampKey = sourceUrl;
-            ApplyKernelBitrateCap(smart.CurrentCap, manual is { } m
-                ? $"手动档起爬→{BitrateCapLadder.Names[smart.Index]}（封顶{BitrateCapLadder.NameOf(m)}）"
-                : $"智能档起爬→{BitrateCapLadder.Names[smart.Index]}");
+            ApplyKernelBitrateCap(smart.CurrentCap);
             return;
         }
         smart.Retarget(ceilingIdx, holdOnly: manual is not null); // 同源换档：下调立即生效，上调保持当前继续爬
-        ApplyKernelBitrateCap(smart.CurrentCap, manual is { } m2
-            ? $"手动档换账→{BitrateCapLadder.Names[smart.Index]}（封顶{BitrateCapLadder.NameOf(m2)}）"
-            : $"智能档换账→{BitrateCapLadder.Names[smart.Index]}");
+        ApplyKernelBitrateCap(smart.CurrentCap);
     }
 
     /// <summary>静默重连归零重爬（老板 12-03 令「静默重连所有档位从最低画质开始，按各自档位逻辑重走升档」）：
@@ -2136,7 +2201,7 @@ public partial class MainActivity : Activity
         }
         _rampKey = null;         // 下次对账走归零重爬沿
         _bitrateCapKey = null;   // 泵强制重套
-        ApplyKernelBitrateCap(BitrateCapLadder.Caps[0], "静默重连归零重爬→流畅 1M");
+        ApplyKernelBitrateCap(BitrateCapLadder.Caps[0]);
     }
 
     /// <summary>画质泵（守卫泵 3 秒一拍内调）：换源对账 + 智能档信号喂账。
@@ -2156,11 +2221,11 @@ public partial class MainActivity : Activity
         var water = FaithfulAheadMs();
         if (_smartBitrate.OnWaterSample(water ?? long.MaxValue, now))
         {
-            ApplyKernelBitrateCap(_smartBitrate.CurrentCap, $"智能降档→{BitrateCapLadder.Names[_smartBitrate.Index]}（水位兆头）");
+            ApplyKernelBitrateCap(_smartBitrate.CurrentCap);
             return;
         }
         if (water is { } w && w >= 4_000 && _smartBitrate.TickStable(now))
-            ApplyKernelBitrateCap(_smartBitrate.CurrentCap, $"智能回升→{BitrateCapLadder.Names[_smartBitrate.Index]}（稳定满冷静期）");
+            ApplyKernelBitrateCap(_smartBitrate.CurrentCap);
     }
 
     /// <summary>画质档位弹层（操作栏入口，老板 2026-12-02 令）：智能+五档，点当前档反选回智能。</summary>
@@ -2334,7 +2399,7 @@ public partial class MainActivity : Activity
         // 水位闸摘引擎退场（老板 2026-12-04 拍板「无论水多水少必须过 AI 出」）：vc172 口径作废——
         // 零帧不再因「有货」摘引擎回直出；AI 在班让路（下两行），AI 不在班仍零帧交回源侧递进（重建/切线/换源）。
         // AI 推理在班让路（2138 班甲同源口径）：忙非死，宽限窗内静默等首帧/预热，不递进不清账。
-        if (cur.Kernel is IVideoSinkDiagnostics diag && diag.EngineAiBusy) return;
+        if (cur.Kernel is IVideoSinkDiagnostics diag && diag.EngineStageBusy) return;
         if (_stallRebuildCount < 2)
         {
             // vc179 断粮快切第二刀（vc178 云测实锤：备源挂起型断供——首帧后断供但无 403 不入冷却账，
@@ -2363,12 +2428,30 @@ public partial class MainActivity : Activity
         }
         else if (cur.CurrentLineIndex + 1 < cur.LineCount)
         {
+            // 判死改真·分诊（老板 2026-12-06 令）：重建封顶仍有水=内部不出画（源有水，切线救不了
+            // 本机内部问题）——留原源周期重建（重指解码器），不切线不换源不判死；水位空才走真断联递进
+            if (FaithfulAheadMs() is { } holdWaterMs && holdWaterMs >= 1_000)
+            {
+                _stallRebuildCount = 0;
+                CrashNet.Record($"[只出声兜底] 重建封顶仍有水（内部不出画），留原源周期重建不递进（{ch.Name}）——判死改真");
+                cur.RebuildSameSource("zero-frame water-internal");
+                return;
+            }
             CrashNet.Record($"[只出声兜底] 同源重建 2 次未救回，切线路 {cur.CurrentLineIndex + 2}/{cur.LineCount}（{ch.Name}）");
             _stallRebuildCount = 0;
             cur.SwitchLine(cur.CurrentLineIndex + 1);
         }
         else
         {
+            // 判死改真·分诊：有水零帧=内部不出画，留原源周期重建不强制换源（台没死不撞源）；
+            // 水位空=断供实锤，照原口径强制换源队列，备源耗尽即不可达终态（带原因上屏）
+            if (FaithfulAheadMs() is { } holdWaterMs2 && holdWaterMs2 >= 1_000)
+            {
+                _stallRebuildCount = 0;
+                CrashNet.Record($"[只出声兜底] 线路走完仍有水（内部不出画），留原源周期重建不换源（{ch.Name}）——判死改真");
+                cur.RebuildSameSource("zero-frame water-internal");
+                return;
+            }
             // vc66 ③：线路走完仍零帧不再静默挂 Playing——强制转换源队列，备源耗尽即不可达终态（带原因上屏）
             CrashNet.Record($"[只出声兜底] 线路走完仍零帧，强制换源队列（{ch.Name}）");
             _stallRebuildCount = 0;
@@ -2501,7 +2584,9 @@ public partial class MainActivity : Activity
     private TextView? _persistentReadoutText2; // 横屏第二列（竖屏隐藏；两列均分竖排行数）
     private View? _readoutDot;                // 横屏独立圆点（老板 12-04 令：绿点不挪留左侧黑区，色跟闸色；竖屏隐藏走行内字符点）
     private LinearLayout? _readoutLeft;       // 横屏左侧黑区容器（老板 12-04 令：绿点+画质；读数两列搬右侧后圆点留左）
-    private TextView? _readoutQualityText;    // 横屏画质文本（逐字竖排；竖屏走行内组）
+    private TextView? _readoutQualityText;    // 横屏画质文本（孔区横排；竖屏走行内组）
+    private View? _readoutHoleSpacer;         // 横屏挖孔占位（老板 12-05 令「孔作分隔符」：高度=挖孔径）
+    private TextView? _readoutFpsText;        // 横屏帧率文本（孔区挖孔下方一行，带 FPS 后缀）
     private string _lastQuality = "";         // 画质上一拍（转屏重建用）
     private long? _lastReadoutAheadMs;        // 读数上一拍：读不出保持上一拍，不闪归零
     private bool _readoutLandscape;           // 当前竖排/横排模式（转屏切换重建文本）
@@ -2513,41 +2598,49 @@ public partial class MainActivity : Activity
     private static string PersistentReadoutLine(long aheadMs) =>
         $"实时水位·{(int)Math.Round(aheadMs / 1000.0)}秒｜画面时刻·{DateTime.Now.AddMilliseconds(-aheadMs).ToString("HH'时'mm'分'ss'秒'", System.Globalization.CultureInfo.InvariantCulture)}";
 
-    /// <summary>画质读数单点（老板 12-04 令「显示 AI 优化后画面」＋12-04 改口令「不要码率 要帧率FPS」）：
-    /// AI 真在产出（近 3 秒真出过帧，12-04 审计风险一修法：装载≠产出，每帧失败不虚挂）=AI 后值——
-    /// 超分产出=AI 实际输出尺寸（12-04 审计风险二修法：用内核回写实际值，不用 AiOutW/H 目标值冒充）、
-    /// 插帧产出=屏幕真实刷新率（「目标跟屏走，8K/165 也照追」）；
-    /// AI 关/异常/装载但无产出=源数据（解码器实际输出+源帧率，内核不报帧率时用 2 秒滑窗实测账，真实不虚标）；
-    /// AI 真在产出带档位标记（如 1080P·25·AI·S），判档结果直接上屏；连源数据都拿不到才「—」。
+    /// <summary>画质读数单点（老板 12-04 令「显示加工后画面」＋12-04 改口令「不要码率 要帧率FPS」）：
+    /// 加工站真在产出（近 3 秒真出过帧，装载≠产出，每帧失败不虚挂）=加工后值——
+    /// 加工产出=站实际输出尺寸（内核回写实际值，不用目标值冒充）、
+    /// 合成产出=屏幕真实刷新率（「目标跟屏走，8K/165 也照追」）；
+    /// 站空/关/异常/装载但无产出=源数据（解码器实际输出+源帧率，内核不报帧率时用 2 秒滑窗实测账，真实不虚标）；
+    /// 真在产出带档位标记（文案由站侧给，如 1080P·25·S）；连源数据都拿不到才「—」。
     /// 逐秒跟刷由秒泵驱动，本函数只算当前一拍；任何异常不外溢（站口径）。</summary>
     private string QualityReadout()
     {
         try
         {
-            var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
+            var stage = TaoAura.Video.AuraVideoEngine.Current.FrameStage;
             float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
             int w = _videoW, h = _videoH;
-            if (enh.SrProducing)
+            if (stage is { } st && st.EnhanceReady)
             {
                 // 实际输出优先（风险二修法）：内核没回写实际值时回退源尺寸，不拿目标值冒充
-                if (enh.LastOutW > 0) { w = enh.LastOutW; h = enh.LastOutH; }
+                if (st.LastOutW > 0) { w = st.LastOutW; h = st.LastOutH; }
             }
             // 实测优先（12-04 真机实锤：CCTV1 源自报帧率 8，实播 25 稳如水位 14 秒——元数据假值不虚标）：
             // 2 秒滑窗有账用实测账；实测未成形（起播头几秒）才用解码器自报值过渡
             float fps = _measuredFps > 0 ? _measuredFps : (srcFps ?? 0f);
-            if (enh.FiProducing) fps = TaoAura.Video.AuraVideoEngine.DisplayRefresh; // 插帧产出跟屏真实刷新率走（系统实读，无人为上限）
+            if (stage is { } sb && sb.BlendReady) fps = TaoAura.Video.AuraVideoEngine.DisplayRefresh; // 合成产出跟屏真实刷新率走（系统实读，无人为上限）
             if (w <= 0 && fps <= 0) return "—";
             // 分辨率档按短边计（竖屏屏高 2400 不误标 4K；横竖屏同值，1080 屏恒 1080P）
-            string res = w > 0 ? (Math.Min(w, h) >= 2000 ? "4K" : $"{Math.Min(w, h)}P") : "";
-            string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            // 2026-12-05 老板令改口径：长边超 1080 用 K 制（长边÷1000 一位小数、整去 .0，1580→1.6K）；
+            // 长边 ≤1080 仍按短边 P 制（888P/720P/1080P）
+            string res = w > 0 ? ResLabel(Math.Max(w, h), Math.Min(w, h)) : "";
+            string fr = fps > 0 ? ((int)Math.Round(fps)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "FPS" : "";
             string core = res.Length == 0 ? fr : (fr.Length == 0 ? res : $"{res}·{fr}");
             if (core.Length == 0) return "—";
-            // AI 标+档位（六条拍板令）：AI 真在产出才带档位标记（风险一修法：装载但无产出不虚挂）
-            string ai = enh.SrProducing || enh.FiProducing ? $"AI·{enh.Tier}" : "";
-            return ai.Length == 0 ? core : $"{core}·{ai}";
+            // 档位标记（六条拍板令）：站真在产出才带档位标记（装载但无产出不虚挂），文案由站侧给
+            string mark = stage is { } sm && (sm.EnhanceReady || sm.BlendReady) ? sm.TierText : "";
+            return mark.Length == 0 ? core : $"{core}·{mark}";
         }
         catch { return "—"; }
     }
+
+    /// <summary>分辨率档标签（2026-12-05 老板令改口径：长边 &gt;1080 用 K 制=长边÷1000 一位小数、
+    /// 四舍五入整除去 .0（1580→1.6K、2160→2.2K、4320→4.3K、2000→2K，3840→3.8K 不取整）；
+    /// 长边 ≤1080 仍按短边 P 制（888P/720P/1080P，1080 本身不显 1.08K）。</summary>
+    private static string ResLabel(int longSide, int shortSide)
+        => longSide > 1080 ? (longSide / 1000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "K" : $"{shortSide}P";
 
     /// <summary>横屏竖排文本（定稿版6）：汉字/符号逐字一行、数字两位一行成组（23/20/15/33）；
     /// 空文案返回空串。</summary>
@@ -2627,6 +2720,16 @@ public partial class MainActivity : Activity
         InkTranslucency.ApplyReadabilityShadow(_readoutQualityText);
         _readoutLeft.AddView(_readoutQualityText, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+        // 挖孔占位（老板 2026-12-05 15:1x 令拍板「孔作分隔符」）：横屏左黑区=绿点行+画质行+挖孔+帧率行，
+        // 占位高度=挖孔径（落位时灌，PositionPersistentReadout 横屏分支），竖屏随容器整块隐藏
+        _readoutHoleSpacer = new View(this) { Visibility = ViewStates.Gone };
+        _readoutLeft.AddView(_readoutHoleSpacer, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, 0));
+        _readoutFpsText = new TextView(this) { Gravity = GravityFlags.Center };
+        _readoutFpsText.SetTextColor(InkTranslucency.TextPrimary(this));
+        InkTranslucency.ApplyReadabilityShadow(_readoutFpsText);
+        _readoutLeft.AddView(_readoutFpsText, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         _readoutLeft.Visibility = ViewStates.Gone;
         _playerPage.AddView(_readoutLeft, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
@@ -2693,6 +2796,9 @@ public partial class MainActivity : Activity
                     stackL.LayoutParameters = stackLpL;
                 }
             }
+            // 转屏回横屏：两行栈转回两列横排（竖屏两行竖排，老板 2026-12-05 令）；方向未变不动（防布局风暴）
+            if (_readoutColumns is { } colsL && colsL.Orientation != Orientation.Horizontal)
+                colsL.Orientation = Orientation.Horizontal;
             // 左侧黑区容器（绿点+画质，老板 12-04 令「绿点不挪」）：几何沿用原读数容器口径
             //（宽=画面左沿、贴左安全边、垂直居中）——样式效果原样保留，只换住客
             if (_readoutLeft is { } leftL && leftL.LayoutParameters is FrameLayout.LayoutParams llp)
@@ -2725,11 +2831,60 @@ public partial class MainActivity : Activity
                 tv.TextSize = readoutSp;
                 if (_persistentReadoutText2 is { } t22) t22.TextSize = readoutSp;
                 if (_readoutQualityText is { } qt) qt.TextSize = readoutSp; // 左侧画质同档（视觉一致）
+                if (_readoutFpsText is { } ft) ft.TextSize = readoutSp; // 帧率行同档（孔区上下对称口径）
+                // 挖孔占位灌高（老板 12-05 令「孔作分隔符」）：高度=挖孔径+上下呼吸边，无挖孔账=0（行距自然分隔）
+                if (_readoutHoleSpacer is { } spL)
+                {
+                    var (_, _, holeD) = ReadHoleRect();
+                    int spacerH = holeD > 0 ? holeD + UiScale.Px(8) : 0;
+                    var slp = spL.LayoutParameters as LinearLayout.LayoutParams;
+                    if (slp is { } && slp.Height != spacerH)
+                    {
+                        slp.Height = spacerH;
+                        spL.LayoutParameters = slp;
+                    }
+                    spL.Visibility = spacerH > 0 ? ViewStates.Visible : ViewStates.Gone;
+                    // 对孔对齐（老板 12-05 16:1x 令「读数跟胶囊同位、孔在正中」）：整栈平移——
+                    // 竖向让占位正中落在挖孔中心（栈内容上下不等高，居中重力对不齐孔）；
+                    // 横向让内容水平中心落在挖孔中心（原口径在左黑区内居中，黑区比孔带宽，
+                    // 读数整体偏右、孔不在中间），贴屏钳 2dp 防宽行出屏（与胶囊包孔同款钳位）。
+                    var leftStack = _readoutLeft;
+                    if (leftStack is { } ls)
+                        ls.Post(() =>
+                        {
+                            try
+                            {
+                                var (holeCx, holeCy, _) = ReadHoleRect();
+                                if (holeCy <= 0 || spL.Visibility != ViewStates.Visible)
+                                {
+                                    if (ls.TranslationY != 0f) ls.TranslationY = 0;
+                                    if (ls.TranslationX != 0f) ls.TranslationX = 0; // 无孔位账回容器内居中
+                                    return;
+                                }
+                                int[] loc = new int[2];
+                                spL.GetLocationOnScreen(loc);
+                                int[] selfLoc = new int[2];
+                                ls.GetLocationOnScreen(selfLoc);
+                                float spacerCenter = loc[1] - selfLoc[1] + spL.Height / 2f; // 占位中心相对容器
+                                float ty = holeCy - spacerCenter;
+                                if (Math.Abs(ls.TranslationY - ty) >= 1f) ls.TranslationY = ty;
+                                float contentW = 0; // 实际内容宽=最宽子行（钳位用真宽，不用容器宽）
+                                for (int i = 0; i < ls.ChildCount; i++) contentW = Math.Max(contentW, ls.GetChildAt(i)!.Width);
+                                float contentCxRel = ls.PaddingLeft + (ls.Width - ls.PaddingLeft - ls.PaddingRight) / 2f; // 内容中心相对容器左沿
+                                float tx = holeCx - (selfLoc[0] - ls.TranslationX) - contentCxRel; // 内容中心平移到孔心
+                                float minTx = UiScale.Px(2) - (contentCxRel - contentW / 2f); // 内容左沿钳 2dp
+                                if (tx < minTx) tx = minTx;
+                                if (Math.Abs(ls.TranslationX - tx) >= 1f) ls.TranslationX = tx;
+                            }
+                            catch { }
+                        });
+                }
             }
         }
         else
         {
-            // 竖屏：容器=顶部黑区整条，文本水平居中，顶距让挖孔/状态栏安全区（定稿：不碰挖孔）
+            // 竖屏：容器=顶部黑区整条，两行读数水平垂直居中（老板 2026-12-05 令：画质上行、水位+时刻下行），
+            // 顶距让挖孔/状态栏安全区（定稿：不碰挖孔）；列栈转竖排（横屏两列横排，转屏回位）
             int videoTop = _videoView is { } vv2 && vv2.Top > 0 ? vv2.Top : 0;
             int safeTop = SafeTopInset(0);
             lp.Width = ViewGroup.LayoutParams.MatchParent;
@@ -2740,6 +2895,9 @@ public partial class MainActivity : Activity
             if (_persistentReadout.PaddingLeft != 0 || _persistentReadout.PaddingTop != safeTop
                 || _persistentReadout.PaddingRight != 0 || _persistentReadout.PaddingBottom != 0)
                 _persistentReadout.SetPadding(0, safeTop, 0, 0);
+            // 竖屏两行：列栈内两行竖排（横屏两列横排，转屏回位）；_orientation 未变不动（防布局风暴）
+            if (_readoutColumns is { } colsP && colsP.Orientation != Orientation.Vertical)
+                colsP.Orientation = Orientation.Vertical;
             // 转回竖屏：两列恢复水平居中（横屏改贴左，转屏回位）；vc15 同步改外层栈
             if (_readoutStack is { } stackP && stackP.LayoutParameters is FrameLayout.LayoutParams stackLpP)
             {
@@ -2751,16 +2909,22 @@ public partial class MainActivity : Activity
             }
             if (_persistentReadoutText is { } tv)
             {
-                // 单行不换行（老板 12-04 令）：宽度不够按屏宽等比缩字号，下限 9dp，不换行不截断
+                // 两行同档字号：按下行（水位+时刻，较长）测宽等比缩，下限 9dp，不换行不截断（老板 12-04 令口径）
                 tv.TextSize = baseSp;
+                if (_persistentReadoutText2 is { } t2p) t2p.TextSize = baseSp;
+                string line1 = tv.Text ?? string.Empty;
+                string line2 = _persistentReadoutText2 is { } t2m ? t2m.Text ?? string.Empty : string.Empty;
+                string longLine = line2.Length > line1.Length ? line2 : line1;
                 int availW = w - UiScale.Px(16); // 左右呼吸边
-                if (availW > 0 && !string.IsNullOrEmpty(tv.Text))
+                if (availW > 0 && !string.IsNullOrEmpty(longLine))
                 {
-                    float textW = tv.Paint!.MeasureText(tv.Text);
+                    float textW = tv.Paint!.MeasureText(longLine);
                     if (textW > availW)
                     {
                         float minScaleP = (float)UiScale.Dp(9) / baseLinePx;
-                        tv.TextSize = baseSp * Math.Max(minScaleP, availW / textW);
+                        float fit = baseSp * Math.Max(minScaleP, availW / textW);
+                        tv.TextSize = fit;
+                        if (_persistentReadoutText2 is { } t2f) t2f.TextSize = fit;
                     }
                 }
             }
@@ -2812,16 +2976,21 @@ public partial class MainActivity : Activity
         // 开画闸圆点（老板 2026-12-02 定稿）：常驻读数也挂——首字符圆点着三色，正文跟后
         if (!_readoutLandscape)
         {
-            // 画质组紧跟圆点后（老板 12-04 令）：「● 1080P·60 ｜ 实时水位·…｜画面时刻·…」
-            _persistentReadoutText.TextFormatted = GateDotLine(quality.Length > 0 && quality != "—" ? $"{quality}｜{line}" : line);
-            if (_persistentReadoutText2 is { } t2) t2.Visibility = ViewStates.Gone;
+            // 竖屏两行（老板 2026-12-05 令）：上行=画质（带闸色圆点），下行=实时水位+画面时刻；
+            // 两行在顶部黑区水平垂直居中（落位见 PositionPersistentReadout 竖屏分支：列栈转竖排）
+            _persistentReadoutText.TextFormatted = GateDotLine(quality);
+            if (_persistentReadoutText2 is { } t2)
+            {
+                t2.TextFormatted = new Java.Lang.String(line); // 下行不带圆点（圆点跟画质行走）
+                t2.Visibility = ViewStates.Visible;
+            }
             if (_readoutDot is { } dotP) dotP.Visibility = ViewStates.Gone; // 竖屏走行内字符点，独立圆点隐藏
             if (_readoutLeft is { } leftP) leftP.Visibility = ViewStates.Gone; // 竖屏左侧容器整块隐藏
             return;
         }
-        // 横屏（老板 12-04 令）：左侧黑区=绿点（不挪）+画质；右侧黑区=水位读数两列——
-        // 固定左列=实时水位（短，≤8行）、右列=画面时刻（恒12行），按「｜」分组各自完整成列，
-        // 不再对半切字（老板 16:46 令核实：两组行长恒定，短左长右写死不换边）。
+        // 横屏（老板 12-05 15:1x 令拍板）：左黑区孔区=绿点行（上一行）+画质行（如 1.5K）+挖孔（分隔符）+
+        // 帧率行（如 25FPS，全帧率带字样）；右黑区水位/画面时刻两列照旧（老板令「留着啊 那是在右侧的又不影响」）。
+        // 画质串口径「分辨率·帧率FPS·档位」，按「·」拆：首段=画质行、次段=帧率行（已带 FPS）、档位由绿点色承载。
         if (_readoutLeft is { } leftL)
         {
             leftL.Visibility = ViewStates.Visible;
@@ -2831,7 +3000,9 @@ public partial class MainActivity : Activity
                     bg.SetColor(Android.Graphics.Color.ParseColor(GateDotColor()));
                 dot.Visibility = ViewStates.Visible;
             }
-            if (_readoutQualityText is { } qt) qt.Text = VerticalReadoutText(quality);
+            string[] qParts = quality.Split('·');
+            if (_readoutQualityText is { } qt) qt.Text = qParts.Length > 0 ? qParts[0] : "";
+            if (_readoutFpsText is { } ft) ft.Text = qParts.Length > 1 ? qParts[1] : "";
         }
         string[] groups = line.Split('｜');
         _persistentReadoutText.Text = VerticalReadoutText(groups.Length > 0 ? groups[0] : "");
@@ -2861,7 +3032,9 @@ public partial class MainActivity : Activity
             && _diagOverlay is null && _statsOverlay is null
             && _advOverlay is null && _advGearOverlay is null && _licenseOverlay is null
             && _confirmOverlay is null
-            && !_controlBarShown && !toastUp;
+            && !_controlBarShown && !toastUp
+            && !InPipMode // 老板 2026-12-05 17:4x 令：读数跟随画中画按钮——进小窗按钮随控制条收起，左右读数（左画质/右水位）全藏，退出小窗回场；全屏口径不变
+            && !_pipReadoutHidden; // 过小即隐（老板 2026-12-05 拍板）：小窗窄到看不清整块藏，退出小窗回场
         _persistentReadout.Visibility = immersive ? ViewStates.Visible : ViewStates.Gone;
         // 左侧容器（绿点+画质）跟读数同显隐，且仅横屏（竖屏圆点走行内字符点，容器整块隐藏）
         if (_readoutLeft is { } rl) rl.Visibility = immersive && _readoutLandscape ? ViewStates.Visible : ViewStates.Gone;
@@ -2977,6 +3150,66 @@ public partial class MainActivity : Activity
 
     private CellularAssist? _cellularAssist; // 蜂窝辅助（手机专属；OnCreate 建，进程级一份）
 
+    /// <summary>计量网判定（保水按网络类型，老板 12-06 令）：ConnectivityManager 判按流量计费网络；
+    /// 读不出按计量走——宁可不保水，不偷跑用户流量。</summary>
+    private bool IsMeteredNetwork()
+    {
+        try
+        {
+            var cm = (Android.Net.ConnectivityManager?)GetSystemService(Context.ConnectivityService);
+            return cm?.IsActiveNetworkMetered ?? true;
+        }
+        catch { return true; }
+    }
+
+    /// <summary>在屏取帧（内容认证钩子）：TextureView 当前画面归一 64 宽灰度账；取不到返回 null 放行。</summary>
+    private ContentCertify.GrayFrame? CaptureScreenFrame()
+    {
+        using var bmp = _videoView.Bitmap;   // GetBitmap 拷贝帧，用完即弃
+        return NormalizeCertifyFrame(bmp);
+    }
+
+    /// <summary>源取帧（内容认证钩子）：MediaMetadataRetriever 按源 URL 取帧归一（FrameProbeService 同范式）。</summary>
+    private static ContentCertify.GrayFrame? CaptureSourceFrame(string url)
+    {
+        var retriever = new Android.Media.MediaMetadataRetriever();
+        try
+        {
+            retriever.SetDataSource(url, new Dictionary<string, string>
+            {
+                ["User-Agent"] = WebTicketDesk.ClientUserAgent,
+            });
+            using var bmp = retriever.GetFrameAtTime(-1L);
+            return NormalizeCertifyFrame(bmp);
+        }
+        catch { return null; }
+        finally { retriever.Release(); }
+    }
+
+    /// <summary>归一帧（64 宽灰度账）：等比缩到 64 宽逐像素转灰度；空图/异常返回 null 放行。</summary>
+    private static ContentCertify.GrayFrame? NormalizeCertifyFrame(Android.Graphics.Bitmap? bmp)
+    {
+        if (bmp is null || bmp.Width <= 0 || bmp.Height <= 0) return null;
+        try
+        {
+            const int normW = 64;
+            var normH = Math.Max(1, (int)Math.Round((double)bmp.Height * normW / bmp.Width));
+            using var scaled = Android.Graphics.Bitmap.CreateScaledBitmap(bmp, normW, normH, true);
+            if (scaled is null) return null;
+            var pixels = new int[normW * normH];
+            scaled.GetPixels(pixels, 0, normW, 0, 0, normW, normH);
+            var gray = new int[pixels.Length];
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                var r = (p >> 16) & 0xFF; var g = (p >> 8) & 0xFF; var b = p & 0xFF;
+                gray[i] = (r * 299 + g * 587 + b * 114) / 1000;
+            }
+            return new ContentCertify.GrayFrame(normW, normH, gray);
+        }
+        catch { return null; }
+    }
+
     /// <summary>热备水位读数（vc160 刀③每会话读数；vc172 刀一连带改口）：热备攒流内核的窗口存货快照，
     /// 1 秒拍读一次；只在状态变化（null→有值/有值→null/跨热切就绪线）时打点，不刷屏。读数本身
     /// 无副作用（无锁快照），攒流进度对账走运行台账。DiskAheadMs 改 null 后改读 BufferedMs——
@@ -2992,9 +3225,9 @@ public partial class MainActivity : Activity
         bool nowReady = stock is { } d && d >= 7_000;
         _lastStandbyBufferedMs = stock;
         if (standby is not { } s) return; // 热备撤位：账已更新，不打点
-        // 日志瘦身令 2026-12-03：水位每次变化都写=泵内高频流水，只保留跨热切就绪线的关键沿
-        if (wasReady != nowReady)
-            CrashNet.Record($"[热备水位] {s.CurrentChannel?.Name ?? "?"} 内核窗口 {(stock is { } d2 ? $"{d2 / 1000}s" : "未换代")}{(nowReady ? "，跨过热切就绪线" : "，跌出热切就绪线")}");
+        // 日志瘦身令 2026-12-03/2026-12-06：只保留「跌出热切就绪线」异常沿，跨线正常进展不落账
+        if (wasReady && !nowReady)
+            CrashNet.Record($"[热备水位] {s.CurrentChannel?.Name ?? "?"} 内核窗口 {(stock is { } d2 ? $"{d2 / 1000}s" : "未换代")}，跌出热切就绪线");
     }
 
     /// <summary>帧判器泵内评估（vc160 刀④）：250ms 拍驱动，判停/卡顿走预防性介入通道。</summary>

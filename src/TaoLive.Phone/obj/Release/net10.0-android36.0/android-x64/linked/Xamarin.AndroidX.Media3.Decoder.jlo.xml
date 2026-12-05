@@ -1,0 +1,7 @@
+<api>
+  <acw-types partial-assembly-name="Xamarin.AndroidX.Media3.Decoder" module-name="Xamarin.AndroidX.Media3.Decoder.dll">
+    <type assembly-qualified-name="AndroidX.Media3.Decoder.ICryptoConfig, Xamarin.AndroidX.Media3.Decoder, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="androidx.media3.decoder.CryptoConfig" java-key="androidx.media3.decoder.CryptoConfig" managed-key="AndroidX.Media3.Decoder.ICryptoConfig" partial-assembly-qualified-name="AndroidX.Media3.Decoder.ICryptoConfig, Xamarin.AndroidX.Media3.Decoder" />
+    <type assembly-qualified-name="AndroidX.Media3.Decoder.IDecoderCallback, Xamarin.AndroidX.Media3.Decoder, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="androidx.media3.decoder.Decoder$Callback" java-key="androidx.media3.decoder.Decoder$Callback" managed-key="AndroidX.Media3.Decoder.IDecoderCallback" partial-assembly-qualified-name="AndroidX.Media3.Decoder.IDecoderCallback, Xamarin.AndroidX.Media3.Decoder" />
+    <type assembly-qualified-name="AndroidX.Media3.Decoder.IDecoder, Xamarin.AndroidX.Media3.Decoder, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="androidx.media3.decoder.Decoder" java-key="androidx.media3.decoder.Decoder" managed-key="AndroidX.Media3.Decoder.IDecoder" partial-assembly-qualified-name="AndroidX.Media3.Decoder.IDecoder, Xamarin.AndroidX.Media3.Decoder" />
+  </acw-types>
+</api>

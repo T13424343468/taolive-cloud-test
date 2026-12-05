@@ -1,0 +1,14 @@
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.GeneratedMSBuildEditorConfig.editorconfig
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.AssemblyInfoInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.AssemblyInfo.cs
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.csproj.CoreCompileInputs.cache
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.sourcelink.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.xml
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/bin/Debug/net10.0/TaoAura.Video.deps.json
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/bin/Debug/net10.0/TaoAura.Video.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/bin/Debug/net10.0/TaoAura.Video.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/bin/Debug/net10.0/TaoAura.Video.xml
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/refint/TaoAura.Video.dll
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/TaoAura.Video.pdb
+/root/workspace/projects/3222696/stage3/TaoLiveNext/src/TaoAura.Video/obj/Debug/net10.0/ref/TaoAura.Video.dll

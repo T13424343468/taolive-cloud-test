@@ -545,7 +545,8 @@ public sealed partial class MainWindow : Window
                 else if (!_srcProbing) StartSrcProbe(src);
             }
             if (w <= 0) return "—";
-            return h >= 2000 ? "4K" : $"{h}P";
+            // 2026-12-05 老板令：1080P 及以上改 K 制（1K/2K/4K/8K），以下仍 P 制（Win 端同步手机/电视）
+            return h >= 4320 ? "8K" : h >= 2160 ? "4K" : h >= 1440 ? "2K" : h >= 1080 ? "1K" : $"{h}P";
         }
         catch { return "—"; }
     }

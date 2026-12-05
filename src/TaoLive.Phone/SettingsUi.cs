@@ -94,7 +94,7 @@ public partial class MainActivity
                         CrashNet.Record($"[预热] {ch.Name} 备线票焐热未成照常走既有自救");
                         return;
                     }
-                    CrashNet.Record($"[预热] {ch.Name} 备线票焐热完成（灌速探针）");
+                    // 日志瘦身令 2026-12-06：焐热完成属正常进展，不落账（焐热未成仍落账）
                     StartBackupPrefill(ch, url, s, endpoint); // 包7 灌水版：票焐热后备源建连灌水，攒满即秒切
                 }
             }
@@ -567,44 +567,8 @@ public partial class MainActivity
             lines.Add($"✓ 内核：ExoPlayer 本地流内核 · 缓冲上限 {MaxBufText(AdvancedTuning.MaxBufferMs)} · 总内存 {mi.TotalMem / (1024L * 1024L * 1024L)}GB");
         }
         catch (Exception ex) { lines.Add($"! 内核检查失败：{ex.Message}"); }
-        // AI 能力账（老板 12-04 令「AI 优化后的质量数据」）：站状态+前后对比一行看清，生效与否不靠猜。
-        // 箭头左=源（AI 加工前），右=AI 后值；内核未装载如实写「原样直出」，不冒充有提升。
-        // 12-04 审计风险一修法：判据用「近 3 秒真有产出」而非「内核装载」——装载但每帧失败时如实写回直出。
-        // 12-04 审计风险二修法：超分右值用内核回写实际输出尺寸，无产出回退源尺寸，不拿 AiOutW/H 目标值冒充。
-        try
-        {
-            var enh = TaoAura.Video.AuraVideoEngine.Current.AiEnhancer;
-            // 引擎挂点在班读数（老板 2026-12-04 拍板「必须过 AI 出」）：直出=五条例外之一，如实标注是哪条+重试中
-            var diag = _processKernel as IVideoSinkDiagnostics;
-            if (!enh.Active)
-            {
-                // 装载结论直读（2026-12-04 排查批）：失败原因不用翻日志，诊断页一眼见分晓
-                lines.Add($"! AI：内核未装载（{TaoLive.Phone.AuraWiring.LastAttachNote}）· 超分/插帧全关（画面原样直出，无 AI 后值）");
-            }
-            else if (diag is { } d && !d.IsEngineAttached)
-            {
-                // 兜底直出（老板 12-04 拍板口径）：只有 AI 异常才直出，摘因如实带出+周期重试中
-                lines.Add($"! AI：异常兜底直出（摘因：{d.LastEngineDetachReason ?? "未知"}）· 每 30 秒重试重挂中，挂回即回归 AI");
-            }
-            else if (!enh.SrProducing && !enh.FiProducing)
-            {
-                lines.Add("! AI：内核已装载但近 3 秒无产出帧 · 画面原样直出（AI 每帧失败或预热中，如实显示不虚标）");
-            }
-            else
-            {
-                float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
-                float srcF = srcFps ?? (_measuredFps > 0 ? _measuredFps : 0f);
-                string srPart = enh.SrProducing
-                    ? $"超分 {(enh.LastInW > 0 ? $"{enh.LastInW}x{enh.LastInH}" : (_videoW > 0 ? $"{_videoW}x{_videoH}" : "—"))}→{(enh.LastOutW > 0 ? $"{enh.LastOutW}x{enh.LastOutH}" : (_videoW > 0 ? $"{_videoW}x{_videoH}" : "—"))}（{enh.SrLevelText} 均 {enh.SrMeanMs:F1}ms/帧）"
-                    : "超分关";
-                string fiPart = enh.FiProducing
-                    ? $"插帧 {(srcF > 0 ? $"{srcF:F0}" : "—")}→{TaoAura.Video.AuraVideoEngine.DisplayRefresh:F0} 帧（均耗 {enh.FiMeanMs:F1}ms）"
-                    : "插帧关";
-                lines.Add($"✓ AI：档 {enh.Tier} · {srPart} · {fiPart}");
-                lines.Add($"✓ {TaoAura.Video.AuraAiProfile.Snapshot}");
-            }
-        }
-        catch (Exception ex) { lines.Add($"! AI 账读取失败：{ex.Message}"); }
+        // 加工站账（分树 2026-12-05）：版本侧经 partial 钩子追加（AI 版=AI 能力账；无站版本无实现=不显示）
+        AppendStageAccount(lines);
         // vc146 刀④（老板 2026-11-28 20:23 批）：内核小库存读数挪统计页做参考——页头水位已改读缓存层真实库存
         // 开画闸三色（老板 2026-12-02 定稿）：快照纯文本以文字态呈现（绿=首帧已出/灰=攒流中/红=异常）
         lines.Add(BufferedMsNow() is { } kb
@@ -857,8 +821,8 @@ public partial class MainActivity
         // 无蜂窝能力设备整条流量链路旁路，兼容性：电视/电脑端没有蜂窝）
         var boostRow = NewCardRow(toggleCard, "多源叠加加速", BoostSubtitle(), first: false);
         NewSwitch(boostRow, _prefs.GetBoolean("multisource_boost", true), _ => ToggleMultiSourceBoost());
-        // 引擎接入班（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：音画质增强开关接回——
-        // 含 AI 优化 + 画质增强；AI 版 vc27 老板 2026-12-03 令「所有开关都默认开」：默认开。
+        // 实弹接入（画质引擎独立项目 2026-12-05）：音画质增强开关回接——判据二「开关切换」
+        // 需要真机开→关→开多轮对照；默认开（老板 2026-12-03 令「所有开关都默认开」）。
         var auraRow = NewCardRow(toggleCard, "音画质增强", "", first: false);
         NewSwitch(auraRow, AuraWiring.Enabled, _ => ToggleAura());
         toggleCard.AddView(CardLine()); // vc119：底横线收组
@@ -1005,14 +969,17 @@ public partial class MainActivity
         ShowToast(_precheckEnabled ? "预检握手：开" : "预检握手：关");
     }
 
-    /// <summary>音画质增强开关（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：切换并持久化，
-    /// 经 AuraWiring 同步引擎开关与挂点工厂；引擎/AI 任何异常只关站回直出，播放不受影响。</summary>
+    /// <summary>音画质增强开关（实弹接入 2026-12-05）：切换并持久化，
+    /// 经 AuraWiring 同步引擎开关与挂点工厂；引擎任何异常只关站回直出，播放不受影响。</summary>
     private void ToggleAura()
     {
         AuraWiring.SetEnabled(_prefs!, !AuraWiring.Enabled);
         RefreshSettingsRows();
         ShowToast(AuraWiring.Enabled ? "音画质增强：开" : "音画质增强：关");
     }
+
+    /// <summary>加工站账行钩子（分树 2026-12-05）：版本分支实现（AI 版=AI 能力账）；无实现=调用剔除。</summary>
+    partial void AppendStageAccount(List<string> lines);
 
     // —— 内置订阅源（老板 2026-11-26 拍板「只做内置订阅」）：拉公开免费合集→按台名匹配→查重→试活→入库垫底 ——
     // 老板令 2026-11-26「拉源避开播放，不能影响播放」：播放/热备在跑一律暂缓，挂起待停播自动补跑；
@@ -1127,31 +1094,31 @@ public partial class MainActivity
     /// 纯解析无副作用，行格式与打点侧（MainActivity 埋点/取票/连接失败）逐一对齐，不猜行文。</summary>
     internal static string BuildRunStats(string log)
     {
-        int startupOk = 0, startupStall = 0; string lastStartup = "";
-        int smoothOk = 0, smoothStall = 0;
+        int startupStall = 0;
+        int smoothStall = 0;
         int videoIdle = 0, failover = 0; string lastFailover = "";
-        int connFail = 0, playerErr = 0, ticketOk = 0, ticketFail = 0, uncaught = 0;
+        int connFail = 0, playerErr = 0, ticketFail = 0, uncaught = 0;
         foreach (var raw in log.Split('\n'))
         {
             var line = raw.TrimEnd();
-            if (line.Contains("[起播流畅]")) { startupOk++; lastStartup = line[(line.IndexOf("[起播流畅]", StringComparison.Ordinal) + 6)..].Trim(); }
-            else if (line.Contains("[画面平稳]")) { if (line.Contains("疑似卡顿")) smoothStall++; else smoothOk++; }
+            if (line.Contains("[起播流畅]")) startupStall++; // 日志瘦身令 2026-12-06：正常起播行不落账，此行只剩含卡顿疑点的
+            else if (line.Contains("[画面平稳]")) smoothStall++; // 同令：正常帧间隔行不落账，此行只剩疑似卡顿的
             else if (line.Contains("[视频停滞]")) videoIdle++;
             else if (line.Contains("[换源黑屏]")) { failover++; lastFailover = line[(line.IndexOf("[换源黑屏]", StringComparison.Ordinal) + 6)..].Trim(); }
             else if (line.Contains("(player error", StringComparison.Ordinal)) playerErr++;
             else if (line.Contains("[ConnectFailure]")) connFail++;
-            else if (line.Contains("[取票]")) { if (line.Contains("成功")) ticketOk++; else ticketFail++; }
+            else if (line.Contains("[取票]")) ticketFail++; // 同令：取票成功行不落账，此行只剩失败/退避/坏票
             else if (line.Contains("未捕获异常")) uncaught++;
         }
+        // 日志瘦身令 2026-12-06：正常行不落账，统计只出异常读数
         return
             "—— 播放流畅（近期台账）——\n" +
-            $"起播到平稳：{startupOk} 次（{lastStartup}）\n" +
             $"起播窗卡顿：{startupStall} 次 · 平稳轮询疑点：{smoothStall} 轮\n" +
             $"视频停滞（白屏只出声排查锚点）：{videoIdle} 次\n" +
             $"换源恢复出画：{failover} 次（{lastFailover}）\n\n" +
             "—— 稳定性 ——\n" +
             $"全线路不可达：{connFail} 次 · 换源播放器报错：{playerErr} 次\n" +
-            $"取票：成功 {ticketOk} · 失败 {ticketFail}\n" +
+            $"取票失败：{ticketFail} 次\n" +
             $"未捕获异常：{uncaught} 次\n\n" +
             "统计范围：近期 1MB 台账（轮转两代封顶）";
     }

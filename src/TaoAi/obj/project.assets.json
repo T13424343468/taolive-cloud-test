@@ -1,0 +1,879 @@
+{
+  "version": 4,
+  "targets": {
+    "net10.0-android36.0": {
+      "Xamarin.AndroidX.Annotation/1.10.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.AndroidX.Annotation.Jvm": "1.10.0.1",
+          "Xamarin.Kotlin.StdLib": "2.4.0.1"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.targets": {}
+        }
+      },
+      "Xamarin.AndroidX.Annotation.Experimental/1.6.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.Kotlin.StdLib": "2.4.0.1"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.targets": {}
+        }
+      },
+      "Xamarin.AndroidX.Annotation.Jvm/1.10.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.Kotlin.StdLib": "2.4.0.1"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.targets": {}
+        }
+      },
+      "Xamarin.AndroidX.Media3.Common/1.11.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.AndroidX.Annotation": "1.10.0.1",
+          "Xamarin.AndroidX.Annotation.Experimental": "1.6.0.1",
+          "Xamarin.Google.Guava": "33.7.1"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.targets": {}
+        }
+      },
+      "Xamarin.Google.ErrorProne.Annotations/2.50.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "Xamarin.Google.Guava/33.7.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.Google.ErrorProne.Annotations": "2.50.0.1",
+          "Xamarin.Google.Guava.FailureAccess": "1.0.3.6",
+          "Xamarin.Google.Guava.ListenableFuture": "9999.0.0",
+          "Xamarin.Google.J2Objc.Annotations": "3.1.0.3",
+          "Xamarin.JSpecify": "1.0.1"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.Google.Guava.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.Google.Guava.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "Xamarin.Google.Guava.FailureAccess/1.0.3.6": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "Xamarin.Google.Guava.ListenableFuture/9999.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0-android31.0/Xamarin.Google.Guava.ListenableFuture.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0-android31.0/Xamarin.Google.Guava.ListenableFuture.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Xamarin.Google.J2Objc.Annotations/3.1.0.3": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-android36.0/_._": {}
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/_._": {}
+        },
+        "build": {
+          "buildTransitive/net10.0-android36.0/Xamarin.Google.J2Objc.Annotations.targets": {}
+        }
+      },
+      "Xamarin.Jetbrains.Annotations/26.1.0.2": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "Xamarin.JSpecify/1.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.JSpecify.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.JSpecify.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "Xamarin.Kotlin.StdLib/2.4.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Xamarin.Jetbrains.Annotations": "26.1.0.2"
+        },
+        "compile": {
+          "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.dll": {
+            "related": ".aar;.pdb;.xml"
+          }
+        }
+      },
+      "TaoAi.Core/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "TaoAura.Video": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/TaoAi.Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/TaoAi.Core.dll": {}
+        }
+      },
+      "TaoAura.Video/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/TaoAura.Video.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/TaoAura.Video.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Xamarin.AndroidX.Annotation/1.10.0.1": {
+      "sha512": "OFFhDPUvfvyAaYU1s32hkiRt460zLkNxBgW1l2QUZDa2sSAQSGdrdpSZSpeXGXI0r1lgXPLIv8PWNmStIDr+Hw==",
+      "type": "package",
+      "path": "xamarin.androidx.annotation/1.10.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "build/net10.0-android36.0/Xamarin.AndroidX.Annotation.targets",
+        "build/net9.0-android35.0/Xamarin.AndroidX.Annotation.targets",
+        "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.targets",
+        "buildTransitive/net9.0-android35.0/Xamarin.AndroidX.Annotation.targets",
+        "icon.png",
+        "jar/androidx.annotation.annotation.jar",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.dll",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.pdb",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.xml",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.dll",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.pdb",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.xml",
+        "readme.md",
+        "xamarin.androidx.annotation.1.10.0.1.nupkg.sha512",
+        "xamarin.androidx.annotation.nuspec"
+      ]
+    },
+    "Xamarin.AndroidX.Annotation.Experimental/1.6.0.1": {
+      "sha512": "sZSJtoivC3uBRIZVkRoBeYtpRcs1MxBxRoW9hcHeNwbQO9yPxBBpUsQyztZT4DrUNXvbLVAjA+fS4kvy7rUjbA==",
+      "type": "package",
+      "path": "xamarin.androidx.annotation.experimental/1.6.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "aar/androidx.annotation.annotation-experimental.aar",
+        "build/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.targets",
+        "build/net9.0-android35.0/Xamarin.AndroidX.Annotation.Experimental.targets",
+        "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.targets",
+        "buildTransitive/net9.0-android35.0/Xamarin.AndroidX.Annotation.Experimental.targets",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.dll",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.pdb",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Experimental.xml",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Experimental.dll",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Experimental.pdb",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Experimental.xml",
+        "readme.md",
+        "xamarin.androidx.annotation.experimental.1.6.0.1.nupkg.sha512",
+        "xamarin.androidx.annotation.experimental.nuspec"
+      ]
+    },
+    "Xamarin.AndroidX.Annotation.Jvm/1.10.0.1": {
+      "sha512": "TwAZDaPB2TYKAfRnrkh59rqrk0KaCKAqkMomZ84WuFJ5elkVzO1ttZjAHY7oD6XkmnaZyOkGhBacxmu4ApTh0g==",
+      "type": "package",
+      "path": "xamarin.androidx.annotation.jvm/1.10.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "build/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.targets",
+        "build/net9.0-android35.0/Xamarin.AndroidX.Annotation.Jvm.targets",
+        "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.targets",
+        "buildTransitive/net9.0-android35.0/Xamarin.AndroidX.Annotation.Jvm.targets",
+        "icon.png",
+        "jar/androidx.annotation.annotation-jvm.jar",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.dll",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.pdb",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Annotation.Jvm.xml",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Jvm.dll",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Jvm.pdb",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Annotation.Jvm.xml",
+        "readme.md",
+        "xamarin.androidx.annotation.jvm.1.10.0.1.nupkg.sha512",
+        "xamarin.androidx.annotation.jvm.nuspec"
+      ]
+    },
+    "Xamarin.AndroidX.Media3.Common/1.11.1": {
+      "sha512": "Gs5PYMxwcQ6YJ4vZdIcDAPsx5k3Pm1ho5cO0/Trwoj/gmeVZynf7/7O0qUgDHlIWut1iIkYv2+YuwwzBI6xHew==",
+      "type": "package",
+      "path": "xamarin.androidx.media3.common/1.11.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "aar/androidx.media3.media3-common.aar",
+        "build/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.targets",
+        "build/net9.0-android35.0/Xamarin.AndroidX.Media3.Common.targets",
+        "buildTransitive/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.targets",
+        "buildTransitive/net9.0-android35.0/Xamarin.AndroidX.Media3.Common.targets",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.dll",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.pdb",
+        "lib/net10.0-android36.0/Xamarin.AndroidX.Media3.Common.xml",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Media3.Common.dll",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Media3.Common.pdb",
+        "lib/net9.0-android35.0/Xamarin.AndroidX.Media3.Common.xml",
+        "proguard/proguard.txt",
+        "readme.md",
+        "xamarin.androidx.media3.common.1.11.1.nupkg.sha512",
+        "xamarin.androidx.media3.common.nuspec"
+      ]
+    },
+    "Xamarin.Google.ErrorProne.Annotations/2.50.0.1": {
+      "sha512": "ip4SsCz/U2n/nJVL4Hk6BVzNWdWeQkyyLyo6zm3vWrCeAq/U4tIdNnR7i355pTZMzFeDwcITsTvStf0JQhpBxQ==",
+      "type": "package",
+      "path": "xamarin.google.errorprone.annotations/2.50.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.aar",
+        "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.dll",
+        "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.pdb",
+        "lib/net10.0-android36.0/Xamarin.Google.ErrorProne.Annotations.xml",
+        "lib/net9.0-android35.0/Xamarin.Google.ErrorProne.Annotations.aar",
+        "lib/net9.0-android35.0/Xamarin.Google.ErrorProne.Annotations.dll",
+        "lib/net9.0-android35.0/Xamarin.Google.ErrorProne.Annotations.pdb",
+        "lib/net9.0-android35.0/Xamarin.Google.ErrorProne.Annotations.xml",
+        "readme.md",
+        "xamarin.google.errorprone.annotations.2.50.0.1.nupkg.sha512",
+        "xamarin.google.errorprone.annotations.nuspec"
+      ]
+    },
+    "Xamarin.Google.Guava/33.7.1": {
+      "sha512": "nVmec6hiDpYZGgXiBELkUIP96TnY/RUcWCB1IcrQgVhfNHHzKdxyhbpgzcnh+Pgsfik+IBNVay1u+4NyGNB2nA==",
+      "type": "package",
+      "path": "xamarin.google.guava/33.7.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.aar",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.dll",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.pdb",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.xml",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.aar",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.dll",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.pdb",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.xml",
+        "readme.md",
+        "xamarin.google.guava.33.7.1.nupkg.sha512",
+        "xamarin.google.guava.nuspec"
+      ]
+    },
+    "Xamarin.Google.Guava.FailureAccess/1.0.3.6": {
+      "sha512": "aTTpKitg0MMphAg5ujSkz6FhULSYsEID2yFJEJ8+c1FKHy+Yo/y5TY2Ndde8+EZ+40R0wpe10EXooI9W3gNaIw==",
+      "type": "package",
+      "path": "xamarin.google.guava.failureaccess/1.0.3.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.aar",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.dll",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.pdb",
+        "lib/net10.0-android36.0/Xamarin.Google.Guava.FailureAccess.xml",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.FailureAccess.aar",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.FailureAccess.dll",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.FailureAccess.pdb",
+        "lib/net9.0-android35.0/Xamarin.Google.Guava.FailureAccess.xml",
+        "readme.md",
+        "xamarin.google.guava.failureaccess.1.0.3.6.nupkg.sha512",
+        "xamarin.google.guava.failureaccess.nuspec"
+      ]
+    },
+    "Xamarin.Google.Guava.ListenableFuture/9999.0.0": {
+      "sha512": "TFcYM0FvRuHrpgyiCQp/uSWSLVRiN8w9vZ9FclPMUvyFOkaRZ+xItV0CAVw0QCpwARvDeQaEV6Egujru11Hgcg==",
+      "type": "package",
+      "path": "xamarin.google.guava.listenablefuture/9999.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "THIRD-PARTY-NOTICES.txt",
+        "lib/monoandroid90/Xamarin.Google.Guava.ListenableFuture.dll",
+        "lib/monoandroid90/Xamarin.Google.Guava.ListenableFuture.xml",
+        "lib/net6.0-android31.0/Xamarin.Google.Guava.ListenableFuture.dll",
+        "lib/net6.0-android31.0/Xamarin.Google.Guava.ListenableFuture.xml",
+        "xamarin.google.guava.listenablefuture.9999.0.0.nupkg.sha512",
+        "xamarin.google.guava.listenablefuture.nuspec"
+      ]
+    },
+    "Xamarin.Google.J2Objc.Annotations/3.1.0.3": {
+      "sha512": "ZAtSx4HAb1t3L4fBmqnyDxgIeRHuaJerR/wI/XPAuF6clQLbUxox9dIhc0BQ134XBoF70C0hE2LJlPtrMvfyig==",
+      "type": "package",
+      "path": "xamarin.google.j2objc.annotations/3.1.0.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "build/net10.0-android36.0/Xamarin.Google.J2Objc.Annotations.targets",
+        "build/net9.0-android35.0/Xamarin.Google.J2Objc.Annotations.targets",
+        "buildTransitive/net10.0-android36.0/Xamarin.Google.J2Objc.Annotations.targets",
+        "buildTransitive/net9.0-android35.0/Xamarin.Google.J2Objc.Annotations.targets",
+        "icon.png",
+        "jar/j2objc-annotations.jar",
+        "lib/net10.0-android36.0/_._",
+        "lib/net9.0-android35.0/_._",
+        "readme.md",
+        "xamarin.google.j2objc.annotations.3.1.0.3.nupkg.sha512",
+        "xamarin.google.j2objc.annotations.nuspec"
+      ]
+    },
+    "Xamarin.Jetbrains.Annotations/26.1.0.2": {
+      "sha512": "mwKW1QGbVFT649s9fJ/tTX1kkekI8Mt+n4sWS4kP39J78FjaatbNFu7bdyzxHYMbBB61S4cU6XRuaGAw2mhQCQ==",
+      "type": "package",
+      "path": "xamarin.jetbrains.annotations/26.1.0.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.aar",
+        "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.dll",
+        "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.pdb",
+        "lib/net10.0-android36.0/Xamarin.Jetbrains.Annotations.xml",
+        "lib/net9.0-android35.0/Xamarin.Jetbrains.Annotations.aar",
+        "lib/net9.0-android35.0/Xamarin.Jetbrains.Annotations.dll",
+        "lib/net9.0-android35.0/Xamarin.Jetbrains.Annotations.pdb",
+        "lib/net9.0-android35.0/Xamarin.Jetbrains.Annotations.xml",
+        "readme.md",
+        "xamarin.jetbrains.annotations.26.1.0.2.nupkg.sha512",
+        "xamarin.jetbrains.annotations.nuspec"
+      ]
+    },
+    "Xamarin.JSpecify/1.0.1": {
+      "sha512": "rissMO08yl7urSaKnx4QKCzYmfarzrMZ5iL8KOIYan59saoEbBGmWhi8nneFmkuGtfkOPVElstuaBHmCZu/zoA==",
+      "type": "package",
+      "path": "xamarin.jspecify/1.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.JSpecify.aar",
+        "lib/net10.0-android36.0/Xamarin.JSpecify.dll",
+        "lib/net10.0-android36.0/Xamarin.JSpecify.pdb",
+        "lib/net10.0-android36.0/Xamarin.JSpecify.xml",
+        "lib/net9.0-android35.0/Xamarin.JSpecify.aar",
+        "lib/net9.0-android35.0/Xamarin.JSpecify.dll",
+        "lib/net9.0-android35.0/Xamarin.JSpecify.pdb",
+        "lib/net9.0-android35.0/Xamarin.JSpecify.xml",
+        "readme.md",
+        "xamarin.jspecify.1.0.1.nupkg.sha512",
+        "xamarin.jspecify.nuspec"
+      ]
+    },
+    "Xamarin.Kotlin.StdLib/2.4.0.1": {
+      "sha512": "ZGskPNF6lIQWzkwfhoRLuf9isUSOmjfTZVOVXXfDP/vL/xLNC4H4h/NC63AcNoscOAReRic0po3VZsqfvLsgZQ==",
+      "type": "package",
+      "path": "xamarin.kotlin.stdlib/2.4.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "THIRD-PARTY-NOTICES.txt",
+        "icon.png",
+        "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.aar",
+        "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.dll",
+        "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.pdb",
+        "lib/net10.0-android36.0/Xamarin.Kotlin.StdLib.xml",
+        "lib/net9.0-android35.0/Xamarin.Kotlin.StdLib.aar",
+        "lib/net9.0-android35.0/Xamarin.Kotlin.StdLib.dll",
+        "lib/net9.0-android35.0/Xamarin.Kotlin.StdLib.pdb",
+        "lib/net9.0-android35.0/Xamarin.Kotlin.StdLib.xml",
+        "readme.md",
+        "xamarin.kotlin.stdlib.2.4.0.1.nupkg.sha512",
+        "xamarin.kotlin.stdlib.nuspec"
+      ]
+    },
+    "TaoAi.Core/1.0.0": {
+      "type": "project",
+      "path": "../TaoAi.Core/TaoAi.Core.csproj",
+      "msbuildProject": "../TaoAi.Core/TaoAi.Core.csproj"
+    },
+    "TaoAura.Video/1.0.0": {
+      "type": "project",
+      "path": "../TaoAura.Video/TaoAura.Video.csproj",
+      "msbuildProject": "../TaoAura.Video/TaoAura.Video.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net10.0-android36.0": [
+      "TaoAi.Core >= 1.0.0",
+      "TaoAura.Video >= 1.0.0",
+      "Xamarin.AndroidX.Media3.Common >= 1.11.1"
+    ]
+  },
+  "packageFolders": {
+    "/root/workspace/.nuget/packages/": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAi/TaoAi.csproj",
+      "projectName": "TaoAi",
+      "projectPath": "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAi/TaoAi.csproj",
+      "packagesPath": "/root/workspace/.nuget/packages/",
+      "outputPath": "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAi/obj/",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "/root/workspace/.nuget/NuGet/NuGet.Config"
+      ],
+      "originalTargetFrameworks": [
+        "net10.0-android36.0"
+      ],
+      "sources": {
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net10.0-android36.0": {
+          "framework": "net10.0-android36.0",
+          "targetAlias": "net10.0-android36.0",
+          "projectReferences": {
+            "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAi.Core/TaoAi.Core.csproj": {
+              "projectPath": "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAi.Core/TaoAi.Core.csproj"
+            },
+            "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAura.Video/TaoAura.Video.csproj": {
+              "projectPath": "/root/workspace/live-fire/TaoLive-实弹副本3/src/TaoAura.Video/TaoAura.Video.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "all"
+      },
+      "SdkAnalysisLevel": "10.0.400"
+    },
+    "frameworks": {
+      "net10.0-android36.0": {
+        "framework": "net10.0-android36.0",
+        "targetAlias": "net10.0-android36.0",
+        "dependencies": {
+          "Xamarin.AndroidX.Media3.Common": {
+            "target": "Package",
+            "version": "[1.11.1, )"
+          }
+        },
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.Android": {
+            "privateAssets": "all"
+          },
+          "Microsoft.Android.Runtimes": {
+            "privateAssets": "all"
+          },
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "/root/workspace/.local/dotnet10/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
+        "packagesToPrune": {
+          "Microsoft.CSharp": "(,4.7.32767]",
+          "Microsoft.VisualBasic": "(,10.4.32767]",
+          "Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "Microsoft.Win32.Registry": "(,5.0.32767]",
+          "runtime.any.System.Collections": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.any.System.Globalization": "(,4.3.32767]",
+          "runtime.any.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.any.System.IO": "(,4.3.32767]",
+          "runtime.any.System.Reflection": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.any.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.any.System.Runtime": "(,4.3.32767]",
+          "runtime.any.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.any.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.any.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.aot.System.Collections": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.aot.System.Globalization": "(,4.3.32767]",
+          "runtime.aot.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.aot.System.IO": "(,4.3.32767]",
+          "runtime.aot.System.Reflection": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.aot.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.aot.System.Runtime": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.Apple": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.unix.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Console": "(,4.3.32767]",
+          "runtime.unix.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.unix.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.unix.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.unix.System.Private.Uri": "(,4.3.32767]",
+          "runtime.unix.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Console": "(,4.3.32767]",
+          "runtime.win.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.win.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.win.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.win.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win10-arm-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-arm64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win10-x64-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-x86-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7-x86.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7.System.Private.Uri": "(,4.3.32767]",
+          "runtime.win8-arm.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "System.AppContext": "(,4.3.32767]",
+          "System.Buffers": "(,5.0.32767]",
+          "System.Collections": "(,4.3.32767]",
+          "System.Collections.Concurrent": "(,4.3.32767]",
+          "System.Collections.Immutable": "(,10.0.32767]",
+          "System.Collections.NonGeneric": "(,4.3.32767]",
+          "System.Collections.Specialized": "(,4.3.32767]",
+          "System.ComponentModel": "(,4.3.32767]",
+          "System.ComponentModel.Annotations": "(,4.3.32767]",
+          "System.ComponentModel.EventBasedAsync": "(,4.3.32767]",
+          "System.ComponentModel.Primitives": "(,4.3.32767]",
+          "System.ComponentModel.TypeConverter": "(,4.3.32767]",
+          "System.Console": "(,4.3.32767]",
+          "System.Data.Common": "(,4.3.32767]",
+          "System.Data.DataSetExtensions": "(,4.4.32767]",
+          "System.Diagnostics.Contracts": "(,4.3.32767]",
+          "System.Diagnostics.Debug": "(,4.3.32767]",
+          "System.Diagnostics.DiagnosticSource": "(,10.0.32767]",
+          "System.Diagnostics.FileVersionInfo": "(,4.3.32767]",
+          "System.Diagnostics.Process": "(,4.3.32767]",
+          "System.Diagnostics.StackTrace": "(,4.3.32767]",
+          "System.Diagnostics.TextWriterTraceListener": "(,4.3.32767]",
+          "System.Diagnostics.Tools": "(,4.3.32767]",
+          "System.Diagnostics.TraceSource": "(,4.3.32767]",
+          "System.Diagnostics.Tracing": "(,4.3.32767]",
+          "System.Drawing.Primitives": "(,4.3.32767]",
+          "System.Dynamic.Runtime": "(,4.3.32767]",
+          "System.Formats.Asn1": "(,10.0.32767]",
+          "System.Formats.Tar": "(,10.0.32767]",
+          "System.Globalization": "(,4.3.32767]",
+          "System.Globalization.Calendars": "(,4.3.32767]",
+          "System.Globalization.Extensions": "(,4.3.32767]",
+          "System.IO": "(,4.3.32767]",
+          "System.IO.Compression": "(,4.3.32767]",
+          "System.IO.Compression.ZipFile": "(,4.3.32767]",
+          "System.IO.FileSystem": "(,4.3.32767]",
+          "System.IO.FileSystem.AccessControl": "(,4.4.32767]",
+          "System.IO.FileSystem.DriveInfo": "(,4.3.32767]",
+          "System.IO.FileSystem.Primitives": "(,4.3.32767]",
+          "System.IO.FileSystem.Watcher": "(,4.3.32767]",
+          "System.IO.IsolatedStorage": "(,4.3.32767]",
+          "System.IO.MemoryMappedFiles": "(,4.3.32767]",
+          "System.IO.Pipelines": "(,10.0.32767]",
+          "System.IO.Pipes": "(,4.3.32767]",
+          "System.IO.Pipes.AccessControl": "(,5.0.32767]",
+          "System.IO.UnmanagedMemoryStream": "(,4.3.32767]",
+          "System.Linq": "(,4.3.32767]",
+          "System.Linq.AsyncEnumerable": "(,10.0.32767]",
+          "System.Linq.Expressions": "(,4.3.32767]",
+          "System.Linq.Parallel": "(,4.3.32767]",
+          "System.Linq.Queryable": "(,4.3.32767]",
+          "System.Memory": "(,5.0.32767]",
+          "System.Net.Http": "(,4.3.32767]",
+          "System.Net.Http.Json": "(,10.0.32767]",
+          "System.Net.NameResolution": "(,4.3.32767]",
+          "System.Net.NetworkInformation": "(,4.3.32767]",
+          "System.Net.Ping": "(,4.3.32767]",
+          "System.Net.Primitives": "(,4.3.32767]",
+          "System.Net.Requests": "(,4.3.32767]",
+          "System.Net.Security": "(,4.3.32767]",
+          "System.Net.ServerSentEvents": "(,10.0.32767]",
+          "System.Net.Sockets": "(,4.3.32767]",
+          "System.Net.WebHeaderCollection": "(,4.3.32767]",
+          "System.Net.WebSockets": "(,4.3.32767]",
+          "System.Net.WebSockets.Client": "(,4.3.32767]",
+          "System.Numerics.Vectors": "(,5.0.32767]",
+          "System.ObjectModel": "(,4.3.32767]",
+          "System.Private.DataContractSerialization": "(,4.3.32767]",
+          "System.Private.Uri": "(,4.3.32767]",
+          "System.Reflection": "(,4.3.32767]",
+          "System.Reflection.DispatchProxy": "(,6.0.32767]",
+          "System.Reflection.Emit": "(,4.7.32767]",
+          "System.Reflection.Emit.ILGeneration": "(,4.7.32767]",
+          "System.Reflection.Emit.Lightweight": "(,4.7.32767]",
+          "System.Reflection.Extensions": "(,4.3.32767]",
+          "System.Reflection.Metadata": "(,10.0.32767]",
+          "System.Reflection.Primitives": "(,4.3.32767]",
+          "System.Reflection.TypeExtensions": "(,4.3.32767]",
+          "System.Resources.Reader": "(,4.3.32767]",
+          "System.Resources.ResourceManager": "(,4.3.32767]",
+          "System.Resources.Writer": "(,4.3.32767]",
+          "System.Runtime": "(,4.3.32767]",
+          "System.Runtime.CompilerServices.Unsafe": "(,7.0.32767]",
+          "System.Runtime.CompilerServices.VisualC": "(,4.3.32767]",
+          "System.Runtime.Extensions": "(,4.3.32767]",
+          "System.Runtime.Handles": "(,4.3.32767]",
+          "System.Runtime.InteropServices": "(,4.3.32767]",
+          "System.Runtime.InteropServices.RuntimeInformation": "(,4.3.32767]",
+          "System.Runtime.Loader": "(,4.3.32767]",
+          "System.Runtime.Numerics": "(,4.3.32767]",
+          "System.Runtime.Serialization.Formatters": "(,4.3.32767]",
+          "System.Runtime.Serialization.Json": "(,4.3.32767]",
+          "System.Runtime.Serialization.Primitives": "(,4.3.32767]",
+          "System.Runtime.Serialization.Xml": "(,4.3.32767]",
+          "System.Security.AccessControl": "(,6.0.32767]",
+          "System.Security.Claims": "(,4.3.32767]",
+          "System.Security.Cryptography.Algorithms": "(,4.3.32767]",
+          "System.Security.Cryptography.Cng": "(,5.0.32767]",
+          "System.Security.Cryptography.Csp": "(,4.3.32767]",
+          "System.Security.Cryptography.Encoding": "(,4.3.32767]",
+          "System.Security.Cryptography.OpenSsl": "(,5.0.32767]",
+          "System.Security.Cryptography.Primitives": "(,4.3.32767]",
+          "System.Security.Cryptography.X509Certificates": "(,4.3.32767]",
+          "System.Security.Principal": "(,4.3.32767]",
+          "System.Security.Principal.Windows": "(,5.0.32767]",
+          "System.Security.SecureString": "(,4.3.32767]",
+          "System.Text.Encoding": "(,4.3.32767]",
+          "System.Text.Encoding.CodePages": "(,10.0.32767]",
+          "System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "System.Text.Encodings.Web": "(,10.0.32767]",
+          "System.Text.Json": "(,10.0.32767]",
+          "System.Text.RegularExpressions": "(,4.3.32767]",
+          "System.Threading": "(,4.3.32767]",
+          "System.Threading.AccessControl": "(,10.0.32767]",
+          "System.Threading.Channels": "(,10.0.32767]",
+          "System.Threading.Overlapped": "(,4.3.32767]",
+          "System.Threading.Tasks": "(,4.3.32767]",
+          "System.Threading.Tasks.Dataflow": "(,10.0.32767]",
+          "System.Threading.Tasks.Extensions": "(,5.0.32767]",
+          "System.Threading.Tasks.Parallel": "(,4.3.32767]",
+          "System.Threading.Thread": "(,4.3.32767]",
+          "System.Threading.ThreadPool": "(,4.3.32767]",
+          "System.Threading.Timer": "(,4.3.32767]",
+          "System.ValueTuple": "(,4.5.32767]",
+          "System.Xml.ReaderWriter": "(,4.3.32767]",
+          "System.Xml.XDocument": "(,4.3.32767]",
+          "System.Xml.XmlDocument": "(,4.3.32767]",
+          "System.Xml.XmlSerializer": "(,4.3.32767]",
+          "System.Xml.XPath": "(,4.3.32767]",
+          "System.Xml.XPath.XDocument": "(,5.0.32767]"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "TaoLive.Playback/1.0.0": {
+        "dependencies": {
+          "TaoLive.Contracts": "1.0.0"
+        },
+        "runtime": {
+          "TaoLive.Playback.dll": {}
+        }
+      },
+      "TaoLive.Contracts/1.0.0": {
+        "runtime": {
+          "TaoLive.Contracts.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "TaoLive.Playback/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "TaoLive.Contracts/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

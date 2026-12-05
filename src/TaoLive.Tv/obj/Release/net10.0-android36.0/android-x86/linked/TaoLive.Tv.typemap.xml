@@ -1,0 +1,17 @@
+<api type="release" assembly-name="TaoLive.Tv" mvid="52599cd8889545e6821047b7e60002f9">
+  <module assembly-name="TaoLive.Tv" mvid="52599cd8889545e6821047b7e60002f9" mvid-bytes="2JxZUpWI5kWCEEe35gAC+Q==">
+    <types-scratch>
+      <entry key="com/taolive/tv/BootReceiver" java-name="com/taolive/tv/BootReceiver" managed-type-name="TaoLive.Tv.BootReceiver" token="33554437" />
+      <entry key="crc64498e9bc45e39a552/UncaughtCrashPeer" java-name="crc64498e9bc45e39a552/UncaughtCrashPeer" managed-type-name="TaoLive.Tv.UncaughtCrashPeer" token="33554440" />
+      <entry key="crc64498e9bc45e39a552/MainActivity" java-name="crc64498e9bc45e39a552/MainActivity" managed-type-name="TaoLive.Tv.MainActivity" token="33554445" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_TextureHook" java-name="crc64498e9bc45e39a552/MainActivity_TextureHook" managed-type-name="TaoLive.Tv.MainActivity/TextureHook" token="33554466" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_DialogActionPeer" java-name="crc64498e9bc45e39a552/MainActivity_DialogActionPeer" managed-type-name="TaoLive.Tv.MainActivity/DialogActionPeer" token="33554468" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_DismissActionPeer" java-name="crc64498e9bc45e39a552/MainActivity_DismissActionPeer" managed-type-name="TaoLive.Tv.MainActivity/DismissActionPeer" token="33554469" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_ChannelListAdapter" java-name="crc64498e9bc45e39a552/MainActivity_ChannelListAdapter" managed-type-name="TaoLive.Tv.MainActivity/ChannelListAdapter" token="33554471" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder" java-name="crc64498e9bc45e39a552/MainActivity_ChannelListAdapter_RowHolder" managed-type-name="TaoLive.Tv.MainActivity/ChannelListAdapter/RowHolder" token="33554544" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_FlowLayout" java-name="crc64498e9bc45e39a552/MainActivity_FlowLayout" managed-type-name="TaoLive.Tv.MainActivity/FlowLayout" token="33554472" />
+      <entry key="crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView" java-name="crc64498e9bc45e39a552/MainActivity_MaxHeightScrollView" managed-type-name="TaoLive.Tv.MainActivity/MaxHeightScrollView" token="33554473" />
+      <entry key="crc64498e9bc45e39a552/WifiAssist_WatchCallback" java-name="crc64498e9bc45e39a552/WifiAssist_WatchCallback" managed-type-name="TaoLive.Tv.WifiAssist/WatchCallback" token="33554531" />
+    </types-scratch>
+  </module>
+</api>

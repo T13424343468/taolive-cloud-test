@@ -1,4 +1,4 @@
-using Android.App;
+﻿using Android.App;
 using Android.Content;
 using Android.Graphics;
 using Android.Graphics.Drawables;
@@ -36,6 +36,7 @@ public partial class MainActivity
     private int _pipReadoutPinnedWidth; // 进小窗前钉住的读数容器宽（px）：防小窗压窄→文字重排换行（真机反馈①二修 2026-12-03）
     private ViewTreeObserver.IOnGlobalLayoutListener? _pipLayoutListener; // 小窗期窗口尺寸监听：调整小窗大小实时跟缩（老板 2026-12-03 令）
     private int _pipLastAppliedPipWidth; // 上次已套缩放的小窗宽（px）：同尺寸不重算，防布局回调空转
+    private bool _pipReadoutHidden;      // 过小即隐账（老板 2026-12-05 拍板）：小窗<1/4 整屏宽时读数整块隐藏，退出小窗回场
 
     /// <summary>画中画入口可用性（定稿条目 1+7）：系统能力可用且 API>=26 才显示入口。</summary>
     private bool PipEntryAvailable =>
@@ -152,7 +153,8 @@ public partial class MainActivity
         ApplyPipScaleNow(pipW, fullW);
     }
 
-    /// <summary>按当前小窗宽套等比缩放（同尺寸且已缩过则跳过，防布局回调空转）。</summary>
+    /// <summary>按当前小窗宽套等比缩放（同尺寸且已缩过则跳过，防布局回调空转）。
+    /// 过小即隐（老板 2026-12-05 拍板）：小窗窄到读数看不清（低于整屏 1/4）整块隐藏，回全屏自动回场。</summary>
     private void ApplyPipScaleNow(int pipW, int fullW)
     {
         if (_persistentReadout is null) return;
@@ -165,7 +167,10 @@ public partial class MainActivity
         _persistentReadout.PivotY = landscape ? _persistentReadout.Height / 2f : 0f;
         _persistentReadout.ScaleX = scale;
         _persistentReadout.ScaleY = scale;
-        CrashNet.Record($"[画中画] 常驻读数等比缩放 {scale:0.00}（小窗 {pipW}px / 整屏 {fullW}px，钉宽 {_pipReadoutPinnedWidth}px）");
+        // 过小即隐：缩完仍看不清（<1/4 整屏宽）就整块藏，不占画面；显隐单点跟 _pipReadoutHidden 账走
+        _pipReadoutHidden = scale < 0.25f;
+        UpdatePersistentReadoutVisibility();
+        // 日志瘦身令 2026-12-06：读数等比缩放属正常流程，不落账
     }
 
     /// <summary>挂 DecorView 布局监听（小窗期）：窗口尺寸一变即重算缩放，实现调整小窗大小实时跟缩。</summary>
@@ -209,6 +214,7 @@ public partial class MainActivity
         _pipFullScreenWidth = 0;
         _pipReadoutPinnedWidth = 0;
         _pipLastAppliedPipWidth = 0;
+        _pipReadoutHidden = false; // 过小即隐账清（退出小窗读数回场）
         if (_persistentReadout is null) return;
         _persistentReadout.ScaleX = 1f;
         _persistentReadout.ScaleY = 1f;
@@ -218,6 +224,7 @@ public partial class MainActivity
             _persistentReadout.LayoutParameters = lpReset;
         }
         PositionPersistentReadout(); // 退出即按当前窗口重算黑区几何（防吃旧钉宽账）
+        UpdatePersistentReadoutVisibility(); // 退出小窗读数回场重判（老板 2026-12-05 令：小窗内全藏，退出即恢复全屏口径）
     }
 
     /// <summary>小窗 RemoteAction 接收器（定稿条目 4）：收到上一台/下一台广播走既有 SwitchChannel 链路。</summary>

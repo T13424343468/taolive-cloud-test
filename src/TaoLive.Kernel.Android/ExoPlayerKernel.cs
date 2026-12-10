@@ -516,6 +516,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 dst.Put(i, (short)System.Math.Clamp(y, -LimiterLin, LimiterLin));
             }
             input.Position(input.Limit()); // 输入吃干（AudioProcessor 契约）
+            outBuf.Position(shorts * 2); // 视图绝对写只推进视图 position，先同步父 position 再 Flip（对齐闸门闭闸路径口径，vc49 没声根因）
             outBuf.Flip();
         }
     }
@@ -607,6 +608,7 @@ public sealed class ExoPlayerKernel : KernelBase, IPlayerKernel, IPlayerKernelEx
                 }
             }
             input.Position(input.Limit()); // 输入吃干（AudioProcessor 契约）
+            outBuf.Position(shorts * 2); // 视图绝对写只推进视图 position，先同步父 position 再 Flip（对齐闸门闭闸路径口径，vc49 没声根因）
             outBuf.Flip();
         }
     }

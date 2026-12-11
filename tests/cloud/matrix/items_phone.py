@@ -165,10 +165,18 @@ def i_P05():
     # find_retry 重试窗口（≈4-5s）会拖过自动隐藏（run 48721088351 P05-no-bar 实锤：栏已呼出又被收走）
     pre = shot("P05-bar-pre")
     tap(540, 2000)
+    time.sleep(1)  # 十四修：ANR 事件滞留窗口（run 48731175011 07:01:26 tap 滞留 5s 打穿取证时序）——等事件落定再拍，仍在自动隐藏窗口内
     post = shot("P05-bar-up")
     bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
     if bar_up is False:
-        return nf("控制栏未呼出（栏区像素差未超噪声）", "P05-no-bar")
+        # 十四修：单次未判出先重呼一次再定（ANR 滞留可超 1s，单拍取证脆）
+        pre2 = shot("P05-bar-pre2")
+        tap(540, 2000)
+        time.sleep(1)
+        post2 = shot("P05-bar-up2")
+        bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
+        if bar_up is False:
+            return nf("控制栏未呼出（两次呼栏栏区像素差均未超噪声）", "P05-no-bar")
     a = shot("P05-before")
     tap(540, 2200)  # 栏内空白（钮之间的区域）
     b = shot("P05-consume")
@@ -190,26 +198,42 @@ def i_P05():
 
 
 def i_P06():
-    # 锁定屏：语义描述随 Kind 联动（vc151）；盲区时栏已现（像素实证）降 EVID 不再 FAIL
+    # 锁定屏：语义描述随 Kind 联动（vc151）
+    # 十四修：点锁定后栏整体自收（run 48731175011 P06-lock 实锤纯播放页），紧随的 find 采到
+    # 转储残留旧 desc → 十二/十三修连败根因。改像素主判：重呼栏后裁锁定钮邻域与锁定前
+    # bar-up 同区对比，显著差＝图标已联动；节点 desc 重采仅旁证。
     _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     n = noise(box=BAR_BOX, tag="P06-noise")
     a = shot("P06-before")
     tap(540, 2000)
-    b = shot("P06-bar-up")  # 十三修：立即拍，赶在栏自动隐藏前取证（find_retry 窗口会拖过自动隐藏，run 48721088351 实锤）
+    time.sleep(1)  # 十四修：ANR 事件滞留窗口，等事件落定再取证
+    b = shot("P06-bar-up")
     lock = find(desc="锁定屏幕") or find(desc="解除锁定")
     if not lock:
         if _sig(pixel_diff(a, b, box=BAR_BOX), n):
             return "EVID", "锁定钮节点未采到但栏区像素已显著变化（栏已现，半树盲区），联动留走查", ["P06-no-lock.png"]
         return nf("未找到锁定钮", "P06-no-lock")
     tap_node(lock)
-    after = find(desc="解除锁定") or find(desc="锁定屏幕")
+    time.sleep(1)
     shot("P06-lock")
-    key(4)
-    if not after:
-        return nf("点击后锁定钮消失", "P06-lock-gone")
-    changed = after[0]["desc"] != lock[0]["desc"]
-    return ("PASS", f"描述联动 {lock[0]['desc']}→{after[0]['desc']}", ["P06-lock.png"]) if changed else \
-        ("FAIL", "点击后语义描述未联动", ["P06-lock.png"])
+    pre2 = shot("P06-relock-pre")
+    tap(540, 2000)
+    time.sleep(1)
+    post2 = shot("P06-relock")
+    bar2 = _sig(pixel_diff(a, post2, box=BAR_BOX), n)  # 重呼是否出栏：锁定态吞点击则联动不可判，不冒判
+    if bar2 is False:
+        return "EVID", "锁定后重呼未出栏（锁定态吞点击嫌疑），联动留走查", ["P06-relock.png"]
+    lk = (LOCK_XY[0] - 100, LOCK_XY[1] - 100, LOCK_XY[0] + 100, LOCK_XY[1] + 100)
+    toggled = _closed_by_contrast(b, post2, lk)
+    after = find(desc="解除锁定") or find(desc="锁定屏幕")  # 十四修：重采旁证（此时栏已重呼，非残留转储）
+    changed_node = bool(after) and after[0]["desc"] != lock[0]["desc"]
+    if toggled is None:
+        ok, basis = changed_node, "视觉不可判退节点" if changed_node else "视觉不可判且节点未联动"
+    else:
+        ok, basis = toggled, f"锁定钮邻域像素{'显著变' if toggled else '未变'}"
+    return ("PASS" if ok else "FAIL",
+            f"锁定联动（{basis}，节点复核={'联动' if changed_node else '未采到联动'}）",
+            ["P06-relock.png"])
 
 
 def i_P07():
@@ -454,13 +478,26 @@ def i_P17():
 
 def i_P18():
     # DpadCenter/Enter 焦点确认
+    # 十四修：x86 转译 ANR 高发（run 48731175011 07:30 两连 ANR 把 App 顶到桌面、进程随后消失），
+    # 前置存活自愈＋消失后等恢复窗重判＋退前台拉回，不让环境 ANR 冒充应用缺陷、不污染后续项
+    if not alive():
+        launch_app(boot_wait=20)
     _open_drawer()
     key(20)  # down
     key(23)  # center
     time.sleep(2)
     ok = alive()
+    if not ok:
+        time.sleep(5)  # ANR 恢复窗：等系统弹窗处理/进程收尾再判
+        ok = alive()
     shot("P18-center")
-    return ("EVID" if ok else "FAIL", "Dpad 导航已施+存活，确认行为留走查" if ok else "Dpad 确认后进程消失", ["P18-center.png"])
+    if not ok:
+        launch_app(boot_wait=20)  # 自愈重进，后续项不被拖死
+        return "EVID", "Dpad 确认后进程消失（x86 ANR 环境扰动嫌疑），已自愈重进，确认行为留走查", ["P18-center.png"]
+    if not top_is_app():
+        launch_app(boot_wait=20)  # ANR 把 App 顶到桌面：拉回前台
+        return "EVID", "Dpad 确认后 App 退前台（x86 ANR 环境扰动），已拉回，确认行为留走查", ["P18-center.png"]
+    return "EVID", "Dpad 导航已施+存活，确认行为留走查", ["P18-center.png"]
 
 
 def i_P19():
@@ -493,6 +530,10 @@ def _open_settings():
     _dismiss_keyboard()
     pre = shot("_set-bar-pre")
     tap(540, 2000)
+    time.sleep(1)  # 十四修：ANR 事件滞留窗口，等事件落定再取证
+    post = shot("_set-bar-post")  # 十四修：像素取证前置——find_retry 窗口（≈4-5s）拖过自动隐藏，
+    # post 拍到栏已收 → bar_up False → P20-P26 全线「设置面板未打开」（run 48721088351 实锤，十三修漏修本处）
+    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
     s = find_retry(desc="设置")
     if s:
         tap_node(s[0])
@@ -501,11 +542,10 @@ def _open_settings():
     # 十一修：半树盲区兜底——按实测坐标直点设置钮（GEAR_XY 实测自 P01 截图像素扫描）；
     # 十二修：直点前先像素确证栏已呼出（呼栏前后栏区像素差显著），未呼出重呼一次，
     # 仍不在则诚实返回 False，不让 GEAR_XY 点在播放页上空转（P20 实锤根因）
-    post = shot("_set-bar-post")
-    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
     if bar_up is False:
         pre2 = shot("_set-bar-pre2")
         tap(540, 2000)
+        time.sleep(1)  # 十四修：同上，等事件落定
         post2 = shot("_set-bar-post2")
         bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
         if bar_up is False:

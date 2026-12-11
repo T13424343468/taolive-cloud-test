@@ -234,6 +234,40 @@ def pixel_diff(a, b, box=None):
         return None
 
 
+def lum(img, box=None):
+    """区域平均亮度（0-255，PIL ImageStat），无 PIL 或读图失败返回 None。"""
+    try:
+        from PIL import Image, ImageStat
+    except ImportError:
+        return None
+    try:
+        im = Image.open(img).convert("L")
+        if box:
+            im = im.crop(box)
+        return ImageStat.Stat(im).mean[0]
+    except Exception:
+        return None
+
+
+def noise(box=None, gap=0.8, tag="_noise"):
+    """噪声地板：间隔双拍同区域像素差（播放画面自身在动，差值即基线噪声）。"""
+    a = shot(f"{tag}-a")
+    time.sleep(gap)
+    b = shot(f"{tag}-b")
+    return pixel_diff(a, b, box=box)
+
+
+def vis_changed(before, after, box=None, floor=None, factor=3.0, min_diff=0.02):
+    """视觉变化判定：区域像素差显著超噪声地板算变化。
+    floor=None 退绝对阈值 min_diff；无 PIL 返回 None（调用方降级，不误判）。"""
+    d = pixel_diff(before, after, box=box)
+    if d is None:
+        return None
+    if floor is None:
+        return d >= min_diff
+    return d >= max(floor * factor, min_diff)
+
+
 RESULTS = []
 
 

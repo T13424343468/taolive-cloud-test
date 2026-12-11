@@ -71,6 +71,26 @@ def _settings_vis_open():
     return d < max(n * 0.5, 0.005)
 
 
+def _closed_by_contrast(pre, post, box, min_diff=0.02):
+    """十二修收起判定：关前 vs 关后同区域像素差显著（绝对阈值）＝画面结构已变＝已收起。
+    废弃「区域转静＝面板在」作收起复核——视频 0FPS/黑场时区域自差趋零被误判在开
+    （run 48708591247 P10 实锤：抽屉已关、CCTV15 全屏 0FPS，仍判 FAIL）。
+    面板在/不在是结构性差异，与视频动态性无关，故不用噪声地板放大阈值。
+    无 PIL 返回 None（调用方降级，不误判）。"""
+    d = pixel_diff(pre, post, box=box)
+    return None if d is None else d >= min_diff
+
+
+def _dismiss_keyboard():
+    """十二修：收起输入法——mInputShown=true 时发 ESC（keyevent 111）。
+    不用 Back：Back 会被应用当退出键 moveTaskToBack（run 48622662091 实锤）。
+    run 48708591247 实锤 P15 数字键拉起键盘，P16 起状态污染连锁 P20-P27。"""
+    out = adb("dumpsys", "input_method", timeout=30)
+    if "mInputShown=true" in out:
+        key(111)
+        time.sleep(1)
+
+
 def i_P01():
     # 单击显隐控制栏：视觉断言为主（栏区像素差超噪声＋亮度变化佐证），节点在场仅复核不闸
     n = noise(box=BAR_BOX, tag="P01-noise")
@@ -111,6 +131,7 @@ def i_P02():
     swipe(2, 1200, 400, 1200)
     ok = top_is_app() and alive()
     shot("P02-edge")
+    _close_drawer()  # 十二修：本项左缘滑会带开抽屉（run 48708591247 实锤 P05-no-bar 抽屉整开），用完即收
     return ("PASS" if ok else "FAIL", "边缘滑入后前台存活" if ok else "边缘滑入后 App 不在前台", ["P02-edge.png"])
 
 
@@ -139,6 +160,7 @@ def i_P04():
 def i_P05():
     # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）
     # 视觉为主：点击前后栏区亮度保持（面板盖住亮度不变），节点在场仅复核不闸
+    _close_drawer()  # 十二修：前置自清理——抽屉在开吃掉呼栏点击（run 48708591247 P05-no-bar 实锤）
     tap(540, 2000)
     bar = find_retry(desc="锁定屏幕") or find_retry(desc="解除锁定")
     if not bar:
@@ -165,6 +187,7 @@ def i_P05():
 
 def i_P06():
     # 锁定屏：语义描述随 Kind 联动（vc151）；盲区时栏已现（像素实证）降 EVID 不再 FAIL
+    _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     n = noise(box=BAR_BOX, tag="P06-noise")
     a = shot("P06-before")
     tap(540, 2000)
@@ -189,6 +212,7 @@ def i_P06():
 
 def i_P07():
     # 翻转/镜像按钮：存在即可点、点击不崩
+    _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     tap(540, 2000)
     node = find(desc="镜像", contains=True) or find(desc="翻转", contains=True)
     if not node:
@@ -203,6 +227,7 @@ def i_P07():
 
 def i_P08():
     # 画质选择：点画质钮弹档位层，点遮罩空白关闭
+    _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     tap(540, 2000)
     q = find(desc="画质")
     if not q:
@@ -266,17 +291,22 @@ def _close_drawer():
 
 
 def i_P10():
-    _open_drawer()
+    _close_drawer()  # 十二修：前置自清理
+    if not _open_drawer():
+        return nf("抽屉未打开（前置不成立）", "P10-no-drawer")
+    pre = shot("P10-pre")
     _close_drawer()
+    post = shot("P10-closed")
     gone_node = not find(cls="android.widget.ListView")
-    vis_open = _drawer_vis_open()
-    gone = gone_node and vis_open is not True  # 十一修：视觉判仍在开即否决节点假 PASS
-    shot("P10-closed")
+    # 十二修：收起判定改前后状态对比——关前 vs 关后抽屉区像素差显著＝已收起；
+    # 废弃「区域转静＝面板在」作收起复核（视频 0FPS/黑场时失真，run 48708591247 P10 实锤）
+    closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
+    gone = gone_node and closed_vis is not False
     if gone:
-        return "PASS", "关闭后列表收起（节点关＋视觉未判在开）", ["P10-closed.png"]
-    if vis_open is True and gone_node:
-        return "FAIL", "节点判关但视觉判抽屉仍在开（半树假 PASS 嫌疑）", ["P10-closed.png"]
-    return "FAIL", "列表未收起", ["P10-closed.png"]
+        return "PASS", f"关闭后列表收起（节点关＋前后对比{'显著' if closed_vis else '不可判'}）", ["P10-pre.png", "P10-closed.png"]
+    if closed_vis is False and gone_node:
+        return "FAIL", "节点判关但前后无差（抽屉疑似未收或画面全静）", ["P10-pre.png", "P10-closed.png"]
+    return "FAIL", "列表未收起", ["P10-pre.png", "P10-closed.png"]
 
 
 def i_P11():
@@ -348,6 +378,7 @@ def i_P14():
 
 def i_P15():
     # 频道号直达：抽屉内外数字键
+    _close_drawer()  # 十二修：前置自清理，防抽屉拦截数字键
     a = shot("P15-before")
     for c in ("KEYCODE_1",):
         key(f"KEYCODE_{1}")
@@ -362,29 +393,39 @@ def i_P15():
 
 def i_P16():
     # 遮罩单击关闭：抽屉开着点右侧遮罩区
-    _open_drawer()
+    _dismiss_keyboard()  # 十二修：P15 数字键拉起的输入法先收起（run 48708591247 P16 实锤键盘在场污染）
+    _close_drawer()      # 十二修：前置自清理
+    if not _open_drawer():
+        return nf("抽屉未打开（前置不成立）", "P16-no-drawer")
+    pre = shot("P16-pre")
     tap(1000, 1200)
     time.sleep(1.5)
+    post = shot("P16-scrim")
     gone_node = not find(cls="android.widget.ListView")
-    vis_open = _drawer_vis_open()
-    gone = gone_node and vis_open is not True  # 十一修：视觉判仍在开即否决节点假 PASS
-    shot("P16-scrim")
+    # 十二修：收起判定改前后状态对比（同 P10）
+    closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
+    gone = gone_node and closed_vis is not False
     if not gone:
         _close_drawer()
     if gone:
-        return "PASS", "遮罩单击收起（节点关＋视觉未判在开）", ["P16-scrim.png"]
-    if vis_open is True and gone_node:
-        return "FAIL", "节点判关但视觉判抽屉仍在开（半树假 PASS 嫌疑）", ["P16-scrim.png"]
-    return "FAIL", "遮罩点击未收起", ["P16-scrim.png"]
+        return "PASS", f"遮罩单击收起（节点关＋前后对比{'显著' if closed_vis else '不可判'}）", ["P16-pre.png", "P16-scrim.png"]
+    if closed_vis is False and gone_node:
+        return "FAIL", "节点判关但前后无差（抽屉疑似未收）", ["P16-pre.png", "P16-scrim.png"]
+    return "FAIL", "遮罩点击未收起", ["P16-pre.png", "P16-scrim.png"]
 
 
 def i_P17():
     # Back 逐层关闭：抽屉→Back 收；设置→Back 收
-    _open_drawer()
+    _close_drawer()  # 十二修：前置自清理
+    if not _open_drawer():
+        return nf("抽屉未打开（前置不成立）", "P17-no-drawer")
+    pre = shot("P17-pre")
     key(4)
+    post = shot("P17-l1")
     gone_node = not find(cls="android.widget.ListView")
-    vis_open = _drawer_vis_open()
-    l1 = gone_node and vis_open is not True  # 十一修：视觉判仍在开即否决节点假 PASS
+    # 十二修：收起判定改前后状态对比（同 P10）
+    l1_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
+    l1 = gone_node and l1_vis is not False
     tap(540, 2000)
     s = find(desc="设置")
     if s:
@@ -393,8 +434,8 @@ def i_P17():
         time.sleep(1)
     shot("P17-back")
     return ("PASS" if l1 else "FAIL",
-            f"抽屉 Back 收起={l1}（视觉复核{'仍在开' if vis_open is True else '未判在开'}），设置 Back 已施",
-            ["P17-back.png"])
+            f"抽屉 Back 收起={l1}（前后对比{'显著' if l1_vis else '不可判'}），设置 Back 已施",
+            ["P17-pre.png", "P17-l1.png", "P17-back.png"])
 
 
 def i_P18():
@@ -410,6 +451,7 @@ def i_P18():
 
 def i_P19():
     # 许可面板滚动
+    _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     tap(540, 2000)
     s = find(desc="设置")
     if s:
@@ -425,14 +467,30 @@ def i_P19():
 
 
 def _open_settings():
+    # 十二修：前置自清理——抽屉在开吃掉呼栏点击、键盘在场点击落空
+    # （run 48708591247 P20-no-settings 实锤：纯素底播放页，面板根本没开，P21-P27 级联）
+    _close_drawer()
+    _dismiss_keyboard()
+    pre = shot("_set-bar-pre")
     tap(540, 2000)
     s = find_retry(desc="设置")
     if s:
         tap_node(s[0])
         time.sleep(1.5)
         return True
-    # 十一修：半树盲区兜底——按实测坐标直点设置钮（GEAR_XY 实测自 P01 截图像素扫描），
-    # 面板区视觉确证在开后放行，P21-P27 行未命中走各自 EVID，不再级联 FAIL
+    # 十一修：半树盲区兜底——按实测坐标直点设置钮（GEAR_XY 实测自 P01 截图像素扫描）；
+    # 十二修：直点前先像素确证栏已呼出（呼栏前后栏区像素差显著），未呼出重呼一次，
+    # 仍不在则诚实返回 False，不让 GEAR_XY 点在播放页上空转（P20 实锤根因）
+    post = shot("_set-bar-post")
+    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
+    if bar_up is False:
+        pre2 = shot("_set-bar-pre2")
+        tap(540, 2000)
+        post2 = shot("_set-bar-post2")
+        bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
+        if bar_up is False:
+            _SET_VIS["open"] = False
+            return False
     tap(GEAR_XY[0], GEAR_XY[1], wait=1.5)
     _SET_VIS["open"] = _settings_vis_open()
     return _SET_VIS["open"] is not False  # 视觉未判在关即算开出

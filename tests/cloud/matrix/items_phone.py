@@ -8,7 +8,7 @@ import re
 import subprocess
 from pathlib import Path
 from harness import *  # noqa: F401,F403
-from harness import _nodes  # noqa: F401  显式补下划线名：import * 不带下划线，P29/P30/T20/T24/T25 实锤 NameError
+from harness import _nodes, _anr_clear  # noqa: F401  显式补下划线名：import * 不带下划线，P29/P30/T20/T24/T25 实锤 NameError
 
 
 def _w():
@@ -101,7 +101,17 @@ def i_P01():
     bar = find_retry(desc="锁定屏幕") or find_retry(desc="解除锁定")
     la, lb = lum(a, BAR_BOX), lum(b, BAR_BOX)
     if shown is False and not bar:
-        return nf("单击后控制栏未出现（栏区像素差未超噪声且无锁定/解锁钮）", "P01-bar-missing")
+        # 十七修：呼栏 tap 可能落进 ANR/主线程停顿窗口被吞（run 48773433323 P01 实锤
+        # 呼栏 tap 滞留同 ANR 窗口）——清窗后重呼一次，仍不出栏才判负。
+        _anr_clear()
+        a = shot("P01-before2")
+        tap(540, 2000)
+        b = shot("P01-bar-shown2")
+        shown = _sig(pixel_diff(a, b, box=BAR_BOX), n)
+        bar = find_retry(desc="锁定屏幕") or find_retry(desc="解除锁定")
+        la, lb = lum(a, BAR_BOX), lum(b, BAR_BOX)
+        if shown is False and not bar:
+            return nf("单击后控制栏未出现（清窗重呼后栏区像素差仍未超噪声且无锁定/解锁钮）", "P01-bar-missing")
     # 首启默认台风控拒已知（水位0秒，画面停在「正在连接」）：连接态下显隐断言盲区，诚实降 EVID 留走查
     if find(text="正在连接", contains=True):
         key(4)  # 收栏（自愈型 Back）
@@ -173,8 +183,10 @@ def i_P05():
     la = lb = None
     still_node = False
     basis = ""
+    bar_age = None  # 十七修：呼栏到消费后取证的栏龄（x86 截图 1-2s/张，栏龄易达 5s 自隐窗口）
     for attempt in range(2):
         pre = shot("P05-bar-pre" if attempt == 0 else "P05-bar-pre2")
+        t_bar_call = time.time()
         tap(540, 2000, wait=1.0)
         a = shot("P05-bar-up" if attempt == 0 else "P05-bar-up2")
         bar_up = _sig(pixel_diff(pre, a, box=BAR_BOX), n)
@@ -182,6 +194,7 @@ def i_P05():
             continue  # ANR 滞留可吞单次呼栏，重跑一轮再定
         tap(540, 2200, wait=1.0)  # 栏内空白（钮之间的区域）
         b = shot("P05-consume")
+        bar_age = time.time() - t_bar_call
         still_node = bool(find(desc="锁定屏幕") or find(desc="解除锁定"))
         key(4)  # 收栏
         la, lb = lum(a, BAR_BOX), lum(b, BAR_BOX)
@@ -200,6 +213,12 @@ def i_P05():
     if kept:
         return "PASS", f"栏内触摸已消费（{basis}{note}，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
     if la is not None and lb is not None:
+        # 十七修：栏龄感知——x86 截图 1-2s/张，消费后取证栏龄常达 4-6s，与栏 ~5s 自动
+        # 隐藏竞态不可分辨（run 48773433323 P05 两轮复现、logcat 无 403/换屏事件）。
+        # 栏龄≥4.5s 的栏消失降 EVID 留走查，透传实锤须真机；<4.5s 才判 FAIL。
+        if bar_age is not None and bar_age >= 4.5:
+            return "EVID", (f"栏内点击后栏区亮度漂移（{basis}{note}），但栏龄 {bar_age:.1f}s "
+                            f"已达自动隐藏窗口，透传/自隐不可分辨，留走查"), ["P05-consume.png"]
         return "FAIL", f"栏内点击后栏区亮度漂移（{basis}{note}，重跑复现，栏消失/切台嫌疑，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
     return ("PASS" if still_node else "FAIL", f"视觉不可判{note}，节点判定栏保持" if still_node else f"栏内点击把栏点没了（透传嫌疑{note}）", ["P05-consume.png"])
 

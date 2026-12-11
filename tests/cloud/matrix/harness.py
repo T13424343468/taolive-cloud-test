@@ -281,24 +281,38 @@ def _anr_clear():
     项内取证时序——run 48743748947 P01 实锤弹窗在项中途压屏、项内 tap 滞留 5s 全被吃掉。
     探测走 dumpsys 不占 uiautomator 单例；确认在屏后 App 已冻结、dump 秒采，精确点 Wait；
     dump 失败且手机 1080p 退固定坐标（与 anr_guard.loop 同口径）；dump 采到但无 Wait 节点
-    （崩溃弹窗只有 Close app）不盲点，避免误杀进程。"""
+    （崩溃弹窗只有 Close app）不盲点，避免误杀进程。
+    十七修（run 48773433323）：清一次不复核——弹窗自愈/清后恢复瞬间，守护兜底固定坐标
+    tap 落到已恢复的 App 窗口反致第二个 ANR（12:14:33 实锤带进 P20-P27）。改为清后复核
+    重试循环（最多 3 轮），且固定坐标点按前复探确认弹窗仍在屏，不在屏直接放弃不盲点。"""
     try:
         import anr_guard as g
     except Exception:
         return
     try:
-        if not g._anr_dialog_up():
-            return
-        print("ANR dialog up before item -> clear", flush=True)
-        root = g._dump()
-        if root is not None:
-            if g._tap_wait(root):
+        cleared = False
+        for _ in range(3):
+            if not g._anr_dialog_up():
+                break
+            print("ANR dialog up before item -> clear", flush=True)
+            root = g._dump()
+            if root is not None:
+                if g._tap_wait(root):
+                    cleared = True
+                    time.sleep(3)
+                    continue  # 复核：弹窗可能换进程/再次弹出
+                break  # dump 到但没点掉（无 Wait 节点等），不盲点
+            if g._is_phone_1080p():
+                if not g._anr_dialog_up():
+                    break  # 十七修：固定坐标前复探，弹窗已不在屏就不点，防 tap 落 App
+                print("dump failed under ANR -> fixed-coord tap Wait", flush=True)
+                subprocess.run(["adb", "shell", "input", "tap", "540", "1362"], capture_output=True, timeout=30)
+                cleared = True
                 time.sleep(3)
-            return
-        if g._is_phone_1080p():
-            print("dump failed under ANR -> fixed-coord tap Wait", flush=True)
-            subprocess.run(["adb", "shell", "input", "tap", "540", "1362"], capture_output=True, timeout=30)
-            time.sleep(3)
+            else:
+                break
+        if cleared:
+            time.sleep(2)  # 清后缓冲，让窗口切换彻底落定再开项
     except Exception as e:
         print(f"anr_clear error: {e}", flush=True)
 

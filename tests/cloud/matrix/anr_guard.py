@@ -92,6 +92,13 @@ def loop():
                 time.sleep(5)
                 continue
             if fixed_fallback:
+                # 十七修（run 48773433323）：dump 失败到真正 tap 之间弹窗可能已自愈，
+                # 盲点固定坐标会落到已恢复的 App 窗口反致 ANR（12:14:33 实锤）——
+                # 点按前复探，不在屏打印 skip 不盲点。
+                if not _anr_dialog_up():
+                    print("dialog gone before fixed-coord tap -> skip", flush=True)
+                    time.sleep(3)
+                    continue
                 print("dump failed under ANR -> fixed-coord tap Wait", flush=True)
                 subprocess.run(["adb", "shell", "input", "tap", "540", "1362"],
                                capture_output=True, timeout=30)

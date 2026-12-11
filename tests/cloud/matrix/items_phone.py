@@ -165,36 +165,43 @@ def i_P05():
     # 呼栏 tap（wait 压 1s）后立即拍 a——a 兼作 bar_up 证据与消费前基准，随即消费 tap、立即拍 b，
     # 呼栏→消费全程压进隐藏窗口（run 48743748947 实锤：sleep1+post 先拍+noise 内联把消费 tap 挤出窗口，
     # 栏已自收、消费点击反把栏呼出 → 亮度 0→59 漂移假 FAIL）
+    # 十六修：消费 tap 撞应用 403 坏票轮换换源重载窗口会被吞（run 48757479804 实锤：
+    # 10:03:12 判假活切＋挂面守卫、10:03:15 403 轮换，消费 tap 落重载窗口栏消失），
+    # 栏消失≠透传实锤——整轮（呼栏→消费→判定）重跑一次，区分「吞事件」与「真透传」
     n = noise(box=BAR_BOX, tag="P05-noise")
-    pre = shot("P05-bar-pre")
-    tap(540, 2000, wait=1.0)
-    a = shot("P05-bar-up")
-    bar_up = _sig(pixel_diff(pre, a, box=BAR_BOX), n)
-    if bar_up is False:
-        # 单次未判出先重呼一次再定（ANR 滞留可吞单次呼栏）
-        pre2 = shot("P05-bar-pre2")
+    kept = None
+    la = lb = None
+    still_node = False
+    basis = ""
+    for attempt in range(2):
+        pre = shot("P05-bar-pre" if attempt == 0 else "P05-bar-pre2")
         tap(540, 2000, wait=1.0)
-        a = shot("P05-bar-up2")
-        bar_up = _sig(pixel_diff(pre2, a, box=BAR_BOX), n)
+        a = shot("P05-bar-up" if attempt == 0 else "P05-bar-up2")
+        bar_up = _sig(pixel_diff(pre, a, box=BAR_BOX), n)
         if bar_up is False:
-            return nf("控制栏未呼出（两次呼栏栏区像素差均未超噪声）", "P05-no-bar")
-    tap(540, 2200, wait=1.0)  # 栏内空白（钮之间的区域）
-    b = shot("P05-consume")
-    still_node = bool(find(desc="锁定屏幕") or find(desc="解除锁定"))
-    key(4)  # 收栏
-    la, lb = lum(a, BAR_BOX), lum(b, BAR_BOX)
-    if la is not None and lb is not None:
-        kept = abs(la - lb) <= 6.0
-        basis = f"栏区亮度保持 {round(la)}→{round(lb)}"
-    else:
-        sig = _sig(pixel_diff(a, b, box=BAR_BOX), n)
-        kept = (sig is False)
-        basis = "栏区像素差未超噪声" if kept else "视觉不可判（无 PIL）"
+            continue  # ANR 滞留可吞单次呼栏，重跑一轮再定
+        tap(540, 2200, wait=1.0)  # 栏内空白（钮之间的区域）
+        b = shot("P05-consume")
+        still_node = bool(find(desc="锁定屏幕") or find(desc="解除锁定"))
+        key(4)  # 收栏
+        la, lb = lum(a, BAR_BOX), lum(b, BAR_BOX)
+        if la is not None and lb is not None:
+            kept = abs(la - lb) <= 6.0
+            basis = f"栏区亮度保持 {round(la)}→{round(lb)}"
+        else:
+            sig = _sig(pixel_diff(a, b, box=BAR_BOX), n)
+            kept = (sig is False)
+            basis = "栏区像素差未超噪声" if kept else "视觉不可判（无 PIL）"
+        if kept:
+            break
+    if kept is None:
+        return nf("控制栏未呼出（两次呼栏栏区像素差均未超噪声）", "P05-no-bar")
+    note = "，首轮未保持重跑复核" if attempt > 0 else ""
     if kept:
-        return "PASS", f"栏内触摸已消费（{basis}，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
+        return "PASS", f"栏内触摸已消费（{basis}{note}，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
     if la is not None and lb is not None:
-        return "FAIL", f"栏内点击后栏区亮度漂移（{basis}，栏消失/切台嫌疑，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
-    return ("PASS" if still_node else "FAIL", "视觉不可判，节点判定栏保持" if still_node else "栏内点击把栏点没了（透传嫌疑）", ["P05-consume.png"])
+        return "FAIL", f"栏内点击后栏区亮度漂移（{basis}{note}，重跑复现，栏消失/切台嫌疑，节点复核={'在' if still_node else '失'}）", ["P05-consume.png"]
+    return ("PASS" if still_node else "FAIL", f"视觉不可判{note}，节点判定栏保持" if still_node else f"栏内点击把栏点没了（透传嫌疑{note}）", ["P05-consume.png"])
 
 
 def i_P06():
@@ -202,31 +209,34 @@ def i_P06():
     # 十四修：点锁定后栏整体自收（run 48731175011 P06-lock 实锤纯播放页），紧随的 find 采到
     # 转储残留旧 desc → 十二/十三修连败根因。改像素主判：重呼栏后裁锁定钮邻域与锁定前
     # bar-up 同区对比，显著差＝图标已联动；节点 desc 重采仅旁证。
+    # 十六修：砍呼栏后的 find 节点路径——播放中 uiautomator 转储盲区 10s+，拖过栏 5s 自收窗口
+    # （run 48757479804 实锤：呼栏到锁定隔 16s，tap_node 落播放页反把栏呼出，两次新鲜栏对比无差）。
+    # 像素确证栏在屏后立即直点 LOCK_XY（同 _open_settings 的 GEAR_XY 模式）；desc 重采只作旁证。
     _close_drawer()  # 十二修：前置自清理，防抽屉吃掉呼栏点击
     n = noise(box=BAR_BOX, tag="P06-noise")
     a = shot("P06-before")
-    tap(540, 2000)
-    time.sleep(1)  # 十四修：ANR 事件滞留窗口，等事件落定再取证
+    tap(540, 2000, wait=1.0)
     b = shot("P06-bar-up")
-    lock = find(desc="锁定屏幕") or find(desc="解除锁定")
-    if not lock:
-        if _sig(pixel_diff(a, b, box=BAR_BOX), n):
-            return "EVID", "锁定钮节点未采到但栏区像素已显著变化（栏已现，半树盲区），联动留走查", ["P06-no-lock.png"]
-        return nf("未找到锁定钮", "P06-no-lock")
-    tap_node(lock)
-    time.sleep(1)
+    bar_up = _sig(pixel_diff(a, b, box=BAR_BOX), n)
+    if not bar_up:
+        a = shot("P06-before2")
+        tap(540, 2000, wait=1.0)
+        b = shot("P06-bar-up2")
+        bar_up = _sig(pixel_diff(a, b, box=BAR_BOX), n)
+        if not bar_up:
+            return nf("控制栏未呼出（两次呼栏栏区像素差均未超噪声）", "P06-no-bar")
+    tap(LOCK_XY[0], LOCK_XY[1], wait=1.0)  # 十六修：直点锁定钮，不找节点
     shot("P06-lock")
     pre2 = shot("P06-relock-pre")
-    tap(540, 2000)
-    time.sleep(1)
+    tap(540, 2000, wait=1.0)
     post2 = shot("P06-relock")
     bar2 = _sig(pixel_diff(a, post2, box=BAR_BOX), n)  # 重呼是否出栏：锁定态吞点击则联动不可判，不冒判
     if bar2 is False:
         return "EVID", "锁定后重呼未出栏（锁定态吞点击嫌疑），联动留走查", ["P06-relock.png"]
     lk = (LOCK_XY[0] - 100, LOCK_XY[1] - 100, LOCK_XY[0] + 100, LOCK_XY[1] + 100)
     toggled = _closed_by_contrast(b, post2, lk)
-    after = find(desc="解除锁定") or find(desc="锁定屏幕")  # 十四修：重采旁证（此时栏已重呼，非残留转储）
-    changed_node = bool(after) and after[0]["desc"] != lock[0]["desc"]
+    after = find(desc="解除锁定") or find(desc="锁定屏幕")  # 十六修：锁定前 desc 未经节点采证，旁证改判「解除锁定」在场
+    changed_node = bool(after) and after[0]["desc"] == "解除锁定"
     if toggled is None:
         ok, basis = changed_node, "视觉不可判退节点" if changed_node else "视觉不可判且节点未联动"
     else:
@@ -444,11 +454,25 @@ def i_P16():
     # 十三修：反转否决方向（同 P10）
     closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
     gone = closed_vis is True or (closed_vis is None and gone_node)
+    # 十六修：tap 撞应用 403 坏票轮换换源重载窗口事件被吞（run 48757479804 实锤：
+    # 10:19:46 403 轮换＋DecoderInit，tap(1000,1200) 落重载窗口抽屉纹丝不动），
+    # 未收时等 3s 重试一次，区分「吞事件」与「真不收」
+    retried = False
+    if not gone:
+        time.sleep(3)
+        tap(1000, 1200)
+        time.sleep(1.5)
+        post = shot("P16-scrim")
+        closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
+        gone_node = not find(cls="android.widget.ListView")
+        gone = closed_vis is True or (closed_vis is None and gone_node)
+        retried = True
     if not gone:
         _close_drawer()
+    note = "，重试后收起" if gone and retried else ""
     if gone:
-        return "PASS", f"遮罩单击收起（前后对比{'显著，节点残留仅旁证' if closed_vis is True else '不可判，节点关旁证'}）", ["P16-pre.png", "P16-scrim.png"]
-    return "FAIL", "遮罩点击未收起（前后对比无差且节点在树）", ["P16-pre.png", "P16-scrim.png"]
+        return "PASS", f"遮罩单击收起（前后对比{'显著，节点残留仅旁证' if closed_vis is True else '不可判，节点关旁证'}{note}）", ["P16-pre.png", "P16-scrim.png"]
+    return "FAIL", "遮罩点击未收起（重试后仍不收，前后对比无差且节点在树）", ["P16-pre.png", "P16-scrim.png"]
 
 
 def i_P17():

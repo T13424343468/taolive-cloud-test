@@ -161,10 +161,14 @@ def i_P05():
     # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）
     # 视觉为主：点击前后栏区亮度保持（面板盖住亮度不变），节点在场仅复核不闸
     _close_drawer()  # 十二修：前置自清理——抽屉在开吃掉呼栏点击（run 48708591247 P05-no-bar 实锤）
+    # 十三修：呼栏改像素主断言——tap 后立即拍，赶在栏自动隐藏前取证；
+    # find_retry 重试窗口（≈4-5s）会拖过自动隐藏（run 48721088351 P05-no-bar 实锤：栏已呼出又被收走）
+    pre = shot("P05-bar-pre")
     tap(540, 2000)
-    bar = find_retry(desc="锁定屏幕") or find_retry(desc="解除锁定")
-    if not bar:
-        return nf("控制栏未呼出，前置不成立", "P05-no-bar")
+    post = shot("P05-bar-up")
+    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
+    if bar_up is False:
+        return nf("控制栏未呼出（栏区像素差未超噪声）", "P05-no-bar")
     a = shot("P05-before")
     tap(540, 2200)  # 栏内空白（钮之间的区域）
     b = shot("P05-consume")
@@ -191,11 +195,9 @@ def i_P06():
     n = noise(box=BAR_BOX, tag="P06-noise")
     a = shot("P06-before")
     tap(540, 2000)
-    lock = find_retry(desc="锁定屏幕")
+    b = shot("P06-bar-up")  # 十三修：立即拍，赶在栏自动隐藏前取证（find_retry 窗口会拖过自动隐藏，run 48721088351 实锤）
+    lock = find(desc="锁定屏幕") or find(desc="解除锁定")
     if not lock:
-        lock = find_retry(desc="解除锁定")
-    if not lock:
-        b = shot("P06-no-lock")
         if _sig(pixel_diff(a, b, box=BAR_BOX), n):
             return "EVID", "锁定钮节点未采到但栏区像素已显著变化（栏已现，半树盲区），联动留走查", ["P06-no-lock.png"]
         return nf("未找到锁定钮", "P06-no-lock")
@@ -300,13 +302,16 @@ def i_P10():
     gone_node = not find(cls="android.widget.ListView")
     # 十二修：收起判定改前后状态对比——关前 vs 关后抽屉区像素差显著＝已收起；
     # 废弃「区域转静＝面板在」作收起复核（视频 0FPS/黑场时失真，run 48708591247 P10 实锤）
+    # 十三修：反转否决方向——像素对比为主，节点仅旁证（uiautomator 转储有残留嫌疑：
+    # 抽屉已关 ListView 节点仍在树里，run 48721088351 P10/P16/P17 实锤）
     closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
-    gone = gone_node and closed_vis is not False
-    if gone:
-        return "PASS", f"关闭后列表收起（节点关＋前后对比{'显著' if closed_vis else '不可判'}）", ["P10-pre.png", "P10-closed.png"]
-    if closed_vis is False and gone_node:
-        return "FAIL", "节点判关但前后无差（抽屉疑似未收或画面全静）", ["P10-pre.png", "P10-closed.png"]
-    return "FAIL", "列表未收起", ["P10-pre.png", "P10-closed.png"]
+    if closed_vis is True:
+        return "PASS", f"关闭后列表收起（前后对比显著；节点{'关' if gone_node else '残留仅旁证不作否决'}）", ["P10-pre.png", "P10-closed.png"]
+    if closed_vis is None:
+        if gone_node:
+            return "PASS", "关闭后列表收起（视觉不可判，节点关旁证）", ["P10-pre.png", "P10-closed.png"]
+        return "FAIL", "列表未收起（视觉不可判且节点在树）", ["P10-pre.png", "P10-closed.png"]
+    return "FAIL", "前后对比无差（抽屉疑似未收或画面全静）", ["P10-pre.png", "P10-closed.png"]
 
 
 def i_P11():
@@ -336,11 +341,20 @@ def i_P12():
     if not rows:
         _close_drawer()
         return "EVID", "列表行文本未命中，留走查", []
+    pre = shot("P12-pre")  # 十三修：选台前留底，像素对比判收起
     tap_node(rows[0])
     time.sleep(3)
-    gone = not find(cls="android.widget.ListView")
-    shot("P12-picked")
-    return ("PASS" if gone else "FAIL", "单击选台后抽屉收起" if gone else "选台后抽屉未收起", ["P12-picked.png"])
+    post = shot("P12-picked")
+    gone_node = not find(cls="android.widget.ListView")
+    # 十三修：像素对比为主，节点仅旁证（转储残留嫌疑，同 P10）
+    closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
+    if closed_vis is True:
+        return "PASS", f"单击选台后抽屉收起（前后对比显著；节点{'关' if gone_node else '残留仅旁证'}）", ["P12-pre.png", "P12-picked.png"]
+    if closed_vis is None:
+        if gone_node:
+            return "PASS", "单击选台后抽屉收起（视觉不可判，节点关旁证）", ["P12-pre.png", "P12-picked.png"]
+        return "FAIL", "选台后抽屉未收起（视觉不可判且节点在树）", ["P12-pre.png", "P12-picked.png"]
+    return "FAIL", "选台后前后对比无差（抽屉疑似未收）", ["P12-pre.png", "P12-picked.png"]
 
 
 def i_P13():
@@ -403,15 +417,14 @@ def i_P16():
     post = shot("P16-scrim")
     gone_node = not find(cls="android.widget.ListView")
     # 十二修：收起判定改前后状态对比（同 P10）
+    # 十三修：反转否决方向（同 P10）
     closed_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
-    gone = gone_node and closed_vis is not False
+    gone = closed_vis is True or (closed_vis is None and gone_node)
     if not gone:
         _close_drawer()
     if gone:
-        return "PASS", f"遮罩单击收起（节点关＋前后对比{'显著' if closed_vis else '不可判'}）", ["P16-pre.png", "P16-scrim.png"]
-    if closed_vis is False and gone_node:
-        return "FAIL", "节点判关但前后无差（抽屉疑似未收）", ["P16-pre.png", "P16-scrim.png"]
-    return "FAIL", "遮罩点击未收起", ["P16-pre.png", "P16-scrim.png"]
+        return "PASS", f"遮罩单击收起（前后对比{'显著，节点残留仅旁证' if closed_vis is True else '不可判，节点关旁证'}）", ["P16-pre.png", "P16-scrim.png"]
+    return "FAIL", "遮罩点击未收起（前后对比无差且节点在树）", ["P16-pre.png", "P16-scrim.png"]
 
 
 def i_P17():
@@ -424,8 +437,9 @@ def i_P17():
     post = shot("P17-l1")
     gone_node = not find(cls="android.widget.ListView")
     # 十二修：收起判定改前后状态对比（同 P10）
+    # 十三修：反转否决方向（同 P10）
     l1_vis = _closed_by_contrast(pre, post, DRAWER_BOX)
-    l1 = gone_node and l1_vis is not False
+    l1 = l1_vis is True or (l1_vis is None and gone_node)
     tap(540, 2000)
     s = find(desc="设置")
     if s:
@@ -469,6 +483,12 @@ def i_P19():
 def _open_settings():
     # 十二修：前置自清理——抽屉在开吃掉呼栏点击、键盘在场点击落空
     # （run 48708591247 P20-no-settings 实锤：纯素底播放页，面板根本没开，P21-P27 级联）
+    # 十三修：上一项遗留的设置面板先收一次（P25 收尾只按一次 key(4)，残留面板吃掉呼栏点击
+    # → 像素判栏不在 → 诚实 False → P26 级联 FAIL，run 48721088351 实锤）
+    if _SET_VIS["open"] is True:
+        key(4)
+        time.sleep(1)
+        _SET_VIS["open"] = None
     _close_drawer()
     _dismiss_keyboard()
     pre = shot("_set-bar-pre")
@@ -504,14 +524,16 @@ def i_P20():
     time.sleep(1)
     p_closed = shot("P20-closed")
     gone_node = not (find(text="自启", contains=True) or find(text="预检", contains=True))
-    # 十一修：视觉复核——面板收起则画面复原，与开面板截图像素差显著；未复原即否决节点假 PASS
-    closed_vis = _sig(pixel_diff(p_open, p_closed))
-    gone = gone_node and closed_vis is not False
-    if gone:
-        return "PASS", "设置开+Back 收均过（节点关＋画面复原）", ["P20-open.png", "P20-closed.png"]
-    if closed_vis is False and gone_node:
-        return "FAIL", "节点判收起但画面未复原（半树假 PASS 嫌疑）", ["P20-open.png", "P20-closed.png"]
-    return "FAIL", "设置面板未收起", ["P20-open.png", "P20-closed.png"]
+    # 十三修：修十一修遗留的 _sig 单参 TypeError（run 48721088351 P20 实锤）；
+    # 面板区前后对比为主，节点仅旁证（同 P10 反转否决方向）
+    closed_vis = _closed_by_contrast(p_open, p_closed, (0, 0, 1080, 2000))
+    if closed_vis is True:
+        return "PASS", "设置开+Back 收均过（面板区前后对比显著）", ["P20-open.png", "P20-closed.png"]
+    if closed_vis is None:
+        if gone_node:
+            return "PASS", "设置开+Back 收均过（视觉不可判，节点关旁证）", ["P20-open.png", "P20-closed.png"]
+        return "FAIL", "设置面板未收起（视觉不可判且节点在树）", ["P20-open.png", "P20-closed.png"]
+    return "FAIL", "面板区前后无差（设置面板疑似未收）", ["P20-open.png", "P20-closed.png"]
 
 
 def i_P21():

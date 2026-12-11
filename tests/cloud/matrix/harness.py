@@ -276,8 +276,36 @@ def record(iid, name, verdict, detail, evidence):
     print(f"[{verdict}] {iid} {name}: {detail}")
 
 
+def _anr_clear():
+    """十五修：每项开跑前同步清 ANR 弹窗。后台守护（anr_guard --loop）5s 轮询赶不上
+    项内取证时序——run 48743748947 P01 实锤弹窗在项中途压屏、项内 tap 滞留 5s 全被吃掉。
+    探测走 dumpsys 不占 uiautomator 单例；确认在屏后 App 已冻结、dump 秒采，精确点 Wait；
+    dump 失败且手机 1080p 退固定坐标（与 anr_guard.loop 同口径）；dump 采到但无 Wait 节点
+    （崩溃弹窗只有 Close app）不盲点，避免误杀进程。"""
+    try:
+        import anr_guard as g
+    except Exception:
+        return
+    try:
+        if not g._anr_dialog_up():
+            return
+        print("ANR dialog up before item -> clear", flush=True)
+        root = g._dump()
+        if root is not None:
+            if g._tap_wait(root):
+                time.sleep(3)
+            return
+        if g._is_phone_1080p():
+            print("dump failed under ANR -> fixed-coord tap Wait", flush=True)
+            subprocess.run(["adb", "shell", "input", "tap", "540", "1362"], capture_output=True, timeout=30)
+            time.sleep(3)
+    except Exception as e:
+        print(f"anr_clear error: {e}", flush=True)
+
+
 def run_items(items):
     for item in items:
+        _anr_clear()  # 十五修：弹窗在屏先清再跑，不让系统弹窗吃掉本项交互
         iid, name, fn = item["id"], item["name"], item["run"]
         try:
             verdict, detail, ev = fn()

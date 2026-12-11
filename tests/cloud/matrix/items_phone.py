@@ -161,24 +161,24 @@ def i_P05():
     # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）
     # 视觉为主：点击前后栏区亮度保持（面板盖住亮度不变），节点在场仅复核不闸
     _close_drawer()  # 十二修：前置自清理——抽屉在开吃掉呼栏点击（run 48708591247 P05-no-bar 实锤）
-    # 十三修：呼栏改像素主断言——tap 后立即拍，赶在栏自动隐藏前取证；
-    # find_retry 重试窗口（≈4-5s）会拖过自动隐藏（run 48721088351 P05-no-bar 实锤：栏已呼出又被收走）
+    # 十五修时序压缩：噪声地板先测（内联双拍 ≈3-4s，挤在呼栏后必超自动隐藏窗口）；
+    # 呼栏 tap（wait 压 1s）后立即拍 a——a 兼作 bar_up 证据与消费前基准，随即消费 tap、立即拍 b，
+    # 呼栏→消费全程压进隐藏窗口（run 48743748947 实锤：sleep1+post 先拍+noise 内联把消费 tap 挤出窗口，
+    # 栏已自收、消费点击反把栏呼出 → 亮度 0→59 漂移假 FAIL）
+    n = noise(box=BAR_BOX, tag="P05-noise")
     pre = shot("P05-bar-pre")
-    tap(540, 2000)
-    time.sleep(1)  # 十四修：ANR 事件滞留窗口（run 48731175011 07:01:26 tap 滞留 5s 打穿取证时序）——等事件落定再拍，仍在自动隐藏窗口内
-    post = shot("P05-bar-up")
-    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
+    tap(540, 2000, wait=1.0)
+    a = shot("P05-bar-up")
+    bar_up = _sig(pixel_diff(pre, a, box=BAR_BOX), n)
     if bar_up is False:
-        # 十四修：单次未判出先重呼一次再定（ANR 滞留可超 1s，单拍取证脆）
+        # 单次未判出先重呼一次再定（ANR 滞留可吞单次呼栏）
         pre2 = shot("P05-bar-pre2")
-        tap(540, 2000)
-        time.sleep(1)
-        post2 = shot("P05-bar-up2")
-        bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
+        tap(540, 2000, wait=1.0)
+        a = shot("P05-bar-up2")
+        bar_up = _sig(pixel_diff(pre2, a, box=BAR_BOX), n)
         if bar_up is False:
             return nf("控制栏未呼出（两次呼栏栏区像素差均未超噪声）", "P05-no-bar")
-    a = shot("P05-before")
-    tap(540, 2200)  # 栏内空白（钮之间的区域）
+    tap(540, 2200, wait=1.0)  # 栏内空白（钮之间的区域）
     b = shot("P05-consume")
     still_node = bool(find(desc="锁定屏幕") or find(desc="解除锁定"))
     key(4)  # 收栏
@@ -187,7 +187,7 @@ def i_P05():
         kept = abs(la - lb) <= 6.0
         basis = f"栏区亮度保持 {round(la)}→{round(lb)}"
     else:
-        sig = _sig(pixel_diff(a, b, box=BAR_BOX), noise(box=BAR_BOX, tag="P05-noise"))
+        sig = _sig(pixel_diff(a, b, box=BAR_BOX), n)
         kept = (sig is False)
         basis = "栏区像素差未超噪声" if kept else "视觉不可判（无 PIL）"
     if kept:
@@ -528,29 +528,36 @@ def _open_settings():
         _SET_VIS["open"] = None
     _close_drawer()
     _dismiss_keyboard()
+    # 十五修：噪声地板先测（内联双拍 ≈3-4s 不占隐藏窗口）；砍 find_retry 节点路径——
+    # 转储窗口（≈4-5s）必超自动隐藏（run 48743748947 实锤：十四修像素取证前置正确，
+    # 但把 find_retry 挤到栏已收之后，GEAR 直点落空 → P20-P27 全线「设置面板未打开」）。
+    # 像素确证 bar_up 后立即直点 GEAR_XY（_set-bar-post 截图实测设置钮位置吻合）；
+    # _settings_vis_open 视觉确证兜底不变，失败重试一次（重呼栏→直点→确证）。
+    n = noise(box=BAR_BOX, tag="_set-bar-noise")
     pre = shot("_set-bar-pre")
-    tap(540, 2000)
-    time.sleep(1)  # 十四修：ANR 事件滞留窗口，等事件落定再取证
-    post = shot("_set-bar-post")  # 十四修：像素取证前置——find_retry 窗口（≈4-5s）拖过自动隐藏，
-    # post 拍到栏已收 → bar_up False → P20-P26 全线「设置面板未打开」（run 48721088351 实锤，十三修漏修本处）
-    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
-    s = find_retry(desc="设置")
-    if s:
-        tap_node(s[0])
-        time.sleep(1.5)
-        return True
-    # 十一修：半树盲区兜底——按实测坐标直点设置钮（GEAR_XY 实测自 P01 截图像素扫描）；
-    # 十二修：直点前先像素确证栏已呼出（呼栏前后栏区像素差显著），未呼出重呼一次，
-    # 仍不在则诚实返回 False，不让 GEAR_XY 点在播放页上空转（P20 实锤根因）
+    tap(540, 2000, wait=1.0)
+    post = shot("_set-bar-post")
+    bar_up = _sig(pixel_diff(pre, post, box=BAR_BOX), n)
     if bar_up is False:
         pre2 = shot("_set-bar-pre2")
-        tap(540, 2000)
-        time.sleep(1)  # 十四修：同上，等事件落定
+        tap(540, 2000, wait=1.0)
         post2 = shot("_set-bar-post2")
-        bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), noise(box=BAR_BOX, tag="_set-bar-noise"))
+        bar_up = _sig(pixel_diff(pre2, post2, box=BAR_BOX), n)
         if bar_up is False:
             _SET_VIS["open"] = False
             return False
+    tap(GEAR_XY[0], GEAR_XY[1], wait=1.5)
+    vis = _settings_vis_open()
+    if vis is not False:
+        _SET_VIS["open"] = True
+        return True
+    # 重试一次：重呼栏→直点→确证
+    pre3 = shot("_set-bar-pre3")
+    tap(540, 2000, wait=1.0)
+    post3 = shot("_set-bar-post3")
+    if _sig(pixel_diff(pre3, post3, box=BAR_BOX), n) is False:
+        _SET_VIS["open"] = False
+        return False
     tap(GEAR_XY[0], GEAR_XY[1], wait=1.5)
     _SET_VIS["open"] = _settings_vis_open()
     return _SET_VIS["open"] is not False  # 视觉未判在关即算开出

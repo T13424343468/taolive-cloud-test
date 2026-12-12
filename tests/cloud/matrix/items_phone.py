@@ -21,24 +21,31 @@ def _h():
 
 
 def i_P01():
-    # 单击显隐控制栏：控制栏钮有 ContentDescription（vc151 语义描述令）
-    tap(540, 2000)
-    bar = find(desc="锁定屏幕") or find(desc="解除锁定")
-    if not bar:
-        return nf("单击后控制栏未出现（无锁定/解锁钮）", "P01-bar-missing")
-    shot("P01-bar-shown")
-    tap(540, 2000)
-    gone = not (find(desc="锁定屏幕") or find(desc="解除锁定"))
-    shot("P01-bar-hidden")
-    return ("PASS", "单击呼出+再击隐藏均过", ["P01-bar-shown.png", "P01-bar-hidden.png"]) if gone else \
-        ("FAIL", "再单击未隐藏控制栏", ["P01-bar-hidden.png"])
+    # 单击显隐控制栏：控制条 3 秒自动收（ScheduleControlBarHide），desc 快照常跑输窗口——
+    # run 49006787725 实锤 tap 等 2 秒+dump 2 秒 > 3.3 秒全灭，「未呼出」全是假阴性。
+    # 改条区像素差主断言：20:9 屏 16:9 台标必带底部黑边，条区只有控制条自己会变。
+    a = shot("P01-before")
+    tap(540, 1800, wait=0.5)
+    b = shot("P01-bar-shown")
+    d1 = pixel_diff(a, b, box=(0, 1900, 1080, 2400))
+    tap(540, 1800, wait=0.5)
+    c = shot("P01-bar-hidden")
+    d2 = pixel_diff(b, c, box=(0, 1900, 1080, 2400))
+    if d1 is None or d2 is None:
+        return "EVID", "PIL 缺失，像素断言降级为证据走查", ["P01-before.png", "P01-bar-shown.png", "P01-bar-hidden.png"]
+    shown, hidden = d1 > 0.02, d2 > 0.02
+    return ("PASS", f"单击呼出差 {d1:.2%} + 再击收栏差 {d2:.2%}", ["P01-bar-shown.png", "P01-bar-hidden.png"]) if (shown and hidden) else \
+        ("FAIL", f"呼出差 {d1:.2%} 收栏差 {d2:.2%}（呼出={shown} 收栏={hidden}）", ["P01-bar-shown.png", "P01-bar-hidden.png"])
 
 
 def i_P02():
-    # 边缘手势排除：左边缘右滑后 App 仍在前台（不还回系统触发返回/抽屉误关）
+    # 边缘手势排除：左边缘右滑后 App 仍在前台（不还回系统触发返回/抽屉误关）。
+    # 该滑入=呼出抽屉的手势（vc110 口径），抽屉会开——断言后确证开着才 Back 收，
+    # 不留开着抽屉污染 P03-P06（run 49006787725 实锤 P05 点在抽屉行上切了台）。
     swipe(2, 1200, 400, 1200)
     ok = top_is_app() and alive()
     shot("P02-edge")
+    _close_drawer()
     return ("PASS" if ok else "FAIL", "边缘滑入后前台存活" if ok else "边缘滑入后 App 不在前台", ["P02-edge.png"])
 
 
@@ -65,64 +72,71 @@ def i_P04():
 
 
 def i_P05():
-    # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）
-    tap(540, 2000)
-    bar = find(desc="锁定屏幕") or find(desc="解除锁定")
-    if not bar:
+    # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）。
+    # desc 快照跑输 3 秒自动收窗口（P01 同源），改条区像素差：呼出后栏内一击，
+    # 条区不变=已消费；变黑=透传收栏（自动收最早呼出+3 秒，2.8 秒前的变黑只能是透传）。
+    a = shot("P05-before")
+    tap(540, 1800, wait=0.5)
+    b = shot("P05-bar")
+    d1 = pixel_diff(a, b, box=(0, 1900, 1080, 2400))
+    if d1 is None:
+        return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png"]
+    if d1 <= 0.02:
         return nf("控制栏未呼出，前置不成立", "P05-no-bar")
-    tap(540, 2200)  # 栏内空白（钮之间的区域）
-    still = bool(find(desc="锁定屏幕") or find(desc="解除锁定"))
-    shot("P05-consume")
-    key(4)  # 收栏
-    return ("PASS" if still else "FAIL", "栏内触摸已消费" if still else "栏内点击把栏点没了（透传嫌疑）", ["P05-consume.png"])
+    tap(540, 2200, wait=0.3)  # 栏内空白（钮之间的区域）
+    c = shot("P05-consume")
+    d2 = pixel_diff(b, c, box=(0, 1900, 1080, 2400))
+    if d2 is None:
+        return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png", "P05-consume.png"]
+    return ("PASS" if d2 < 0.02 else "FAIL",
+            "栏内触摸已消费" if d2 < 0.02 else f"栏内点击条区变化 {d2:.2%}（透传收栏嫌疑）",
+            ["P05-bar.png", "P05-consume.png"])
 
 
 def i_P06():
-    # 锁定屏：语义描述随 Kind 联动（vc151）
-    tap(540, 2000)
-    lock = find(desc="锁定屏幕")
+    # 锁定屏：语义描述随 Kind 联动（vc151）。呼出用快拍（wait=0.5）抢 3 秒自动收窗口；
+    # 点击后条可能已自动收，锁态持久——重呼一次读态兜底，不把「条收了」误判「钮消失」。
+    tap(540, 1800, wait=0.5)
+    lock = find(desc="锁定屏幕") or find(desc="解除锁定")
     if not lock:
-        lock = find(desc="解除锁定")
-        if not lock:
-            return nf("未找到锁定钮", "P06-no-lock")
-    tap_node(lock)
+        return nf("未找到锁定钮", "P06-no-lock")
+    before = lock[0]["desc"]
+    tap_node(lock[0], wait=0.5)
     after = find(desc="解除锁定") or find(desc="锁定屏幕")
+    if not after:
+        tap(540, 1800, wait=0.5)  # 重呼读锁态（锁态持久，不随条收丢）
+        after = find(desc="解除锁定") or find(desc="锁定屏幕")
     shot("P06-lock")
-    key(4)
     if not after:
         return nf("点击后锁定钮消失", "P06-lock-gone")
-    changed = after[0]["desc"] != lock[0]["desc"]
-    return ("PASS", f"描述联动 {lock[0]['desc']}→{after[0]['desc']}", ["P06-lock.png"]) if changed else \
+    changed = after[0]["desc"] != before
+    return ("PASS", f"描述联动 {before}→{after[0]['desc']}", ["P06-lock.png"]) if changed else \
         ("FAIL", "点击后语义描述未联动", ["P06-lock.png"])
 
 
 def i_P07():
-    # 翻转/镜像按钮：存在即可点、点击不崩
-    tap(540, 2000)
+    # 翻转/镜像按钮：存在即可点、点击不崩（条 3 秒自动收，未命中不再发 Back——根层 Back=退后台）
+    tap(540, 1800, wait=0.5)
     node = find(desc="镜像", contains=True) or find(desc="翻转", contains=True)
     if not node:
-        key(4)
         return "EVID", "镜像钮语义描述未命中，证据留走查", ["P07-evidence.png"]
     tap_node(node)
     ok = alive()
     shot("P07-flip")
-    key(4)
     return ("PASS" if ok else "FAIL", "镜像已点且存活" if ok else "点击镜像后进程消失", ["P07-flip.png"])
 
 
 def i_P08():
-    # 画质选择：点画质钮弹档位层，点遮罩空白关闭
-    tap(540, 2000)
+    # 画质选择：点画质钮弹档位层，点遮罩空白关闭（遮罩点击即收，不再补 Back——根层 Back=退后台）
+    tap(540, 1800, wait=0.5)
     q = find(desc="画质")
     if not q:
-        key(4)
         return "EVID", "画质钮未命中，留走查", []
     tap_node(q)
     a = shot("P08-sheet")
     tap(540, 400)  # 遮罩空白
     b = shot("P08-closed")
     d = pixel_diff(a, b)
-    key(4)
     if d is None:
         return "EVID", "档位层开关降级证据走查", ["P08-sheet.png", "P08-closed.png"]
     return ("PASS", f"遮罩关闭像素差 {d:.2%}", ["P08-sheet.png", "P08-closed.png"]) if d > 0.005 else ("EVID", "遮罩关闭差不显著，留走查", ["P08-sheet.png", "P08-closed.png"])
@@ -149,21 +163,36 @@ def i_P09():
     return "EVID", "刷新钮语义未命中，抽屉本体已验", ["P09-drawer.png"]
 
 
+def _drawer_open():
+    """抽屉确证开着：只认真转储（盲区 dumpsys 兜底连 GONE 视图也吐，run 49006787725 实锤
+    陈旧层级让 ListView 永远「在」），且节点右缘须在屏内（收起=Gone 无节点）。"""
+    if NODES_BLIND:
+        return False
+    for n in find(cls="android.widget.ListView"):
+        m = re.findall(r"-?\d+", n["bounds"] or "")
+        if len(m) >= 4 and int(m[2]) > 0:
+            return True
+    return False
+
+
 def _close_drawer():
-    # 只在确证抽屉开着时才发 Back：盲区乱发 Back 会被 App 当退出键 moveTaskToBack（run 48611814896 实锤 P10-P27 连锁空跑）
-    if find(cls="android.widget.ListView"):
-        key(4)
-        time.sleep(1.5)
-        if find(cls="android.widget.ListView"):
+    # 只在确证抽屉开着时才发 Back：盲区乱发 Back 会被 App 当退出键退后台
+    # （run 48611814896 / 49006787725 两轮实锤 P10-P27 连锁空跑）
+    for _ in range(2):
+        if _drawer_open():
             key(4)
             time.sleep(1.5)
+        else:
+            return
 
 
 def i_P10():
     _open_drawer()
     _close_drawer()
-    gone = not find(cls="android.widget.ListView")
     shot("P10-closed")
+    if NODES_BLIND:
+        return "EVID", "探针盲区（UI 树采不到），收起判定留走查", ["P10-closed.png"]
+    gone = not _drawer_open()
     return ("PASS" if gone else "FAIL", "关闭后列表收起" if gone else "列表未收起", ["P10-closed.png"])
 
 
@@ -186,18 +215,28 @@ def i_P11():
     return ("PASS", f"列表区像素差 {dd:.2%}", ["P11-tab-a.png", "P11-tab-b.png"]) if dd > 0.01 else ("EVID", "切换差不显著，留走查", ["P11-tab-a.png", "P11-tab-b.png"])
 
 
+def _channel_rows():
+    """抽屉里的频道行：剔除页头/页签/筛选框等固定文案，避免把「频道列表」标题当台点。"""
+    skip = {"频道列表", "全部", "收藏", "央视", "卫视", "地方台", "海外"}
+    return [n for n in _nodes()
+            if n["cls"].endswith("TextView") and n["text"] and n["bounds"]
+            and n["text"] not in skip and "筛选" not in n["text"] and len(n["text"]) >= 2]
+
+
 def i_P12():
     d = _open_drawer()
     if not d:
         return nf("抽屉未打开")
-    rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
+    rows = _channel_rows()
     if not rows:
         _close_drawer()
         return "EVID", "列表行文本未命中，留走查", []
     tap_node(rows[0])
     time.sleep(3)
-    gone = not find(cls="android.widget.ListView")
     shot("P12-picked")
+    if NODES_BLIND:
+        return "EVID", "探针盲区（UI 树采不到），收起判定留走查", ["P12-picked.png"]
+    gone = not _drawer_open()
     return ("PASS" if gone else "FAIL", "单击选台后抽屉收起" if gone else "选台后抽屉未收起", ["P12-picked.png"])
 
 
@@ -230,7 +269,8 @@ def i_P14():
     ok = alive()
     key(4)
     time.sleep(1)
-    key(4)
+    if _drawer_open():
+        key(4)
     return ("EVID" if ok else "FAIL", "排序拖拽已施+存活，留走查" if ok else "排序操作后进程消失", ["P14-sort.png"])
 
 
@@ -253,19 +293,21 @@ def i_P16():
     _open_drawer()
     tap(1000, 1200)
     time.sleep(1.5)
-    gone = not find(cls="android.widget.ListView")
     shot("P16-scrim")
+    if NODES_BLIND:
+        return "EVID", "探针盲区（UI 树采不到），收起判定留走查", ["P16-scrim.png"]
+    gone = not _drawer_open()
     if not gone:
         _close_drawer()
     return ("PASS" if gone else "FAIL", "遮罩单击收起" if gone else "遮罩点击未收起", ["P16-scrim.png"])
 
 
 def i_P17():
-    # Back 逐层关闭：抽屉→Back 收；设置→Back 收
+    # Back 逐层关闭：抽屉→Back 收；设置→Back 收（呼出用快拍抢 3 秒自动收窗口）
     _open_drawer()
     key(4)
-    l1 = not find(cls="android.widget.ListView")
-    tap(540, 2000)
+    l1 = not _drawer_open()
+    tap(540, 1800, wait=0.5)
     s = find(desc="设置")
     if s:
         tap_node(s[0])
@@ -283,12 +325,22 @@ def i_P18():
     time.sleep(2)
     ok = alive()
     shot("P18-center")
+    _close_drawer()
     return ("EVID" if ok else "FAIL", "Dpad 导航已施+存活，确认行为留走查" if ok else "Dpad 确认后进程消失", ["P18-center.png"])
 
 
+def _settings_open():
+    """设置面板确证开着：面板行文案在真转储里才算（盲区不作依据）。"""
+    if NODES_BLIND:
+        return False
+    return bool(find(text="自启", contains=True) or find(text="预检", contains=True)
+                or find(text="订阅", contains=True) or find(text="诊断", contains=True)
+                or find(text="许可", contains=True) or find(text="崩溃", contains=True))
+
+
 def i_P19():
-    # 许可面板滚动
-    tap(540, 2000)
+    # 许可面板滚动（呼出用快拍；Back 只在确证面板开着时发——根层 Back=退后台）
+    tap(540, 1800, wait=0.5)
     s = find(desc="设置")
     if s:
         tap_node(s[0])
@@ -298,12 +350,13 @@ def i_P19():
         key(20)
         shot("P19-license")
         key(4)
-    key(4)
+    if _settings_open():
+        key(4)
     return "EVID", "许可面板路径已施，滚动留走查", ["P19-license.png"]
 
 
 def _open_settings():
-    tap(540, 2000)
+    tap(540, 1800, wait=0.5)
     s = find(desc="设置")
     if not s:
         return False
@@ -377,7 +430,8 @@ def i_P24():
     ok = alive()
     key(4)
     time.sleep(1)
-    key(4)
+    if _settings_open():
+        key(4)
     return ("EVID" if ok else "FAIL", "入口行已点+存活" if ok else "点入口行后进程消失", ["P24-entry.png"])
 
 
@@ -393,7 +447,8 @@ def i_P25():
     ok = alive()
     key(4)
     time.sleep(1)
-    key(4)
+    if _settings_open():
+        key(4)
     return ("EVID" if ok else "FAIL", "诊断面板已开+存活" if ok else "诊断面板后进程消失", ["P25-diag.png"])
 
 
@@ -409,7 +464,8 @@ def i_P26():
     ok = alive()
     key(4)
     time.sleep(1)
-    key(4)
+    if _settings_open():
+        key(4)
     return ("EVID" if ok else "FAIL", "许可面板已开+存活" if ok else "许可面板后进程消失", ["P26-license.png"])
 
 
@@ -428,7 +484,8 @@ def i_P27():
     ok = alive()
     key(4)
     time.sleep(1)
-    key(4)
+    if _settings_open():
+        key(4)
     return ("EVID" if ok else "FAIL", "崩溃面板+清理已施+存活" if ok else "崩溃面板操作后进程消失", ["P27-crash.png"])
 
 

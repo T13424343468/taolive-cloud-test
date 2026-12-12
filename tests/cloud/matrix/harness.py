@@ -96,6 +96,13 @@ def _dump_ui_xml():
     return False
 
 
+def _resumed_is_app():
+    """真前台判定：ResumedActivity=本包才算前台。run 49006787725 实锤——应用退后台后
+    dumpsys activity top 仍吐最后驻留层级、activities 列表也仍含本包记录，两者都不能当前台。"""
+    out = adb("dumpsys", "activity", "activities", timeout=60)
+    return any("ResumedActivity" in ln and PKG in ln for ln in out.splitlines())
+
+
 def _dumpsys_classes():
     """盲区兜底：dumpsys activity top 只取控件类名（无 text/desc，仅供 cls 类断言）。"""
     out = adb("dumpsys", "activity", "top", timeout=60)
@@ -130,7 +137,10 @@ def _nodes():
             })
         return ns
     NODES_BLIND = True
-    return _dumpsys_classes()
+    # 陈旧层级毒源（run 49006787725 实锤）：应用退后台后 dumpsys activity top 仍吐最后驻留
+    # 层级，ListView 永远「在」——P10/P16/P17 假 FAIL、P18 桌面方向键启动了日历。只在应用
+    # 真前台（ResumedActivity=本包）才用 dumpsys 兜底，否则返回空：盲区不作任何断言依据。
+    return _dumpsys_classes() if _resumed_is_app() else []
 
 
 def nf(msg, shot_name=None):
@@ -175,7 +185,8 @@ def alive():
 
 
 def top_is_app():
-    return PKG in adb("dumpsys", "activity", "activities")
+    # 真前台口径（run 49006787725 实锤）：activities 列表退后台仍含本包记录，只认 ResumedActivity
+    return _resumed_is_app()
 
 
 def fatal_count():

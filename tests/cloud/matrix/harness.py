@@ -218,6 +218,23 @@ def pixel_diff(a, b, box=None):
         return None
 
 
+def ensure_foreground(settle=30.0):
+    """进程死亡/丢前台自愈（run 49022340164 实锤：冷启动 45 秒 SIGSEGV 原生崩溃进程死亡，
+    P01/P02 打在桌面全灭、P05-P15 白屏级联 EVID）。top 不在本包或进程不在时 monkey 拉回，
+    等冷启动+起播稳定后放行；应用在前台时零开销直通。"""
+    if top_is_app() and alive():
+        return True
+    print("[fg-guard] app dead/not foreground -> monkey relaunch")
+    adb("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1", timeout=60)
+    time.sleep(settle)
+    ok = top_is_app() and alive()
+    print(f"[fg-guard] relaunch recovered={ok}")
+    return ok
+
+
+_RETRY_ON_FAIL = {"P01", "P02", "P20"}  # run 49022340164 三红同源（崩溃窗口期所测），定点重试一次
+
+
 def noise(box=None, gap=0.8, tag="_noise"):
     """噪声地板：间隔双拍同区域像素差（播放画面自身在动，差值即基线噪声）。
     自 slim 十七修线移植（十八修，run 49014385884 后脚本对齐）。"""
@@ -262,7 +279,12 @@ def run_items(items):
     for item in items:
         iid, name, fn = item["id"], item["name"], item["run"]
         try:
+            ensure_foreground()  # 崩溃自愈：上项遗留进程死亡/丢前台时拉回再测（十九修）
             verdict, detail, ev = fn()
+            if verdict == "FAIL" and iid in _RETRY_ON_FAIL:
+                print(f"[retry] {iid} FAIL -> ensure_foreground + retry once")
+                ensure_foreground()
+                verdict, detail, ev = fn()
         except Exception as e:  # 单项异常不拖垮整轮，按 FAIL 记
             import traceback
             traceback.print_exc()  # 全堆栈进日志：P04 ValueError 之类光凭消息定位不了

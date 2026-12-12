@@ -153,9 +153,41 @@ def i_P08():
     return ("PASS", f"遮罩关闭像素差 {d:.2%}", ["P08-sheet.png", "P08-closed.png"]) if d > 0.005 else ("EVID", "遮罩关闭差不显著，留走查", ["P08-sheet.png", "P08-closed.png"])
 
 
+_DRAWER_REF = {"path": None}  # 抽屉开着时的参考帧（二十一世修：盲区像素确证用）
+
+
+def _drawer_vis_open():
+    """盲区像素兜底（二十一世修，run 49032284249 实锤）：NODES_BLIND 下转储采不到列表控件，
+    但 P09/P10/P20 现场截图亲看抽屉实际开着——转储断言与自存证据矛盾。
+    抽屉=全屏不透明面板，与开着时参考帧低差=仍开着；关着则当前帧是视频，差值大。"""
+    if not _DRAWER_REF["path"]:
+        return None
+    try:
+        cur = shot("_dw-cur")
+        d = pixel_diff(cur, _DRAWER_REF["path"])
+    except Exception:
+        return None
+    if d is None:
+        return None
+    return d < 0.05
+
+
 def _open_drawer():
+    if _drawer_open():  # 上项遗留抽屉直接复用，不重复滑动
+        return "open"
+    before = shot("_dw-pre")
     swipe(20, 1200, 700, 1200, 400, 2.0)
-    return find(cls="android.widget.ListView") or find(cls="android.widget.RecyclerView")
+    time.sleep(1.0)
+    node = find(cls="android.widget.ListView") or find(cls="android.widget.RecyclerView")
+    after = shot("_dw-post")
+    if node:
+        _DRAWER_REF["path"] = after
+        return node
+    d = pixel_diff(before, after)
+    if d is not None and d > 0.15:  # 盲区像素确证：整屏被不透明抽屉替换（视频噪声地板≈5%）
+        _DRAWER_REF["path"] = after
+        return "pixel"
+    return None
 
 
 def i_P09():
@@ -176,9 +208,11 @@ def i_P09():
 
 def _drawer_open():
     """抽屉确证开着：只认真转储（盲区 dumpsys 兜底连 GONE 视图也吐，run 49006787725 实锤
-    陈旧层级让 ListView 永远「在」），且节点右缘须在屏内（收起=Gone 无节点）。"""
+    陈旧层级让 ListView 永远「在」），且节点右缘须在屏内（收起=Gone 无节点）。
+    二十一世修：盲区下转像素确证（参考帧低差），不再盲判关——run 49032284249
+    P20/P23/P27 级联「设置面板未打开」实锤=_close_drawer 盲区空转，抽屉全屏盖住设置段。"""
     if NODES_BLIND:
-        return False
+        return _drawer_vis_open() is True
     for n in find(cls="android.widget.ListView"):
         m = re.findall(r"-?\d+", n["bounds"] or "")
         if len(m) >= 4 and int(m[2]) > 0:
@@ -201,7 +235,7 @@ def i_P10():
     _open_drawer()
     _close_drawer()
     shot("P10-closed")
-    if NODES_BLIND:
+    if NODES_BLIND and not _DRAWER_REF["path"]:
         return "EVID", "探针盲区（UI 树采不到），收起判定留走查", ["P10-closed.png"]
     gone = not _drawer_open()
     return ("PASS" if gone else "FAIL", "关闭后列表收起" if gone else "列表未收起", ["P10-closed.png"])

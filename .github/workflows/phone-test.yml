@@ -49,6 +49,7 @@ jobs:
     needs: build-phone-apk
     timeout-minutes: 120
     steps:
+      - uses: actions/checkout@v4   # 矩阵脚本在仓内：装包作业补检出（run 48603847328 实锤 No such file）
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
@@ -178,6 +179,7 @@ jobs:
           <map>
               <boolean name="orientation_lock" value="true" />
               <boolean name="orientation_lock_landscape" value="true" />
+              <string name="aura_force_tier">SdrEnhance</string>
           </map>
           XML
           adb push taolive_prefs.xml /data/data/com.taolive.phone/shared_prefs/taolive_prefs.xml || echo "SEED_PUSH_FAILED"
@@ -256,7 +258,19 @@ jobs:
       - name: Full-function matrix (P01-P34 全功能全机制实弹)
         run: |
           pip3 install --quiet pillow numpy || true
-          MATRIX_RANGE="${ github.event.inputs.matrix_range }" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
+          # 矩阵跑净档：种子档（横屏锁+SdrEnhance）仅供前序步骤复现老板真机症状取证，
+          # 矩阵断言以净档为前提（P01 预期单击呼出控制栏），先清档重启再实弹（run 48607195053 实锤带种子跑矩阵全盘被症状污染）
+          adb shell pm clear com.taolive.phone || true
+          adb shell monkey -p com.taolive.phone -c android.intent.category.LAUNCHER 1 || true
+          sleep 90
+          python3 tests/cloud/matrix/anr_guard.py || true
+          # ANR 不止冷启动：播放中 ARM 转译拖慢主线程照样弹（48616822870 实锤 P01 水位 10 秒仍 ANR），
+          # 守护全程陪跑，弹窗秒点 Wait，防 P18 式 Close app 误按杀进程
+          python3 tests/cloud/matrix/anr_guard.py --loop &
+          GUARD_PID=$!
+          trap "kill $GUARD_PID 2>/dev/null" EXIT
+          MATRIX_RANGE="${{ github.event.inputs.matrix_range }}" python3 tests/cloud/matrix/run_matrix.py com.taolive.phone phone
+          kill $GUARD_PID 2>/dev/null || true
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()

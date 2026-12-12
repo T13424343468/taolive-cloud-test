@@ -1,4 +1,4 @@
-{
+﻿{
  "channels": [
   {
    "name": "福州生活",
@@ -39,17 +39,6 @@
    ]
   },
   {
-   "name": "环球电视",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "http://utv1.hqtvzb.com:9999/hls/world.m3u8",
-     "type": "hls",
-     "label": "环球电视"
-    }
-   ]
-  },
-  {
    "name": "汶川新闻综合",
    "category": "城市台",
    "sources": [
@@ -57,17 +46,6 @@
      "url": "http://live.iwcmt.cn:90/live/zhxw.m3u8?zsicd",
      "type": "hls",
      "label": "汶川新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "RT Français",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-fra.rttv.com/dvr/rtfrance/playlist_4500Kb.m3u8",
-     "type": "hls",
-     "label": "RT Franç"
     }
    ]
   },
@@ -245,17 +223,6 @@
    ]
   },
   {
-   "name": "RT Documentary",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist_4500Kb.m3u8",
-     "type": "hls",
-     "label": "RT Docum"
-    }
-   ]
-  },
-  {
    "name": "兰溪新闻综合",
    "category": "城市台",
    "sources": [
@@ -354,17 +321,6 @@
    ]
   },
   {
-   "name": "人间卫视",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u",
-     "type": "hls",
-     "label": "人间卫视"
-    }
-   ]
-  },
-  {
    "name": "荥阳综合",
    "category": "城市台",
    "sources": [
@@ -447,17 +403,6 @@
    ]
   },
   {
-   "name": "台视新闻",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "http://38.64.72.148/hls/modn/list/4013/chunklist1.m3u8",
-     "type": "hls",
-     "label": "台视新闻"
-    }
-   ]
-  },
-  {
    "name": "南京教科",
    "category": "城市台",
    "sources": [
@@ -492,17 +437,6 @@
      "url": "http://live.jinchuanrmt.com:90/live/zhxw.m3u8?zsicd",
      "type": "hls",
      "label": "金川新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "WionNews",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://d7x8z4yuq42qn.cloudfront.net/index_7.m3u8",
-     "type": "hls",
-     "label": "WionNews"
     }
    ]
   },
@@ -601,17 +535,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8",
      "type": "hls",
      "label": "庆元综合"
-    }
-   ]
-  },
-  {
-   "name": "港台电视32",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://cdn5.163189.xyz/live/rthk32/stream.m3u8",
-     "type": "hls",
-     "label": "港台电视32"
     }
    ]
   },
@@ -757,17 +680,6 @@
    ]
   },
   {
-   "name": "耀才财经",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://v3.mediacast.hk/webcast/bshdlive-pc/chunklist_w99771165.m3u8",
-     "type": "hls",
-     "label": "耀才财经"
-    }
-   ]
-  },
-  {
    "name": "任丘综合",
    "category": "城市台",
    "sources": [
@@ -802,17 +714,6 @@
      "url": "http://43.152.224.209/qctv.fengshows.cn/live/0701pcc72.flv",
      "type": "hls",
      "label": "凤凰中文"
-    }
-   ]
-  },
-  {
-   "name": "RT Doc-Русский",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-doc.rttv.com/dvr/rtdru/rtdru1080.m3u8",
-     "type": "hls",
-     "label": "RT Doc-Р"
     }
    ]
   },
@@ -879,17 +780,6 @@
      "url": "http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8",
      "type": "hls",
      "label": "云和新闻综合"
-    }
-   ]
-  },
-  {
-   "name": "RT Balkan",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-srb.rttv.com/dvr/rtbalkan/playlist_4500Kb.m3u8",
-     "type": "hls",
-     "label": "RT Balka"
     }
    ]
   },
@@ -1025,17 +915,6 @@
    ]
   },
   {
-   "name": "RT Arabic",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-arb.rttv.com/dvr/rtarab/playlist_4500Kb.m3u8",
-     "type": "hls",
-     "label": "RT Arabi"
-    }
-   ]
-  },
-  {
    "name": "平泉综合",
    "category": "城市台",
    "sources": [
@@ -1080,17 +959,6 @@
    ]
   },
   {
-   "name": "Arirang",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8",
-     "type": "hls",
-     "label": "Arirang"
-    }
-   ]
-  },
-  {
    "name": "永城综合",
    "category": "城市台",
    "sources": [
@@ -1109,17 +977,6 @@
      "url": "https://live-auth.51kandianshi.com/szgd/csztv5.m3u8",
      "type": "hls",
      "label": "苏州生活资讯"
-    }
-   ]
-  },
-  {
-   "name": "Trace Sports",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist1080p.m3u8",
-     "type": "hls",
-     "label": "Trace Sp"
     }
    ]
   },
@@ -1169,28 +1026,6 @@
      "url": "https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8?",
      "type": "hls",
      "label": "浙江新闻"
-    }
-   ]
-  },
-  {
-   "name": "CNA",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8",
-     "type": "hls",
-     "label": "CNA"
-    }
-   ]
-  },
-  {
-   "name": "Wild Earth",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://wildearth-plex.amagi.tv/masterR1080p.m3u8",
-     "type": "hls",
-     "label": "Wild Ear"
     }
    ]
   },
@@ -1246,17 +1081,6 @@
      "url": "https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8",
      "type": "hls",
      "label": "余姚姚江文化"
-    }
-   ]
-  },
-  {
-   "name": "RT Español",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://rt-esp.rttv.com/dvr/rtesp/playlist_4500Kb.m3u8",
-     "type": "hls",
-     "label": "RT Españ"
     }
    ]
   },
@@ -1378,17 +1202,6 @@
      "url": "https://www.wxhcgbds.com:8081/channelTv/WXTV_1.m3u8?zshanxd",
      "type": "hls",
      "label": "长子综合"
-    }
-   ]
-  },
-  {
-   "name": "港台电视31",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://cdn5.163189.xyz/live/rthk31/stream.m3u8",
-     "type": "hls",
-     "label": "港台电视31"
     }
    ]
   },
@@ -1590,6 +1403,237 @@
      "url": "https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8",
      "type": "hls",
      "label": "浙江钱江都市"
+    }
+   ]
+  },
+  {
+   "name": "BBC One",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8",
+     "type": "hls",
+     "label": "BBC One"
+    }
+   ]
+  },
+  {
+   "name": "BBC News",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_news/live.livx/playlist.m3u8",
+     "type": "hls",
+     "label": "BBC News"
+    }
+   ]
+  },
+  {
+   "name": "ITV",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://amg00654-itv-amg00654c35-rakuten-gb-7598.playouts.now.amagi.tv/playlist.m3u8",
+     "type": "hls",
+     "label": "ITV"
+    }
+   ]
+  },
+  {
+   "name": "Bloomberg TV",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://www.bloomberg.com/media-manifest/streams/qt.m3u8",
+     "type": "hls",
+     "label": "彭博"
+    }
+   ]
+  },
+  {
+   "name": "KBS World",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "http://31.148.48.15/KBS_World/index.m3u8",
+     "type": "hls",
+     "label": "KBS World"
+    }
+   ]
+  },
+  {
+   "name": "釜山MBC",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://stream.bsmbc.com/livetv/BusanMBC_TV_onairstream/playlist.m3u8",
+     "type": "hls",
+     "label": "釜山MBC"
+    }
+   ]
+  },
+  {
+   "name": "NHK World",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8",
+     "type": "hls",
+     "label": "NHK World"
+    }
+   ]
+  },
+  {
+   "name": "CCTV4K公网",
+   "category": "央视",
+   "sources": [
+    {
+     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub",
+     "type": "hls",
+     "label": "CCTV4K公网"
+    }
+   ]
+  },
+  {
+   "name": "福建移动综合0138",
+   "category": "城市台",
+   "sources": [
+    {
+     "url": "http://112.27.5.218:9901/tsfile/live/faacts/0138_1.m3u8?key=txiptv&playlive=1&authid=0",
+     "type": "hls",
+     "label": "闽移0138"
+    }
+   ]
+  },
+  {
+   "name": "福建移动1014",
+   "category": "城市台",
+   "sources": [
+    {
+     "url": "http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0",
+     "type": "hls",
+     "label": "闽移1014"
+    }
+   ]
+  },
+  {
+   "name": "百视通155",
+   "category": "专项",
+   "sources": [
+    {
+     "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+     "type": "hls",
+     "label": "百视通155"
+    }
+   ]
+  },
+  {
+   "name": "百视通148",
+   "category": "专项",
+   "sources": [
+    {
+     "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+     "type": "hls",
+     "label": "百视通148"
+    }
+   ]
+  },
+  {
+   "name": "BBC Two",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_two/live.livx/playlist.m3u8",
+     "type": "hls",
+     "label": "BBC Two"
+    }
+   ]
+  },
+  {
+   "name": "GB News",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://hlspackager.akamaized.net/live/DB/GB_NEWS/HLS/GB_NEWS.m3u8",
+     "type": "hls",
+     "label": "GB News"
+    }
+   ]
+  },
+  {
+   "name": "Arirang TV",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8",
+     "type": "hls",
+     "label": "Arirang TV"
+    }
+   ]
+  },
+  {
+   "name": "NHK World Premium",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8",
+     "type": "hls",
+     "label": "NHK World Premium"
+    }
+   ]
+  },
+  {
+   "name": "RTHK TV 31",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8",
+     "type": "hls",
+     "label": "RTHK TV 31"
+    }
+   ]
+  },
+  {
+   "name": "原住民电视台",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://streamipcfapp.akamaized.net/live/_definst_/live_720/key_b1500.m3u8",
+     "type": "hls",
+     "label": "TiTV"
+    }
+   ]
+  },
+  {
+   "name": "NBC News NOW",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99984003",
+     "type": "hls",
+     "label": "NBC News NOW"
+    }
+   ]
+  },
+  {
+   "name": "CNN International",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8",
+     "type": "hls",
+     "label": "CNN Intl"
+    }
+   ]
+  },
+  {
+   "name": "PBS Kids",
+   "category": "海外",
+   "sources": [
+    {
+     "url": "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8",
+     "type": "hls",
+     "label": "PBS Kids"
     }
    ]
   }

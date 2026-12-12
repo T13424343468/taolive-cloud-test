@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -43,6 +43,8 @@ public static class FrameProbeService
     private const int FrameWidth = 640;
 
     private static readonly ConcurrentQueue<string> _queue = new();
+    // 闸四修复（P2）：取帧并发上限——原生取帧无法中断，超时只能弃活，弃活线程有界化（≤2）不再无限堆积
+    private static readonly SemaphoreSlim _probeGate = new(2, 2);
     private static readonly object _cacheLock = new();
     private static Dictionary<string, (long T, string? Ok)> _cache = new();
     private static string _cachePath = "";
@@ -109,32 +111,39 @@ public static class FrameProbeService
     /// <summary>取两帧+匹配：返回确认的正台名（模板 key），未确认返回 null。</summary>
     private static async Task<string?> ProbeUrlAsync(string url)
     {
-        return await Task.Run(() =>
+        // 闸四修复（P2）：并发闸先行——WaitAsync 超时只弃活不取消（原生取帧不可中断），
+        // 弃活线程有界化；弃活后由调用方 catch 记账走 7 天冷却，不反复折腾。
+        await _probeGate.WaitAsync(ProbeTimeout).ConfigureAwait(false);
+        try
         {
-            BuildTemplatesIfNeeded();
-            if (_templates.Count == 0) return null;
-            var retriever = new MediaMetadataRetriever();
-            try
+            return await Task.Run(async () =>
             {
-                retriever.SetDataSource(url, new Dictionary<string, string>
+                BuildTemplatesIfNeeded();
+                if (_templates.Count == 0) return null;
+                var retriever = new MediaMetadataRetriever();
+                try
                 {
-                    ["User-Agent"] = WebTicketDesk.ClientUserAgent,
-                });
-                using var bmp1 = retriever.GetFrameAtTime(-1L);
-                if (bmp1 is null) return null; // 取不到帧：不动（宁缺毋滥）
-                Thread.Sleep(FrameGap);
-                using var bmp2 = retriever.GetFrameAtTime(-1L);
-                if (bmp2 is null) return null; // 第二帧取不到：单帧不确认
-                var hit1 = MatchFrame(bmp1);
-                if (!hit1.Hit) return null;
-                var hit2 = MatchFrame(bmp2);
-                // 双帧须命中同一模板：防转场/广告画面误判（判定口径第 4 条）
-                if (!hit2.Hit || hit2.TemplateIndex != hit1.TemplateIndex) return null;
-                return _templates[hit1.TemplateIndex].ChannelName;
-            }
-            catch { return null; }
-            finally { retriever.Release(); }
-        }).WaitAsync(ProbeTimeout).ConfigureAwait(false);
+                    retriever.SetDataSource(url, new Dictionary<string, string>
+                    {
+                        ["User-Agent"] = WebTicketDesk.ClientUserAgent,
+                    });
+                    using var bmp1 = retriever.GetFrameAtTime(-1L);
+                    if (bmp1 is null) return null; // 取不到帧：不动（宁缺毋滥）
+                    await Task.Delay(FrameGap).ConfigureAwait(false); // 闸四修复（P2）：睡等改异步让路，不再占死线程池线程
+                    using var bmp2 = retriever.GetFrameAtTime(-1L);
+                    if (bmp2 is null) return null; // 第二帧取不到：单帧不确认
+                    var hit1 = MatchFrame(bmp1);
+                    if (!hit1.Hit) return null;
+                    var hit2 = MatchFrame(bmp2);
+                    // 双帧须命中同一模板：防转场/广告画面误判（判定口径第 4 条）
+                    if (!hit2.Hit || hit2.TemplateIndex != hit1.TemplateIndex) return null;
+                    return _templates[hit1.TemplateIndex].ChannelName;
+                }
+                catch { return null; }
+                finally { retriever.Release(); }
+            }).WaitAsync(ProbeTimeout).ConfigureAwait(false);
+        }
+        finally { _probeGate.Release(); }
     }
 
     private static MarkMatcher.MarkMatch MatchFrame(Bitmap bmp)
@@ -182,7 +191,9 @@ public static class FrameProbeService
     {
         try
         {
-            File.WriteAllText(_cachePath, System.Text.Json.JsonSerializer.Serialize(_cache));
+            // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电留截断账
+            File.WriteAllText(_cachePath + ".tmp", System.Text.Json.JsonSerializer.Serialize(_cache));
+            File.Move(_cachePath + ".tmp", _cachePath, overwrite: true);
         }
         catch { /* 写盘失败下轮再写 */ }
     }

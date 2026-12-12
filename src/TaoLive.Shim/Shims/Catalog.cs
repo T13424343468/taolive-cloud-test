@@ -1,4 +1,4 @@
-// 适配层（新写，2026-12-01 加速令）：旧目录层界面触点 → 新底层。
+﻿// 适配层（新写，2026-12-01 加速令）：旧目录层界面触点 → 新底层。
 // 台单数据（ChannelTable）按老板素材口径逐字搬运（vc183 源与台标素材可用）；
 // 取票/预热在新底层归 L3 供给侧与探活调度，适配层保界面契约。
 namespace TaoLive.Catalog;
@@ -48,9 +48,9 @@ public static class ChannelTable
         new("c_cgtnalby", "CGTN阿拉伯语", "2024182001", "600084782", "fhd", "CGTN"),
         new("c_cgtnxby", "CGTN西班牙语", "2024182101", "600084744", "fhd", "CGTN"),
         new("c_cgtnwyjl", "CGTN纪录", "2024182301", "600084781", "fhd", "CGTN"),
-        new("c_cctvfyjc", "CCTV风云剧场", "2025637103", "600099658", "shd", "专项"),
-        new("c_cctvdyjc", "CCTV第一剧场", "2026874203", "600099655", "shd", "专项"),
-        new("c_cctvhjjc", "CCTV怀旧剧场", "2026874303", "600099620", "shd", "专项"),
+        new("c_cctvfyjc", "CCTV风云剧场", "2025637103", "600099658", "shd", "央视"),
+        new("c_cctvdyjc", "CCTV第一剧场", "2026874203", "600099655", "shd", "央视"),
+        new("c_cctvhjjc", "CCTV怀旧剧场", "2026874303", "600099620", "shd", "央视"),
         new("c_bjws", "北京卫视", "2024052703", "600002309", "fhd", "省台"),
         new("c_jsws", "江苏卫视", "2024171103", "600002521", "fhd", "省台"),
         new("c_dfws", "东方卫视", "2024054503", "600002483", "fhd", "省台"),
@@ -352,9 +352,21 @@ public class CntvEpgClient
         }
     }
 
-    /// <summary>异步口（界面契约保留）：同步实现转任务。</summary>
-    public Task<(Entry Now, List<Entry> Next)?> FetchAsync(string epgKey)
-        => Task.FromResult(Fetch(epgKey));
+    /// <summary>异步口（界面契约保留）：真异步拉取后解析，不再同步阻塞等网络。</summary>
+    public async Task<(Entry Now, List<Entry> Next)?> FetchAsync(string epgKey)
+    {
+        if (epgKey is null || !CntvIds.TryGetValue(epgKey, out var c)) return null;
+        var day = DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        try
+        {
+            var body = await _http.GetStringAsync(string.Format(UrlFmt, c, day)).ConfigureAwait(false);
+            return ParseWithKey(body, c, DateTime.Now);
+        }
+        catch
+        {
+            return null; // 失败静默：EPG 缺失不影响播放
+        }
+    }
 
     /// <summary>按台号键解析（Parse 的实际实现；JSON 形如 {&lt;c&gt;:{program:[{t,st,et}]}}）。</summary>
     public static (Entry Now, List<Entry> Next)? ParseWithKey(string body, string key, DateTime now)
@@ -412,7 +424,9 @@ public class DeviceIdentity
                 var path = Path.Combine(_dir, "device_guid.txt");
                 if (File.Exists(path)) return _guid = File.ReadAllText(path).Trim();
                 _guid = Guid.NewGuid().ToString("N");
-                File.WriteAllText(path, _guid);
+                // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电丢标识
+                File.WriteAllText(path + ".tmp", _guid);
+                File.Move(path + ".tmp", path, overwrite: true);
                 return _guid;
             }
         }

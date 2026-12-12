@@ -1,4 +1,4 @@
-using TaoLive.Catalog;
+﻿using TaoLive.Catalog;
 using TaoLive.Contracts;
 using TaoLive.Data;
 using TaoLive.Model;
@@ -19,7 +19,7 @@ public static class DbChannelCatalog
     /// <summary>当前壳层频道表：库灌快照优先；库未就绪/灌入失败回落静态表（首启兜底，不挡起播）。</summary>
     public static IReadOnlyList<Channel> Snapshot => _snapshot ?? (IReadOnlyList<Channel>)ChannelTable.Build();
 
-    private static string Key(string name) => name.Trim().ToUpperInvariant().Replace(" ", "");
+    private static string Key(string name) => ChannelKey.Of(name); // 全量审核 2026-12-08：三现归一口径合并提 ChannelKey
 
     /// <summary>从库重建壳层频道表（启动/订阅同步/探活批量落账后调用）：台号按静态表铁序锚定，
     /// 库内新增台缀表尾，编号顺延。</summary>

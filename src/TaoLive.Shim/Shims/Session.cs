@@ -1,4 +1,4 @@
-// 适配层（新写，2026-12-01 加速令）：旧会话契约 → 新底层。
+﻿// 适配层（新写，2026-12-01 加速令）：旧会话契约 → 新底层。
 // 会话状态机按 vc183 五态矩阵重写（Idle/Buffering/Playing/Reconnecting/Failed），
 // 内核经 IPlayer 适配口（Phone 班 KernelAdapter → 新 IPlayerKernel）；
 // 自救口径：错误沿换线 → 备源 → 全灭报 ALL_SOURCES_FAILED，与设计书 4.2 一致。
@@ -191,8 +191,11 @@ public class SourceHealthStore
     {
         try
         {
-            File.WriteAllText(Path.Combine(_dir, "source_health.json"),
+            // 全量审核 2026-12-08：先写 .tmp 再原子替换，防写一半断电/崩溃留下截断账本
+            var tmp = Path.Combine(_dir, "source_health.json.tmp");
+            File.WriteAllText(tmp,
                 System.Text.Json.JsonSerializer.Serialize(_entries.ToDictionary(kv => kv.Key, kv => kv.Value)));
+            File.Move(tmp, Path.Combine(_dir, "source_health.json"), overwrite: true);
         }
         catch { }
     }
@@ -244,8 +247,8 @@ public class NetGuard
     public static Func<Task<bool>>? ControlProbe { get; set; }
     public bool OnFailure()
     {
-        _failStreak++;
-        if (!Offline && _failStreak >= OfflineAfterFails)
+        var streak = Interlocked.Increment(ref _failStreak);   // 原子自增（全量审核 2026-12-10）：并发失败沿不丢计数
+        if (!Offline && streak >= OfflineAfterFails)
         {
             Offline = true;
             if (ControlProbe is not null) _ = ConfirmWithProbeAsync();
@@ -255,7 +258,7 @@ public class NetGuard
     public bool OnSuccess()
     {
         bool wasOffline = Offline;
-        Offline = false; _failStreak = 0;
+        Offline = false; Interlocked.Exchange(ref _failStreak, 0);
         return wasOffline;
     }
     private async Task ConfirmWithProbeAsync()
@@ -320,34 +323,26 @@ public static class StreamProbe
         }
         return null;
     }
-    public static string? PickFirstVariant(string? playlistText)
-    {
-        if (string.IsNullOrWhiteSpace(playlistText)) return null;
-        foreach (var raw in playlistText.Split('\n'))
-            if (raw.Trim().StartsWith("#EXT-X-STREAM-INF", StringComparison.OrdinalIgnoreCase))
-            {
-                var parts = raw.Split('\n');
-                return parts.Length > 1 ? parts[1].Trim() : null;
-            }
-        return null;
-    }
     public static bool IsAdShell(byte[]? head) => false;
     public static async Task<bool> PullAsync(string url, string userAgent, CancellationToken ct = default)
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
+            // 闸四修复（P2）：共享 HttpClient——原每次拉流新建实例，socket 端口 churn 累积有耗尽风险
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             if (!string.IsNullOrWhiteSpace(userAgent)) req.Headers.TryAddWithoutValidation("User-Agent", userAgent);
             // nmtv 防盗链（2026-12-03 探针实锤）：内蒙古台流必须带官网 Referer，缺头探活全误判死
             if (Uri.TryCreate(url, UriKind.Absolute, out var u)
                 && u.Host.EndsWith("nmtv.cn", StringComparison.OrdinalIgnoreCase))
                 req.Headers.TryAddWithoutValidation("Referer", "https://www.nmtv.cn/");
-            using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            using var res = await SharedHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             return res.IsSuccessStatusCode;
         }
         catch { return false; }
     }
+
+    /// <summary>闸四修复（P2）：拉流共享客户端（TimeoutMs 超时口径不变），全进程复用不再逐次新建。</summary>
+    private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
 }
 
 /// <summary>列表页签（vc183 口径：全部/收藏/央视/卫视/地方台——收藏插第二位；左右键循环切标签）。</summary>
@@ -443,17 +438,23 @@ public class FrameStopJudge
 
     public bool Suspended { get; set; }
     private DateTimeOffset _lastFrame = DateTimeOffset.UtcNow;
+    private bool _stopLatched; // 闩锁（2026-12-09 真机实锤补齐）：一次停帧只坐实一次——原实现注释承诺
+                               // 「闩锁不刷屏」但无锁，停帧期间每 250ms 拍重复坐实，每坐实即触发
+                               // NotifyVideoStall→静默重连=重连风暴「一秒一顿」放大器
 
     public FrameStopJudge(Func<DateTimeOffset>? clock = null) { }
-    public void Reset(string channelKey, int lineIndex) => _lastFrame = DateTimeOffset.UtcNow;
-    public void RecordFrame(DateTimeOffset atUtc) => _lastFrame = atUtc;
+    public void Reset(string channelKey, int lineIndex) { _lastFrame = DateTimeOffset.UtcNow; _stopLatched = false; }
+    public void RecordFrame(DateTimeOffset atUtc) { _lastFrame = atUtc; _stopLatched = false; } // 帧到即解锁：下次真停帧再坐实
 
     /// <summary>评估一拍（水位泵 250ms 拍驱动）：返回本次新坐实的结论；状态未变返回 None（闩锁不刷屏）。</summary>
     public Verdict Evaluate()
     {
         if (Suspended) return Verdict.None;
+        if (_stopLatched) return Verdict.None; // 已坐实未解锁：不重复介入（重连风暴根治）
         bool frameStop = (DateTimeOffset.UtcNow - _lastFrame).TotalMilliseconds >= FrameStopThresholdMs(null);
-        return frameStop ? Verdict.FrameStop : Verdict.None;
+        if (!frameStop) return Verdict.None;
+        _stopLatched = true;
+        return Verdict.FrameStop;
     }
 
     /// <summary>帧停阈值：max(1 秒, 3×该台基线帧间隔) 按台自适应。</summary>
@@ -561,8 +562,46 @@ public class ChannelPrefetcher
     private readonly Func<string, Task>? _prewarmDns;
     public ChannelPrefetcher(Func<Channel, Task<ResolvedStream?>> resolveTicket, Func<string, Task>? prewarmDns = null)
     { _resolveTicket = resolveTicket; _prewarmDns = prewarmDns; }
-    public Task PrefetchNeighborsAsync(Channel current, IReadOnlyList<Channel> orderedChannels) => Task.CompletedTask;
-    public Task PrefetchChannelAsync(Channel channel) => Task.CompletedTask;
+
+    /// <summary>邻台预取（优化5，老板令「预取按亲和性加权」）：候选=亲和账本目标（按换台转移频次
+    /// 降序，观看习惯加权）+ 邻台（idx±1）保底；逐台取票落 ChannelWarmer 5 分钟缓存，已覆盖去重。</summary>
+    public async Task PrefetchNeighborsAsync(Channel current, IReadOnlyList<Channel> orderedChannels,
+        IEnumerable<(string ToEpgKey, int Count)>? affinity = null)
+    {
+        if (current is null || orderedChannels is null || orderedChannels.Count == 0) return;
+        var candidates = new List<Channel>();
+        if (affinity is not null)
+            foreach (var (epgKey, _) in affinity)   // 账本已按频次降序：常一起看的台先取票
+            {
+                var ch = orderedChannels.FirstOrDefault(c => string.Equals(c.EpgKey, epgKey, StringComparison.Ordinal));
+                if (ch is not null && !ReferenceEquals(ch, current)) candidates.Add(ch);
+            }
+        int idx = IndexOf(orderedChannels, current);
+        if (idx + 1 < orderedChannels.Count) candidates.Add(orderedChannels[idx + 1]);
+        if (idx - 1 >= 0) candidates.Add(orderedChannels[idx - 1]);
+        var seen = new HashSet<string>(StringComparer.Ordinal) { current.EpgKey };
+        foreach (var ch in candidates)
+        {
+            if (!seen.Add(ch.EpgKey)) continue;   // 亲和/邻台重复只取一次
+            await PrefetchChannelAsync(ch).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>单台预取：DNS 预解析（失败不挡）+ 取票落缓存（真活，vc8 收口误存根已复通）。</summary>
+    public async Task PrefetchChannelAsync(Channel channel)
+    {
+        try
+        {
+            if (_prewarmDns is { } dns)
+            {
+                var url = channel.SourceEndpoints.FirstOrDefault()?.Url;
+                if (!string.IsNullOrEmpty(url) && TryHost(url, out var host))
+                    await dns(host).ConfigureAwait(false);
+            }
+            await _resolveTicket(channel).ConfigureAwait(false);
+        }
+        catch { /* 预取失败不影响播放 */ }
+    }
 
     /// <summary>最近看过台预取（刀三，老板 2026-11-25 九件套定稿）：消费观看时长账本快照，
     /// 跳过当前台/邻台/已取台；账本无记录/全被覆盖=空转不发包。</summary>
@@ -657,12 +696,14 @@ public class TicketFusedProber : IHandshakeProber
 
 public class HttpSegmentLoader : ISegmentLoader
 {
+    /// <summary>闸四修复（P2）：共享 HttpClient（4 秒超时口径不变），不再逐次新建耗 socket。</summary>
+    private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromMilliseconds(4000) };
+
     public async Task<byte[]?> PullAsync(string sourceUrl, CancellationToken ct)
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(4000) };
-            return await http.GetByteArrayAsync(sourceUrl, ct).ConfigureAwait(false);
+            return await SharedHttp.GetByteArrayAsync(sourceUrl, ct).ConfigureAwait(false);
         }
         catch { return null; }
     }

@@ -8,6 +8,9 @@ namespace TaoLive.Phone;
 /// 日志写在应用私有目录 taolive_crash.log；写入前 1MB 两代轮转封顶，绝不限时占满存储。
 /// 主线程只入队（有界，满了丢新条），后台定时器每秒攒批一次写入——磁盘 IO 不占主线程；
 /// 进程即死路径（未捕获异常处理器）走 RecordNow 同步落盘——进程来不及等批量。
+/// 2026-12-10 老板令：「上次异常退场」提示与报告补投（会话标记/原生标记/SIGABRT 处理器）整套撤除——
+/// 调试期取证用，且安卓后台杀进程是常态、正常被杀也走不到退场清理，标记残留次次误报；
+/// 崩溃取证以台账 taolive_crash.log 与 logcat(tag=taolive) 为准。
 /// </summary>
 public static class CrashNet
 {
@@ -27,13 +30,22 @@ public static class CrashNet
     /// <summary>挂接未捕获异常：托管域 + Java 侧线程（含内核渲染线程）双入口，记日志后照常交系统，不吞异常。</summary>
     public static void Install()
     {
+        // 2.0 壳挂入（2026-12-09 全量审查收口）：壳 OnCreate 与播放页 OnCreate 各装一次——
+        // 未捕获异常处理器重复挂=每条崩溃记两遍。进程级只装一次。
+        if (_installed) return;
+        _installed = true;
         Record($"[启动] TaoLive {VersionTag()} 进程启动——此行起日志归属该包（vc99 令：日志自证版本，杜绝新旧包混淆）");
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-            RecordNow($"未捕获异常 {e.ExceptionObject}");
+        {
+            var text = $"未捕获异常 {e.ExceptionObject}";
+            RecordNow(text);
+        };
         var next = Java.Lang.Thread.DefaultUncaughtExceptionHandler;
         if (next is not UncaughtCrashPeer)
             Java.Lang.Thread.DefaultUncaughtExceptionHandler = new UncaughtCrashPeer(next);
     }
+
+    private static bool _installed; // 进程级安装闸（2.0 壳挂入：壳+播放页双入口只装一次）
 
     /// <summary>包版本标识（vc99 令：崩溃日志面板标题与启动行均带，真机截图一眼分清新旧包）。</summary>
     public static string VersionTag()
@@ -59,6 +71,21 @@ public static class CrashNet
     public static void Record(string text)
     {
         try { Android.Util.Log.Info("taolive", text.Length > 512 ? text[..512] : text); } catch { }
+        if (text.StartsWith("[Aura]", StringComparison.Ordinal) || text.StartsWith("[取证]", StringComparison.Ordinal))
+        {
+            // 图形路径关键点（真机取证批 2026-12-08）：同步落盘——批量拍有 1 秒窗口，
+            // GPU 驱动秒崩时台账还没落盘就死，取证点必须当场写死
+            try { WriteAndRotate($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text}\n\n"); } catch { }
+            return;
+        }
+        // 台账首笔同步落盘（Run#56 云测实锤 2026-12-09：首拍窗口内写盘失败=启动行丢失，
+        // 启动后无后续落账点时台账文件整段缺失，统计页/崩溃页全空）——文件尚不存在时直接写死，
+        // 台账从第一条 Record 起必在；文件已在则照旧走批量拍
+        if (!File.Exists(LogPath()))
+        {
+            try { if (WriteAndRotate($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text}\n\n")) return; }
+            catch { }
+        }
         try { Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text}\n\n"); }
         catch { }
     }
@@ -83,7 +110,9 @@ public static class CrashNet
         _pending.Enqueue(line);
     }
 
-    /// <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。</summary>
+    /// <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。
+    /// Run#56 云测实锤（2026-12-09）：出队后写盘失败整拍静默丢账，启动后无后续落账点时
+    /// 台账文件整段缺失（统计页/崩溃页全空）——落盘失败整拍退回队列下拍再试。</summary>
     static void Flush()
     {
         if (_pending.IsEmpty) return;
@@ -98,18 +127,19 @@ public static class CrashNet
                 if (batch.Length >= 32 * 1024) break; // 单拍封顶，剩余下拍继续
             }
             if (batch.Length == 0) return;
-            WriteAndRotate(batch.ToString());
+            if (!WriteAndRotate(batch.ToString()))
+                Enqueue(batch.ToString()); // 落盘失败：整拍退回，下拍重试（有界队列满了才丢）
         }
         catch { }
         finally { Interlocked.Exchange(ref _flushing, 0); }
     }
 
     /// <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶 + 只保留当天，过期自动清——老板令 2026-12-03），
-    /// 再追加本次内容。
+    /// 再追加本次内容。返回是否落盘成功（Flush 依此退回重试）。
     /// vc73 审查清零 P2：轮转与追加同一把 _ioGate 互斥——RecordNow（进程即死兜底）与后台
     /// Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
     /// 落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
-    static void WriteAndRotate(string line)
+    static bool WriteAndRotate(string line)
     {
         var path = LogPath();
         try
@@ -125,11 +155,13 @@ public static class CrashNet
                 }
                 File.AppendAllText(path, line);
             }
+            return true;
         }
         catch (Exception ex)
         {
             // 轮转/追加失败：落 Console.Error 不空吞（三.2），崩溃兜底路径仍不能抛
             try { Console.Error.WriteLine($"[CrashNet] write failed: {ex.Message}"); } catch { }
+            return false;
         }
     }
 
@@ -174,7 +206,8 @@ public class UncaughtCrashPeer : Java.Lang.Object, Java.Lang.Thread.IUncaughtExc
     public void UncaughtException(Java.Lang.Thread thread, Java.Lang.Throwable ex) // 契约按绑定非空签名；方法内仍安全处理
     {
         if (thread is null || ex is null) return; // 崩溃兜底路径参数缺失：只保证不转发，异常照常由系统处理
-        CrashNet.RecordNow($"未捕获异常 线程={thread.Name} {ex}"); // 进程即死：同步落盘，等不到批量拍
+        var text = $"未捕获异常 线程={thread.Name} {ex}";
+        CrashNet.RecordNow(text); // 进程即死：同步落盘，等不到批量拍
         _next?.UncaughtException(thread, ex);
     }
 }

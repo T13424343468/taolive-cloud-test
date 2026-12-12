@@ -63,6 +63,13 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Instance = this;
+        // 闸四修复（P1-3 界面侧收口）：窗口关闭=进程退场，统一释放服务图与内核
+        //（MediaFoundationKernel 原生资源此前整条链无释放路径）。壳层自持内核与组合根内核一并清。
+        Closed += (_, _) =>
+        {
+            try { _kernel.Dispose(); } catch { }
+            try { TaoLive.App.AppHost.Shutdown(); } catch { }
+        };
         ExtendsContentIntoTitleBar = true;
         Title = "TaoLive";
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "TaoLive.ico"));
@@ -189,11 +196,20 @@ public sealed partial class MainWindow : Window
     /// 关=库清账回单链路。双通道：网线主路+WiFi 辅路（NetAssist 按水位档出手/退下）。</summary>
     private async void OnBoostToggled(object sender, RoutedEventArgs args)
     {
-        var on = ((ToggleSwitch)sender).IsOn;
-        TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
-        if (!on) TaoLive.Session.Standby.SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
-        if (_settings is not null)
-            await _settings.SetSettingAsync("multisource_boost", on ? "1" : "0", CancellationToken.None);
+        try
+        {
+            var on = ((ToggleSwitch)sender).IsOn;
+            TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
+            if (!on) TaoLive.Session.Standby.SharedSegmentLibrary.ClearAllPools();   // 关=回单链路：全池清账一点不多拉（令 3 按源分池：全局池＋全部按源池）
+            if (_settings is not null)
+                await _settings.SetSettingAsync("multisource_boost", on ? "1" : "0", CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 加速开关写档失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
+        }
     }
 
     /// <summary>双通道竞速泵（会话泵 1 秒拍内调）：WiFi 辅路按水位档出手/退下；
@@ -211,24 +227,33 @@ public sealed partial class MainWindow : Window
 
     private async void BuildSettingsDrawer()
     {
-        // 死旋钮下发（PC对齐批③）：每个档位选择即落档并即时下发运行时（AdvancedTuning/内核/调度器）
-        BuildSeg(SegBufTier, new[] { "1.2s", "7s", "30s", "120s", "不限制" }, "buf_tier", "7s", ApplyBufTier); // 老板 12-04 令：加 7s 档并设为默认
-        BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能", ApplyQualityCap);
-        BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6", ApplyCapPerMin);
-        BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s", ApplyProbeHunger);
-        BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s", ApplyPreheatHunger);
-        // 主题/字号档（PC对齐批⑤）：墨=浅底、夜=深底（出厂夜）；字号 小14/中16/大18
-        BuildSeg(SegTheme, new[] { "夜", "墨" }, "theme", "夜", v => ApplyTheme(v));
-        BuildSeg(SegFont, new[] { "小", "中", "大" }, "font_size", "中", v => ApplyFont(v));
-        if (_settings is not null)
+        try
         {
-            var v = await _settings.GetSettingAsync("autostart", CancellationToken.None);
-            SwAutostart.IsOn = v != "0"; // 默认开令 2026-12-04 重申：未存档=开，对齐手机/电视口径
-            var pc = await _settings.GetSettingAsync("precheck_enabled", CancellationToken.None);
-            SwPrecheck.IsOn = pc != "0"; // 预检开关（PC对齐批⑱）：对齐电视版口径默认开
-            _precheckEnabled = pc != "0";
-            var q = await _settings.GetSettingAsync("quality", CancellationToken.None);
-            ApplyQualityCap(q); // PC对齐批④：启动按存档画质档套码率上限
+            // 死旋钮下发（PC对齐批③）：每个档位选择即落档并即时下发运行时（AdvancedTuning/内核/调度器）
+            BuildSeg(SegBufTier, new[] { "1.2s", "7s", "30s", "120s", "不限制" }, "buf_tier", "7s", ApplyBufTier); // 老板 12-04 令：加 7s 档并设为默认
+            BuildSeg(SegQuality, new[] { "智能", "流畅", "标清", "高清", "超清", "蓝光" }, "quality", "智能", ApplyQualityCap);
+            BuildSeg(SegCap, new[] { "4", "6", "8" }, "cap_per_min", "6", ApplyCapPerMin);
+            BuildSeg(SegProbeHunger, new[] { "30s", "60s", "120s", "300s" }, "probe_hunger", "60s", ApplyProbeHunger);
+            BuildSeg(SegPreheatHunger, new[] { "60s", "120s", "300s", "600s" }, "preheat_hunger", "60s", ApplyPreheatHunger);
+            // 主题/字号档（PC对齐批⑤）：墨=浅底、夜=深底（出厂夜）；字号 小14/中16/大18
+            BuildSeg(SegTheme, new[] { "夜", "墨" }, "theme", "夜", v => ApplyTheme(v));
+            BuildSeg(SegFont, new[] { "小", "中", "大" }, "font_size", "中", v => ApplyFont(v));
+            if (_settings is not null)
+            {
+                var v = await _settings.GetSettingAsync("autostart", CancellationToken.None);
+                SwAutostart.IsOn = v != "0"; // 默认开令 2026-12-04 重申：未存档=开，对齐手机/电视口径
+                var pc = await _settings.GetSettingAsync("precheck_enabled", CancellationToken.None);
+                SwPrecheck.IsOn = pc != "0"; // 预检开关（PC对齐批⑱）：对齐电视版口径默认开
+                _precheckEnabled = pc != "0";
+                var q = await _settings.GetSettingAsync("quality", CancellationToken.None);
+                ApplyQualityCap(q); // PC对齐批④：启动按存档画质档套码率上限
+            }
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 设置抽屉构建失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
         }
     }
 
@@ -934,7 +959,16 @@ public sealed partial class MainWindow : Window
         if (e.ClickedItem is not string name) return;
         var ch = _loaded.FirstOrDefault(c => c.Name == name);
         if (ch is null) return;
-        await PlayAsync(ch);
+        try
+        {
+            await PlayAsync(ch);
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 换台失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
+        }
     }
 
     private async Task PlayAsync(ChannelInfo ch)
@@ -994,14 +1028,20 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMilliseconds(4000) };
+            // 闸四修复（P2）：共享 HttpClient——原每次探活新建实例，socket 端口 churn 累积有耗尽风险
             using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
             req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 1023);
-            using var resp = await http.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, budget);
+            using var resp = await ProbeHttp.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, budget);
             return (int)resp.StatusCode < 400;
         }
         catch { return false; }
     }
+
+    /// <summary>闸四修复（P2）：预检探活共享客户端；单请求 4 秒超时经预算令牌落地（SendAsync 传 budget）。</summary>
+    private static readonly System.Net.Http.HttpClient ProbeHttp = new()
+    {
+        Timeout = TimeSpan.FromMilliseconds(4000),
+    };
 
     private async Task LoadChannelDetailAsync(long channelId)
     {
@@ -1100,16 +1140,25 @@ public sealed partial class MainWindow : Window
     private async void OnPlayPause(object sender, RoutedEventArgs e)
     {
         if (_playback is null) return;
-        var state = await _playback.GetStateAsync(CancellationToken.None);
-        if (state == PlaybackState.Playing)
+        try
         {
-            await _playback.StopAsync(CancellationToken.None);
-            BtnPlayPause.Content = "播放";
+            var state = await _playback.GetStateAsync(CancellationToken.None);
+            if (state == PlaybackState.Playing)
+            {
+                await _playback.StopAsync(CancellationToken.None);
+                BtnPlayPause.Content = "播放";
+            }
+            else if (_currentChannelId != 0)
+            {
+                var ch = _loaded.FirstOrDefault(c => c.ChannelId == _currentChannelId);
+                if (ch is not null) await PlayAsync(ch);
+            }
         }
-        else if (_currentChannelId != 0)
+        catch (Exception ex)
         {
-            var ch = _loaded.FirstOrDefault(c => c.ChannelId == _currentChannelId);
-            if (ch is not null) await PlayAsync(ch);
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 播放/停止操作失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
         }
     }
 
@@ -1131,10 +1180,19 @@ public sealed partial class MainWindow : Window
     private async void OnToggleFavorite(object sender, RoutedEventArgs e)
     {
         if (_favorites is null || _currentChannelId == 0) return;
-        if (_isFavorite) await _favorites.RemoveFavoriteAsync(_currentChannelId, CancellationToken.None);
-        else await _favorites.AddFavoriteAsync(_currentChannelId, CancellationToken.None);
-        _isFavorite = !_isFavorite;
-        BtnFav.Content = _isFavorite ? "已收藏" : "收藏";
+        try
+        {
+            if (_isFavorite) await _favorites.RemoveFavoriteAsync(_currentChannelId, CancellationToken.None);
+            else await _favorites.AddFavoriteAsync(_currentChannelId, CancellationToken.None);
+            _isFavorite = !_isFavorite;
+            BtnFav.Content = _isFavorite ? "已收藏" : "收藏";
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 收藏操作失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
+        }
     }
 
     private void OnToggleFullscreen(object sender, RoutedEventArgs e)
@@ -1205,12 +1263,21 @@ public sealed partial class MainWindow : Window
         if (e.Key != Windows.System.VirtualKey.Enter || _channels is null) return;
         var kw = SearchBox.Text?.Trim();
         if (string.IsNullOrEmpty(kw)) return;
-        var hits = await _channels.SearchChannelsAsync(kw, CancellationToken.None);
-        _channelItems.Clear();
-        _loaded = hits.ToList();
-        foreach (var c in hits) _channelItems.Add(RowText(c));
-        UpdateEmptyHint(); // 空态引导（PC对齐批⑧）：搜索无结果也指路
-        e.Handled = true;
+        try
+        {
+            var hits = await _channels.SearchChannelsAsync(kw, CancellationToken.None);
+            _channelItems.Clear();
+            _loaded = hits.ToList();
+            foreach (var c in hits) _channelItems.Add(RowText(c));
+            UpdateEmptyHint(); // 空态引导（PC对齐批⑧）：搜索无结果也指路
+            e.Handled = true;
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 搜索失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
+        }
     }
 
     private async void OnSourceClicked(object sender, ItemClickEventArgs e)
@@ -1220,8 +1287,17 @@ public sealed partial class MainWindow : Window
         if (_playback is null || _currentChannelId == 0) return;
         var idx = e.ClickedItem is SourceRow row ? _sourceItems.IndexOf(row) : -1;
         if (idx < 0) return;
-        var list = await _sources!.GetSourcesAsync(_currentChannelId, CancellationToken.None);
-        if (idx < list.Count) await _playback.PlaySourceAsync(_currentChannelId, list[idx].SourceId, CancellationToken.None);
+        try
+        {
+            var list = await _sources!.GetSourcesAsync(_currentChannelId, CancellationToken.None);
+            if (idx < list.Count) await _playback.PlaySourceAsync(_currentChannelId, list[idx].SourceId, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            // 闸四修复（P2）：async void 不兜异常=进程崩——落环形账保进程，交自救
+            _errorRing.Enqueue($"{DateTime.Now:HH:mm:ss} 选源失败：{ex.Message}");
+            while (_errorRing.Count > 5) _errorRing.Dequeue();
+        }
     }
 
     private void OnGlassLoaded(object sender, RoutedEventArgs e) => Glass.Apply((Border)sender);

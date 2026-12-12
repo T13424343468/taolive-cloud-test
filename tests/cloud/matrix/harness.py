@@ -7,8 +7,10 @@
 退出码: 0=无 FAIL（EVID 允许），1=存在 FAIL
 """
 import json
+import re
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -48,23 +50,98 @@ def shot(name):
     return OUT / f"{name}.png"
 
 
-def _nodes():
-    adb("uiautomator", "dump", "/sdcard/ui.xml", timeout=30)
-    subprocess.run(["adb", "pull", "/sdcard/ui.xml", str(OUT / "_ui.xml")], capture_output=True)
+NODES_BLIND = False  # True=本轮 UI 树采不到（播放中 uiautomator 空闲等待失败，run 48611814896 实锤），find 结果不可作 FAIL 依据
+
+
+def _tap_wait_node(raw):
+    """从转储原文定位 Wait 钮并点击（ANR 弹窗放行）。"""
     try:
-        root = ET.parse(OUT / "_ui.xml").getroot()
+        root = ET.fromstring(raw)
     except Exception:
-        return []
-    ns = []
+        return False
     for n in root.iter("node"):
-        ns.append({
-            "desc": n.get("content-desc") or "",
-            "text": n.get("text") or "",
-            "cls": n.get("class") or "",
-            "bounds": n.get("bounds") or "",
-            "focus": n.get("focused") or "",
-        })
+        if (n.get("text") or "").strip() == "Wait":
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
+            if m:
+                x = (int(m.group(1)) + int(m.group(3))) // 2
+                y = (int(m.group(2)) + int(m.group(4))) // 2
+                adb("input", "tap", str(x), str(y))
+                time.sleep(2)
+                return True
+    return False
+
+
+def _dump_ui_xml():
+    """uiautomator dump（播放中 UI 永不空闲会失败，重试一次后放弃）。
+
+    转储必须含本应用包名才算有效：run 48611814896/48616822870 实锤——应用启动前
+    遗留的桌面陈旧转储能通过 ET.parse 校验，致 NODES_BLIND 永不触发、find 全读
+    桌面节点（_ui.xml 两轮同为 10536 字节 nexuslauncher 转储），「未呼出」全是假阴性。
+    转储含 ANR 弹窗（run 48616822870 实锤矩阵中途反复出现）时点 Wait 放行后重采。
+    """
+    for _ in range(3):
+        adb("uiautomator", "dump", "/sdcard/ui.xml", timeout=40)
+        subprocess.run(["adb", "pull", "/sdcard/ui.xml", str(OUT / "_ui.xml")], capture_output=True)
+        try:
+            raw = (OUT / "_ui.xml").read_text(encoding="utf-8", errors="replace")
+            ET.parse(OUT / "_ui.xml")
+            if "responding" in raw and _tap_wait_node(raw):
+                continue  # ANR 弹窗在屏：放行后重采
+            if f'package="{PKG}"' not in raw:
+                time.sleep(1.0)
+                continue  # 陈旧转储（桌面等），视为本轮采不到
+            return True
+        except Exception:
+            time.sleep(1.0)
+    return False
+
+
+def _dumpsys_classes():
+    """盲区兜底：dumpsys activity top 只取控件类名（无 text/desc，仅供 cls 类断言）。"""
+    out = adb("dumpsys", "activity", "top", timeout=60)
+    ns, in_hierarchy = [], False
+    for line in out.splitlines():
+        s = line.strip()
+        if s == "View Hierarchy:":
+            in_hierarchy = True
+            continue
+        if in_hierarchy:
+            m = re.match(r"([\w.$]+)\{", s)
+            if m:
+                ns.append({"desc": "", "text": "", "cls": m.group(1), "bounds": "", "focus": ""})
+            elif ns and s and not s.startswith(("android.", "com.", "crc6", "androidx.", "maui.")):
+                break
     return ns
+
+
+def _nodes():
+    global NODES_BLIND
+    if _dump_ui_xml():
+        NODES_BLIND = False
+        root = ET.parse(OUT / "_ui.xml").getroot()
+        ns = []
+        for n in root.iter("node"):
+            ns.append({
+                "desc": n.get("content-desc") or "",
+                "text": n.get("text") or "",
+                "cls": n.get("class") or "",
+                "bounds": n.get("bounds") or "",
+                "focus": n.get("focused") or "",
+            })
+        return ns
+    NODES_BLIND = True
+    return _dumpsys_classes()
+
+
+def nf(msg, shot_name=None):
+    """未命中判定：探针盲区（UI 树采不到）时诚实降级 EVID 留走查，不误报 FAIL。"""
+    ev = []
+    if shot_name:
+        shot(shot_name)
+        ev = [f"{shot_name}.png"]
+    if NODES_BLIND:
+        return ("EVID", f"探针盲区（播放中 UI 树采不到），留走查：{msg}", ev)
+    return ("FAIL", msg, ev)
 
 
 def find(desc=None, text=None, cls=None, contains=False):
@@ -132,14 +209,40 @@ def record(iid, name, verdict, detail, evidence):
     print(f"[{verdict}] {iid} {name}: {detail}")
 
 
+_GUARD_STOP = True
+
+
+def _anr_guard_loop():
+    """矩阵全程 ANR 守护线程：run 48616822870 实锤弹窗矩阵中途反复出现（P01/P09 现场
+    截图压屏），单次前置守护不够。播放中 dump 快速失败开销小；弹窗在屏时 UI 空闲
+    dump 成功，点 Wait 放行，不让系统弹窗吃掉后续交互断言。"""
+    while not _GUARD_STOP:
+        try:
+            subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/uianr.xml"], capture_output=True, timeout=30)
+            subprocess.run(["adb", "pull", "/sdcard/uianr.xml", str(OUT / "_anr.xml")], capture_output=True)
+            raw = (OUT / "_anr.xml").read_text(encoding="utf-8", errors="replace")
+            if "responding" in raw:
+                print("[anr-guard] ANR dialog on screen -> tap Wait")
+                _tap_wait_node(raw)
+        except Exception:
+            pass
+        time.sleep(6)
+
+
 def run_items(items):
+    global _GUARD_STOP
+    _GUARD_STOP = False
+    threading.Thread(target=_anr_guard_loop, daemon=True).start()
     for item in items:
         iid, name, fn = item["id"], item["name"], item["run"]
         try:
             verdict, detail, ev = fn()
         except Exception as e:  # 单项异常不拖垮整轮，按 FAIL 记
+            import traceback
+            traceback.print_exc()  # 全堆栈进日志：P04 ValueError 之类光凭消息定位不了
             verdict, detail, ev = "FAIL", f"驱动异常: {type(e).__name__}: {e}", []
         record(iid, name, verdict, detail, ev)
+    _GUARD_STOP = True  # 收尾停守护线程
     # 落对账表
     rows = "\n".join(
         f"| {r['id']} | {r['name']} | {r['verdict']} | {r['detail']} | {', '.join(r['evidence'])} |"

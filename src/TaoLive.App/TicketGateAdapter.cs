@@ -1,4 +1,5 @@
-using TaoLive.Contracts;
+﻿using TaoLive.Contracts;
+using TaoLive.Session;
 
 namespace TaoLive.App;
 
@@ -36,11 +37,21 @@ public sealed class TicketGateAdapter : ITicketGate
     public Task<string?> ReissueAsync(string failingUrl, CancellationToken ct)
         => _resolver.ReissueAsync(failingUrl);
 
-    /// <summary>整表源（内蒙古/广西）按频道名定位流，频道名惰性查库缓存。</summary>
+    /// <summary>整表源（内蒙古/广西）按频道名定位流，频道名惰性查库缓存。
+    /// 全量审核 2026-12-08：查库失败也缓存兜底值（channelId 文本），防库抖动期反复打库。</summary>
     private async Task<string> ChannelNameOfAsync(long channelId, CancellationToken ct)
     {
         lock (_nameLock) { if (_nameCache.TryGetValue(channelId, out var cached)) return cached; }
-        var name = (await _channels.GetByIdAsync(channelId, ct).ConfigureAwait(false))?.Name ?? channelId.ToString();
+        string name;
+        try
+        {
+            name = (await _channels.GetByIdAsync(channelId, ct).ConfigureAwait(false))?.Name ?? channelId.ToString();
+        }
+        catch (Exception lookupEx)
+        {
+            SessionTrace.Emit($"[票闸] 台名查库失败先缓存兜底值：{lookupEx.Message}");
+            name = channelId.ToString();
+        }
         lock (_nameLock) _nameCache[channelId] = name;
         return name;
     }

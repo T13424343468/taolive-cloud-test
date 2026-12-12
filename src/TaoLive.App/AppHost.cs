@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using TaoLive.Contracts;
 using TaoLive.Data;
@@ -22,12 +22,42 @@ public static class AppHost
     /// 端壳读档后经此下发饥饿阈值旋钮（StarveProbeMs/StarvePreheatMs）。</summary>
     public static OutboundScheduler? Scheduler { get; private set; }
 
-    /// <summary>初始化：建库 → 灌内置台单 → 装配服务图。幂等（重复调用直接返回）。</summary>
-    public static async Task InitAsync(Func<IPlayerKernel> kernelFactory, string dbDir,
+    private static Task? _initTask; // 初始化单飞闸（2026-12-09 卡死批）：并发 InitAsync 共享同一份执行
+
+    /// <summary>初始化：建库 → 灌内置台单 → 装配服务图。幂等（重复调用直接返回）。
+    /// 单飞闸（2026-12-09 卡死批根因收口）：壳层录制恢复（RecScheduler.RecoverAsync，壳 OnCreate
+    /// 即点火）与播放页（InitAppHostSafe）都会调本方法，而 Initialized 在初始化末尾才置位——
+    /// 两路并发会让初始化体跑两份（双 DataHub 双服务图，后者覆盖前者，会话与读数各认一张图）。
+    /// 已在跑=共享同一任务；失败清闸允许重试。内核工厂取先到者（工厂只管造内核，埋点接线
+    /// 统一在播放页就绪任务做，与谁赢初始化无关，见 Phone.MainActivity.WireKernel）。</summary>
+    public static Task InitAsync(Func<IPlayerKernel> kernelFactory, string dbDir,
         string? resourceRoot = null, CancellationToken ct = default)
     {
-        if (Initialized) return;
+        if (Initialized) return Task.CompletedTask;
+        var existing = _initTask;
+        if (existing is not null) return existing;
+        var task = InitCoreAsync(kernelFactory, dbDir, resourceRoot, ct);
+        var winner = System.Threading.Interlocked.CompareExchange(ref _initTask, task, null);
+        return winner ?? task;
+    }
 
+    private static async Task InitCoreAsync(Func<IPlayerKernel> kernelFactory, string dbDir,
+        string? resourceRoot = null, CancellationToken ct = default)
+    {
+        try
+        {
+            await InitBodyAsync(kernelFactory, dbDir, resourceRoot, ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            _initTask = null; // 失败清闸：下次调用可重试，不永久卡在失败任务上
+            throw;
+        }
+    }
+
+    private static async Task InitBodyAsync(Func<IPlayerKernel> kernelFactory, string dbDir,
+        string? resourceRoot = null, CancellationToken ct = default)
+    {
         Directory.CreateDirectory(dbDir);
         var dbPath = Path.Combine(dbDir, "taolive.db");
         // 预置库随包落位（秒开即用 2026-12-02 老板令「建库建表提前建好，装好就有」）：
@@ -169,6 +199,21 @@ public static class AppHost
         StartHabitPreheat();
     }
 
+    /// <summary>进程级收口（闸四修复 P1-3 配套）：真退场调用——停习惯预热、释放会话管理器
+    /// （连带内核实例，见 SessionManager.Dispose）。幂等；Android 端壳不调（进程死亡即回收，
+    /// 内核须跨 Recreate 存活），Win 端窗口 Closed 调。</summary>
+    public static void Shutdown()
+    {
+        if (!Initialized) return;
+        Initialized = false;
+        try { _preheatCts?.Cancel(); } catch { }
+        try
+        {
+            if (Services?.GetService(typeof(ISessionManager)) is IDisposable sm) sm.Dispose();
+        }
+        catch { /* 收口失败不拖垮退场 */ }
+    }
+
     private static CancellationTokenSource? _preheatCts;
 
     /// <summary>启动错峰预热（4.3）：90 秒后预热常看 Top5（后台运行档：App 已在后台则 45 秒）。
@@ -189,7 +234,7 @@ public static class AppHost
                 await Services.GetRequiredService<IPreheatService>().WarmupAsync(ids, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { }
-            catch { /* 预热失败不挡启动 */ }
+            catch (Exception preheatEx) { SessionTrace.Emit($"[预热] 常看预热失败不挡启动：{preheatEx.Message}"); } // 全量审核 2026-12-08：空吞补 trace
         }, ct);
     }
 
@@ -217,8 +262,9 @@ public static class AppHost
     }
 
     /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。
-    /// 2（2026-12-02 养源接线批）：内置源插队前排（公开聚合降级为补充）+ 测速样本列旧库补列。</summary>
-    private const int SeedLogicVersion = 2;
+    /// 2（2026-12-02 养源接线批）：内置源插队前排（公开聚合降级为补充）+ 测速样本列旧库补列。
+    /// 3（2026-12-08 分类归位批）：种子合并随种子归位内置台分类（CCTV系归央视，老板令）。</summary>
+    private const int SeedLogicVersion = 3;
     /// <summary>内置订阅合集（老板 11-26 拍板「只做内置订阅」）：旧线沿用地址登记成内置 feed。</summary>
     private static readonly (string Name, string Url)[] BuiltinFeedList =
     [

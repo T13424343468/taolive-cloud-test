@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+﻿using Microsoft.Data.Sqlite;
 using TaoLive.Contracts;
 
 namespace TaoLive.Data;
@@ -28,8 +28,18 @@ public sealed class DatabaseInitializer(Db db, string dbPath, string? seedFilePa
         }
 
         // 损坏：备份后重建（备份文件名带时间戳，不覆盖旧备份）。
+        // 全量审核 2026-12-08：Move 失败不再直接删原库（防误删可救数据），降级改名留档后照常重建。
         var backup = dbPath + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        try { File.Move(dbPath, backup); } catch (IOException) { File.Delete(dbPath); }
+        try { File.Move(dbPath, backup); }
+        catch (IOException)
+        {
+            try { File.Copy(dbPath, backup, overwrite: true); File.Delete(dbPath); }
+            catch (IOException)
+            {
+                try { File.Move(dbPath, dbPath + ".locked-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss")); }
+                catch (IOException) { File.Delete(dbPath); } // 保底：留档全失败才删，重建必须能走
+            }
+        }
         // WAL 残留一并清掉，防旧损坏页被复用。
         TryDelete(dbPath + "-wal");
         TryDelete(dbPath + "-shm");

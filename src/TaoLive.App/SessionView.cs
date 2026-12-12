@@ -1,4 +1,4 @@
-// 端上播放门面（vc8 主链切换）：端壳（Phone/TV）唯一播放入口，主链全走 L3 会话层
+﻿// 端上播放门面（vc8 主链切换）：端壳（Phone/TV）唯一播放入口，主链全走 L3 会话层
 // （SessionManager+PlaybackSession，Shim 适配层退役不留双链）。
 // 端壳界面契约（vc183 口径的状态枚举/事件参数/成员面）原样保留——本门面做 L3 五态 →
 // 界面三态词汇的映射，端壳界面层零改动换骨。
@@ -212,7 +212,7 @@ public sealed class MainPlaybackManager
                     if (page.Count == 0) break;
                     foreach (var c in page)
                     {
-                        var key = c.Name.Trim().ToUpperInvariant().Replace(" ", "");
+                        var key = ChannelKey.Of(c.Name); // 全量审核 2026-12-08：三现归一口径合并提 ChannelKey
                         byName[key] = c.ChannelId;
                         nameById[c.ChannelId] = c.Name;
                     }
@@ -235,7 +235,7 @@ public sealed class MainPlaybackManager
         public static long? ResolveId(string name)
         {
             if (!_loaded) return null;
-            return _byName.TryGetValue(name.Trim().ToUpperInvariant().Replace(" ", ""), out var id) ? id : null;
+            return _byName.TryGetValue(ChannelKey.Of(name), out var id) ? id : null; // 全量审核 2026-12-08：归一口径合并提 ChannelKey
         }
 
         /// <summary>按 DB 频道 id 反查台名（CurrentChannel 解析链第一环）；未加载返回 null。</summary>
@@ -281,6 +281,9 @@ public sealed class SessionView
     /// <summary>当前线源端点（端壳读数/归因口径）：L3 源快照 → 界面端点模型映射。</summary>
     public SourceEndpoint? CurrentEndpoint => _session.CurrentSource is { } s ? ToEndpoint(s) : null;
     public SourceInfo? CurrentSource => _session.CurrentSource;
+
+    /// <summary>真实上屏端点（整改红3，2026-12-09 老板令）：首帧沿记、停装沿清——正播金字/列表高亮读此账，装载不虚标。</summary>
+    public SourceEndpoint? OnScreenEndpoint => _session.OnScreenSource is { } s ? ToEndpoint(s) : null;
     public int LineCount => _session is L3Session p ? p.LineCount : 0;
     public int CurrentLineIndex => _session is L3Session p ? p.CurrentLineIndex : 0;
     /// <summary>最近一次内核缓冲水位读数（毫秒；读数泵直读，边沿更新与 Shim 同口径）。</summary>
@@ -290,6 +293,8 @@ public sealed class SessionView
     public int FailoverCount => _session is L3Session p ? p.FailoverCount : 0;
     /// <summary>开画闸放行读数（vc160 刀②④口径）：出过画或已有水位读数=攒流期已过。</summary>
     public bool StartupGateOpened => _session is L3Session p && p.StartupGateOpened;
+    /// <summary>出画账透传（绿点重建恢复 2026-12-09）：壳重建后圆点对账用——出过画且在播即翻绿。</summary>
+    public bool EverDrawn => _session is L3Session p && p.EverDrawn;
     /// <summary>当前源冷却账（vc177 断粮快切口径）：近期内核报错=源已知断供。</summary>
     public bool CurrentSourceCooling => _session is L3Session p && p.CurrentSourceCooling;
     /// <summary>最近内核错误是否内部渲染类（判死改真）：失败终态沿健康账红叉分诊读数。</summary>
@@ -400,12 +405,13 @@ public sealed class SessionView
             catch { /* 换线失败交状态机 */ }
         });
 
-    /// <summary>卡流（端壳停滞信号口径）：升级换线不断链。</summary>
+    /// <summary>卡流（端壳停滞信号口径）：断流提前静默重连（老板 2026-12-08 令）——帧停沿同源换票
+    /// 重连不换线，重连后统一闸攒满 7 秒再上屏；封顶 2 次升级换线（会话层既有口径）。</summary>
     public void NotifyVideoStall()
         => _ = Task.Run(async () =>
         {
-            try { await _l3.ForceFailoverAsync("卡流", CancellationToken.None).ConfigureAwait(false); }
-            catch { /* 换线失败交状态机 */ }
+            try { await _l3.StallSilentRebuildAsync("卡流", CancellationToken.None).ConfigureAwait(false); }
+            catch { /* 重连失败交状态机 */ }
         });
 
     /// <summary>平滑可疑（实测账打点，L3 不主动换线——Shim 口径保留）。</summary>

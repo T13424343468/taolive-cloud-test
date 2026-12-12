@@ -1,4 +1,4 @@
-// 源名字兜底推导（老板令 12-02 19:2x「源能不能取名字」）：库内 label 为空时按主机族/取票方式
+﻿// 源名字兜底推导（老板令 12-02 19:2x「源能不能取名字」）：库内 label 为空时按主机族/取票方式
 // 推导人读名字（官方源/湖南CDN 等），种子灌库时由 SeedBuilder 落正式名，此处只作显示兜底。
 using TaoLive.Model;
 
@@ -31,7 +31,8 @@ public static class SourceLabels
         };
     }
 
-    /// <summary>主机族关键词 → 人读名（与 SeedBuilder 落名同表口径；SeedBuilder 引用本表保证一致）。</summary>
+    /// <summary>主机族关键词 → 人读名（与 SeedBuilder 落名同表口径；SeedBuilder 引用本表保证一致）。
+    /// 全量审核 2026-12-08 补注：表序即匹配优先级——命中即取首个匹配项，勿重排。</summary>
     internal static readonly (string Kw, string Name)[] FamilyTable =
     [
         ("cztv", "浙江广电"),

@@ -167,7 +167,7 @@
   },
   {
    "name": "CCTV8K超高清",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://192.151.150.154/live/cctv8k.m3u8",
@@ -178,7 +178,7 @@
   },
   {
    "name": "CCTV怀旧剧场",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/hjjc.m3u8?auth=testpub",
@@ -189,7 +189,7 @@
   },
   {
    "name": "CCTV高尔夫网球",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/gefwq.m3u8?auth=testpub",
@@ -200,7 +200,7 @@
   },
   {
    "name": "CCTV台球",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/ystq.m3u8?auth=testpub",
@@ -211,7 +211,7 @@
   },
   {
    "name": "CCTV文化精品",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/ysjp.m3u8?auth=testpub",
@@ -222,7 +222,7 @@
   },
   {
    "name": "CCTV风云剧场",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/fyjc.m3u8?auth=testpub",
@@ -233,7 +233,7 @@
   },
   {
    "name": "CCTV兵器科技",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/gfjs.m3u8?auth=testpub",
@@ -244,7 +244,7 @@
   },
   {
    "name": "CCTV女子时尚",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/nxss.m3u8?auth=testpub",
@@ -255,7 +255,7 @@
   },
   {
    "name": "CCTV卫生健康",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/wsjk.m3u8?auth=testpub",
@@ -266,7 +266,7 @@
   },
   {
    "name": "CCTV世界地理",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/sjdl.m3u8?auth=testpub",
@@ -277,7 +277,7 @@
   },
   {
    "name": "CCTV第一剧场",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/dyjc.m3u8?auth=testpub",
@@ -552,7 +552,7 @@
   },
   {
    "name": "CCTV风云足球",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/fyzq.m3u8?auth=testpub",
@@ -563,67 +563,12 @@
   },
   {
    "name": "CCTV风云音乐",
-   "category": "专项",
+   "category": "央视",
    "sources": [
     {
      "url": "http://38.75.136.137:98/gslb/dsdqpub/fyyy.m3u8?auth=testpub",
      "type": "hls",
      "label": "CCTV风云音乐"
-    }
-   ]
-  },
-  {
-   "name": "Bread TV",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://video.bread-tv.com:8091/hls-live24/online/index.m3u8",
-     "type": "hls",
-     "label": "Bread TV"
-    }
-   ]
-  },
-  {
-   "name": "Angel TV Chinese",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://janya-digimix.akamaized.net/vglive-sk-999451/chinese/ngrp:angelchinese_all/playlist.m3u8",
-     "type": "hls",
-     "label": "Angel TV"
-    }
-   ]
-  },
-  {
-   "name": "ABN China",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://mediaserver.abnvideos.com/streams/abnchina.m3u8",
-     "type": "hls",
-     "label": "ABN中国"
-    }
-   ]
-  },
-  {
-   "name": "VoA TV China",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://voa-ingest.akamaized.net/hls/live/2033878/tvmc08/playlist.m3u8",
-     "type": "hls",
-     "label": "VoA中国"
-    }
-   ]
-  },
-  {
-   "name": "TV BRICS Chinese",
-   "category": "海外",
-   "sources": [
-    {
-     "url": "https://chibrics.mediacdn.ru/cdn/brics/chinese/playlist.m3u8",
-     "type": "hls",
-     "label": "TV BRICS"
     }
    ]
   }

@@ -25,19 +25,13 @@
     <AndroidSigningStorePass>android</AndroidSigningStorePass>
     <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
     <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-    <!-- XA0141（16KB 页对齐）：仅高通 QNN SDK 三方库触发（随实弹内核模块进包），高通官方二进制
-         不可重链接，对齐随高通 SDK 升级解决；自产 libtaoai.so 已按 16KB 链接口径保证。 -->
-    <NoWarn>$(NoWarn);XA0141</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <!-- 实弹接入（画质引擎独立项目 2026-12-05，电视端同步手机）：
-         引擎包（壳层+AI 优化站+实弹内核模块）接电视版播放链路，对齐手机端口径 -->
-    <ProjectReference Include="../TaoAura.Video/TaoAura.Video.csproj" />
-    <ProjectReference Include="../TaoAi.Core/TaoAi.Core.csproj" />
-    <ProjectReference Include="../TaoAi/TaoAi.csproj" />
+    <!-- 电视版 AI 落地批（老板 2026-12-04 00:56 令「电视版Ai版落地，功能全面对齐手机端」）：
+         引擎包（含 AI 优化站）接电视版播放链路，对齐手机端 vc27 引用口径 -->
   </ItemGroup>
   <ItemGroup>
     <!-- 界面层只挂适配层（Shim）、组合根（App）与安卓内核；
@@ -50,6 +44,7 @@
     <ProjectReference Include="../TaoLive.Session/TaoLive.Session.csproj" />
     <ProjectReference Include="../TaoLive.Data/TaoLive.Data.csproj" />
     <ProjectReference Include="../TaoLive.Kernel.Android/TaoLive.Kernel.Android.csproj" />
+    <ProjectReference Include="../TaoAura.Video/TaoAura.Video.csproj" />
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />
   </ItemGroup>

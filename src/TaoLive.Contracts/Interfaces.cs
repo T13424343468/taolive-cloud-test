@@ -1,4 +1,4 @@
-namespace TaoLive.Contracts;
+﻿namespace TaoLive.Contracts;
 
 // ============ L1 内核接口（最小公共能力集 + 缓冲控制） ============
 // 主契约只含三端公共能力；ExoPlayer 与 Win 内核能力差异全部走 IPlayerKernelExtensions。
@@ -52,6 +52,19 @@ public interface IPreloadCapableKernel
 }
 
 /// <summary>
+/// 对帧对音指纹能力（老板 2026-12-06 终版口径）：主实例与预装载实例的音/帧指纹窗口。
+/// 内核不支持此能力时会话层跳过比对直接走兜底（现状口径），播放永不被挡。
+/// </summary>
+public interface IFingerprintCapableKernel
+{
+    /// <summary>取主实例与预装载实例的指纹窗口（音指纹旧→新序；帧指纹随附）。
+    /// 任一侧未就绪返回 false（会话层走兜底）。</summary>
+    bool TryGetFingerprints(out long[] mainAudio, out long[] preAudio, out long[] preFrame, out double audioBlockMs);
+    /// <summary>预装载首帧是否疑似黑帧/静帧（帧指纹健康校验；指纹缺位返回 false=不作数）。</summary>
+    bool IsPreloadFrameSuspicious { get; }
+}
+
+/// <summary>
 /// 解码器并发能力（三备机型降级判据，方案档五.4）：按系统解码器并发上限定档（三备/双备/单路）。
 /// 内核不支持此能力时会话层按三备起步，运行时创建解码实例失败自动再降一级。
 /// </summary>
@@ -86,6 +99,32 @@ public interface IPositionSeekKernel
     Task SeekBackAsync(long backMs, CancellationToken ct);
 }
 
+/// <summary>
+/// 源码率台阶能力（画质档位九级台阶·源自适应，老板 2026-12-06 定稿）：内核探得的当前流
+/// 可选视频码率集合（升序）。内核不支持此能力或未探得返回 null（端壳按全台阶口径走）。
+/// </summary>
+public interface ISourceLadderKernel
+{
+    /// <summary>源实有视频码率集合（bps，升序去重）；未探得/单值流返回原值或 null。</summary>
+    long[]? SourceVideoBitrates { get; }
+}
+
+/// <summary>
+/// 预装解码按需控制（备路按需解码，老板 2026-12-06 拍板）：预热实例备到首帧即停手
+/// （解码器占住、首帧留着）；进预警带才开解攒指纹；水位回健康带停解。内核不支持此能力时
+/// 会话层走现状口径（预热常开），播放不受影响。
+/// </summary>
+public interface IPreloadDecodeControlKernel
+{
+    /// <summary>重新开解：先对准直播边（SeekToDefaultPosition）再续解攒指纹（指纹环账先清后攒）。
+    /// 无在途预装载返回 false。</summary>
+    Task<bool> ResumePreloadDecodeAsync(CancellationToken ct);
+    /// <summary>停解：解码器占住、首帧留着，指纹停攒。幂等无害。</summary>
+    Task PausePreloadDecodeAsync(CancellationToken ct);
+    /// <summary>当前是否在解（会话层状态账对账用）。</summary>
+    bool IsPreloadDecodeActive { get; }
+}
+
 // ============ L2 会话层接口（内部层接口，不对界面暴露） ============
 // L2 只经 L3 只读快照拿源列表，紧急换源走申请（由 L3 执行写），杜绝两处写竞争。
 
@@ -105,6 +144,9 @@ public interface IPlaybackSession : IAsyncDisposable
     long ChannelId { get; }
     PlaybackState State { get; }
     SourceInfo? CurrentSource { get; }
+    /// <summary>真实上屏账（整改红3，2026-12-09 老板令）：当前画面真实在屏的源——首帧上屏沿记，
+    /// 全停重装沿清；与 CurrentSource（装载账）区分，端壳探针/金字挂此账不挂装载账。</summary>
+    SourceInfo? OnScreenSource { get; }
     /// <summary>断流自救入口。换台请求与自救竞争时换台优先，自救随旧会话取消。</summary>
     Task RequestRecoveryAsync(RecoveryReason reason, CancellationToken ct);
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -38,6 +38,8 @@ public static class FrameProbeService
     private const int FrameWidth = 640;
 
     private static readonly ConcurrentQueue<string> _queue = new();
+    // 闸四修复（P2）：取帧并发上限——原生取帧无法中断，超时只能弃活，弃活线程有界化（≤2）不再无限堆积
+    private static readonly SemaphoreSlim _probeGate = new(2, 2);
     private static readonly object _cacheLock = new();
     private static Dictionary<string, (long T, string? Ok)> _cache = new();
     private static string _cachePath = "";
@@ -105,19 +107,26 @@ public static class FrameProbeService
     /// 双帧由原生件内定（第二帧时间戳 ≥ 第一帧 +1 秒，格式跳变弃 B 宁缺毋滥）。</summary>
     private static async Task<string?> ProbeUrlAsync(string url)
     {
-        return await Task.Run(() =>
+        // 闸四修复（P2）：并发闸先行——WaitAsync 超时只弃活不取消（原生取帧不可中断），
+        // 弃活线程有界化；弃活后由调用方 catch 记账走 7 天冷却，不反复折腾。
+        await _probeGate.WaitAsync(ProbeTimeout).ConfigureAwait(false);
+        try
         {
-            BuildTemplatesIfNeeded();
-            if (_templates.Count == 0) return null;
-            var grab = MediaFrameGrabber.GrabTwoFrames(url);
-            if (grab is null) return null; // 取不到帧：不动（宁缺毋滥）
-            var hit1 = MatchFrame(grab.PixelsA, grab.Width, grab.Height);
-            if (!hit1.Hit) return null;
-            var hit2 = MatchFrame(grab.PixelsB, grab.Width, grab.Height);
-            // 双帧须命中同一模板：防转场/广告画面误判（判定口径第 4 条）
-            if (!hit2.Hit || hit2.TemplateIndex != hit1.TemplateIndex) return null;
-            return _templates[hit1.TemplateIndex].ChannelName;
-        }).WaitAsync(ProbeTimeout).ConfigureAwait(false);
+            return await Task.Run(() =>
+            {
+                BuildTemplatesIfNeeded();
+                if (_templates.Count == 0) return null;
+                var grab = MediaFrameGrabber.GrabTwoFrames(url);
+                if (grab is null) return null; // 取不到帧：不动（宁缺毋滥）
+                var hit1 = MatchFrame(grab.PixelsA, grab.Width, grab.Height);
+                if (!hit1.Hit) return null;
+                var hit2 = MatchFrame(grab.PixelsB, grab.Width, grab.Height);
+                // 双帧须命中同一模板：防转场/广告画面误判（判定口径第 4 条）
+                if (!hit2.Hit || hit2.TemplateIndex != hit1.TemplateIndex) return null;
+                return _templates[hit1.TemplateIndex].ChannelName;
+            }).WaitAsync(ProbeTimeout).ConfigureAwait(false);
+        }
+        finally { _probeGate.Release(); }
     }
 
     /// <summary>整帧 ARGB → 缩到 640 宽（最近邻）→ 匹配。</summary>
@@ -190,7 +199,9 @@ public static class FrameProbeService
         {
             string path = CachePath();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(_cache));
+            // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电留截断账
+            File.WriteAllText(path + ".tmp", System.Text.Json.JsonSerializer.Serialize(_cache));
+            File.Move(path + ".tmp", path, overwrite: true);
         }
         catch { /* 写盘失败下轮再写 */ }
     }

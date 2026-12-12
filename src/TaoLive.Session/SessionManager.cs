@@ -33,6 +33,12 @@ public sealed class SessionManager : ISessionManager, IDisposable
 
     public IPlaybackSession? Current => _current;
 
+    /// <summary>底层播放内核（端壳接线口，2026-12-09 卡死批根因修复）：内核埋点（帧节拍/首帧/
+    /// 故障/尺寸/取片/圆点）改在内核诞生处（播放页就绪任务解析本管理器时）统一挂接，
+    /// 不再依赖组合根工厂闭包——壳层录制调度器自带裸工厂初始化（RecScheduler.RecoverAsync）
+    /// 赢了初始化竞速时，工厂接线永不执行=壳层帧账失明。进程级单实例，重复取同一实例。</summary>
+    public IPlayerKernel Kernel => _kernel;
+
     /// <summary>状态迁移通知（转 L4 事件）。主线程派发由端壳调度器负责。</summary>
     public event EventHandler<SessionEventArgs>? SessionChanged;
 
@@ -146,6 +152,13 @@ public sealed class SessionManager : ISessionManager, IDisposable
         await _current.ForceFailoverAsync(reason, ct).ConfigureAwait(false);
     }
 
+    /// <summary>断流提前静默重连（老板 2026-12-08 令）：帧停沿同源换票重连，封顶后升级换线。</summary>
+    public async Task StallSilentRebuildAsync(string reason, CancellationToken ct)
+    {
+        if (_current is null || _disposed) return;
+        await _current.StallSilentRebuildAsync(reason, ct).ConfigureAwait(false);
+    }
+
     /// <summary>后台恢复（Shim ResumeAfterBackground 口径归位）：短后台续播，长后台重接直播边缘。</summary>
     public async Task ResumeAfterBackgroundAsync(long pausedMs, CancellationToken ct)
     {
@@ -188,5 +201,11 @@ public sealed class SessionManager : ISessionManager, IDisposable
         _current?.Dispose();
         _current = null;
         _switchGate.Dispose();
+        // 闸四修复（P1-3）：会话管理器为进程级单例，随 AppHost.Shutdown 终局释放时连内核一并释放，
+        // 不再只拆会话留内核——Win 端 MediaFoundationKernel 原生资源此前整条链无释放路径。
+        if (_kernel is IDisposable d)
+        {
+            try { d.Dispose(); } catch { /* 释放失败不拖垮退场 */ }
+        }
     }
 }

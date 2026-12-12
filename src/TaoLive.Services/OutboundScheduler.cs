@@ -120,28 +120,46 @@ public sealed class OutboundScheduler
                 }
                 var gates = Volatile.Read(ref _gates);
                 // 道内闸（并发量定稿：后台档道内上限 取票3/预取1/探活2/订阅1）
-                if (!await gates.Lane[laneIdx].WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
+                // 闸四修复（P1-6）：WaitAsync(TimeSpan.Zero, ct) 在闸可取但 ct 已取消时会先拿到闸再抛
+                // OperationCanceledException——逐级 try/catch 把已到手的闸原路归还，防取消瞬间漏还锁。
+                bool laneTaken = false;
+                SemaphoreSlim? originTaken = null;
+                try
                 {
-                    await Task.Delay(100, ct).ConfigureAwait(false);
-                    continue;
+                    if (!await gates.Lane[laneIdx].WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
+                    {
+                        await Task.Delay(100, ct).ConfigureAwait(false);
+                        continue;
+                    }
+                    laneTaken = true;
+                    // 同源锁（道内同服务器排队、跨服务器并发）：拿不到同源锁放回道内闸稍候重试
+                    SemaphoreSlim? originLock = originKey is null ? null : _originLocks.GetOrAdd(originKey, _ => new SemaphoreSlim(1, 1));
+                    if (originLock is not null && !await originLock.WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
+                    {
+                        gates.Lane[laneIdx].Release();
+                        laneTaken = false;
+                        await Task.Delay(100, ct).ConfigureAwait(false);
+                        continue;
+                    }
+                    originTaken = originLock;
+                    // 总闸（前台 1/后台 3）：拿不到放回同源锁与道内闸稍候重试
+                    if (!await gates.Global.WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
+                    {
+                        if (originTaken is not null) originTaken.Release();
+                        gates.Lane[laneIdx].Release();
+                        laneTaken = false; originTaken = null;
+                        await Task.Delay(100, ct).ConfigureAwait(false);
+                        continue;
+                    }
+                    return new Lease(gates.Global, originLock, gates.Lane[laneIdx]);
                 }
-                // 同源锁（道内同服务器排队、跨服务器并发）：拿不到同源锁放回道内闸稍候重试
-                SemaphoreSlim? originLock = originKey is null ? null : _originLocks.GetOrAdd(originKey, _ => new SemaphoreSlim(1, 1));
-                if (originLock is not null && !await originLock.WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
+                catch (OperationCanceledException)
                 {
-                    gates.Lane[laneIdx].Release();
-                    await Task.Delay(100, ct).ConfigureAwait(false);
-                    continue;
+                    // 取消瞬间已到手的闸逐级归还（闸四修复 P1-6）：道内闸/同源锁不还即泄漏累积
+                    originTaken?.Release();
+                    if (laneTaken) gates.Lane[laneIdx].Release();
+                    throw;
                 }
-                // 总闸（前台 1/后台 3）：拿不到放回同源锁与道内闸稍候重试
-                if (!await gates.Global.WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false))
-                {
-                    originLock?.Release();
-                    gates.Lane[laneIdx].Release();
-                    await Task.Delay(100, ct).ConfigureAwait(false);
-                    continue;
-                }
-                return new Lease(gates.Global, originLock, gates.Lane[laneIdx]);
             }
         }
         finally

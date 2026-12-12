@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using TaoLive.Contracts;
 
 namespace TaoLive.Data;
@@ -68,6 +68,15 @@ public static class BuiltinSeed
                 channelId = existing.ChannelId;
                 // 用户处置优先：已停用的内置频道不复活。
                 if (!existing.Enabled) continue;
+                // 分类归位（老板 2026-12-08 令「CCTV开头的全部都放央视分类下」）：内置台分类与种子
+                // 不一致时随种子归位，升级装机同轮修正；订阅/手工台不动，停用/拉黑/改名原样保留。
+                if (!string.IsNullOrWhiteSpace(sc.Category)
+                    && existing.Origin == ChannelOrigin.Builtin
+                    && !string.Equals(existing.Category, sc.Category, StringComparison.Ordinal))
+                {
+                    existing.Category = sc.Category;
+                    await channels.UpdateAsync(existing, ct);
+                }
             }
             else
             {

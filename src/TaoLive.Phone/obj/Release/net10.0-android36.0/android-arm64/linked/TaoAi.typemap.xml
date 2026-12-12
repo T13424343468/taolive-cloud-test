@@ -1,8 +1,0 @@
-<api type="release" assembly-name="TaoAi" mvid="4843d77abd09484fae9b2e454d61ca40">
-  <module assembly-name="TaoAi" mvid="4843d77abd09484fae9b2e454d61ca40" mvid-bytes="etdDSAm9T0iumy5FTWHKQA==">
-    <types-scratch>
-      <entry key="com/taolive/kernel/TaoAiJni" java-name="com/taolive/kernel/TaoAiJni" managed-type-name="Com.Taolive.Kernel.TaoAiJni" token="33554435" />
-      <entry key="crc64de3e662c59a81309/TaoAiAudioProcessor" java-name="crc64de3e662c59a81309/TaoAiAudioProcessor" managed-type-name="TaoAi.TaoAiAudioProcessor" token="33554436" />
-    </types-scratch>
-  </module>
-</api>

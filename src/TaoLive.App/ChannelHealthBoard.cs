@@ -1,4 +1,4 @@
-using TaoLive.Contracts;
+﻿using TaoLive.Contracts;
 using TaoLive.Session;
 
 namespace TaoLive.App;
@@ -26,7 +26,7 @@ public sealed class ChannelHealthBoard
 
     private ChannelHealthBoard() { }
 
-    private static string Key(string name) => name.Trim().ToUpperInvariant().Replace(" ", "");
+    private static string Key(string name) => ChannelKey.Of(name); // 全量审核 2026-12-08：三现归一口径合并提 ChannelKey
 
     /// <summary>从库灌入（启动/探活批次完成调用）：按台聚合源状态——
     /// 任一源 Ok/Slow=Alive；全部 Dead=Dead；无源无账=Unknown；实证时刻取各源 LastCheckAt 最新。</summary>

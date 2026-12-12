@@ -374,6 +374,7 @@ public sealed class WebTicketDesk
     {
         public string U = "";   // playurl
         public string C = "";   // channelKey
+        public string N = "";   // channelName（闸四修复 P1-7：整表源坏票轮换/续票按台名查表必带）
         public string E = "";   // endpoint url
         public string K = "direct"; // ticket kind
         public long F;          // fetchedAt
@@ -383,7 +384,7 @@ public sealed class WebTicketDesk
 
     private readonly object _gate = new();
     private readonly Dictionary<string, Ticket> _cache = new();
-    private readonly Dictionary<string, (string PlayUrl, string ChannelKey, SourceEndpoint Endpoint)> _byPlayUrl = new();
+    private readonly Dictionary<string, (string PlayUrl, string ChannelKey, string ChannelName, SourceEndpoint Endpoint)> _byPlayUrl = new();
     private readonly Dictionary<string, (DateTime Until, int Streak)> _cooldown = new();
     private readonly Dictionary<string, (string Json, long FetchedAt)> _tables = new();
     private readonly Dictionary<string, Task<string?>> _tableFlights = new();
@@ -460,7 +461,8 @@ public sealed class WebTicketDesk
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         if (TryGet(key, now, out var cached)) return cached;
 
-        var host = new Uri(endpoint.Url).Host;
+        // 闸四修复（P2）：坏 URL 不再直接抛——TryCreate 失败按「未知主机」记账走失败路径，交自救
+        var host = Uri.TryCreate(endpoint.Url, UriKind.Absolute, out var parsedUri) ? parsedUri.Host : "(bad-url)";
         var cooled = InCooldown(endpoint.Url, DateTime.UtcNow);
         if (cooled)
         {
@@ -505,7 +507,7 @@ public sealed class WebTicketDesk
             Reporter?.Invoke($"[取票] {host} 失败（返回空）");
             return null;
         }
-        PutCache(key, url, channelKey, endpoint, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), lifetimeSec);
+        PutCache(key, url, channelKey, channelName, endpoint, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), lifetimeSec);
         return url;
     }
 
@@ -514,18 +516,40 @@ public sealed class WebTicketDesk
     public async Task<string?> ReissueAsync(string failingUrl)
     {
         string? channelKey;
+        string? channelName;
         SourceEndpoint? endpoint = null;
         lock (_gate)
         {
-            if (!_byPlayUrl.TryGetValue(failingUrl, out var hit)) return null;
-            channelKey = hit.ChannelKey;
-            endpoint = hit.Endpoint;
-            _cache.Remove($"{channelKey}|{hit.Endpoint.Url}");
+            (string PlayUrl, string ChannelKey, string ChannelName, SourceEndpoint Endpoint)? found = null;
+            if (_byPlayUrl.TryGetValue(failingUrl, out var hit))
+                found = hit;
+            else
+            {
+                // 取片轮取改写沿（老板 2026-12-08 令）：坏票 URL 主机可能已被取片轮取改写过，
+                // 按池内域名逐一换回再反查，反查账不断链
+                foreach (var host in CdnHostPool.Hosts)
+                {
+                    var candidate = CdnHostPool.WithHost(failingUrl, host);
+                    if (candidate is not null && _byPlayUrl.TryGetValue(candidate, out hit))
+                    {
+                        found = hit;
+                        failingUrl = candidate;   // 登记键=实际命中的票址，作废按它删
+                        break;
+                    }
+                }
+            }
+            if (found is null) return null;
+            channelKey = found.Value.ChannelKey;
+            channelName = found.Value.ChannelName;
+            endpoint = found.Value.Endpoint;
+            _cache.Remove($"{channelKey}|{endpoint.Url}");
             _byPlayUrl.Remove(failingUrl);
             SaveCacheToDiskLocked();
         }
         Reporter?.Invoke("[取票] 坏票轮换：旧票作废重取");
-        return await ResolveAsync(endpoint!, channelKey!, channelKey!).ConfigureAwait(false);
+        // 闸四修复（P1-7）：换票查表用台名——原口径把 channelKey（数字台 ID）当台名传，
+        // 整表源（Nmtv/Gxtv）坏票轮换按 ID 查表必失灵；旧缓存无台名时退回 channelKey 兜底。
+        return await ResolveAsync(endpoint!, channelKey!, string.IsNullOrEmpty(channelName) ? channelKey! : channelName!).ConfigureAwait(false);
     }
 
     public void Invalidate(string channelKey, string endpointUrl)
@@ -567,11 +591,18 @@ public sealed class WebTicketDesk
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, ticketUrl);
-            req.Headers.TryAddWithoutValidation("User-Agent", ClientUserAgent);
+            // UA 标随机（老板 2026-12-08 令）：取票请求现挑一个真实 UA，不落固定指纹
+            req.Headers.TryAddWithoutValidation("User-Agent", CdnHostPool.RandomUa());
             using var resp = await _http.SendAsync(req).ConfigureAwait(false);
             body = await ReadCappedAsync(resp).ConfigureAwait(false);
         }
-        catch { return (null, 0); } // 网络级失败不进冷却，返回 null 走会话自救
+        catch (Exception ex)
+        {
+            // 网络级失败不进冷却，返回 null 走会话自救；但必须落账（2026-12-09 老板真机实锤：
+            // 无网络权限时套接字全拒，吞异常只剩「返回空」查不了因）
+            Reporter?.Invoke($"[取票] ysp 网络级失败：{ex.Message}");
+            return (null, 0);
+        }
         if (body is null)
         {
             MarkCooldown(entryUrl, DateTime.UtcNow);
@@ -584,6 +615,9 @@ public sealed class WebTicketDesk
             // \u0026 清洗（2026-12-03 探针实锤）：ysp playurl JSON 转义的 & 未解码会让内核当普通
             // 字符拼进 query，鉴权参数断裂 403。与探针同款清洗，\/ 转义同口处理。
             var playurl = UpgradeHttps(raw.Groups[1].Value.Replace("\\/", "/").Replace("\\u0026", "&"));
+            // CDN 域名池轮取（老板 2026-12-08 令「每次请求在CDN域名池内抽取」）：票址主机在池内
+            // 即轮取改写，每张票落不同域名；池外主机原样放行
+            playurl = CdnHostPool.Rewrite(playurl);
             var renew = Regex.Match(body, "\"vkey_renew_interval\"\\s*:\\s*(\\d+)");
             if (renew.Success && long.TryParse(renew.Groups[1].Value, out var v) && v > 0)
                 lifetimeSec = v; // 服务端给的预期寿命（秒）
@@ -649,7 +683,7 @@ public sealed class WebTicketDesk
             using var resp = await _http.SendAsync(req).ConfigureAwait(false);
             body = await ReadCappedAsync(resp).ConfigureAwait(false) ?? "";
         }
-        catch { return null; }
+        catch (Exception ex) { Reporter?.Invoke($"[取票] kankan 网络级失败：{ex.Message}"); return null; }
         var m = M3u8Regex.Match(body.Replace("\\/", "/"));
         // 日志瘦身令 2026-12-06：取票成功不落账
         return m.Success ? m.Value : null;
@@ -676,7 +710,12 @@ public sealed class WebTicketDesk
             using var resp = await _http.SendAsync(req).ConfigureAwait(false);
             return await ReadCappedAsync(resp).ConfigureAwait(false);
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            // 网络级失败落账（2026-12-09 老板真机实锤：吞异常只剩「返回空」查不了因）
+            Reporter?.Invoke($"[取票] {(Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.Host : "(bad-url)")} 网络级失败：{ex.Message}");
+            return null;
+        }
     }
 
     private static string RandomToken()
@@ -740,13 +779,13 @@ public sealed class WebTicketDesk
             using var resp = await _http.SendAsync(req).ConfigureAwait(false);
             body = await ReadCappedAsync(resp).ConfigureAwait(false) ?? "";
         }
-        catch { return null; }
+        catch (Exception ex) { Reporter?.Invoke($"[取票] nmtv 网络级失败：{ex.Message}"); return null; }
         try
         {
             var raw = Convert.FromBase64String(body.Trim().Trim('"'));
             return Encoding.UTF8.GetString(XxteaBox.Decrypt(raw));
         }
-        catch { return null; }
+        catch (Exception ex) { Reporter?.Invoke($"[取票] nmtv 整表解密失败：{ex.Message}"); return null; }
     }
 
     private async Task<string?> FetchGxtvTableAsync()
@@ -763,7 +802,7 @@ public sealed class WebTicketDesk
             using var resp = await _http.SendAsync(req).ConfigureAwait(false);
             return await ReadCappedAsync(resp).ConfigureAwait(false);
         }
-        catch { return null; }
+        catch (Exception ex) { Reporter?.Invoke($"[取票] gxtv 网络级失败：{ex.Message}"); return null; }
     }
 
     // ---- 缓存 / 退避账 ----------------------------------------------------------------
@@ -787,7 +826,7 @@ public sealed class WebTicketDesk
         }
     }
 
-    private void PutCache(string key, string playUrl, string channelKey, SourceEndpoint endpoint, long nowEpoch,
+    private void PutCache(string key, string playUrl, string channelKey, string channelName, SourceEndpoint endpoint, long nowEpoch,
         long lifetimeSec = 0)
     {
         lock (_gate)
@@ -802,7 +841,7 @@ public sealed class WebTicketDesk
                 LastHit = nowEpoch,
                 Renewing = false,
             };
-            _byPlayUrl[playUrl] = (playUrl, channelKey, endpoint);
+            _byPlayUrl[playUrl] = (playUrl, channelKey, channelName, endpoint);
             _cooldown.Remove(key); // 取票成功=退避全额恢复
             EvictLruLocked();      // 容量封顶：超限清最冷票
             SaveCacheToDiskLocked();
@@ -843,12 +882,14 @@ public sealed class WebTicketDesk
         if (nowEpoch < t.NextRenewTryAt) return;           // 上次续票失败，退避中
         if (!_byPlayUrl.TryGetValue(t.PlayUrl, out var hit)) return;
         t.Renewing = true;
-        var (channelKey, endpoint) = (hit.ChannelKey, hit.Endpoint);
+        var (channelKey, channelName, endpoint) = (hit.ChannelKey, hit.ChannelName, hit.Endpoint);
         _ = Task.Run(async () =>
         {
             try
             {
-                var fresh = await ResolveAsync(endpoint, channelKey, channelKey).ConfigureAwait(false);
+                // 闸四修复（P1-7）：续票查表同口径用台名（旧账无台名退回 channelKey 兜底）
+                var fresh = await ResolveAsync(endpoint, channelKey,
+                    string.IsNullOrEmpty(channelName) ? channelKey : channelName).ConfigureAwait(false);
                 if (string.IsNullOrEmpty(fresh))
                 {
                     // 续票失败：旧票保留继续用（真失效由坏票轮换兜住），退避后再试
@@ -896,6 +937,7 @@ public sealed class WebTicketDesk
                 {
                     U = v.PlayUrl,
                     C = hit.ChannelKey,
+                    N = hit.ChannelName,
                     E = hit.Endpoint.Url,
                     K = hit.Endpoint.Ticket.ToString(),
                     F = v.FetchedAt,
@@ -905,7 +947,9 @@ public sealed class WebTicketDesk
             }
             var json = System.Text.Json.JsonSerializer.Serialize(dto,
                 new System.Text.Json.JsonSerializerOptions { WriteIndented = false });
-            File.WriteAllText(CacheFilePath, json);
+            // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电留截断账
+            File.WriteAllText(CacheFilePath + ".tmp", json);
+            File.Move(CacheFilePath + ".tmp", CacheFilePath, overwrite: true);
         }
         catch { /* 落盘不致命：失败保留内存账，下次变更再写 */ }
     }
@@ -933,7 +977,7 @@ public sealed class WebTicketDesk
                     LifetimeSec = d.L,
                     LastHit = d.H > 0 ? d.H : d.F,
                 };
-                _byPlayUrl[d.U] = (d.U, d.C, endpoint);
+                _byPlayUrl[d.U] = (d.U, d.C, d.N, endpoint);
             }
         }
         catch { /* 读回不致命：坏档当空缓存，照常取票 */ }

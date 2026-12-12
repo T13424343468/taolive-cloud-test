@@ -278,14 +278,17 @@ public class SubscriptionSourceStore
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(4000) };
+            // 闸四修复（P2）：共享 HttpClient——原每次探活新建实例，socket 端口 churn 累积有耗尽风险
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             if (!string.IsNullOrWhiteSpace(ua)) req.Headers.TryAddWithoutValidation("User-Agent", ua);
-            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            using var res = await ProbeHttp.SendAsync(req, ct).ConfigureAwait(false);
             return res.IsSuccessStatusCode;
         }
         catch { return false; }
     }
+
+    /// <summary>闸四修复（P2）：探活共享客户端（4 秒超时口径不变），全进程复用不再逐次新建。</summary>
+    private static readonly HttpClient ProbeHttp = new() { Timeout = TimeSpan.FromMilliseconds(4000) };
     public string NormalizeName(string name) => name.Trim();
     public Dictionary<string, string> BuildAliasMap(IEnumerable<string> knownNames) => new();
     public bool IsMainstreamNewChannel(string name) => false;
@@ -349,8 +352,80 @@ public class WatchTimeLedger
                 copy = new Dictionary<string, long>(_totals);
                 _dirty = false;
             }
-            File.WriteAllText(Path.Combine(_dir, "watch_time.json"),
-                System.Text.Json.JsonSerializer.Serialize(copy));
+            // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电留截断账
+            var tmpPath = Path.Combine(_dir, "watch_time.json.tmp");
+            File.WriteAllText(tmpPath, System.Text.Json.JsonSerializer.Serialize(copy));
+            File.Move(tmpPath, Path.Combine(_dir, "watch_time.json"), overwrite: true);
+        }
+        catch { /* 落盘失败下轮再试 */ }
+    }
+}
+
+/// <summary>换台亲和账本（优化5，老板令「预取按亲和性加权」）：进程级一本账，记 from→to 换台转移
+/// 计数并落盘（switch_affinity.json）；邻台预取消费此账——常一起看的台按转移频次加权先取票，
+/// 观看习惯决定预取次序。记账点=WatchArm 换台沿（真实观看转移，非空态跳转）。</summary>
+public class SwitchAffinityLedger
+{
+    private readonly object _gate = new();
+    private Dictionary<string, Dictionary<string, int>> _edges = new();  // from → (to → 次数)
+    private readonly string _dir;
+    private bool _dirty;
+
+    public SwitchAffinityLedger(string dir) => _dir = dir;
+
+    public async Task LoadAsync()
+    {
+        try
+        {
+            var path = Path.Combine(_dir, "switch_affinity.json");
+            if (!File.Exists(path)) return;
+            var json = await File.ReadAllTextAsync(path).ConfigureAwait(false);
+            var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, int>>>(json);
+            if (data is null) return;
+            lock (_gate) _edges = data;
+        }
+        catch { /* 账本坏按空账跑 */ }
+    }
+
+    public void Record(string fromEpgKey, string toEpgKey)
+    {
+        if (string.IsNullOrEmpty(fromEpgKey) || string.IsNullOrEmpty(toEpgKey) || fromEpgKey == toEpgKey) return;
+        lock (_gate)
+        {
+            if (!_edges.TryGetValue(fromEpgKey, out var targets))
+                _edges[fromEpgKey] = targets = new Dictionary<string, int>();
+            targets[toEpgKey] = targets.TryGetValue(toEpgKey, out var v) ? v + 1 : 1;
+            _dirty = true;
+        }
+    }
+
+    /// <summary>取某台的亲和目标快照（按转移频次降序，最多 take 条）：预取按此排序加权。</summary>
+    public List<(string ToEpgKey, int Count)> SnapshotFor(string fromEpgKey, int take = 4)
+    {
+        lock (_gate)
+        {
+            if (string.IsNullOrEmpty(fromEpgKey) || !_edges.TryGetValue(fromEpgKey, out var targets)) return new();
+            return targets.OrderByDescending(kv => kv.Value).Take(take)
+                .Select(kv => (kv.Key, kv.Value)).ToList();
+        }
+    }
+
+    public void Flush(long nowMs) { if (_dirty) FlushNow(); }
+    public void FlushNow()
+    {
+        try
+        {
+            Dictionary<string, Dictionary<string, int>> copy;
+            lock (_gate)
+            {
+                if (!_dirty) return;
+                copy = new Dictionary<string, Dictionary<string, int>>(_edges);
+                _dirty = false;
+            }
+            // 编码规范整改红2（2026-12-09 老板令「全部整改」）：先写 .tmp 再原子替换，防写一半断电留截断账
+            var tmpPath = Path.Combine(_dir, "switch_affinity.json.tmp");
+            File.WriteAllText(tmpPath, System.Text.Json.JsonSerializer.Serialize(copy));
+            File.Move(tmpPath, Path.Combine(_dir, "switch_affinity.json"), overwrite: true);
         }
         catch { /* 落盘失败下轮再试 */ }
     }

@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using TaoLive.Contracts;
 
 namespace TaoLive.Services;
@@ -296,7 +296,8 @@ public sealed class ProbeScheduler : IProbeScheduler
         }
         catch (HttpRequestException ex)
         {
-            var reason = ex.Message.Contains("404") ? FailReason.NotFound : FailReason.Other;
+            // 闸四修复（P2）：归因改走状态码——原按异常消息文本 Contains("404") 判，脆弱且随运行时文案漂移
+            var reason = ex.StatusCode == System.Net.HttpStatusCode.NotFound ? FailReason.NotFound : FailReason.Other;
             return (false, null, reason, null);
         }
     }
@@ -495,6 +496,14 @@ public sealed class ProbeScheduler : IProbeScheduler
         catch (System.Text.Json.JsonException)
         {
             // 头配置损坏按无头处理，不阻塞探活
+        }
+        catch (System.UriFormatException)
+        {
+            // P3 收口（2026-12-08 全量审核）：Referer 非法 URL 同按无头处理，不卡当轮批次
+        }
+        catch (System.FormatException)
+        {
+            // P3 收口（2026-12-08 全量审核）：User-Agent 含非法字符同按无头处理，不卡当轮批次
         }
     }
 

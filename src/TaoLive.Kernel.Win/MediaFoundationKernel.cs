@@ -1,4 +1,4 @@
-using Windows.Media.Core;
+﻿using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Media.Streaming.Adaptive;
 using TaoLive.Contracts;
@@ -15,16 +15,23 @@ namespace TaoLive.Kernel.Win;
 /// （DECODE 归为解码能力问题，与网络故障分账，不混报）；③逐帧脉冲/取片脉冲 MF 无对应回调，
 /// FrameTick/SegmentLoaded 不发（端壳零帧守卫退化为首帧+缓冲双信号，见壳层接线注释）。
 /// </summary>
-public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPlaybackSpeedKernel
+public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPlaybackSpeedKernel, IDisposable
 {
     private readonly object _lock = new();
     private MediaPlayer? _player;
     private AdaptiveMediaSource? _adaptiveSource; // PC对齐批④：自适应源句柄（码率上限钳制挂此）
     private long? _pendingCapBps;                 // PC对齐批④：待套码率上限（源未建时先记账，建源即套）
-    private KernelState _state = KernelState.Idle;
+    private volatile KernelState _state = KernelState.Idle; // 全量审核 2026-12-08：状态跨线程读（GetStateAsync），加 volatile 防读旧值
     private BufferConfig _config = new();
 
     public MediaFoundationKernel() : base() { }
+
+    /// <summary>终局释放（闸四修复 P1-3 配套）：适配器/壳层退场调用，播放器与自适应源句柄一并清。</summary>
+    public void Dispose()
+    {
+        lock (_lock) { try { ReleasePlayer(); } catch { } SetState(KernelState.Idle); }
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>
     /// 端壳接线用：把内核持有的 MediaPlayer 交给 MediaPlayerElement 呈现（Win 交换链口径，
@@ -132,8 +139,8 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
                 if (_player is not null)
                 {
                     _player.Pause();
-                    _player.Source = null; // 直播流：清源即复位，防续播旧画面（MF 无独立 Reset 口）
                 }
+                ReleasePlayer(); // 闸四修复（P1-2）：停机即释放播放器与自适应源句柄，不再只清源留实例
             }
             catch { }
             SetState(KernelState.Idle);
@@ -144,36 +151,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
     public override Task<KernelState> GetStateAsync(CancellationToken ct) => Task.FromResult(_state);
 
     public override Task<BufferStats> GetBufferStatsAsync(CancellationToken ct)
-    {
-        long bufferedMs = 0;
-        lock (_lock)
-        {
-            try
-            {
-                var session = _player?.PlaybackSession;
-                if (session is not null)
-                {
-                    var ranges = session.GetBufferedRanges();
-                    if (ranges.Count > 0)
-                    {
-                        var pos = session.Position;
-                        // 取覆盖当前位置的缓冲段末端与位置差（直播水位口径，同 L2 水位账）
-                        for (var i = 0; i < ranges.Count; i++)
-                        {
-                            var r = ranges[i];
-                            if (r.Start <= pos && pos <= r.End)
-                            {
-                                bufferedMs = (long)(r.End - pos).TotalMilliseconds;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            catch { }
-        }
-        return Task.FromResult(new BufferStats { BufferedDurationMs = bufferedMs });
-    }
+        => Task.FromResult(new BufferStats { BufferedDurationMs = ReadWatermarkMs() }); // 全量审核 2026-12-08：与 ReadWatermarkMs 重复实现合并，水位口径只留一份
 
     // ============ IPlayerKernelExtensions（端特有能力） ============
 
@@ -219,12 +197,14 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
     {
         // HEVC 归因：MF 错误枚举各 SDK 版本命名不一，按枚举文本关键字分账
         // （含 Decoder/Encoding 记解码能力，与网络故障分账不混报）；ErrorMessage 兜底文案。
+        // 闸四修复（P1-1）：解码类问题报 AllSourcesFailed（非网络故障），其余报 NetworkUnavailable——
+        // 原口径两条码写反，上层自救策略（换源/等网）被带偏。
         var msg = string.IsNullOrWhiteSpace(args.ErrorMessage) ? "media failed" : args.ErrorMessage;
         var errText = args.Error.ToString();
         var isDecoder = errText.Contains("Decoder", StringComparison.OrdinalIgnoreCase)
                         || errText.Contains("Encoding", StringComparison.OrdinalIgnoreCase);
         SetState(KernelState.Error);
-        RaiseError(isDecoder ? ErrorCode.NetworkUnavailable : ErrorCode.AllSourcesFailed, msg, isDecoder);
+        RaiseError(isDecoder ? ErrorCode.AllSourcesFailed : ErrorCode.NetworkUnavailable, msg, isDecoder);
     }
 
     private void OnPlaybackStateChanged(MediaPlaybackSession sender, object args)

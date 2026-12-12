@@ -232,7 +232,10 @@ def ensure_foreground(settle=30.0):
     return ok
 
 
-_RETRY_ON_FAIL = {"P01", "P02", "P20"}  # run 49022340164 三红同源（崩溃窗口期所测），定点重试一次
+_RETRY_ON_FAIL = {"P01", "P02", "P20", "P09", "P10", "P12", "P13", "P14"}
+# run 49022340164 三红＝崩溃窗口期所测；run 49027649416 五红（P09/P10/P12/P13/P14）＝
+# 起播卡顿窗口期所测（P09/P10 实拍停在「正在连接 CCTV8电视剧」+主线程 ANR×3，
+# 21:37 恢复后 P15/P16/P17 全过实锤抽屉功能正常），同源定点重试一次
 
 
 def noise(box=None, gap=0.8, tag="_noise"):
@@ -284,6 +287,7 @@ def run_items(items):
             if verdict == "FAIL" and iid in _RETRY_ON_FAIL:
                 print(f"[retry] {iid} FAIL -> ensure_foreground + retry once")
                 ensure_foreground()
+                time.sleep(30)  # 卡顿窗口自愈：等起播恢复再重测（run 49027649416 五红同源）
                 verdict, detail, ev = fn()
         except Exception as e:  # 单项异常不拖垮整轮，按 FAIL 记
             import traceback

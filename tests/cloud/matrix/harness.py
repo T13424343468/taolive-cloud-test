@@ -28,6 +28,12 @@ def adb(*args, timeout=60):
 def key(code, wait=1.5):
     adb("input", "keyevent", str(code))
     time.sleep(wait)
+    if code == 4 and not top_is_app():
+        # Back 被应用当退出键 moveTaskToBack（run 48622662091 实锤：未命中路径盲发 Back，
+        # onBackKeyPressed → moveTaskToBack，后续项桌面空跑连锁）——立即拉回前台续跑。
+        # 自 slim 十七修线移植（十八修）。
+        adb("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1", timeout=60)
+        time.sleep(4)
 
 
 def tap(x, y, wait=2.0):
@@ -210,6 +216,15 @@ def pixel_diff(a, b, box=None):
         return diff / len(da)
     except Exception:
         return None
+
+
+def noise(box=None, gap=0.8, tag="_noise"):
+    """噪声地板：间隔双拍同区域像素差（播放画面自身在动，差值即基线噪声）。
+    自 slim 十七修线移植（十八修，run 49014385884 后脚本对齐）。"""
+    a = shot(f"{tag}-a")
+    time.sleep(gap)
+    b = shot(f"{tag}-b")
+    return pixel_diff(a, b, box=box)
 
 
 RESULTS = []

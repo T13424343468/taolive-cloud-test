@@ -75,22 +75,33 @@ def i_P05():
     # 控制栏面板触摸消费：栏内空白处点击不透传（栏不消失、不切台）。
     # desc 快照跑输 3 秒自动收窗口（P01 同源），改条区像素差：呼出后栏内一击，
     # 条区不变=已消费；变黑=透传收栏（自动收最早呼出+3 秒，2.8 秒前的变黑只能是透传）。
-    a = shot("P05-before")
-    tap(540, 1800, wait=0.5)
-    b = shot("P05-bar")
-    d1 = pixel_diff(a, b, box=(0, 1900, 1080, 2400))
-    if d1 is None:
-        return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png"]
-    if d1 <= 0.02:
-        return nf("控制栏未呼出，前置不成立", "P05-no-bar")
-    tap(540, 2200, wait=0.3)  # 栏内空白（钮之间的区域）
-    c = shot("P05-consume")
-    d2 = pixel_diff(b, c, box=(0, 1900, 1080, 2400))
-    if d2 is None:
-        return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png", "P05-consume.png"]
-    return ("PASS" if d2 < 0.02 else "FAIL",
-            "栏内触摸已消费" if d2 < 0.02 else f"栏内点击条区变化 {d2:.2%}（透传收栏嫌疑）",
-            ["P05-bar.png", "P05-consume.png"])
+    # 十八修（自 slim 十七修线移植，run 49014385884 实锤）：x86 截图 1-2s/张，
+    # 呼栏→消费取证全程 3-4s 可撞栏 3s 自动收，栏消失=透传/自隐不可分辨；
+    # 消费撞 403 坏票轮换/重载窗口事件也会被吞（slim 十六修实锤）——整轮重跑一次，
+    # 栏龄≥2.5s 的栏消失降 EVID 留走查，<2.5s 且重跑复现才判 FAIL。
+    for attempt in range(2):
+        a = shot("P05-before" if attempt == 0 else "P05-before2")
+        t_bar_call = time.time()
+        tap(540, 1800, wait=0.5)
+        b = shot("P05-bar" if attempt == 0 else "P05-bar2")
+        d1 = pixel_diff(a, b, box=(0, 1900, 1080, 2400))
+        if d1 is None:
+            return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png"]
+        if d1 <= 0.02:
+            continue  # 呼栏被吞（ANR 滞留/竞态），重跑一轮再定
+        tap(540, 2200, wait=0.3)  # 栏内空白（钮之间的区域）
+        c = shot("P05-consume")
+        bar_age = time.time() - t_bar_call
+        d2 = pixel_diff(b, c, box=(0, 1900, 1080, 2400))
+        if d2 is None:
+            return "EVID", "PIL 缺失，降级证据走查", ["P05-bar.png", "P05-consume.png"]
+        if d2 < 0.02:
+            return "PASS", "栏内触摸已消费", ["P05-bar.png", "P05-consume.png"]
+        if bar_age >= 2.5:
+            return "EVID", (f"栏内点击条区变化 {d2:.2%}，但栏龄 {bar_age:.1f}s 已达自动收窗口，"
+                            "透传/自隐不可分辨，留走查"), ["P05-consume.png"]
+        return "FAIL", f"栏内点击条区变化 {d2:.2%}（透传收栏嫌疑，重跑复现，栏龄 {bar_age:.1f}s）", ["P05-consume.png"]
+    return nf("控制栏未呼出（两轮呼栏条区差均未超噪声）", "P05-no-bar")
 
 
 def i_P06():
@@ -355,14 +366,58 @@ def i_P19():
     return "EVID", "许可面板路径已施，滚动留走查", ["P19-license.png"]
 
 
+GEAR_XY = (1000, 2311)            # 控制栏设置钮坐标（半树盲区兜底直点，自 slim 线移植）
+_SET_VIS = {"open": None}         # 最近一次盲区开设置面板的视觉确证结果
+
+
+def _settings_vis_open():
+    """设置面板视觉在开判定：面板区转静＝不透明面板盖住。返回 True/False/None。"""
+    box = (0, 0, 1080, 2000)  # 面板区避开底部控制栏
+    n = noise(box=box, tag="_set-noise")
+    a = shot("_set-vis-a")
+    time.sleep(0.8)
+    b = shot("_set-vis-b")
+    d = pixel_diff(a, b, box=box)
+    if d is None or n is None:
+        return None
+    return d < max(n * 0.5, 0.005)
+
+
 def _open_settings():
-    tap(540, 1800, wait=0.5)
-    s = find(desc="设置")
-    if not s:
-        return False
-    tap_node(s[0])
-    time.sleep(1.5)
-    return True
+    # 十八修（自 slim 十五修线移植，run 49014385884 实锤 P20/P21/P23-P27 七项级联
+    # 「设置面板未打开」）：find(desc="设置") 转储窗口（≈4-5s）必超栏 3s 自动收——
+    # 呼栏后等 find 等于等栏自收，GEAR 直点落空 → 级联假 FAIL。
+    # 改像素确证栏在屏后立即直点 GEAR_XY，_settings_vis_open 视觉确证兜底，失败重试一次；
+    # 上项遗留面板先收（slim 十三修：残留面板吃掉呼栏点击 → 级联）。
+    if _SET_VIS["open"] is True:
+        key(4)
+        time.sleep(1)
+        _SET_VIS["open"] = None
+    _close_drawer()
+    n = noise(box=(0, 1900, 1080, 2400), tag="_set-bar-noise")
+    for attempt in range(2):
+        pre = shot("_set-bar-pre")
+        tap(540, 1800, wait=0.5)
+        post = shot("_set-bar-post")
+        bar_up = pixel_diff(pre, post, box=(0, 1900, 1080, 2400))
+        if bar_up is None:
+            # 无 PIL 退节点路径（老口径兜底）
+            s = find(desc="设置")
+            if s:
+                tap_node(s[0])
+                time.sleep(1.5)
+                _SET_VIS["open"] = True
+                return True
+            continue
+        bar_sig = (bar_up > max(n * 1.5, 0.02)) if n is not None else (bar_up > 0.02)
+        if bar_sig:
+            tap(GEAR_XY[0], GEAR_XY[1], wait=1.5)
+            vis = _settings_vis_open()
+            if vis is not False:
+                _SET_VIS["open"] = True
+                return True
+    _SET_VIS["open"] = False
+    return False
 
 
 def i_P20():

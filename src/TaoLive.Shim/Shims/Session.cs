@@ -203,38 +203,41 @@ public class SourceHealthStore
     internal IEnumerable<KeyValuePair<string, SourceHealthEntry>> All => _entries;
 }
 
-/// <summary>收藏顺序账（vc53 排序模式口径；写通 L4 收藏服务）。</summary>
+/// <summary>收藏顺序账（vc53 排序模式口径；写通 L4 收藏服务）。
+/// 整改（老板 2026-12-13 令「保设置和收藏是主键去做 而不是台号」）：顺序账改挂频道 Id 主键，
+/// 台号只是显示数据——旧数字顺序账解析不出即重置，成员账（favorites 表/ids 集合）不受影响。</summary>
 public class FavoriteStore
 {
-    private readonly List<int> _numbers = new();
-    public IReadOnlyList<int> Numbers => _numbers;
-    public bool IsFavorite(int channelNumber) => _numbers.Contains(channelNumber);
-    public void Toggle(int channelNumber)
+    private readonly List<string> _ids = new();
+    public IReadOnlyList<string> Ids => _ids;
+    public bool IsFavorite(string channelId) => _ids.Contains(channelId);
+    public void Toggle(string channelId)
     {
-        if (!IsFavorite(channelNumber)) _numbers.Add(channelNumber);
-        else _numbers.Remove(channelNumber);
+        if (string.IsNullOrEmpty(channelId)) return;
+        if (!IsFavorite(channelId)) _ids.Add(channelId);
+        else _ids.Remove(channelId);
     }
-    public void MoveUp(int channelNumber) => MoveBy(channelNumber, -1);
-    public void MoveDown(int channelNumber) => MoveBy(channelNumber, 1);
-    public void MoveBy(int channelNumber, int steps)
+    public void MoveUp(string channelId) => MoveBy(channelId, -1);
+    public void MoveDown(string channelId) => MoveBy(channelId, 1);
+    public void MoveBy(string channelId, int steps)
     {
-        int i = _numbers.IndexOf(channelNumber);
+        int i = _ids.IndexOf(channelId);
         if (i < 0) return;
-        int j = Math.Clamp(i + steps, 0, _numbers.Count - 1);
+        int j = Math.Clamp(i + steps, 0, _ids.Count - 1);
         if (i == j) return;
-        (_numbers[i], _numbers[j]) = (_numbers[j], _numbers[i]);
+        (_ids[i], _ids[j]) = (_ids[j], _ids[i]);
     }
-    public void MoveToTop(int channelNumber)
+    public void MoveToTop(string channelId)
     {
-        if (!_numbers.Remove(channelNumber)) return;
-        _numbers.Insert(0, channelNumber);
+        if (!_ids.Remove(channelId)) return;
+        _ids.Insert(0, channelId);
     }
-    public string Serialize() => string.Join(",", _numbers);
+    public string Serialize() => string.Join(",", _ids);
     public void Restore(string? state)
     {
-        _numbers.Clear();
+        _ids.Clear();
         if (string.IsNullOrWhiteSpace(state)) return;
-        foreach (var p in state.Split(',')) if (int.TryParse(p, out var n)) _numbers.Add(n);
+        foreach (var p in state.Split(',')) if (!string.IsNullOrWhiteSpace(p)) _ids.Add(p.Trim());
     }
 }
 
@@ -345,19 +348,19 @@ public static class StreamProbe
     private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
 }
 
-/// <summary>列表页签（vc183 口径：全部/收藏/央视/卫视/地方台——收藏插第二位；左右键循环切标签）。</summary>
+/// <summary>列表页签（老板 2026-12-12 令：全部/收藏/央视/卫视/海外/地方——收藏插第二位；左右键循环切标签）。</summary>
 public static class ListTabs
 {
-    public enum Tab { All, Favorite, Cctv, Satellite, Local, Overseas }
+    public enum Tab { All, Favorite, Cctv, Satellite, Overseas, Local }
 
     public static string Label(Tab t) => t switch
     {
         Tab.All => "全部", Tab.Cctv => "央视", Tab.Satellite => "卫视",
-        Tab.Local => "地方台", Tab.Favorite => "收藏", Tab.Overseas => "海外",
+        Tab.Local => "地方", Tab.Favorite => "收藏", Tab.Overseas => "海外",
         _ => "",
     };
 
-    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→地方台→海外（枚举序即行序）。</summary>
+    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→海外→地方（枚举序即行序）。</summary>
     public static Tab NextTab(Tab t, bool rightward)
     {
         var all = (Tab[])Enum.GetValues(typeof(Tab));
@@ -366,49 +369,41 @@ public static class ListTabs
         return all[i];
     }
 
-    /// <summary>按标签过滤频道（收藏标签=收藏频道顺次铺开；其余照 vc53 分类口径）。</summary>
+    /// <summary>按标签过滤频道（收藏标签=收藏频道顺次铺开；其余按真实分类一一对应，自有源归地方）。</summary>
     public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite)
         => Filter(tab, channels, isFavorite, null);
 
-    /// <summary>带收藏顺序的过滤：收藏页签按 favoriteOrder（收藏先后）顺次铺开，未入册的按频道表序。</summary>
-    public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<int>? favoriteOrder)
+    /// <summary>带收藏顺序的过滤：收藏页签按 favoriteOrder（收藏先后，挂频道 Id 主键）顺次铺开，未入册的按频道表序。</summary>
+    public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<string>? favoriteOrder)
     {
         IEnumerable<Channel> q = tab switch
         {
-            // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；老板 2026-12-03 20:0x 令：CGTN 归「央视」，专项移出；
-            // 23:2x 真机反馈令：CCTV 开头的专项台（风云剧场/第一剧场等央视专版）移出海外归央视。
-            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn
-                || (c.Category == ChannelCategory.Special && c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
-            Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Provincial),
-            // vc53 v22 第 7 项：「地方台」只放真城市台（City/自有源），不再兜杂烩
-            Tab.Local => channels.Where(c => c.Category is ChannelCategory.City or ChannelCategory.UserSource),
-            // 老板 2026-12-03 20:1x 令：海外可以加，专项也放进海外；23:1x 真机反馈令：海外页签内
-            // 真海外台（Overseas）排最上，专项台（剧集类等）缀后——组间不混排；
-            // 23:2x 令：CCTV 开头的专项台（央视专版）移出海外归央视，海外页签不再出现。
-            Tab.Overseas => channels.Where(c => c.Category == ChannelCategory.Overseas)
-                .Concat(channels.Where(c => c.Category == ChannelCategory.Special
-                    && !c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
+            // 老板 2026-12-12 令：真实分类四类一一对应——央视/卫视/海外各归各，地方收编城市台与自有源。
+            Tab.Cctv => channels.Where(c => c.Category == ChannelCategory.Cctv),
+            Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Satellite),
+            Tab.Local => channels.Where(c => c.Category is ChannelCategory.Local or ChannelCategory.UserSource),
+            Tab.Overseas => channels.Where(c => c.Category == ChannelCategory.Overseas),
             Tab.Favorite => OrderFavorites(channels, isFavorite, favoriteOrder),
             _ => channels,
         };
         return q.ToList();
     }
 
-    /// <summary>收藏顺序铺开：order 在前的在前；order 外的按频道表序缀后。</summary>
-    private static List<Channel> OrderFavorites(IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<int>? favoriteOrder)
+    /// <summary>收藏顺序铺开：order 在前的在前；order 外的按频道表序缀后（整改：按频道 Id 主键对号，不按台号）。</summary>
+    private static List<Channel> OrderFavorites(IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<string>? favoriteOrder)
     {
         var result = new List<Channel>();
-        var used = new HashSet<int>();
+        var used = new HashSet<string>();
         if (favoriteOrder != null)
         {
-            foreach (var n in favoriteOrder)
+            foreach (var id in favoriteOrder)
             {
-                var ch = channels.FirstOrDefault(c => c.Number == n);
-                if (ch != null && isFavorite(ch) && used.Add(ch.Number)) result.Add(ch);
+                var ch = channels.FirstOrDefault(c => c.Id == id);
+                if (ch != null && isFavorite(ch) && used.Add(ch.Id)) result.Add(ch);
             }
         }
         foreach (var ch in channels)
-            if (isFavorite(ch) && used.Add(ch.Number)) result.Add(ch);
+            if (isFavorite(ch) && used.Add(ch.Id)) result.Add(ch);
         return result;
     }
 }
@@ -446,16 +441,22 @@ public class FrameStopJudge
     public void Reset(string channelKey, int lineIndex) { _lastFrame = DateTimeOffset.UtcNow; _stopLatched = false; }
     public void RecordFrame(DateTimeOffset atUtc) { _lastFrame = atUtc; _stopLatched = false; } // 帧到即解锁：下次真停帧再坐实
 
-    /// <summary>评估一拍（水位泵 250ms 拍驱动）：返回本次新坐实的结论；状态未变返回 None（闩锁不刷屏）。</summary>
+    /// <summary>评估一拍（水位泵 250ms 拍驱动）：返回本次新坐实的结论；状态未变返回 None（闩锁不刷屏）。
+    /// 2026-12-13 卡死定因修复（老板令「全修」）：坐实不再就地落闩——闩改由介入方在真正介入后落
+    /// （Latch()）。原实现先闩后查水位，水位不够/状态不对被拦时结论被白吃且闩永不解锁
+    /// （无帧来解锁）=冻结到底不再救。被拦不落闩，下拍重评：水位涨到够即介入，防风暴语义不变
+    /// （介入后落闩，一次坐实只介入一次）。</summary>
     public Verdict Evaluate()
     {
         if (Suspended) return Verdict.None;
-        if (_stopLatched) return Verdict.None; // 已坐实未解锁：不重复介入（重连风暴根治）
+        if (_stopLatched) return Verdict.None; // 已介入未解锁：不重复介入（重连风暴根治）
         bool frameStop = (DateTimeOffset.UtcNow - _lastFrame).TotalMilliseconds >= FrameStopThresholdMs(null);
         if (!frameStop) return Verdict.None;
-        _stopLatched = true;
-        return Verdict.FrameStop;
+        return Verdict.FrameStop; // 不就地落闩：闩归介入方（介入被拦不白吃结论）
     }
+
+    /// <summary>介入真正执行后落闩（2026-12-13 卡死定因修复）：一次坐实只介入一次，防重连风暴。</summary>
+    public void Latch() => _stopLatched = true;
 
     /// <summary>帧停阈值：max(1 秒, 3×该台基线帧间隔) 按台自适应。</summary>
     public static long FrameStopThresholdMs(BaselineAccount? baseline)

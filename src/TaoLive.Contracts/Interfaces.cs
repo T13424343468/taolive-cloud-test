@@ -100,6 +100,17 @@ public interface IPositionSeekKernel
 }
 
 /// <summary>
+/// 解码帧账能力（状态循环判定输入，老板 2026-12-11 令「状态＋循环判定」）：内核累计出帧数。
+/// 会话层状态循环每拍读差值判「帧在不在跳」。安卓内核逐帧自增；Win 内核 MF 无逐帧回调，
+/// 以播放位置推进拍代账（12-11 令「Win 补帧账」落口径，差值判活语义一致）。
+/// </summary>
+public interface IFrameAccountKernel
+{
+    /// <summary>累计出帧数（每帧自增；跨装载不清零，会话层按差值判帧活）。</summary>
+    long RenderedFrames { get; }
+}
+
+/// <summary>
 /// 源码率台阶能力（画质档位九级台阶·源自适应，老板 2026-12-06 定稿）：内核探得的当前流
 /// 可选视频码率集合（升序）。内核不支持此能力或未探得返回 null（端壳按全台阶口径走）。
 /// </summary>
@@ -212,6 +223,8 @@ public interface IResourceGate
     bool IsWeakNetwork { get; }
     /// <summary>播放状态回报：起播置 true，停止/出错置 false（L2 会话层调用）。</summary>
     void SetPlaybackActive(bool active);
+    /// <summary>当前是否播放期（性能刀③「备路候而不跑」探针输入：在播且健康才让备路歇）。</summary>
+    bool IsPlaybackActive { get; }
     /// <summary>播放水位回报（毫秒）：会话层随缓冲回调上报；目标水位=当前缓冲档位满水位。</summary>
     void SetPlaybackWaterMs(long bufferedMs, long targetMs);
     /// <summary>后台动作放行判定（老板 2026-12-02 令）：无播放放行；有播放仅水位中线（目标一半）以上放行。</summary>
@@ -231,6 +244,15 @@ public interface ITicketGate
     Task<string?> ResolveAsync(SourceInfo source, long channelId, CancellationToken ct);
     /// <summary>坏票轮换：按最近喂内核的播放地址反查换新票；null=换不到（上抛会话自救）。</summary>
     Task<string?> ReissueAsync(string failingUrl, CancellationToken ct);
+    /// <summary>共享水代理别名登记（12-13 真机实锤 502 撞墙根因）：主装载改指本地代理后，内核报错
+    /// 地址是代理地址（127.0.0.1），坏票轮换按票址反查必落空＝坏票永远换不出去。装载沿登记
+    /// 「代理地址→端点」别名，轮换按别名反查换新票。</summary>
+    void RegisterProxyAlias(string proxyUrl, string ticketUrl);
+    /// <summary>竞速路独立取票（三备6路铁律 2026-12-13 老板令「没一路从头到尾都是单独的」）：
+    /// 每路各取各的票——不读共享票缓存、不回写共享账，一张票只喂一路；坏票该路自己重取，
+    /// 死一路不牵连别路。默认退化为共享口径（测试桩兼容），组合根实现覆盖。</summary>
+    Task<string?> ResolveIndependentAsync(SourceInfo source, long channelId, CancellationToken ct)
+        => ResolveAsync(source, channelId, ct);
 }
 
 // ============ L4 契约层接口（三端唯一调用面） ============

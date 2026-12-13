@@ -6,7 +6,7 @@ namespace TaoLive.Session.Standby;
 /// 三备池（铁律 1/4/5）：候选族互斥选 ≤cap 路（cap 来自 IDecoderCapacity，钳 1..6）；
 /// 全员竞速（全部起跑，就绪判据=攒水就绪/探活就绪，谁先就绪谁上画面——质量分只定参赛资格）；
 /// 换屏目标=水最多的就绪热备；补位（死槽先同源同网静默重连（令 6），超封顶从剩余候选族互斥晋升，
-/// 耗尽→上抛会话重装载死源带退避）；Dispose 幂等弃装全部（切台清理，方案档五.5）。
+/// 耗尽→上抛会话立即重装载死源（12-11 令退避摘除））；Dispose 幂等弃装全部（切台清理，方案档五.5）。
 /// 双网抢水（老板 12-10 深夜口述令 3/6/7/11/12）：三备阶段最多 6 路——双网放行时同源
 /// 主网/第二网各一路（源数×2），net1 用第二网绑定抓取器、票种源经第二取票口取本网卡票
 /// （防盗链绑 IP 不共用）；SetSecondNetAllowed 闸沿进退（收闸弃装 net1 路，放行补装）。
@@ -17,7 +17,8 @@ public sealed class TripleStandbyPool : IAsyncDisposable
     public const int MinCap = 1;
     /// <summary>池容量上限（双网抢水令 3「三备阶段最多 6 路」：2 源 4 路、3 源 6 路）。</summary>
     public const int MaxCap = 6;
-    /// <summary>竞速超时出厂值（方案档五.2）：三路 15 秒均未就绪→报「频道暂不可用」+后台继续攒水重试。</summary>
+    /// <summary>竞速超时封顶（方案档五.2；12-11 老板令改水位账判活后仅作极端收口——
+    /// 冠军未宣布全池零增长提前判死，冠军宣布后真活一直装不上才吃满窗）：报「频道暂不可用」+后台继续攒水重试。</summary>
     public static readonly TimeSpan RaceTimeout = TimeSpan.FromSeconds(15);
 
     private readonly Func<SourceInfo, SegmentFetcher> _fetcherFactory;
@@ -197,6 +198,8 @@ public sealed class TripleStandbyPool : IAsyncDisposable
 
     private void OnRouteReady(object? sender, StandbyWater route)
     {
+        // 连死账清零（首死重连令 12-12）：路就绪=真缓过来，之后再死算新一轮首死
+        lock (DeadStreakByUrl) DeadStreakByUrl[route.Source.Url] = 0;
         // 闸四修复（P1-5）：检查+置位合并为一次 CAS，双路同时就绪只放一条宣布冠军
         if (Interlocked.CompareExchange(ref _winnerAnnounced, 1, 0) != 0) return;
         try { WinnerReady?.Invoke(this, route); }
@@ -229,10 +232,63 @@ public sealed class TripleStandbyPool : IAsyncDisposable
         PromoteReplacement(route);
     }
 
-    /// <summary>补位（铁律 9＋双网抢水令 5/6/7）：死槽先同源同网静默重连（令 6「哪张网断了重连
-    /// 哪张」，封顶 2 次、60 秒间隔重计），超封顶走既有补位晋升——死路即时除账弃装；族释放改判
-    /// 「无存活同族路才释放」（双网同源两路不误放族，防外族源挤进同族）；晋升路保持死路网序
-    /// （net1 候选须直连源或第二取票口在位，令 7 防盗链绑 IP）；耗尽→上抛（会话重装载死源带退避）。</summary>
+    // ============ 死源处置（2026-12-12 令改「首死重连、连死冷却」） ============
+    // 首次判死：立即同源同网静默重连——瞬时抖动不罚 5 分钟白等；重连后再死（连死）才入 5 分钟
+    // 冷却（进程级，跨池重建存活）：期内同源同网静默重连不回池——防双源台另一源死时两条路撞墙
+    // 空转；期满轻量探针试活（3 秒封顶），活才回池，探死重记冷却。连死账挂路就绪沿清零
+    // （Ready=真缓过来，之后再死算新一轮首死）。晋升其他候选不受冷却管；主路会话重装载口径不动。
+    private static readonly TimeSpan DeadCooldown = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(3);
+    private static readonly Dictionary<string, long> DeadCooldownUntilMs = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, int> DeadStreakByUrl = new(StringComparer.Ordinal); // 连死账（进程级）
+
+    /// <summary>冷却期满回池任务：期满探活，活才重建死源路（池已弃装/容量满则放弃）。</summary>
+    private async Task CooldownRebuildAsync(StandbyWater deadRoute)
+    {
+        var url = deadRoute.Source.Url;
+        while (true)
+        {
+            long until;
+            lock (DeadCooldownUntilMs) until = DeadCooldownUntilMs.TryGetValue(url, out var u) ? u : 0;
+            var remainMs = until - _clock.GetTimestampMs();
+            if (remainMs <= 0) break;
+            await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(remainMs, 1_000))).ConfigureAwait(false);
+            lock (_lock) if (_disposed) return;
+        }
+        bool alive;
+        try
+        {
+            using var probeCt = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken.None);
+            probeCt.CancelAfter(ProbeTimeout);
+            await StandbyHttpFetcher.Fetch(new Uri(url), StandbyWater.ParseHeaders(deadRoute.Source.Headers), probeCt.Token)
+                .ConfigureAwait(false);
+            alive = true;
+        }
+        catch { alive = false; }
+        if (!alive)
+        {
+            lock (DeadCooldownUntilMs)
+                DeadCooldownUntilMs[url] = _clock.GetTimestampMs() + (long)DeadCooldown.TotalMilliseconds;
+            return;
+        }
+        await RebuildDeadRouteAsync(deadRoute).ConfigureAwait(false);
+    }
+
+    /// <summary>首死立即重连（同源同网）：池未弃装且有余位才回，满位交晋升补槽。</summary>
+    private async Task RebuildDeadRouteAsync(StandbyWater deadRoute)
+    {
+        lock (_lock)
+        {
+            if (_disposed || _routes.Count >= _cap) return;   // 池已弃装或容量满：不回池
+        }
+        await StartReplacementAsync(deadRoute.Source, deadRoute.NetworkIndex).ConfigureAwait(false);
+    }
+
+    /// <summary>补位（铁律 9＋双网抢水令 5/6/7）：死槽处置按「首死重连、连死冷却」口径（令 6
+    /// 「哪张网断了重连哪张」；首死立即同源同网重连顶槽不烧候选，连死入 5 分钟冷却并晋升新候选
+    /// 补槽）——死路即时除账弃装；族释放改判「无存活同族路才释放」（双网同源两路不误放族，防外族
+    /// 源挤进同族，首死重连沿族账不动）；晋升路保持死路网序（net1 候选须直连源或第二取票口在位，
+    /// 令 7 防盗链绑 IP）；耗尽→上抛（会话重装载死源带退避）。</summary>
     private void PromoteReplacement(StandbyWater deadRoute)
     {
         lock (_lock)
@@ -242,12 +298,23 @@ public sealed class TripleStandbyPool : IAsyncDisposable
         }
         _ = deadRoute.DisposeAsync().AsTask();   // 死路弃装（幂等，事件已发不再重复）
 
-        // 令 6「哪张网断了重连哪张（同源同网）」：先静默重连原源原网，不换源不换网
-        if (TryTakeSlotRebuild(deadRoute))
+        // 死源处置（2026-12-12 令「首死重连、连死冷却」）：首死立即同源同网静默重连顶槽——槽位由
+        // 重连路自己补上，不烧新候选；连死才入 5 分钟冷却（期满探针试活，活才回池）并晋升新候选补槽。
+        // 主路会话重装载口径不动。
+        int deadStreak;
+        lock (DeadStreakByUrl)
         {
-            _ = Task.Run(() => StartReplacementAsync(deadRoute.Source, deadRoute.NetworkIndex));
+            DeadStreakByUrl.TryGetValue(deadRoute.Source.Url, out deadStreak);
+            DeadStreakByUrl[deadRoute.Source.Url] = deadStreak + 1;
+        }
+        if (deadStreak == 0)
+        {
+            _ = Task.Run(() => RebuildDeadRouteAsync(deadRoute));   // 首死：立即重连，不罚白等
             return;
         }
+        lock (DeadCooldownUntilMs)
+            DeadCooldownUntilMs[deadRoute.Source.Url] = _clock.GetTimestampMs() + (long)DeadCooldown.TotalMilliseconds;
+        _ = Task.Run(() => CooldownRebuildAsync(deadRoute));    // 连死：入冷却，期满探活回池
 
         SourceInfo? promoted;
         lock (_lock)
@@ -271,27 +338,6 @@ public sealed class TripleStandbyPool : IAsyncDisposable
             return;
         }
         _ = Task.Run(() => StartReplacementAsync(promoted, deadRoute.NetworkIndex));   // 晋升路保持死路网序
-    }
-
-    /// <summary>同源同网静默重连封顶账（令 5/6）：每槽最多 2 次，60 秒间隔重计（用池内时钟）。</summary>
-    private const int MaxSlotSilentRebuilds = 2;
-    private const long SlotRebuildIntervalMs = 60_000;
-    private readonly Dictionary<string, (int Count, long WindowStartMs)> _slotRebuilds = new();
-
-    /// <summary>取静默重连名额（令 6）：同源同网槽位封顶内返回 true 并记账。</summary>
-    private bool TryTakeSlotRebuild(StandbyWater deadRoute)
-    {
-        lock (_lock)
-        {
-            if (_disposed) return false;
-            var key = $"{deadRoute.Source.SourceId}:{deadRoute.NetworkIndex}";
-            var nowMs = _clock.GetTimestampMs();
-            var (count, windowStart) = _slotRebuilds.TryGetValue(key, out var acc) ? acc : (0, nowMs);
-            if (nowMs - windowStart >= SlotRebuildIntervalMs) (count, windowStart) = (0, nowMs);   // 间隔重计
-            if (count >= MaxSlotSilentRebuilds) return false;
-            _slotRebuilds[key] = (count + 1, windowStart);
-            return true;
-        }
     }
 
     /// <summary>补位路起跑（静默重连与晋升共用）：建路入池即异步起跑，起跑失败交死亡账走再补位。</summary>
@@ -359,11 +405,43 @@ public sealed class TripleStandbyPool : IAsyncDisposable
         }
     }
 
-    /// <summary>竞速超时看护：超时窗内冠军未确认装载→报超时沿；池不散，后台继续攒水重试（方案档五.2）。
+    /// <summary>竞速超时看护（12-11 老板令「状态+循环判定」「等就是白等」）：不再一次性干等满窗——
+    /// 循环每拍（状态巡检间隔旋钮）读全池水位账：任一路水位在涨/就绪路数在涨/补位进路=真活，刷新观察锚点；
+    /// 冠军未宣布且全池零增长超过观察窗（同吃帧停自愈线旋钮，不另立数值）→提前报超时沿判死重建。
+    /// 冠军已宣布后竞速已定，剩余问题交会话层帧账判活，本看护只留竞速超时封顶收口
+    /// （真活一直装不上的极端场景）。池不散，后台继续攒水重试（方案档五.2）。
     /// 判据用装载确认账而非宣布账：冠军宣布了但没装上（装载失败未退账的旧缺陷）也照报，不哑火。</summary>
     private async Task WatchRaceTimeoutAsync()
     {
-        await Task.Delay(_options.RaceTimeout).ConfigureAwait(false);
+        long capMs = (long)_options.RaceTimeout.TotalMilliseconds;
+        long tickMs = Math.Max(1, _options.StateLoopTickMs);
+        long windowMs = _options.DrawnNoFrameHealMs;
+        long elapsedMs = 0, staleMs = 0;
+        long lastWaterSum = -1;
+        int lastReadyCount = -1, lastRouteCount = -1;
+        while (!_disposed && !Volatile.Read(ref _winnerLoadConfirmed) && elapsedMs < capMs)
+        {
+            await Task.Delay((int)tickMs).ConfigureAwait(false);
+            if (_disposed || Volatile.Read(ref _winnerLoadConfirmed)) return;
+            elapsedMs += tickMs;
+            staleMs += tickMs;
+            List<StandbyWater> routes;
+            lock (_lock) routes = _routes.ToList();
+            int readyCount = routes.Count(r => r.IsReady);
+            long waterSum = routes.Sum(r => r.WaterMs);
+            // 真活判据：进路（补位）/就绪沿/水位在涨，任一即刷新锚点（首拍必刷，账从首拍起算）
+            if (routes.Count > lastRouteCount || readyCount > lastReadyCount || waterSum > lastWaterSum)
+                staleMs = 0;
+            lastWaterSum = waterSum;
+            lastReadyCount = readyCount;
+            lastRouteCount = routes.Count;
+            // 冠军未宣布（竞速未定）才吃水位判活；已宣布交会话帧账，只吃封顶
+            if (Volatile.Read(ref _winnerAnnounced) == 0 && staleMs >= windowMs)
+            {
+                try { RaceTimedOut?.Invoke(this, EventArgs.Empty); } catch { /* 通知失败不拖垮重试 */ }
+                return;
+            }
+        }
         if (_disposed || Volatile.Read(ref _winnerLoadConfirmed)) return;
         try { RaceTimedOut?.Invoke(this, EventArgs.Empty); } catch { /* 通知失败不拖垮重试 */ }
     }

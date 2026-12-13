@@ -79,9 +79,6 @@ public static class AppHost
         {
             await SeedBuiltinChannelsAsync(ct).ConfigureAwait(false);
             await Hub.Initializer.SeedBuiltinAsync(ct).ConfigureAwait(false); // 随包种子文件（如有）幂等补灌
-            await SeedBackupSourcesAsync(ct).ConfigureAwait(false); // 探源班备源种子（幂等，同名只补源；覆盖装升级也生效）
-            await SeedAuditSourcesAsync(ct).ConfigureAwait(false); // 并源批种子（老板 12-03 令「落码」：248 台 276 源，同流异名去重后口径，幂等只补源）
-            await SeedAuditSourcesBAsync(ct).ConfigureAwait(false); // 补源批种子（老板 12-03 21:4x 令「赶紧收录」：探源班 57 条抽帧坐实源，幂等只补源）
             await SeedBuiltinFeedsAsync(ct).ConfigureAwait(false); // 内置订阅合集登记（幂等，按 URL 去重）
             // 黑名单清退（vc17 按老板铁令重做）：只剔实测坐实的死源/广告源主机族，
             // 不做「不在种子并集就删」的覆盖式对账（vc16 整族剔除误伤活源已实锤）。
@@ -234,7 +231,7 @@ public static class AppHost
                 await Services.GetRequiredService<IPreheatService>().WarmupAsync(ids, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { }
-            catch (Exception preheatEx) { SessionTrace.Emit($"[预热] 常看预热失败不挡启动：{preheatEx.Message}"); } // 全量审核 2026-12-08：空吞补 trace
+            catch (Exception preheatEx) { SessionTrace.Emit($"[预热] 常看预热失败不挡启动：{preheatEx.Message}", detail: true); } // 全量审核 2026-12-08：空吞补 trace
         }, ct);
     }
 
@@ -263,8 +260,9 @@ public static class AppHost
 
     /// <summary>灌种/清退逻辑口径版本：改灌种或清退逻辑（非种子数据）时递增，触发全量重灌。
     /// 2（2026-12-02 养源接线批）：内置源插队前排（公开聚合降级为补充）+ 测速样本列旧库补列。
-    /// 3（2026-12-08 分类归位批）：种子合并随种子归位内置台分类（CCTV系归央视，老板令）。</summary>
-    private const int SeedLogicVersion = 3;
+    /// 3（2026-12-08 分类归位批）：种子合并随种子归位内置台分类（CCTV系归央视，老板令）。
+    /// 4（2026-12-13 台号重排批）：种子带定稿台号，升级装机旧库内置台 sort_order 随种子归位。</summary>
+    private const int SeedLogicVersion = 4;
     /// <summary>内置订阅合集（老板 11-26 拍板「只做内置订阅」）：旧线沿用地址登记成内置 feed。</summary>
     private static readonly (string Name, string Url)[] BuiltinFeedList =
     [
@@ -280,9 +278,6 @@ public static class AppHost
         var payload = string.Join("\n",
             SeedLogicVersion,
             BuildChannelsSeedJson(),
-            ReadBackupSeedJson() ?? "",
-            ReadAuditSeedJson() ?? "",
-            ReadAuditSeedBJson() ?? "",
             string.Join("|", BuiltinFeedList.Select(f => f.Url)),
             string.Join("|", BuiltinSeed.BlockedSourceHosts),
             BuiltinSeed.CgtnEspanolHost + "|" + BuiltinSeed.CgtnEspanolChannel);
@@ -309,77 +304,6 @@ public static class AppHost
         }
     }
 
-    /// <summary>探源班备源种子灌库（2026-12-02 老板令「把新的种子数据更新进去」）：
-    /// 嵌入资源 BuiltinBackupSeed.json（探源班四仓库聚合探活产物：33 台补源 + 5 新台 46 条活源），
-    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台。
-    /// 条件化后仅在种子指纹变化时执行（覆盖装升级也能补进新源）。</summary>
-    private static async Task SeedBackupSourcesAsync(CancellationToken ct)
-    {
-        var json = ReadBackupSeedJson();
-        if (json is null) return;
-        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
-    }
-
-    /// <summary>读嵌入资源 BuiltinBackupSeed.json（纯读取不落库；指纹计算与灌库共用）。</summary>
-    private static string? ReadBackupSeedJson()
-    {
-        var asm = typeof(AppHost).Assembly;
-        var name = asm.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith("BuiltinBackupSeed.json", StringComparison.Ordinal));
-        if (name is null) return null;
-        using var stream = asm.GetManifestResourceStream(name)!;
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
-    }
-
-    /// <summary>并源批种子灌库（老板 2026-12-03 令「落码去，出两个版本的手机版」）：
-    /// 嵌入资源 BuiltinAuditSeed1203.json（老订阅池 280 条探活源帧证认台产物：244 新台 + 8 现有台补源 13 条；
-    /// 分类按老板 12-03 19:56 令——只新增「海外」一类，其余并入央视/专项/省台/城市台），
-    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台；源名随种子落库（钳 8 字）。</summary>
-    private static async Task SeedAuditSourcesAsync(CancellationToken ct)
-    {
-        var json = ReadAuditSeedJson();
-        if (json is null) return;
-        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
-    }
-
-    /// <summary>读嵌入资源 BuiltinAuditSeed1203.json（纯读取不落库；指纹计算与灌库共用）。</summary>
-    private static string? ReadAuditSeedJson()
-    {
-        var asm = typeof(AppHost).Assembly;
-        var name = asm.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith("BuiltinAuditSeed1203.json", StringComparison.Ordinal));
-        if (name is null) return null;
-        using var stream = asm.GetManifestResourceStream(name)!;
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
-    }
-
-    /// <summary>补源批种子灌库（老板 2026-12-03 21:4x 令「赶紧收录」）：嵌入资源 BuiltinAuditSeed1203b.json
-    /// （探源班 57 条抽帧坐实源：央视主链 15、央视专版 13、卫视 5、市县地方台 19、海外 5；
-    /// 含原排除组翻案收录 7 条。分类按既有口径——只新增「海外」一类，其余并入央视/专项/省台/城市台），
-    /// 走幂等合并通道——同名频道只补源不覆盖用户处置，新台按种子类别建台；源名随种子落库（钳 8 字）。
-    /// 打通方式口径（老板 12-03 21:42 令「保证收录就能用」）：本批 57 条均为直连 HLS（含带鉴权参数的
-    /// 直连地址），无需动态取票，TicketKind 落 direct；后续如收录需动态取票的源，按票种扩展适配。</summary>
-    private static async Task SeedAuditSourcesBAsync(CancellationToken ct)
-    {
-        var json = ReadAuditSeedBJson();
-        if (json is null) return;
-        await BuiltinSeed.ApplyAsync(Hub.Db, json, ct).ConfigureAwait(false);
-    }
-
-    /// <summary>读嵌入资源 BuiltinAuditSeed1203b.json（纯读取不落库；指纹计算与灌库共用）。</summary>
-    private static string? ReadAuditSeedBJson()
-    {
-        var asm = typeof(AppHost).Assembly;
-        var name = asm.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith("BuiltinAuditSeed1203b.json", StringComparison.Ordinal));
-        if (name is null) return null;
-        using var stream = asm.GetManifestResourceStream(name)!;
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd(); // 嵌入资源内存读取，同步直读（不绕异步）
-    }
-
     /// <summary>内置台单素材灌库：Shim.ChannelTable 逐字素材转种子 JSON，走幂等合并通道。
     /// vc10 修「秒断」根子①：票种随种子落库（ysp_ckey/cztv_page/…），Web 取票口不再被当直连。
     /// 条件化后仅在种子指纹变化时执行（首库/升级装机必灌，票种回补口径保持）。</summary>
@@ -396,6 +320,12 @@ public static class AppHost
             {
                 name = c.Name,
                 category = c.CategoryName,
+                // 台号随种子落库（老板 12-13 令「台号就是台号」）：Build() 已按定稿清单序赋 Number 1..269，
+                // 落 channel_no 独立字段（不占 sort_order——sort_order 只管列表序）；升级装机靠它把旧库台号归位。
+                channelNo = c.Number,
+                // 种子稳定键（整改 2026-12-13 令）：静态表锚 Id（c_cctv1 形态）随种子落库，
+                // 内置台身份挂它——台名改名不再丢身份、灌种不再重号。
+                seedKey = c.Id,
                 sources = c.SourceEndpoints.Select(e => new
                 {
                     url = e.Url,

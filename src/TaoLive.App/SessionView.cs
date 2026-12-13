@@ -74,12 +74,14 @@ public sealed class MainPlaybackManager
             _pendingPinUrl = pinUrl;
             return;
         }
-        var id = ChannelIdMap.ResolveId(channel.Name);
+        // 整改（老板 2026-12-13 令「业务字段不当主键」）：换台投递优先挂库频道主键（DbId），
+        // 台名映射只作静态兜底表频道（DbId=0，库未灌入）的过渡通道。
+        var id = channel.DbId > 0 ? channel.DbId : ChannelIdMap.ResolveId(channel.Name);
         if (id is null)
         {
             // vc3 真机修 2026-12-02：映射未加载（启动早期/InitAsync 未完成）不静默丢——挂起待 Ready 冲账；
             // 映射已加载仍查无此台（订阅未同步完）：维持原口径不误投旧台
-            if (!ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
+            if (channel.DbId <= 0 && !ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
             else onRejected?.Invoke(channel, channel.Name); // 静默丢弃补信号（老板令 12-04）：端壳对账回写，不让高亮说谎
             return;
         }
@@ -227,7 +229,7 @@ public sealed class MainPlaybackManager
             {
                 // vc3 真机修 2026-12-02：原静默吞——映射加载失败无任何痕迹，换台全丢查无第一手原因。
                 // 落会话日志（端壳 Sink 接崩溃日志页），失败后按未加载走，换台时挂起待冲账
-                TaoLive.Session.SessionTrace.Emit($"[映射] 频道映射加载失败：{ex.Message}");
+                TaoLive.Session.SessionTrace.Emit($"[映射] 频道映射加载失败：{ex.Message}", detail: true);
             }
         }
 
@@ -295,8 +297,6 @@ public sealed class SessionView
     public bool StartupGateOpened => _session is L3Session p && p.StartupGateOpened;
     /// <summary>出画账透传（绿点重建恢复 2026-12-09）：壳重建后圆点对账用——出过画且在播即翻绿。</summary>
     public bool EverDrawn => _session is L3Session p && p.EverDrawn;
-    /// <summary>当前源冷却账（vc177 断粮快切口径）：近期内核报错=源已知断供。</summary>
-    public bool CurrentSourceCooling => _session is L3Session p && p.CurrentSourceCooling;
     /// <summary>最近内核错误是否内部渲染类（判死改真）：失败终态沿健康账红叉分诊读数。</summary>
     public bool LastFaultInternal => _session is L3Session p && p.LastFaultInternal;
     /// <summary>底层播放内核（端壳诊断口：类型判别/扩展能力经此取用）。</summary>

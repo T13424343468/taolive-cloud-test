@@ -92,7 +92,7 @@ public partial class MainActivity
                     var url = await _resolver.ResolveAsync(endpoint, ch.Id, ch.Name).ConfigureAwait(false);
                     if (string.IsNullOrEmpty(url))
                     {
-                        CrashNet.Record($"[预热] {ch.Name} 备线票焐热未成照常走既有自救");
+                        CrashNet.Record($"[预热] {ch.Name} 备线票焐热未成照常走既有自救", detail: true);
                         return;
                     }
                     // 日志瘦身令 2026-12-06：焐热完成属正常进展，不落账（焐热未成仍落账）
@@ -101,7 +101,7 @@ public partial class MainActivity
             }
             catch (Exception ex)
             {
-                CrashNet.Record($"[预热] {ch.Name} 备线票焐热未成照常走既有自救：{ex.Message}");
+                CrashNet.Record($"[预热] {ch.Name} 备线票焐热未成照常走既有自救：{ex.Message}", detail: true);
             }
         });
     }
@@ -139,7 +139,7 @@ public partial class MainActivity
                 StartActivity(new Intent(action));
                 return;
             }
-            catch (Exception ex) { CrashNet.Record($"[设置跳转] 打开系统设置失败降级下一级：{ex.Message}"); } // 第11轮 P3修：原标签「[MemoryLevel] 内存分级调不动…」系复制粘贴残留，跳系统设置失败被记成内存分级账，台账误导诊断
+            catch (Exception ex) { CrashNet.Record($"[设置跳转] 打开系统设置失败降级下一级：{ex.Message}", detail: true); } // 第11轮 P3修：原标签「[MemoryLevel] 内存分级调不动…」系复制粘贴残留，跳系统设置失败被记成内存分级账，台账误导诊断
         }
         ShowToast("请在手机系统设置中调整该权限"); // 手机版口径：无遥控器，指引系统设置
     }
@@ -326,6 +326,7 @@ public partial class MainActivity
     /// vc141 老板令（2026-11-28「打开文件改一键复制」）：📄 钮改复制当前日志——后台读日志尾扫（64KB 截尾，
     /// 与崩溃页签同口径），主线程写系统剪贴板 + Toast「已复制」；无日志文件给「暂无日志文件」不裸崩。
     /// 原「打开源文件」出口（LogProvider 系统查看器）随令退役。
+    /// 2026-12-12 日志瘦身令：复制给全量（含详级行）——页面显示过滤详级，复制不过滤，取证不丢。
     /// </summary>
     private void CopyDiagLog()
     {
@@ -347,7 +348,7 @@ public partial class MainActivity
                     }
                     catch (Exception ex)
                     {
-                        CrashNet.Record($"[诊断] 复制日志失败：{ex.Message}");
+                        CrashNet.Record($"[诊断] 复制日志失败：{ex.Message}", detail: true);
                         ShowToast("复制失败，请重试");
                     }
                 });
@@ -355,7 +356,7 @@ public partial class MainActivity
         }
         catch (Exception ex)
         {
-            CrashNet.Record($"[诊断] 复制日志失败：{ex.Message}");
+            CrashNet.Record($"[诊断] 复制日志失败：{ex.Message}", detail: true);
             ShowToast("复制失败，请重试");
         }
     }
@@ -386,7 +387,7 @@ public partial class MainActivity
         }
         catch (Exception ex)
         {
-            CrashNet.Record($"[诊断] 打开目录失败：{ex.Message}");
+            CrashNet.Record($"[诊断] 打开目录失败：{ex.Message}", detail: true);
             ShowToast("打开失败，请重试");
         }
     }
@@ -407,7 +408,7 @@ public partial class MainActivity
             {
                 text = _diagTab switch
                 {
-                    0 => BuildRunStats(ReadLogTailSafe(1024 * 1024)),
+                    0 => BuildRunStats(DiagLog.FilterEssential(ReadLogTailSafe(1024 * 1024))), // 详级过滤：统计只算必要日志（2026-12-12 日志瘦身令）
                     1 => ReadCrashTail(),
                     _ => BuildDiagChecklist(),
                 };
@@ -458,13 +459,15 @@ public partial class MainActivity
         return path.Exists() ? ReadLogTail(path.AbsolutePath!, maxBytes) : "（暂无运行台账）";
     }
 
-    /// <summary>崩溃日志尾扫：64KB 截尾视图。</summary>
+    /// <summary>崩溃日志尾扫：64KB 截尾视图。2026-12-12 日志瘦身令：详级行（设计内降级/兜底）
+    /// 页面不显示，只显示必要日志；一键复制（CopyDiagLog）不走此过滤，全量含详级。</summary>
     private string ReadCrashTail()
     {
         var path = new Java.IO.File(FilesDir!, "taolive_crash.log");
         if (!path.Exists()) return "（暂无崩溃日志）";
         var text = ReadLogTail(path.AbsolutePath!, 64 * 1024);
-        return text.Length > 16000 ? "…\n" + text[^16000..] : text;
+        text = text.Length > 16000 ? "…\n" + text[^16000..] : text;
+        return DiagLog.FilterEssential(text); // 详级过滤：页面只显示必要（2026-12-12 日志瘦身令）
     }
 
     // ---- vc141 老板令「日志按 v26 原型分级别样式」（2026-11-28）：只加类型与颜色字母缩写，其它保持现状 ----
@@ -1152,6 +1155,7 @@ public partial class MainActivity
         int smoothStall = 0;
         int videoIdle = 0, failover = 0; string lastFailover = "";
         int connFail = 0, playerErr = 0, ticketFail = 0, uncaught = 0;
+        int switches = 0; string lastSwitch = "";
         foreach (var raw in log.Split('\n'))
         {
             var line = raw.TrimEnd();
@@ -1159,14 +1163,16 @@ public partial class MainActivity
             else if (line.Contains("[画面平稳]")) smoothStall++; // 同令：正常帧间隔行不落账，此行只剩疑似卡顿的
             else if (line.Contains("[视频停滞]")) videoIdle++;
             else if (line.Contains("[换源黑屏]")) { failover++; lastFailover = line[(line.IndexOf("[换源黑屏]", StringComparison.Ordinal) + 6)..].Trim(); }
+            else if (line.Contains("[换台]")) { switches++; lastSwitch = line; } // 换台落账（12-13 深夜令）：台账有活气
             else if (line.Contains("(player error", StringComparison.Ordinal)) playerErr++;
             else if (line.Contains("[ConnectFailure]")) connFail++;
             else if (line.Contains("[取票]")) ticketFail++; // 同令：取票成功行不落账，此行只剩失败/退避/坏票
             else if (line.Contains("未捕获异常")) uncaught++;
         }
-        // 日志瘦身令 2026-12-06：正常行不落账，统计只出异常读数
+        // 日志瘦身令 2026-12-06：正常行不落账，统计只出异常读数；换台行 12-13 深夜令恢复落账
         return
             "—— 播放流畅（近期台账）——\n" +
+            $"换台：{switches} 次（最近：{lastSwitch}）\n" +
             $"起播窗卡顿：{startupStall} 次 · 平稳轮询疑点：{smoothStall} 轮\n" +
             $"视频停滞（白屏只出声排查锚点）：{videoIdle} 次\n" +
             $"换源恢复出画：{failover} 次（{lastFailover}）\n\n" +
@@ -1280,7 +1286,7 @@ public partial class MainActivity
             CloseSettingsPanel();
             close.RequestFocus();
         }
-        catch (Exception ex) { CrashNet.Record($"[关于] 打开失败：{ex.Message}"); ShowToast("关于打开失败"); }
+        catch (Exception ex) { CrashNet.Record($"[关于] 打开失败：{ex.Message}", detail: true); ShowToast("关于打开失败"); }
     }
 
     private void CloseLicensePanel()
@@ -1388,7 +1394,7 @@ public partial class MainActivity
             StartDiagLiveRefresh(); // 页面开着定时重读（老板 2026-12-10 令）：新写入日志 2 秒内上屏
             if (_diagTabs.Count > 0) _diagTabs[0].RequestFocus();
         }
-        catch (Exception ex) { CrashNet.Record($"[诊断] 打开失败：{ex.Message}"); ShowToast("诊断日志打开失败"); }
+        catch (Exception ex) { CrashNet.Record($"[诊断] 打开失败：{ex.Message}", detail: true); ShowToast("诊断日志打开失败"); }
     }
 
     /// <summary>topbar 常驻钮统一样式（vc119 老板令：emoji 字符退场改 BarIconView 几何自绘——
@@ -1583,7 +1589,7 @@ public partial class MainActivity
                 });
             });
         }
-        catch (Exception ex) { CrashNet.Record($"[统计] 打开失败：{ex.Message}"); ShowToast("运行统计打开失败"); }
+        catch (Exception ex) { CrashNet.Record($"[统计] 打开失败：{ex.Message}", detail: true); ShowToast("运行统计打开失败"); }
     }
 
     private void CloseStatsPanel()
@@ -1696,6 +1702,10 @@ public partial class MainActivity
     private static readonly int[] AdvBufStartSteps = { 600, 800, 1000, 1200, 1500, 2000, 3000, 7000 };
     private static readonly int[] AdvBufOngoingSteps = { 8000, 15000, 30000, 45000, 60000 };
     private static readonly int[] AdvBufMaxSteps = { 60000, 120000, 240000, 0 }; // 0=不限制哨兵（Foundation.MaxBufferUnlimitedSentinelMs）
+    // 状态循环两判据（老板 2026-12-11 令「状态＋循环判定」+「有旋钮的必须用旋钮值」；毫秒存档，界面按秒展示。
+    // 12-11 追令「首帧定胜负」：装载推进线数值判据整个摘除，界面与代码不再有此机制）
+    private static readonly int[] AdvStateLoopSteps = { 250, 500, 1000 }; // 拍间隔：半秒一拍出厂，250ms 更勤/1s 更省
+    private static readonly int[] AdvHealSteps = { 2000, 3000, 4000, 6000, 8000, 10000 }; // 帧停自愈线
 
     /// <summary>毫秒→秒文案：整秒不带小数，非整秒保留一位（1.2 秒口径）。</summary>
     private static string MsSecText(long ms) => ms % 1000 == 0 ? $"{ms / 1000}" : (ms / 1000.0).ToString("0.#");
@@ -1711,6 +1721,8 @@ public partial class MainActivity
         PlaybackSession.FailoverCapOverride = AdvancedTuning.FailoverCapPerMin;
         PlaybackSession.WeakFillFloorOverride = Math.Min(7000, AdvancedTuning.LiveLagSec * 500);
         PlaybackSession.FatalErrorStreakCapOverride = AdvancedTuning.SelfHealFailGate; // 断流重试次数（老板 12-03 令：判据与提示同吃真实设置变量）
+        PlaybackSession.StateLoopTickOverride = AdvancedTuning.StateLoopTickMs; // 状态循环拍间隔（老板 12-11 令「有旋钮的必须用旋钮值」）
+        PlaybackSession.DrawnNoFrameHealOverride = AdvancedTuning.DrawnNoFrameHealMs; // 出画后无帧自愈线
         if (AppHost.Scheduler is { } sched)
         {
             sched.StarveProbeMs = AdvancedTuning.StarveProbeSec * 1000;
@@ -1768,7 +1780,7 @@ public partial class MainActivity
                 // vc119 老板令（触发点令）：标题与说明整块可点——说明行同样挂弹层，点哪儿都触发
                 var row = new TextView(this) { TextSize = UiScale.Item };
                 row.SetTextColor(Color.ParseColor("#F7F5EE"));
-                row.SetPadding(Dp(24), Dp(8), Dp(24), Dp(2)); // vc137 老板令（「每一行元素压缩一点 不要出现滚动条」）：行上下距 12/4→8/2
+                row.SetPadding(Dp(24), Dp(6), Dp(24), Dp(2)); // vc137 老板令（「每一行元素压缩一点 不要出现滚动条」）：行上下距 12/4→8/2；12-11 分块令再压 8→6 给分组标题腾空间
                 row.Focusable = true;
                 InkTranslucency.ApplyReadabilityShadow(row);
                 row.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur, isDefault);
@@ -1777,7 +1789,7 @@ public partial class MainActivity
                 var sub = new TextView(this) { Text = desc, TextSize = UiScale.Caption };
                 sub.SetTextColor(Color.ParseColor(InkTranslucency.TextSecondary));
                 InkTranslucency.ApplyReadabilityShadow(sub);
-                sub.SetPadding(Dp(24), 0, Dp(24), Dp(6)); // vc137 老板令：说明底距 10→6，滚动能力保留
+                sub.SetPadding(Dp(24), 0, Dp(24), Dp(4)); // vc137 老板令：说明底距 10→6，滚动能力保留；12-11 分块令再压 6→4
                 sub.Click += (_, _) => ShowGearSheet(valueText(), steps, gearLabel, set, cur, isDefault); // vc119：说明也可点
                 body.AddView(sub);
 
@@ -1791,12 +1803,24 @@ public partial class MainActivity
                 Refresh();
             }
 
+            // 12-11 老板令「进阶调优内的旋钮也应该做 按类分块 优化空间」：旋钮按类分组，轻量小标题（小字+紧凑留白），
+            // 行距同步压缩保证一屏装下完整页；ScrollView 滚动保留，后续加旋钮直接挂对应组。
+            void AddSectionHeader(string title)
+            {
+                var head = new TextView(this) { Text = title, TextSize = UiScale.Caption };
+                head.SetTextColor(Color.ParseColor("#C9D6E2"));
+                InkTranslucency.ApplyReadabilityShadow(head);
+                head.SetPadding(Dp(24), Dp(6), Dp(24), Dp(2));
+                body.AddView(head);
+            }
+
             // 旋钮账（vc12 死旋钮清理令「死的就去掉」）：自愈门槛/自愈回探/重试节奏/预取库存四行拆除——
             // 均无现役消费点（详见 vc12 交付单），属性保留仅作 Shim 编译依赖；现役旋钮如下。
             // 预防换源灵敏度/防快切闸改档后 PushTuningToRuntime 下发 L3（老板 2026-12-02 令「没接线的全部接线」）。
             // 旋钮⑥口径差修复（方案④，自决=改 UI 说明文案不动内核）：本旋钮实际只喂预防性换源
             // 触发线（弱灌线=min(7s, 档位×0.5s)），起播定位由内核按源窗口自动取最深、
             // 不随此档——原「播放落后」行名与说明误导口径，改「预防性换源灵敏度」如实告知。
+            AddSectionHeader("换线调度");
             AddTuningRow("换备线多勤快：越小越勤越抗卡",
                 AdvLagSecSteps,
                 () => $"预防换源灵敏度：{AdvancedTuning.LiveLagSec}",
@@ -1811,6 +1835,7 @@ public partial class MainActivity
                 () => AdvancedTuning.FailoverCapPerMin, v => v == AdvancedTuning.DefaultFailoverCapPerMin);
             // 断流重试次数（老板 12-03 令接回旋钮）：出画后连续致命错误判死档——判据（会话层停止重试收口）
             // 与提示（空态「自动重试中（X/N）」分母）同吃这一个真实设置变量，不写死（vc12 拆的是死旋钮，本行有现役消费点）。
+            AddSectionHeader("断流自救");
             AddTuningRow("断流救几次才判死换台",
                 AdvFailGateSteps,
                 () => $"断流重试次数：{FailGateText(AdvancedTuning.SelfHealFailGate)}",
@@ -1832,6 +1857,7 @@ public partial class MainActivity
                 v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, v); PushTuningToRuntime(); },
                 () => AdvancedTuning.StarvePreheatSec, v => v == AdvancedTuning.DefaultStarvePreheatSec);
             // 缓冲三档（老板 2026-12-02 定稿接旋钮）：下发走内核 SetBufferConfigAsync，出厂 7s/30s/120s（老板 12-04 令），上限档含不限制
+            AddSectionHeader("缓冲水位");
             AddTuningRow("缓冲攒几秒才出画面",
                 AdvBufStartSteps,
                 () => $"起播水位：{MsSecText(AdvancedTuning.StartWatermarkMs)} 秒",
@@ -1850,6 +1876,23 @@ public partial class MainActivity
                 v => $"缓冲上限：{MaxBufText(v)}",
                 v => { AdvancedTuning.ApplyBuffer(AdvancedTuning.StartWatermarkMs, AdvancedTuning.OngoingWatermarkMs, v); PushBufferToKernel(); },
                 () => (int)AdvancedTuning.MaxBufferMs, v => v == AdvancedTuning.DefaultMaxBufferMs);
+            // 状态循环两判据（老板 2026-12-11 令「状态＋循环判定」+「有旋钮的必须用旋钮值」+ 12-02 令「没接线的全部接线」；
+            // 12-11 追令「首帧定胜负」：装载推进线数值判据整个摘除，界面与代码不再有此机制——
+            // 装载后见帧才算真赢，帧账零增长判假活切亚军，观察窗同吃帧停自愈线）：
+            // 循环每拍读真实状态统一判定——装载假活切亚军、白屏停太久自愈；改档即时生效，下一拍即吃新值
+            AddSectionHeader("状态循环");
+            AddTuningRow("状态循环多久巡一拍",
+                AdvStateLoopSteps,
+                () => $"状态巡检间隔：{MsSecText(AdvancedTuning.StateLoopTickMs)} 秒",
+                v => $"状态巡检间隔：{MsSecText(v)} 秒",
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, AdvancedTuning.StarvePreheatSec, v, AdvancedTuning.DrawnNoFrameHealMs); PushTuningToRuntime(); },
+                () => AdvancedTuning.StateLoopTickMs, v => v == AdvancedTuning.DefaultStateLoopTickMs);
+            AddTuningRow("白屏停几秒没帧就自愈重建",
+                AdvHealSteps,
+                () => $"帧停自愈线：{MsSecText(AdvancedTuning.DrawnNoFrameHealMs)} 秒",
+                v => $"帧停自愈线：{MsSecText(v)} 秒",
+                v => { AdvancedTuning.Apply(AdvancedTuning.SelfHealFailGate, AdvancedTuning.SelfHealReprobeMs, AdvancedTuning.ListCacheSec, AdvancedTuning.RetryBaseMs, AdvancedTuning.RetryMaxMs, AdvancedTuning.PrefetchWindowSec, AdvancedTuning.LiveLagSec, AdvancedTuning.FailoverCapPerMin, AdvancedTuning.StarveProbeSec, AdvancedTuning.StarvePreheatSec, AdvancedTuning.StateLoopTickMs, v); PushTuningToRuntime(); },
+                () => (int)AdvancedTuning.DrawnNoFrameHealMs, v => v == AdvancedTuning.DefaultDrawnNoFrameHealMs);
 
             var tip = new TextView(this)
             {
@@ -1898,7 +1941,7 @@ public partial class MainActivity
             CloseSettingsPanel();
             close.RequestFocus(); // 默认焦点落「关闭」，防误改
         }
-        catch (Exception ex) { CrashNet.Record($"[进阶调优] 打开失败：{ex.Message}"); ShowToast("进阶调优打开失败"); }
+        catch (Exception ex) { CrashNet.Record($"[进阶调优] 打开失败：{ex.Message}", detail: true); ShowToast("进阶调优打开失败"); }
     }
 
     /// <summary>
@@ -2041,6 +2084,8 @@ public partial class MainActivity
             ?.PutInt("adv_buf_start_ms", (int)AdvancedTuning.StartWatermarkMs) // 缓冲三档（老板令 2026-12-01）
             ?.PutInt("adv_buf_ongoing_ms", (int)AdvancedTuning.OngoingWatermarkMs)
             ?.PutInt("adv_buf_max_ms", (int)AdvancedTuning.MaxBufferMs)
+            ?.PutInt("adv_state_loop_ms", AdvancedTuning.StateLoopTickMs) // 状态循环两判据（老板 12-11 令「有旋钮的必须用旋钮值」；装载推进线已按令摘除）
+            ?.PutInt("adv_heal_ms", (int)AdvancedTuning.DrawnNoFrameHealMs)
             ?.Apply();
     }
 }

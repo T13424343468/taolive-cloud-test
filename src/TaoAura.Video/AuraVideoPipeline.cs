@@ -55,14 +55,14 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     // 全局参数另走 16x16 读回小图（1KB/次），读回开销与采样图分辨率解耦）
     private readonly int _statsSize;
     private const int StatsReadSize = 16;  // 全局参数读回小图（1KB/次，与采样图分辨率解耦）
-    // 统计频率按档位自适应（短板补齐批六刀；vc30 热修降频解渲染线程卡堵）
+    // 统计频率按档位自适应（短板补齐批六刀；vc30 热修降频解渲染线程卡堵；
+    // 2026-12-13 顿感根治再降频：读回强制 GPU 同步，每 5 帧一次=渲染线程周期性被卡一下，
+    // 降到 30/60/30 帧一次（0.5~1 秒一次），画质参数慢半秒无感，顿感先断）
     private int StatsEveryN => _tier switch
     {
-        // vc30 热修（老板令「引擎自己的问题」）：每帧统计+读回卡渲染线程——glReadPixels 强制同步，
-        // 解码器出帧被堵=黑屏/撕裂根因（vc30 真机实锤）。降频到 10/20/30 帧一次，统计图旧值顶格用。
-        AuraTier.HdrFull => 10,
-        AuraTier.HdrGlobal => 20,
-        _ => 5,
+        AuraTier.HdrFull => 30,
+        AuraTier.HdrGlobal => 60,
+        _ => 30,
     };
 
     // 加工站工作尺寸（老板 2026-12-04 令「源是多少就以多少输入」）：跟源走，宿主经引擎灌入视频真实宽高，
@@ -86,6 +86,24 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     private readonly AutoResetEvent _frameEvent = new(false);
     private readonly ManualResetEvent _initDone = new(false);
     private readonly object _disposeLock = new();
+
+    // ③出画节拍器（2026-12-13 老板令「出画跟屏刷新锁死、每帧固定占拍严格循环」，兼容做法不挑屏不插帧）：
+    // Choreographer 独立线程每 vsync 置 _vsyncTick 并记拍点；vsync 在班时渲染循环只等 vsync 拍出画
+    // （帧沿只置账不唤醒渲染，出画时刻锁死到屏刷新沿），出画判据改 PTS 槽位——同槽重复帧不出画（屏保持），
+    // 新槽才真出画；PTS 不可用/无 vsync 退回原帧沿直出。
+    private readonly AutoResetEvent _vsyncTick = new(false);
+    private long _vsyncGen;                                // 拍新鲜度账：每真拍推进一号（滞留拍不推进，防出画相位被拽离刷新沿）
+    private long _lastVsyncNs;                             // 最近 vsync 拍点（Choreographer frameTimeNanos）
+    private bool _vsyncSeen;                               // 收到过 vsync 才启用槽位判据
+    private long _metaAnchorPts;                           // PTS 锚点（ns）
+    private long _metaLastPts;                             // 上一出画帧 PTS（帧时长平滑用）
+    private double _metaLastDrawnSlot = -1;                // 已出画最大槽位
+    private double _metaFrameNs = 1e9 / 60.0;              // 帧时长（PTS 差 0.9/0.1 平滑）
+    private Android.OS.HandlerThread? _vsyncThread;
+    private Android.OS.Handler? _vsyncHandler;
+    private Android.Views.Choreographer? _choreographer;
+    private MetaFrameCallback? _vsyncCallback;
+
 
     private Surface? _pendingTarget;   // 输出面变更（渲染线程应用）
     private bool _pendingDirty;        // 换面请求旗（vc166 刀①）：区分「无请求」与「显式摘面(null)」——
@@ -168,9 +186,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
     // ⑤呼吸感对齐（2026-12-08 老板令 21 项）：加工帧更锐/直出帧偏软的清晰度呼吸感——
     // 站开且本拍落直出帧时轻锐化补偿收窄差距；常规版无站恒零开销
-    private const float BreathAlignSharpenLift = 1.2f;
-    private bool _breathAlignActive;
-    private bool _breathAlignLogged;
 
     // ⑭色彩空间标记核对（2026-12-08 老板令 21 项）：传输特征与色彩空间标记配对一致性（一次性落账）
     private bool _colorPairChecked;
@@ -195,7 +210,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     // 老板令 2026-12-08 10:5x「一定没问题的放一起，可能有问题的都拆开」：直出保底通道（Tier0）——
     // 统计直通/中性拷贝两个最小程序（真机实证可编译），任何上层编译失败最终都落到这里，出画永不断。
     private bool _directOnlyMode;
-    private int _spFboA, _spTexA, _spW, _spH; // 两段管中间目标（出口尺寸，尺寸变化重建）
 
     // 变化帧检测账（老板 2026-12-05 令「有变化的帧才加工」）：连续跳过帧计数（诊断留痕）
 
@@ -213,7 +227,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     private readonly AuraRenderWatch _renderWatch = new(); // vc167 刀⑤：出口断账器（纯逻辑，控制台可模拟）
     private readonly AuraWatermark _watermark = new();     // 起播水印（2026-12-08 老板令定稿）：右下角 3 秒自动消失，纯引擎层零宿主依赖
     private readonly float[] _texMatrix = new float[16];
-    // 全量审核 2026-12-08：DrawFrameTwoStage 每帧 new int[1]/new int[4] 改复用（同 _outWq 先例，渲染线程单线程调用）
     private readonly int[] _prevFboScratch = new int[1];
     private readonly int[] _vpScratch = new int[4];
     // 全量审核 2026-12-08：UpdateStats 亮度统计缓冲复用（尺寸恒定，见方法内注释）
@@ -280,6 +293,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
         _thread = new Thread(RenderLoop) { Name = "AuraVideoPipeline", IsBackground = true };
         _thread.Start();
+        StartMetronome(); // ③出画节拍器：vsync 拍源（起不来自动退回帧沿直出）
         // 档位即时生效订阅（2026-12-08 老板令）：切档广播只置旗（UI 线程不碰 GL），渲染线程下一帧消费
         AuraVideoEngine.PresetChanged += OnPresetChanged;
         // 真机 P0 修（2026-12-08 04:2x 老板令「闪退+控制栏呼不起」）：挂点工厂在主线程被调（ExoPlayer 换面路径），
@@ -304,7 +318,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
     {
         if (_disposed) return;
         lock (_faceLock) { _pendingTarget = target; _pendingDirty = true; }
-        try { _frameEvent.Set(); } // 唤醒渲染线程应用换面（释放竞态兜底，同 FrameListener 收口）
+        try { Interlocked.Increment(ref _vsyncGen); _frameEvent.Set(); _vsyncTick.Set(); } // 唤醒渲染线程应用换面（gen 同步推进：换面唤醒算新拍，防被新鲜度判滞留白等一拍）
         catch (ObjectDisposedException) { }
     }
 
@@ -327,6 +341,57 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             owner.FrameArrived?.Invoke(); // 帧到达沿（2026-12-09 病根修复）：内核帧记账改吃本沿，引擎路径不再失明
             try { owner._frameEvent.Set(); }
             catch (ObjectDisposedException) { } // 释放竞态兜底：回调在途时句柄恰好被释放，帧账已无主，静默退场
+        }
+    }
+
+    // ③出画节拍器：Choreographer 须在 Looper 线程取，独立 HandlerThread 供拍，
+    // DoFrame 内重排自己=每 vsync 一拍；拍点落账 + _vsyncTick 唤醒渲染循环。
+    private sealed class MetaFrameCallback(AuraVideoPipeline owner) : Java.Lang.Object, Android.Views.Choreographer.IFrameCallback
+    {
+        public void DoFrame(long frameTimeNanos)
+        {
+            var c = owner._choreographer;
+            if (c is null || owner._disposed) return;
+            Volatile.Write(ref owner._lastVsyncNs, frameTimeNanos);
+            Interlocked.Increment(ref owner._vsyncGen); // 真拍推进新鲜度账（处理期间到达的滞留拍不推进，循环据此甄别）
+            owner._vsyncSeen = true;
+            try { owner._vsyncTick.Set(); }
+            catch (ObjectDisposedException) { } // 释放竞态兜底（同 FrameListener 口径）
+            c.PostFrameCallback(this); // 重排下一拍（严格跟屏刷新循环）
+        }
+    }
+
+    private void StartMetronome()
+    {
+        try
+        {
+            _vsyncThread = new Android.OS.HandlerThread("AuraVsyncTick");
+            _vsyncThread.Start();
+            _vsyncHandler = new Android.OS.Handler(_vsyncThread.Looper!);
+            _vsyncHandler.Post(() =>
+            {
+                try
+                {
+                    var choreographer = Android.Views.Choreographer.Instance;
+                    if (choreographer is null)
+                    {
+                        AuraLog.Sink?.Invoke("[Aura] 节拍器：Choreographer 不可得，退回帧沿直出");
+                        return;
+                    }
+                    _choreographer = choreographer;
+                    _vsyncCallback = new MetaFrameCallback(this);
+                    choreographer.PostFrameCallback(_vsyncCallback);
+                    AuraLog.Sink?.Invoke("[Aura] 出画节拍器上线（vsync 拍源就绪）");
+                }
+                catch (Exception ex)
+                {
+                    AuraLog.Sink?.Invoke($"[Aura] 节拍器起不来，退回帧沿直出：{ex.Message}");
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            AuraLog.Sink?.Invoke($"[Aura] 节拍器线程起不来，退回帧沿直出：{ex.Message}");
         }
     }
 
@@ -382,10 +447,28 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
             while (!_disposed)
             {
-                // ⑮/㉑：MEMC 在班时按显示帧拍等（超时=无新帧，渲插值帧顶拍），否则 100ms 兜底
+                // ③节拍器收口（2026-12-13 老板令「每帧固定占拍严格循环」）：vsync 在班=只等 vsync 拍出画——
+                // 帧沿只置账不唤醒渲染（帧到达时刻随机，跟着它渲=出画时刻抖动=随机微卡顿），
+                // 出画严格锁到屏刷新沿，帧到达抖动被拍量化吸收；无 vsync 设备退回帧沿唤醒
                 bool memcEngaged = MemcEngaged();
                 int waitMs = memcEngaged ? AuraAdaptivePolicy.WaitBudgetMs(AuraVideoEngine.DisplayRefresh) : 100;
-                _frameEvent.WaitOne(waitMs);
+                // 顿感根治（2026-12-13 老板令「改」）：等待预算盖过一整个刷新周期+余量（原 0.8×周期比下一拍
+                // 早到 3.7ms，单拍处理轻于 3.7ms 就超时自由出画，出画相位漂移扫过屏取帧点=周期性毫秒级顿感）；
+                // 拍加新鲜度账（gen）——处理期间到达的滞留拍只置信号不推进 gen，被滞留拍立即唤醒时判拍未推进
+                // 继续等下一拍，出画相位不再被拽离刷新沿；拍源失灵靠超时兜底出画不冻死。
+                if (_vsyncSeen)
+                {
+                    long gen0 = Volatile.Read(ref _vsyncGen);
+                    long t0 = Environment.TickCount64;
+                    while (!_disposed)
+                    {
+                        _vsyncTick.WaitOne(waitMs);
+                        if (_disposed) break;
+                        if (Volatile.Read(ref _vsyncGen) != gen0) break; // 新拍到手：出画
+                        if (Environment.TickCount64 - t0 >= waitMs) break; // 超时兜底：拍源失灵按超时出画
+                    }
+                }
+                else _frameEvent.WaitOne(waitMs);
                 if (_disposed) break;
                 Volatile.Write(ref _lastHeartbeatMs, Environment.TickCount64); // 心跳：每轮必刷（R1）
 
@@ -435,8 +518,45 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
 
                 // 真帧账（2026-12-08 老板令）：只认解码回调旗（换面/退场唤醒不算），本拍真出画才通知水印锚点——
                 // 黑屏起播期（首帧未真出来）水印零出现，杜绝挂点重建反复重演时间线的闪烁。
+                // ③节拍器：清旗延后到真出画（held 帧/pacing 拦截帧保持 pending，补画仍算真帧，保首帧账与水印锚）
                 bool newFrame = _realFramePending;
-                _realFramePending = false;
+
+                // ③出画节拍器 PTS 槽位判据：同槽重复帧不出画（屏保持），新槽才真出画；
+                // PTS 不可用（0）或无 vsync（_vsyncSeen=false）=退回原帧沿直出（兼容保底）。
+                // 2026-12-13 卡死定因修复（老板令「全修」）：加时间兜底——真帧压着 500ms 没出画=判据病了
+                // （PTS 停走/重复时间戳会把所有真帧永判同槽，加工档插旧帧冻画面且帧停判官失明），
+                // 强制重锚出画，画面最坏 500ms 一跳不再冻死。
+                long ptsNs = _texture.Timestamp;
+                bool metronomeActive = _vsyncSeen && Volatile.Read(ref _lastVsyncNs) != 0 && ptsNs > 0;
+                if (metronomeActive && newFrame)
+                {
+                    bool slotStall = Environment.TickCount64 - _lastDrawMs > 500; // 真帧压着 500ms 没出画=兜底线
+                    if (_metaLastPts == 0 || ptsNs < _metaAnchorPts || slotStall)
+                    {
+                        // 首帧/PTS 回退（换源、seek）/判据病兜底：重锚，本帧直接出画
+                        _metaAnchorPts = ptsNs;
+                        _metaLastPts = ptsNs;
+                        _metaLastDrawnSlot = -1;
+                    }
+                    double slot = (ptsNs - _metaAnchorPts) / _metaFrameNs;
+                    if (slot > _metaLastDrawnSlot)
+                    {
+                        if (ptsNs > _metaLastPts)
+                        {
+                            long deltaNs = ptsNs - _metaLastPts;
+                            // 异常值护栏（2026-12-13 对齐 MEMC 间隔账口径）：≥1s 跳变不入账——
+                            // 原实现 0.1 权重直接吃进跳变，帧时长被毒化到几百 ms=槽位长时间不推进
+                            if (deltaNs < 1_000_000_000)
+                                _metaFrameNs = _metaFrameNs * 0.9 + deltaNs * 0.1; // 帧时长平滑（0.9/0.1）
+                        }
+                        _metaLastPts = ptsNs;
+                        _metaLastDrawnSlot = slot;
+                    }
+                    else
+                    {
+                        newFrame = false; // 同槽重复帧：屏保持，不出画（pending 保持，新槽到点补画仍算真帧）
+                    }
+                }
 
                 _frameCount++;
                 if (_presetDirty)
@@ -516,13 +636,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
                         (blendFrame, blendTex) = TryRenderMemcInterp(nowMs);
                 }
 
-                // ⑤呼吸感对齐：加工帧更锐/直出帧偏软——站开且本拍落直出帧时轻锐化补偿（常规版无站恒关）
-                _breathAlignActive = stage is not null && stage.StageActive && !fxFrame && !blendFrame;
-                if (_breathAlignActive && !_breathAlignLogged)
-                {
-                    _breathAlignLogged = true;
-                    AuraLog.Sink?.Invoke("[Aura] 呼吸感对齐：直出帧轻锐化补偿生效（⑤）");
-                }
 
                 // ⑭色彩空间标记核对：传输特征与色彩空间标记配对一次性落账（HDR 传输配非 BT2020 空间=标记可疑）
                 if (!_colorPairChecked && AuraVideoEngine.SourceColorTransfer > 0 && AuraVideoEngine.SourceColorSpace > 0)
@@ -538,7 +651,9 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
                 {
                     RenderOutput(fxFrame, blendFrame, newFrame, blendTex);
                     _lastDrawMs = Environment.TickCount64; // ⑮：实际出画才记账
+                    if (newFrame) _realFramePending = false; // ③节拍器：真出画才清真帧账（held/pacing 拦截帧保持，补画仍算真帧）
                 }
+
 
                 // 真机 P0 五修：出画之后再懒建 MEMC 程序（编译持驱动锁，绝不挡出画）
                 if (mcBuildDue) EnsureMcProgramsSafe();
@@ -1322,7 +1437,10 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         // vc39/40 停插帧后 100% 直出=常黑）。直出整体改走两段管（OES→统计直通中间 2D→Output2D 全链上屏），
         // 两段均在本机实证出画（vc40 B 渲染=统计直通、vc38 插值帧=2D 全链）。
         // 老板 2026-12-08 18:0x 令「留啊」：两段管定版保留，OES 直出不还原，本判据即定版路径。
-        if (!fxPath) { DrawFrameTwoStage(fxTex, texelW, texelH, denoiseOff); return; } // vc41 直出改道，18:0x 令定版保留
+        // 2026-12-13 探针定案（vc38 真机实锤）：Output(OES) 全链程序在该驱动编译过但执行输出黑，
+        // 参数层四项嫌疑全豁免、离屏同黑=纯程序体病。老板令「砍掉轻锐化，全部都只一段」：
+        // 直出（无映射语义）统一走统计直通一段上屏（真机反复实证出画），两段管与 OES 全链退役。
+        if (!fxPath) { DrawFrameDirect(fxPath, fxTex); return; }
         if (fxPath && _fxProgram == 0) { DrawFrameDirect(fxPath, fxTex); return; } // Output2D 不在班：2D 路径 Tier0（v23）
         if (!fxPath && _program == 0) { DrawFrameDirect(fxPath, fxTex); return; }  // 护栏：OES 程序不在班走 Tier0
         if (fxPath)
@@ -1382,7 +1500,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         GLES20.GlUniform1f(fxPath ? _fxLocHdrOut : _locHdrOut, _hdrOutActive ? 1f : 0f);
         GLES20.GlUniform1f(fxPath ? _fxLocSpatial : _locSpatial, ep.Spatial);
         // ⑤呼吸感对齐：直出帧轻锐化补偿收窄与加工帧的清晰度差距（仅直出路径生效）
-        GLES20.GlUniform1f(fxPath ? _fxLocSharpen : _locSharpen, ep.Sharpen * (!fxPath && _breathAlignActive ? BreathAlignSharpenLift : 1f));
+        GLES20.GlUniform1f(fxPath ? _fxLocSharpen : _locSharpen, ep.Sharpen);
         GLES20.GlUniform1f(fxPath ? _fxLocDeband : _locDeband, ep.Deband);
         GLES20.GlUniform1f(fxPath ? _fxLocSkinProt : _locSkinProt, ep.SkinProt);
         GLES20.GlUniform1f(fxPath ? _fxLocBlack : _locBlack, ep.Black);
@@ -1398,8 +1516,8 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         DrawQuad();
     }
 
-    /// <summary>v22 直出保底通道（Tier0，老板令「一定没问题的放一起」）：统计直通（OES）/中性拷贝（2D），
-    /// 两个最小程序真机实证可编译。任何上层编译失败最终都落到这里，出画永不断（画质增强全关）。</summary>
+    /// <summary>直出主路径（2026-12-13 老板令「全部都只一段」）：OES 走统计直通一段上屏（真机反复实证出画），
+    /// 2D 走中性拷贝。vc38 探针定案后直出不再碰全链程序，两段管退役。</summary>
     private void DrawFrameDirect(bool fxPath, int fxTex)
     {
         GLES20.GlUseProgram(fxPath ? _copyProgram : _statsProgram);
@@ -1418,35 +1536,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         }
         DrawQuad();
     }
-
-    /// <summary>v23 两段管·OES 路径回退渲染（真机 P0 七修）：Output(OES) 编译失败时——
-    /// Pass1 统计直通程序（P5 同体，真机实证可编译）把 OES 帧拷到中间 2D 纹理（套 SurfaceTexture
-    /// 变换矩阵）；Pass2 Output2D 全链（VA 同体，真机实证可编译）从中间纹理渲到调用方目标。
-    /// 两段全为真机实证可编译体，画质增强全链保留（中间 RGBA8 值域 [0,1] 足够）。</summary>
-    private void DrawFrameTwoStage(int fxTex, int texelW, int texelH, bool denoiseOff)
-    {
-        int[] prevFbo = _prevFboScratch; // 全量审核 2026-12-08：免每帧分配，渲染线程单线程调用
-        GLES20.GlGetIntegerv(GlFramebufferBinding, prevFbo, 0);
-        int[] vp = _vpScratch;
-        GLES20.GlGetIntegerv(GlViewportConst, vp, 0);
-        EnsureSplitTargets(vp[2], vp[3]);
-
-        // Pass1：OES → 中间 2D（统计直通程序，套 SurfaceTexture 变换矩阵，画面正立）
-        GLES20.GlBindFramebuffer(GlFramebuffer, _spFboA);
-        GLES20.GlViewport(0, 0, vp[2], vp[3]);
-        GLES20.GlUseProgram(_statsProgram);
-        GLES20.GlActiveTexture(GLES20.GlTexture0);
-        GLES20.GlBindTexture(GlTextureExternalOes, _oesTex);
-        GLES20.GlUniform1i(_statsLocTex, 0);
-        UploadTexMatrix(_statsLocTexMatrix);
-        DrawQuad();
-
-        // Pass2：中间 2D → 调用方原目标（Output2D 全链，与常规 2D 路径同一套 uniforms）
-        GLES20.GlBindFramebuffer(GlFramebuffer, prevFbo[0]);
-        GLES20.GlViewport(vp[0], vp[1], vp[2], vp[3]);
-        DrawFrame(true, _spTexA, texelW, texelH, denoiseOff);
-    }
-
 
     /// <summary>出画（画质增强批 2026-12-08 老板令①时域降噪）：降噪开=渲入历史 FBO 乒乓再拷屏（写 B 读 A 免反馈环）；
     /// 关（源质档/历史无效首帧）=直渲上屏零开销。水印仍叠画在正片后、上屏前，顺序不变。
@@ -1860,22 +1949,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         _dnValid = false;
     }
 
-    /// <summary>v23 两段管中间目标懒建（出口尺寸变化重建；RGBA8 中间纹理，值域 [0,1] 足够）。</summary>
-    private void EnsureSplitTargets(int w, int h)
-    {
-        if (_spFboA != 0 && _spW == w && _spH == h) return;
-        DestroySplitTargets();
-        (_spTexA, _spFboA) = CreateAbTarget(w, h);
-        _spW = w; _spH = h;
-    }
-
-    /// <summary>v23 两段管中间目标销毁（尺寸变化/引擎退场，幂等）。</summary>
-    private void DestroySplitTargets()
-    {
-        if (_spTexA != 0) { GLES20.GlDeleteTextures(1, new[] { _spTexA }, 0); _spTexA = 0; }
-        if (_spFboA != 0) { GLES20.GlDeleteFramebuffers(1, new[] { _spFboA }, 0); _spFboA = 0; }
-    }
-
     /// <summary>历史帧目标销毁（尺寸变化/引擎退场，幂等）。</summary>
     private void DestroyDnTargets()
     {
@@ -1886,10 +1959,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
         _dnValid = false;
     }
 
-    /// <summary>逐像素 A/B 取证（2026-12-08 老板令「真机逐像素对比优化继续完成」）：同一输入帧渲染两遍——
-    /// A=引擎加工全链路（音画质映射+画质档位），B=中性直出（无映射拷贝）——全分辨率读回逐像素比对，
-    /// 均差/最大差/PSNR/变化占比落诊断日志；DumpDir 非空时另存 PNG 成对取证。渲染线程串行调用，
-    /// 任何异常一次性收摊（Remaining 清零），播放永不被挡。</summary>
     private void CapturePixelAb(bool fxPath, int tex)
     {
         try
@@ -2118,7 +2187,6 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             FreeStageResources(); // 加工共享内存与 GL 对象（幂等，异常路径已释放则空跑）
             _watermark.Shutdown(); // 水印 GL 对象退场（幂等）
             DestroyDnTargets();    // 时域降噪历史帧退场（画质增强批 2026-12-08，幂等）
-            DestroySplitTargets(); // v22 拆分管中间目标退场（幂等）
             DestroySrResources();  // ⑳超分链目标退场（设备自适应批，幂等）
             DestroyMcResources();  // ㉑MEMC 资源退场（设备自适应批，幂等）
             if (_dpy is null) return;
@@ -2140,6 +2208,7 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
             _disposed = true;
             AuraVideoEngine.PresetChanged -= OnPresetChanged; // 静态事件退订（防泄漏）
             _frameEvent.Set();
+            _vsyncTick.Set(); // vsync 在班时渲染线程只等拍，退场须同时给拍防 Join 超时
             bool exited = false;
             try { exited = _thread.Join(1000); } catch { }
             // 真机 P0 修（同构造函数竞态）：线程没退场绝不在别的线程碰 SurfaceTexture/GL——
@@ -2150,7 +2219,11 @@ internal sealed class AuraVideoPipeline : IAuraVideoSink
                 // P3 收口（2026-12-08 全量审核）：渲染线程已退场才释放事件句柄；
                 // 未退场时渲染线程仍在 WaitOne，提前释放=句柄失效异常，交 finalizer 兜底
                 _frameEvent.Dispose();
+                _vsyncTick.Dispose();
             }
+            // ③节拍器退场：摘回调停拍，HandlerThread 退出（回调内 _disposed 守卫已挡在途拍）
+            try { if (_choreographer is not null && _vsyncCallback is not null) _choreographer.RemoveFrameCallback(_vsyncCallback); } catch { }
+            try { _vsyncThread?.QuitSafely(); } catch { }
         }
     }
 

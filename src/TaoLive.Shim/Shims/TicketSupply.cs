@@ -385,6 +385,10 @@ public sealed class WebTicketDesk
     private readonly object _gate = new();
     private readonly Dictionary<string, Ticket> _cache = new();
     private readonly Dictionary<string, (string PlayUrl, string ChannelKey, string ChannelName, SourceEndpoint Endpoint)> _byPlayUrl = new();
+    // 共享水代理别名账（12-13 真机实锤 502 撞墙根因）：主装载改指本地代理后，内核报错地址是
+    // 代理地址（127.0.0.1），坏票轮换按票址反查必落空＝坏票永远换不出去。装载沿登记
+    // 「代理地址→端点」别名，轮换主反查落空后按别名兜底换新票；别名不随旧票作废（端点不变）。
+    private readonly Dictionary<string, (string ChannelKey, string ChannelName, SourceEndpoint Endpoint)> _proxyAlias = new();
     private readonly Dictionary<string, (DateTime Until, int Streak)> _cooldown = new();
     private readonly Dictionary<string, (string Json, long FetchedAt)> _tables = new();
     private readonly Dictionary<string, Task<string?>> _tableFlights = new();
@@ -453,13 +457,19 @@ public sealed class WebTicketDesk
     }
 
     public async Task<string?> ResolveAsync(SourceEndpoint endpoint, string channelKey, string channelName)
+        => await ResolveAsync(endpoint, channelKey, channelName, independent: false).ConfigureAwait(false);
+
+    /// <summary>取票（independent=竞速路独立口径，三备6路铁律 2026-12-13 老板令）：独立口径不读
+    /// 共享票缓存、取到不回写共享账——一张票只喂一路，坏票该路自己重取，死一路不牵连别路。
+    /// 冷却账仍共享（端点级退避保护，防全局故障期各路打爆取票 API，非票共享）。</summary>
+    public async Task<string?> ResolveAsync(SourceEndpoint endpoint, string channelKey, string channelName, bool independent)
     {
         if (endpoint.Ticket == SourceTicketKind.Direct)
             return endpoint.Url; // 直连端点原样放行（取票方式落在源上，不靠主机名猜）
 
         var key = $"{channelKey}|{endpoint.Url}";
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if (TryGet(key, now, out var cached)) return cached;
+        if (!independent && TryGet(key, now, out var cached)) return cached;
 
         // 闸四修复（P2）：坏 URL 不再直接抛——TryCreate 失败按「未知主机」记账走失败路径，交自救
         var host = Uri.TryCreate(endpoint.Url, UriKind.Absolute, out var parsedUri) ? parsedUri.Host : "(bad-url)";
@@ -507,8 +517,21 @@ public sealed class WebTicketDesk
             Reporter?.Invoke($"[取票] {host} 失败（返回空）");
             return null;
         }
+        if (independent) return url;   // 独立口径不回写共享账：这张票只喂竞速路自己，坏了自己重取
         PutCache(key, url, channelKey, channelName, endpoint, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), lifetimeSec);
         return url;
+    }
+
+    /// <summary>共享水代理别名登记（12-13 真机实锤 502 撞墙根因）：装载沿把「代理地址→票址端点」
+    /// 记入别名账，坏票轮换按代理地址反查兜底。同源重装复用代理换新票时重复登记按最新票址覆盖
+    /// （字典赋值天然幂等），代理地址不变别名持续有效。</summary>
+    public void RegisterProxyAlias(string proxyUrl, string ticketUrl)
+    {
+        lock (_gate)
+        {
+            if (_byPlayUrl.TryGetValue(ticketUrl, out var hit))
+                _proxyAlias[proxyUrl] = (hit.ChannelKey, hit.ChannelName, hit.Endpoint);
+        }
     }
 
     /// <summary>坏票轮换：按 playurl 反查端点，作废旧票并重取（清单 403 换新票口径）。
@@ -537,14 +560,26 @@ public sealed class WebTicketDesk
                         break;
                     }
                 }
+                // 共享水代理别名兜底（12-13 真机实锤）：主装载改指本地代理后内核报错地址是代理地址，
+                // 上面两路按票址反查必落空——按别名账换端点重取。别名不删（端点不变，下轮还靠它），
+                // 只作废旧票缓存让重取拿新票。
+                if (found is null && _proxyAlias.TryGetValue(failingUrl, out var alias))
+                {
+                    found = (failingUrl, alias.ChannelKey, alias.ChannelName, alias.Endpoint);
+                    _cache.Remove($"{alias.ChannelKey}|{alias.Endpoint.Url}");
+                    SaveCacheToDiskLocked();
+                }
             }
             if (found is null) return null;
             channelKey = found.Value.ChannelKey;
             channelName = found.Value.ChannelName;
             endpoint = found.Value.Endpoint;
-            _cache.Remove($"{channelKey}|{endpoint.Url}");
-            _byPlayUrl.Remove(failingUrl);
-            SaveCacheToDiskLocked();
+            if (!_proxyAlias.ContainsKey(failingUrl))   // 别名沿不重复作废（上面已清）
+            {
+                _cache.Remove($"{channelKey}|{endpoint.Url}");
+                _byPlayUrl.Remove(failingUrl);
+                SaveCacheToDiskLocked();
+            }
         }
         Reporter?.Invoke("[取票] 坏票轮换：旧票作废重取");
         // 闸四修复（P1-7）：换票查表用台名——原口径把 channelKey（数字台 ID）当台名传，
@@ -576,7 +611,6 @@ public sealed class WebTicketDesk
 
     private async Task<(string? Ticket, long LifetimeSec)> ResolveYspAsync(string entryUrl)
     {
-        long lifetimeSec = 0;
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         string? Get(string k)
         {
@@ -586,10 +620,58 @@ public sealed class WebTicketDesk
         var (cnlid, livepid, defn) = (Get("cnlid"), Get("livepid"), Get("defn"));
         if (cnlid is null || livepid is null) return (null, 0);
 
-        var ticketUrl = CkeyMinter.BuildTicketUrl(cnlid, livepid, defn ?? "hd", now, Guid);
+        // 设备时钟偏差账（Run#49014121953 实锤：云测拨钟到预约档起时刻，设备时钟与真实时间差
+        // 11 小时，cKey 内嵌时间戳被服务端拒 iretcode=32「权限验证失败」→ 源1 取票空 → 录制零落账）。
+        // 已校偏差直接按服务器时间签发；未校时首次被拒后按响应 svrtick（服务器 unix 秒）重签一次并记账。
+        long mintTs = now + Interlocked.Read(ref ServerClockSkewSec);
+        var (url1, life1, code1, tick1) = await MintYspTicketAsync(cnlid, livepid, defn ?? "hd", mintTs).ConfigureAwait(false);
+        // 坏票校时（老板 2026-12-13 令「票有问题第一时间换」）：取票成功也可能带坏时间——设备钟不准时
+        // 票内时间戳旧，CDN 拒分片 403；坏票轮换重取若仍按设备钟签发＝换汤不换药，撞墙循环
+        // （真机实锤：票址鉴权参数全空 ?from=&svrtime=&pid=&cdn= → 403 → 轮换重取同款坏票）。
+        // 成功应答带 svrtick（服务器 unix 秒，沙箱实锤），偏差>120s 即记账并按服务器时间重签一次，
+        // 换出的票直接是对的；记账后后续签发天然走校后时间，不重复重签。
+        if (url1 is not null)
+        {
+            if (tick1 is { } svr && svr > 1_000_000_000)
+            {
+                var skew = svr - now;
+                if (Math.Abs(skew) > 120)
+                {
+                    Interlocked.Exchange(ref ServerClockSkewSec, skew);
+                    Reporter?.Invoke($"[取票] ysp 设备时钟偏差 {skew}s（成功票校时），按服务器时间重签");
+                    var (url2, life2, _, _) = await MintYspTicketAsync(cnlid, livepid, defn ?? "hd", svr).ConfigureAwait(false);
+                    if (url2 is not null) return (url2, life2);
+                }
+            }
+            return (url1, life1);
+        }
+        if (code1 == 32 && tick1 is { } svr2 && svr2 > 1_000_000_000)
+        {
+            var skew = svr2 - now;
+            if (Math.Abs(skew) > 120)
+            {
+                Interlocked.Exchange(ref ServerClockSkewSec, skew);
+                Reporter?.Invoke($"[取票] ysp 设备时钟偏差 {skew}s，按服务器时间重签");
+                var (url2, life2, _, _) = await MintYspTicketAsync(cnlid, livepid, defn ?? "hd", svr2).ConfigureAwait(false);
+                if (url2 is not null) return (url2, life2);
+            }
+        }
+        MarkCooldown(entryUrl, DateTime.UtcNow);
+        return (null, 0);
+    }
+
+    /// <summary>设备时钟与 ysp 服务器的秒差账（0=未校；Interlocked 读改，进程级共享）。</summary>
+    private static long ServerClockSkewSec;
+
+    /// <summary>签一张 ysp 票并解析；返回（票址, 寿命, iretcode, svrtick）。网络级失败不进冷却
+    /// （2026-12-09 老板真机实锤：无网络权限时套接字全拒，吞异常只剩「返回空」查不了因）。</summary>
+    private async Task<(string? Url, long LifetimeSec, int? Code, long? SvrTick)> MintYspTicketAsync(
+        string cnlid, string livepid, string defn, long ts)
+    {
         string? body;
         try
         {
+            var ticketUrl = CkeyMinter.BuildTicketUrl(cnlid, livepid, defn, ts, Guid);
             using var req = new HttpRequestMessage(HttpMethod.Get, ticketUrl);
             // UA 标随机（老板 2026-12-08 令）：取票请求现挑一个真实 UA，不落固定指纹
             req.Headers.TryAddWithoutValidation("User-Agent", CdnHostPool.RandomUa());
@@ -598,19 +680,17 @@ public sealed class WebTicketDesk
         }
         catch (Exception ex)
         {
-            // 网络级失败不进冷却，返回 null 走会话自救；但必须落账（2026-12-09 老板真机实锤：
-            // 无网络权限时套接字全拒，吞异常只剩「返回空」查不了因）
+            // 网络级失败不进冷却，返回 null 走会话自救；但必须落账
             Reporter?.Invoke($"[取票] ysp 网络级失败：{ex.Message}");
-            return (null, 0);
+            return (null, 0, null, null);
         }
-        if (body is null)
-        {
-            MarkCooldown(entryUrl, DateTime.UtcNow);
-            return (null, 0);
-        }
+        if (body is null) return (null, 0, null, null);
         var code = Regex.Match(body, "\"iretcode\"\\s*:\\s*(\\d+)");
         var raw = Regex.Match(body, "\"playurl\"\\s*:\\s*\"([^\"]+)\"");
-        if (code.Success && int.Parse(code.Groups[1].Value) == 0 && raw.Success)
+        var tick = Regex.Match(body, "\"svrtick\"\\s*:\\s*(\\d+)");
+        int? codeVal = code.Success ? int.Parse(code.Groups[1].Value) : null;
+        long? tickVal = tick.Success && long.TryParse(tick.Groups[1].Value, out var tv) ? tv : null;
+        if (codeVal == 0 && raw.Success)
         {
             // \u0026 清洗（2026-12-03 探针实锤）：ysp playurl JSON 转义的 & 未解码会让内核当普通
             // 字符拼进 query，鉴权参数断裂 403。与探针同款清洗，\/ 转义同口处理。
@@ -618,14 +698,14 @@ public sealed class WebTicketDesk
             // CDN 域名池轮取（老板 2026-12-08 令「每次请求在CDN域名池内抽取」）：票址主机在池内
             // 即轮取改写，每张票落不同域名；池外主机原样放行
             playurl = CdnHostPool.Rewrite(playurl);
+            long lifetimeSec = 0;
             var renew = Regex.Match(body, "\"vkey_renew_interval\"\\s*:\\s*(\\d+)");
             if (renew.Success && long.TryParse(renew.Groups[1].Value, out var v) && v > 0)
                 lifetimeSec = v; // 服务端给的预期寿命（秒）
             // 日志瘦身令 2026-12-06：取票成功属正常进展，不落账（失败/退避/坏票仍落账）
-            return (playurl, lifetimeSec);
+            return (playurl, lifetimeSec, codeVal, tickVal);
         }
-        MarkCooldown(entryUrl, DateTime.UtcNow);
-        return (null, 0);
+        return (null, 0, codeVal, tickVal);
     }
 
     // ---- 浙江 cztv：入口页抓 m3u8 → CDN auth_key 签名（旧线逐字移植） ----------------
@@ -641,7 +721,9 @@ public sealed class WebTicketDesk
         if (urls.Count == 0) return null;
         var pick = urls.FirstOrDefault(u => u.Contains("1080")) ?? urls[0];
         pick = UpgradeHttps(pick);
-        return CztvSign.SignPlayUrl(pick, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RandomToken());
+        // 设备钟偏差账同源（12-13 排查令）：auth_key 签名内嵌时间戳，钟不准=签名票被拒同款坑，
+        // 按进程级偏差账（ysp svrtick 校得）签发
+        return CztvSign.SignPlayUrl(pick, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Interlocked.Read(ref ServerClockSkewSec), RandomToken());
     }
 
     // ---- 贵州 gzstv：Referer 防盗链取票 → 首个 m3u8（旧线逐字移植） ------------------
@@ -662,7 +744,8 @@ public sealed class WebTicketDesk
         if (string.IsNullOrEmpty(channelId)) return null;
 
         var nonce = RandomToken();
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        // 设备钟偏差账同源（12-13 排查令）：签名内嵌 timestamp，钟不准=签名被拒同款坑
+        var ts = (DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Interlocked.Read(ref ServerClockSkewSec)).ToString();
         var pars = new SortedDictionary<string, string>
         {
             ["platform"] = "mobile", ["version"] = "2.46.0", ["nonce"] = nonce,
@@ -695,7 +778,8 @@ public sealed class WebTicketDesk
     {
         var m = Regex.Match(url, "lived\\.jstv\\.com/([a-z0-9]+)pro\\.m3u8", RegexOptions.IgnoreCase);
         if (!m.Success) return url;
-        var signed = JstvSign.PlayUrl(m.Groups[1].Value, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        // 设备钟偏差账同源（12-13 排查令）：txTime 防盗链按设备钟算有效期，钟不准=票过早过期同款坑
+        var signed = JstvSign.PlayUrl(m.Groups[1].Value, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Interlocked.Read(ref ServerClockSkewSec));
         // 日志瘦身令 2026-12-06：签名补链属正常进展，不落账
         return signed;
     }

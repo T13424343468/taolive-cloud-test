@@ -14,7 +14,103 @@ using TaoLive.Model;
 /// </summary>
 public static class ChannelTable
 {
-    public static readonly string[] CategoryOrder = { "央视", "CGTN", "专项", "省台", "城市台", "海外" }; // 并源批 2026-12-03：海外为唯一新增分类（老板令）
+    public static readonly string[] CategoryOrder = { "央视", "卫视", "海外", "地方" }; // 老板 2026-12-12 令：真实分类四类，页签序=全部/收藏/央视/卫视/海外/地方
+
+    /// <summary>定稿台号表（老板 2026-12-13 令「台号就是台号」）：269 台定稿清单 v4 台号，
+    /// 升级装机旧库内置台按此重排；预置库 channel_no 同源生成。台号=台号，不按库序/主键现算。</summary>
+    public static readonly (int No, string Name)[] FinalNumbers =
+    [
+        (1, "CCTV1综合"), (2, "CCTV2财经"), (3, "CCTV3综艺"),
+        (4, "CCTV4中文国际"), (5, "CCTV5体育"), (6, "CCTV6电影"),
+        (7, "CCTV7国防军事"), (8, "CCTV8电视剧"), (9, "CCTV9纪录"),
+        (10, "CCTV10科教"), (11, "CCTV11戏曲"), (12, "CCTV12社会与法"),
+        (13, "CCTV13新闻"), (14, "CCTV14少儿"), (15, "CCTV15音乐"),
+        (16, "CCTV16奥林匹克"), (17, "CCTV17农业农村"), (18, "CCTV5+体育赛事"),
+        (19, "CCTV4K公网"), (20, "CCTV4K超高清"), (21, "CCTV16 4K"),
+        (22, "CCTV8K超高清"), (23, "CCTV+1"), (24, "CCTV+2"),
+        (25, "CCTV第一剧场"), (26, "CCTV风云剧场"), (27, "CCTV怀旧剧场"),
+        (28, "CCTV高尔夫网球"), (29, "CCTV台球"), (30, "CCTV文化精品"),
+        (31, "CCTV兵器科技"), (32, "CCTV女子时尚"), (33, "CCTV卫生健康"),
+        (34, "CCTV世界地理"), (35, "CCTV风云足球"), (36, "CCTV风云音乐"),
+        (37, "CGTN"), (38, "CGTN纪录"), (39, "CGTN西班牙语"),
+        (40, "CGTN阿拉伯语"), (41, "CGTN法语"), (42, "CGTN俄语"),
+        (43, "CETV1"), (44, "中国教育电视台CETV-4频道"), (45, "国学频道"),
+        (46, "湖南卫视"), (47, "浙江卫视"), (48, "江苏卫视"),
+        (49, "东方卫视"), (50, "北京卫视"), (51, "东南卫视"),
+        (52, "安徽卫视"), (53, "深圳卫视"), (54, "山东卫视"),
+        (55, "广东卫视"), (56, "天津卫视"), (57, "湖北卫视"),
+        (58, "四川卫视"), (59, "河南卫视"), (60, "江西卫视"),
+        (61, "辽宁卫视"), (62, "黑龙江卫视"), (63, "吉林卫视"),
+        (64, "重庆卫视"), (65, "贵州卫视"), (66, "云南卫视"),
+        (67, "广西卫视"), (68, "陕西卫视"), (69, "山西卫视"),
+        (70, "河北卫视"), (71, "海南卫视"), (72, "新疆卫视"),
+        (73, "内蒙古卫视"), (74, "青海卫视"), (75, "宁夏卫视"),
+        (76, "西藏卫视"), (77, "延边卫视"), (78, "内蒙古蒙古语卫视"),
+        (79, "内蒙古蒙古语文化频道"), (80, "河北4K"), (81, "海峡卫视"),
+        (82, "康巴卫视"), (83, "西藏藏语"), (84, "TVB翡翠台"),
+        (85, "TVBPearl"), (86, "TVBPlus"), (87, "TVB星河"),
+        (88, "RTHK TV 31"), (89, "凤凰中文"), (90, "凤凰资讯"),
+        (91, "凤凰香港"), (92, "TVBS-Asia"), (93, "龙华电影"),
+        (94, "龙华经典"), (95, "龙华偶像"), (96, "龙华戏剧"),
+        (97, "龙华洋片"), (98, "原住民电视台"), (99, "台视新闻HD"),
+        (100, "生命电视台"), (101, "NHK World"), (102, "NHK World Premium"),
+        (103, "KBS World"), (104, "釜山MBC"), (105, "Arirang TV"),
+        (106, "KTV韩国国会台"), (107, "BBC News"), (108, "BBC One"),
+        (109, "BBC Two"), (110, "CNN International"), (111, "NBC News NOW"),
+        (112, "France 24 英文台"), (113, "Bloomberg TV"), (114, "ITV"),
+        (115, "GB News"), (116, "PBS Kids"), (117, "Yahoo Finance"),
+        (118, "Black News Channel"), (119, "PAC-12 Insider"), (120, "Circle"),
+        (121, "Newsmax TV"), (122, "浙江民生"), (123, "浙江教科影视"),
+        (124, "浙江少儿"), (125, "浙江公共新闻"), (126, "经济生活"),
+        (127, "钱江都市"), (128, "之江纪录"), (129, "浙江国际"),
+        (130, "浙江休闲台"), (131, "贵州公共"), (132, "贵州-5"),
+        (133, "科教健康"), (134, "影视文艺"), (135, "大众生活"),
+        (136, "贵州移动电视"), (137, "农牧频道"), (138, "文体娱乐"),
+        (139, "少儿频道"), (140, "云南都市"), (141, "南国都市"),
+        (142, "辽宁影视剧"), (143, "五星体育"), (144, "广东珠江"),
+        (145, "梨园"), (146, "萧山综合"), (147, "萧山生活"),
+        (148, "余杭综合"), (149, "余杭未来E"), (150, "新昌新闻综合"),
+        (151, "新昌生活"), (152, "平湖新闻综合"), (153, "余姚新闻综合"),
+        (154, "余姚姚江文化"), (155, "象山新闻综合"), (156, "兰溪新闻综合"),
+        (157, "东阳影视生活"), (158, "永嘉新闻综合"), (159, "洞头综合"),
+        (160, "文成综合"), (161, "湖州新闻综合"), (162, "湖州文化娱乐"),
+        (163, "湖州公共民生"), (164, "海宁新闻综合"), (165, "诸暨新闻综合"),
+        (166, "上虞新闻综合"), (167, "上虞新商都"), (168, "上虞文化影院"),
+        (169, "普陀电视台"), (170, "缙云新闻综合"), (171, "松阳综合"),
+        (172, "云和新闻综合"), (173, "青田电视台"), (174, "龙泉新闻综合"),
+        (175, "龙游新闻综合"), (176, "庆元新闻综合"), (177, "武义新闻综合"),
+        (178, "开化国家公园"), (179, "开化新闻综合"), (180, "衢江新闻综合"),
+        (181, "南京新闻综合"), (182, "南京教科"), (183, "苏州新闻综合"),
+        (184, "苏州4K"), (185, "苏州生活资讯"), (186, "苏州文化生活"),
+        (187, "苏州社会经济"), (188, "常熟民生"), (189, "镇江新闻综合"),
+        (190, "镇江二套社会民生"), (191, "广州综合"), (192, "广州新闻"),
+        (193, "番禺综合"), (194, "潮州公共"), (195, "东莞新闻综合"),
+        (196, "荆门新闻综合"), (197, "江夏新闻综合"), (198, "宜昌旅游生活"),
+        (199, "宜昌综合"), (200, "湖南经视"), (201, "花旦综合"),
+        (202, "荥阳综合"), (203, "新野综合"), (204, "永城综合"),
+        (205, "邯郸新闻"), (206, "邯郸科技教育"), (207, "邯郸公共频道"),
+        (208, "邢台综合"), (209, "邢台生活"), (210, "清河经济综艺"),
+        (211, "滦平新闻"), (212, "昌黎综合"), (213, "平泉综合"),
+        (214, "任丘综合"), (215, "兴隆综合"), (216, "雅安新闻综合"),
+        (217, "汶川新闻综合"), (218, "泸县新闻综合"), (219, "井研综合"),
+        (220, "荥经综合"), (221, "名山综合"), (222, "青川综合"),
+        (223, "广元综合"), (224, "朝天综合"), (225, "剑阁综合"),
+        (226, "甘孜综合"), (227, "广安公共"), (228, "旺苍新闻综合"),
+        (229, "夹江新闻综合"), (230, "乐至综合"), (231, "铜梁综合"),
+        (232, "万荣综合"), (233, "长子综合"), (234, "太谷新闻综合"),
+        (235, "平遥新闻综合"), (236, "怀仁综合"), (237, "西安都市频道"),
+        (238, "西安直播间"), (239, "西安丝路频道"), (240, "西安戏剧影视"),
+        (241, "兰州文化旅游"), (242, "兰州新闻综合"), (243, "金川新闻综合"),
+        (244, "金川乡村"), (245, "南宁文旅生活"), (246, "南宁影视娱乐"),
+        (247, "广西综艺旅游"), (248, "楚雄新闻"), (249, "玛纳斯综合"),
+        (250, "新疆8套"), (251, "兵团五师双河新闻综合"), (252, "西藏汉语"),
+        (253, "延边综合"), (254, "白城综合"), (255, "四平综合"),
+        (256, "哈尔滨新闻综合"), (257, "哈尔滨生活"), (258, "哈尔滨影视"),
+        (259, "哈尔滨都市咨询"), (260, "七台河新闻综合"), (261, "赤峰新闻综合"),
+        (262, "呼和浩特"), (263, "包头"), (264, "福州生活"),
+        (265, "云霄综合"), (266, "烟台经济科技"), (267, "广德生活"),
+        (268, "固镇新闻"), (269, "新闻综合"),
+    ];
 
     public sealed record YsChannel(string Id, string Name, string Cnlid, string Livepid, string Defn, string Cat);
 
@@ -42,53 +138,53 @@ public static class ChannelTable
         new("c_cctv17", "CCTV17农业农村", "2027249401", "600001810", "fhd", "央视"),
         new("c_cctv4k", "CCTV4K超高清", "2029810301", "600002264", "fhd", "央视"),
         new("c_cctv8k", "CCTV8K超高清", "2026774101", "600156816", "fhd", "央视"),
-        new("c_cgtn", "CGTN", "2024181701", "600014550", "fhd", "CGTN"),
-        new("c_cgtnfy", "CGTN法语", "2024181801", "600084704", "fhd", "CGTN"),
-        new("c_cgtney", "CGTN俄语", "2024181901", "600084758", "fhd", "CGTN"),
-        new("c_cgtnalby", "CGTN阿拉伯语", "2024182001", "600084782", "fhd", "CGTN"),
-        new("c_cgtnxby", "CGTN西班牙语", "2024182101", "600084744", "fhd", "CGTN"),
-        new("c_cgtnwyjl", "CGTN纪录", "2024182301", "600084781", "fhd", "CGTN"),
+        new("c_cgtn", "CGTN", "2024181701", "600014550", "fhd", "央视"),
+        new("c_cgtnfy", "CGTN法语", "2024181801", "600084704", "fhd", "央视"),
+        new("c_cgtney", "CGTN俄语", "2024181901", "600084758", "fhd", "央视"),
+        new("c_cgtnalby", "CGTN阿拉伯语", "2024182001", "600084782", "fhd", "央视"),
+        new("c_cgtnxby", "CGTN西班牙语", "2024182101", "600084744", "fhd", "央视"),
+        new("c_cgtnwyjl", "CGTN纪录", "2024182301", "600084781", "fhd", "央视"),
         new("c_cctvfyjc", "CCTV风云剧场", "2025637103", "600099658", "shd", "央视"),
         new("c_cctvdyjc", "CCTV第一剧场", "2026874203", "600099655", "shd", "央视"),
         new("c_cctvhjjc", "CCTV怀旧剧场", "2026874303", "600099620", "shd", "央视"),
-        new("c_bjws", "北京卫视", "2024052703", "600002309", "fhd", "省台"),
-        new("c_jsws", "江苏卫视", "2024171103", "600002521", "fhd", "省台"),
-        new("c_dfws", "东方卫视", "2024054503", "600002483", "fhd", "省台"),
-        new("c_zjws", "浙江卫视", "2024054703", "600002520", "fhd", "省台"),
-        new("c_hnws", "湖南卫视", "2024054803", "600002475", "fhd", "省台"),
-        new("c_hbws", "湖北卫视", "2024171203", "600002508", "fhd", "省台"),
-        new("c_gdws", "广东卫视", "2024060903", "600002485", "fhd", "省台"),
-        new("c_gxws", "广西卫视", "2024060703", "600002509", "fhd", "省台"),
-        new("c_hljws", "黑龙江卫视", "2029797003", "600002498", "fhd", "省台"),
-        new("c_hnws2", "海南卫视", "2024055603", "600002506", "fhd", "省台"),
-        new("c_cqws", "重庆卫视", "2024061103", "600002531", "fhd", "省台"),
-        new("c_szws", "深圳卫视", "2024061303", "600002481", "fhd", "省台"),
-        new("c_scws", "四川卫视", "2024061403", "600002516", "fhd", "省台"),
-        new("c_henanws", "河南卫视", "2029797303", "600002525", "fhd", "省台"),
-        new("c_fjdnhz", "东南卫视", "2024061503", "600002484", "fhd", "省台"),
-        new("c_gzhws", "贵州卫视", "2024061603", "600002490", "fhd", "省台"),
-        new("c_jxws", "江西卫视", "2024061703", "600002503", "fhd", "省台"),
-        new("c_lnws", "辽宁卫视", "2024171303", "600002505", "fhd", "省台"),
-        new("c_ahws", "安徽卫视", "2024171403", "600002532", "fhd", "省台"),
-        new("c_hbws2", "河北卫视", "2024171503", "600002493", "fhd", "省台"),
-        new("c_sdws", "山东卫视", "2029787903", "600002513", "fhd", "省台"),
-        new("c_tjws", "天津卫视", "2019927003", "600152137", "fhd", "省台"),
-        new("c_jlws", "吉林卫视", "2025561503", "600190405", "fhd", "省台"),
-        new("c_shanxiws", "陕西卫视", "2029795103", "600190400", "fhd", "省台"),
-        new("c_nxws", "宁夏卫视", "2025608503", "600190737", "fhd", "省台"),
-        new("c_nmgws", "内蒙古卫视", "2025561203", "600190401", "fhd", "省台"),
-        new("c_ynws", "云南卫视", "2025561303", "600190402", "fhd", "省台"),
-        new("c_shanxiws2", "山西卫视", "2025560803", "600190407", "fhd", "省台"),
-        new("c_qhws", "青海卫视", "2025559103", "600190406", "fhd", "省台"),
-        new("c_xzws", "西藏卫视", "2025558003", "600190403", "fhd", "省台"),
-        new("c_cetv1", "CETV1", "2022823801", "600171827", "fhd", "专项"),
-        new("c_gxpd", "国学频道", "2029360403", "600213139", "fhd", "专项"),
-        new("c_xjws", "新疆卫视", "2019927403", "600152138", "fhd", "省台"),
+        new("c_bjws", "北京卫视", "2024052703", "600002309", "fhd", "卫视"),
+        new("c_jsws", "江苏卫视", "2024171103", "600002521", "fhd", "卫视"),
+        new("c_dfws", "东方卫视", "2024054503", "600002483", "fhd", "卫视"),
+        new("c_zjws", "浙江卫视", "2024054703", "600002520", "fhd", "卫视"),
+        new("c_hnws", "湖南卫视", "2024054803", "600002475", "fhd", "卫视"),
+        new("c_hbws", "湖北卫视", "2024171203", "600002508", "fhd", "卫视"),
+        new("c_gdws", "广东卫视", "2024060903", "600002485", "fhd", "卫视"),
+        new("c_gxws", "广西卫视", "2024060703", "600002509", "fhd", "卫视"),
+        new("c_hljws", "黑龙江卫视", "2029797003", "600002498", "fhd", "卫视"),
+        new("c_hnws2", "海南卫视", "2024055603", "600002506", "fhd", "卫视"),
+        new("c_cqws", "重庆卫视", "2024061103", "600002531", "fhd", "卫视"),
+        new("c_szws", "深圳卫视", "2024061303", "600002481", "fhd", "卫视"),
+        new("c_scws", "四川卫视", "2024061403", "600002516", "fhd", "卫视"),
+        new("c_henanws", "河南卫视", "2029797303", "600002525", "fhd", "卫视"),
+        new("c_fjdnhz", "东南卫视", "2024061503", "600002484", "fhd", "卫视"),
+        new("c_gzhws", "贵州卫视", "2024061603", "600002490", "fhd", "卫视"),
+        new("c_jxws", "江西卫视", "2024061703", "600002503", "fhd", "卫视"),
+        new("c_lnws", "辽宁卫视", "2024171303", "600002505", "fhd", "卫视"),
+        new("c_ahws", "安徽卫视", "2024171403", "600002532", "fhd", "卫视"),
+        new("c_hbws2", "河北卫视", "2024171503", "600002493", "fhd", "卫视"),
+        new("c_sdws", "山东卫视", "2029787903", "600002513", "fhd", "卫视"),
+        new("c_tjws", "天津卫视", "2019927003", "600152137", "fhd", "卫视"),
+        new("c_jlws", "吉林卫视", "2025561503", "600190405", "fhd", "卫视"),
+        new("c_shanxiws", "陕西卫视", "2029795103", "600190400", "fhd", "卫视"),
+        new("c_nxws", "宁夏卫视", "2025608503", "600190737", "fhd", "卫视"),
+        new("c_nmgws", "内蒙古卫视", "2025561203", "600190401", "fhd", "卫视"),
+        new("c_ynws", "云南卫视", "2025561303", "600190402", "fhd", "卫视"),
+        new("c_shanxiws2", "山西卫视", "2025560803", "600190407", "fhd", "卫视"),
+        new("c_qhws", "青海卫视", "2025559103", "600190406", "fhd", "卫视"),
+        new("c_xzws", "西藏卫视", "2025558003", "600190403", "fhd", "卫视"),
+        new("c_cetv1", "CETV1", "2022823801", "600171827", "fhd", "央视"),
+        new("c_gxpd", "国学频道", "2029360403", "600213139", "fhd", "央视"),
+        new("c_xjws", "新疆卫视", "2019927403", "600152138", "fhd", "卫视"),
     };
 
     public static readonly (string Code, string Name)[] Cztv =
     {
-        ("101", "浙江卫视"), ("102", "钱江都市"), ("103", "浙江经济生活"), ("104", "浙江教科影视"),
+        ("101", "浙江卫视"), ("102", "钱江都市"), ("104", "浙江教科影视"),
     };
 
     public static readonly (string Id, string Name)[] Gzstv =
@@ -125,26 +221,32 @@ public static class ChannelTable
     // 12-03 死源清退：gxtv 源 CABAC 花屏，仅 CETV-4 实测存活保留，其余 8 台全剔。
     public static readonly (string Name, string Cat)[] Gxtv =
     {
-        ("中国教育电视台CETV-4频道", "专项"),
+        ("中国教育电视台CETV-4频道", "央视"),
     };
 
     public static readonly (string Name, string Url, string Cat)[] CityDirect =
     {
-        ("七台河新闻综合", "http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8", "城市台"),
-        ("万荣综合", "http://60.222.246.220:19433/hls1.m3u8", "城市台"),
-        ("上虞新闻综合", "http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed", "城市台"),
-        ("东莞新闻综合", "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8", "城市台"),
-        ("乐至综合", "http://175.155.106.72:89/live1/live1.m3u8?zsicd", "城市台"),
-        ("清河经济综艺", "https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8", "城市台"),
-        ("烟台经济科技", "http://live.yantaitv.cn/live/27f84144e95a4652ae9e5c211b2a6b55/405f3e33ba384aa0a16014d0becd1261-1.m3u8", "城市台"),
-        ("苏州社会经济", "https://live-auth.51kandianshi.com/szgd/csztv2.m3u8", "城市台"),
-        ("东阳影视生活", "https://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8", "城市台"),
-        ("南宁影视娱乐", "http://hls.nntv.cn/nnlive/YSYL_244.m3u8", "城市台"),
-        ("哈尔滨影视", "http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild", "城市台"),
+        ("七台河新闻综合", "http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8", "地方"),
+        ("万荣综合", "http://60.222.246.220:19433/hls1.m3u8", "地方"),
+        ("上虞新闻综合", "http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed", "地方"),
+        ("东莞新闻综合", "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8", "地方"),
+        ("乐至综合", "http://175.155.106.72:89/live1/live1.m3u8?zsicd", "地方"),
+        ("清河经济综艺", "https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8", "地方"),
+        ("烟台经济科技", "http://live.yantaitv.cn/live/27f84144e95a4652ae9e5c211b2a6b55/405f3e33ba384aa0a16014d0becd1261-1.m3u8", "地方"),
+        ("苏州社会经济", "https://live-auth.51kandianshi.com/szgd/csztv2.m3u8", "地方"),
+        ("东阳影视生活", "https://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8", "地方"),
+        ("南宁影视娱乐", "http://hls.nntv.cn/nnlive/YSYL_244.m3u8", "地方"),
+        ("哈尔滨影视", "http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild", "地方"),
     };
 
     public const string NmtvApi = "https://api-bt.nmtv.cn/broadcast/list?type=1";
     public const string GxtvApi = "https://api2019.gxtv.cn/memberApi/channel/channelList";
+
+    /// <summary>真实分类（老板 2026-12-12 令）：卫视=真上星台；央视=CCTV/CGTN/教育台；其余=地方。</summary>
+    public static string RealCat(string name)
+        => name.EndsWith("卫视") || name is "河北4K" or "西藏藏语" ? "卫视"
+         : name.StartsWith("CCTV") || name.StartsWith("CGTN") || name is "CETV1" or "中国教育电视台CETV-4频道" or "国学频道" ? "央视"
+         : "地方";
 
     public static List<Channel> Build()
     {
@@ -156,34 +258,34 @@ public static class ChannelTable
                     SourceKind.Web, 1, SourceTicketKind.YspCkey),
             }));
         foreach (var (code, name) in Cztv)
-            list.Add(new Channel($"cztv{code}", name, "省台", new[]
+            list.Add(new Channel($"cztv{code}", name, RealCat(name), new[]
             {
                 new SourceEndpoint($"https://zlive-das.cztv.com/zapp/live/tv/channel/playInfo?channelId={code}&platform=WEB",
                     SourceKind.Web, 1, SourceTicketKind.CztvPage),
             }));
         foreach (var (id, name) in Gzstv)
-            list.Add(new Channel($"gz{id}", name, "省台", new[]
+            list.Add(new Channel($"gz{id}", name, RealCat(name), new[]
             {
                 new SourceEndpoint($"https://api.gzstv.com/v1/tv/{id}", SourceKind.Web, 1, SourceTicketKind.GzstvReferer),
             }));
         foreach (var (id, name) in Kankan)
-            list.Add(new Channel($"kn{id}", name, "省台", new[]
+            list.Add(new Channel($"kn{id}", name, RealCat(name), new[]
             {
                 new SourceEndpoint($"https://kapi.kankanews.com/content/pc/tv/channel/detail?channel_id={id}",
                     SourceKind.Web, 1, SourceTicketKind.KankanSign),
             }));
         foreach (var (title, sid) in Nmtv)
         {
-            var cat = title.Contains("呼和浩特") || title.Contains("包头") ? "城市台" : "省台";
+            var cat = RealCat(title);
             list.Add(new Channel($"nmtv{sid}", title, cat, new[] { new SourceEndpoint(NmtvApi, SourceKind.Web, 1, SourceTicketKind.NmtvTable) }));
         }
         foreach (var (chan, name) in Jstv)
-            list.Add(new Channel($"js_{chan}", name, "省台", new[]
+            list.Add(new Channel($"js_{chan}", name, RealCat(name), new[]
             {
                 new SourceEndpoint($"https://lived.jstv.com/{chan}pro.m3u8", SourceKind.Cdn, 1, SourceTicketKind.JstvSign),
             }));
         foreach (var (sid, name) in Xatv)
-            list.Add(new Channel($"xa{sid}", name, "城市台", new[]
+            list.Add(new Channel($"xa{sid}", name, RealCat(name), new[]
             {
                 new SourceEndpoint($"https://stream.xiancity.cn/live/{sid}/index.m3u8", SourceKind.Cdn, 1),
             }));
@@ -200,8 +302,17 @@ public static class ChannelTable
             .Where(g => g.Count > 0)
             .SelectMany(g => g);
         foreach (var c in grouped) c.EpgKey = c.Id;
-        int no = 0;
-        foreach (var c in grouped) c.Number = ++no;
+        // 台号=台号（老板 2026-12-13 令）：按定稿台号表对号入座，不按组装序现算；
+        // 表外新增台（订阅收录等）缀最大台号之后顺延。
+        int maxNo = FinalNumbers.Length > 0 ? FinalNumbers.Max(t => t.No) : 0;
+        var noByName = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (no2, name) in FinalNumbers)
+            noByName[name.Trim().ToUpperInvariant().Replace(" ", "")] = no2;
+        foreach (var c in grouped)
+        {
+            var no3 = noByName.GetValueOrDefault(c.Name.Trim().ToUpperInvariant().Replace(" ", ""));
+            c.Number = no3 > 0 ? no3 : ++maxNo;
+        }
         return grouped.ToList();
     }
 }
@@ -228,8 +339,12 @@ public class TicketResolver
 
     public Task<string?> ResolveAsync(SourceEndpoint endpoint, string channelKey, string channelName)
         => _desk.ResolveAsync(endpoint, channelKey, channelName);
+    /// <summary>竞速路独立取票（三备6路铁律）：各取各的票，不读不写共享票账。</summary>
+    public Task<string?> ResolveIndependentAsync(SourceEndpoint endpoint, string channelKey, string channelName)
+        => _desk.ResolveAsync(endpoint, channelKey, channelName, independent: true);
     public void Invalidate(string channelKey, string endpointUrl) => _desk.Invalidate(channelKey, endpointUrl);
     public Task<string?> ReissueAsync(string failingUrl) => _desk.ReissueAsync(failingUrl);
+    public void RegisterProxyAlias(string proxyUrl, string ticketUrl) => _desk.RegisterProxyAlias(proxyUrl, ticketUrl);
     public void FlushCacheNow() => _desk.FlushCacheNow();
 }
 

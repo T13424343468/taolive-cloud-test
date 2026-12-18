@@ -30,3 +30,4 @@
 [2026-12-18T11:01:57Z] S8 GREEN: 完整节目实录实锤（rec=496 win=420 gap=-76 state=已完成 file=rec_20261218_105253.mp4，三条件全过：时长足/产物在/窗口覆盖）
 [2026-12-18T11:01:59Z] S8 GREEN: 停止验证不适用（任务已收口：state=已完成，整档等待后无停止可言）
 [2026-12-18T11:02:00Z] RUN: 分段执行完毕 segs=S0 S1 S2 S3 S4 S5 S6 S7 S8 commit=ff35a9c551b02fd19f76f4375e5ede7f549d115f
+[2026-12-18T11:02:02Z] FINAL: GREEN S0 GREEN S1 GREEN S2 GREEN S3 GREEN S4 GREEN S5 RED S6 GREEN S7 GREEN S8 

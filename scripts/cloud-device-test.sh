@@ -676,9 +676,12 @@ book_short_or_first(){
   BOOKED=0
   TARGET=$(pick_best_epg)
   if [ -n "$TARGET" ]; then
-    # TARGET 格式：code 频道名 st et（全台选档，2026-12-18 老板令）
-    local _rest; _rest="${TARGET#* }"; CH="${_rest%% *}"; _rest="${_rest#* }"
-    ST="${_rest% *}"; ET="${_rest#* }"
+    # TARGET 实际格式：code:频道名 st et（pick_best_epg best_pick="$pair $st $et"，共三段；
+    # pair 内部冒号连接无空格）。旧解析按四段拆，CH 吃到 st 纯数字，切台必败
+    # （Run#50443336477 实锤：MISS「1797655080行未现形」＋07-guide 截图停在浙江卫视节目单页，
+    # 九路钉台全中招——河北被误判「无可预约档」，实为脚本解析错台名）
+    local _pair; _pair="${TARGET%% *}"; _rest="${TARGET#* }"
+    CH="${_pair#*:}"; ST="${_rest% *}"; ET="${_rest#* }"
     RNG="$(date -u -d @$ST +%H:%M) – $(date -u -d @$ET +%H:%M)"
     echo "PICK[$TAG]: 全台最短档 $CH $RNG（起等+时长最小，总等待上限90分钟）"
     # 全台选档：选中台≠当前节目单台时，先切到该台节目单（S6 入口已开浙江卫视）
@@ -1044,7 +1047,8 @@ if [ -z "$STIME" ] && [ "$S8_HAS" != "yes" ]; then
   # 兜底：任务页无卡（S6 预约丢失，如进程重启账本未持久化）→ 走节目单找档预约（原流程）
   echo "S8: 任务页无预约卡，走节目单找档兜底"
   adb shell input keyevent 4; sleep 2
-  open_guide_zj S8 || true
+  # 钉台模式开钉定台（Run#50443336477 同源教训：兜底默认浙江=钉台九路必错台）
+  open_guide_zj S8 "${CHAN_SPEC#*:}" || true
   BOOKED=0
   for round in 1 2; do
     for i in 1 2 3 4 5 6 7 8 9 10; do

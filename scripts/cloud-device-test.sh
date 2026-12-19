@@ -19,6 +19,8 @@ seg(){ echo "===== SEG $1 $2 ====="; }
 # 分步吐账（老板令 2026-12-17 19:58「不是能不能 是必须」）：平台日志收官才落盘，
 # 每条红绿一出立刻写进仓库 cloud-progress/last-run.log，随时可拉；任何失败不阻塞测试。
 PROGFILE="cloud-progress/last-run.log"
+# 九路并行（老板令 2026-12-19 九路九台）：钉台路各写各的账，防互踩丢行；未钉台维持总账
+[ -n "${CHAN_SPEC:-}" ] && PROGFILE="cloud-progress/lane-${CHAN_SPEC%%:*}.log"
 prog(){
   local line sha
   line="[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] $*"
@@ -1198,6 +1200,19 @@ if [ "$WAIT_END" -gt 0 ]; then
     sleep 30
     CUR=$(adb shell date +%s | tr -d '\r')
     [ $(( CUR - NOW_EPOCH )) -ge "$WAIT_END" ] && break
+    # 录制中每 2 分钟实时落账（老板令 2026-12-19「红绿及时落盘 随查随取」：不等整轮）
+    if [ $(( i % 4 )) -eq 0 ]; then
+      REC_SEC=$(adb shell su 0 cat /data/user/0/com.taotv.shell/files/rec_tasks.json 2>/dev/null | tr -d '\r' | python3 -c "
+import sys, json
+try:
+    d = json.load(sys.stdin)
+    ts = [t.get('RecordedSec', 0) or 0 for t in d if t.get('StartEpoch') == $START_EPOCH]
+    print(ts[0] if ts else 0)
+except Exception:
+    print(0)" 2>/dev/null || echo 0)
+      echo "S8: 录制中已录 ${REC_SEC}s / 节目窗 ${PROG_SEC}s"
+      prog S8 "录制中已录 ${REC_SEC}s / 节目窗 ${PROG_SEC}s"
+    fi
   done
 fi
 # 等裁剪+MP4 合成收口（最多再等 120s，轮询账本 State 离开「裁剪中」）

@@ -571,11 +571,16 @@ print(next((t for t in tiers if t <= m*0.7), 1) * 1_000_000)" 2>/dev/null || ech
 # 该档卡片点其「预约录制」钮；API 失败/列表滚尽未现/匹配失败一律回退「首个可预约档」旧路径，
 # 选档问题不记红（软件零改动）。
 pick_best_epg(){
+  local PIN="${CHAN_SPEC:-}"
   local NOW=$(adb shell date +%s | tr -d '\r')
   local pair code out st et total best_total="" best_pick=""
-  for pair in zhejiang:浙江卫视 hebei:河北4K guizhou:贵州卫视; do
+  # 钉台模式（老板令 2026-12-19「分9个不同的台 选最近的节目 不受时长限制」）：每路钉死一个台，
+  # 只在该台选「最近开播」的未播档，时长不设限；未钉台维持全台最短档旧口径
+  local PAIRS="zhejiang:浙江卫视 hebei:河北4K guizhou:贵州卫视"
+  [ -n "$PIN" ] && PAIRS="$PIN"
+  for pair in $PAIRS; do
     code="${pair%%:*}"
-    out=$(curl -sS -m 10 "https://api.cntv.cn/epg/epginfo?serviceId=tvcctv&c=$code&d=$(date -u +%Y%m%d)" 2>/dev/null | NOW="$NOW" CODE="$code" python3 -c "
+    out=$(curl -sS -m 10 "https://api.cntv.cn/epg/epginfo?serviceId=tvcctv&c=$code&d=$(date -u +%Y%m%d)" 2>/dev/null | NOW="$NOW" CODE="$code" PINNED="$([ -n "${CHAN_SPEC:-}" ] && echo 1 || echo 0)" python3 -c "
 import sys, json, os
 now = os.environ.get('NOW','')
 code = os.environ.get('CODE','')
@@ -587,9 +592,14 @@ try:
     for e in (d.get(code, {}) or {}).get('program', []):
         st, et = int(e['st']), int(e['et'])
         if st <= now or et <= st: continue  # 零时长脏档剔除（Run#50419150864 实锤：st==et 档卡片必不现形）
-        total = (st - now) + (et - st)
-        if total <= 5400 and (best is None or total < best[0]):
-            best = (total, st, et)
+        if os.environ.get('PINNED','') == '1':
+            # 钉台：最近开播档，时长不设限（老板令 2026-12-19）
+            if best is None or st < best[1]:
+                best = (st - now, st, et)
+        else:
+            total = (st - now) + (et - st)
+            if total <= 5400 and (best is None or total < best[0]):
+                best = (total, st, et)
     if best: print(best[1], best[2])
 except Exception:
     pass")
@@ -686,10 +696,18 @@ book_short_or_first(){
       if [ "$NJ" -ge 3 ]; then echo "$TAG: 连续3轮dump未变（页面假死/离台疑），早停"; break; fi
       swipe_up; sleep 1
     done
+    if [ -n "${CHAN_SPEC:-}" ]; then
+      echo "$TAG: 钉台模式 $CH 卡片未现形，不回退别的台（老板令 2026-12-19 九路九台），如实留待断言"
+      return
+    fi
     echo "$TAG: 短档未在列表滚尽前现形，回退首档路径"
     # 仅当节目单标题在屏才退回（Run#49998921869 实锤：不在节目单时盲按 Back=退出壳到桌面）
     [ -n "$CH" ] && find_txt "频道节目单 · $CH" && { adb shell input keyevent 4; sleep 2; }
     open_guide_zj "$TAG" || true
+  fi
+  if [ -n "${CHAN_SPEC:-}" ]; then
+    echo "$TAG: 钉台模式无档可约，不回退（九路九台口径）"
+    return
   fi
   for i in 1 2 3 4 5 6 7 8 9 10; do
     dump; BB=$(pick_book_tap_capped 5400)
@@ -1130,8 +1148,9 @@ NOW_EPOCH=$(adb shell date +%s | tr -d '\r')
 WAITSEC=$(( START_EPOCH - 90 - NOW_EPOCH ))
 # 起等上界闸（Run#50019327703 防呆：兜底路径「首个可预约档」无 90 分钟上界，极端情况真实等待
 # 拖到 job 超时一轮白烧 2 小时——起等超 90 分钟上限如实记红快败，不陪烧）
-if [ -n "$START_EPOCH" ] && [ "$WAITSEC" -gt 5400 ]; then
-  red S8 "预约档起等 ${WAITSEC}s 超 90 分钟上限（兜底首档过远），如实记红不陪烧"
+WAIT_CAP=5400; [ -n "${CHAN_SPEC:-}" ] && WAIT_CAP=18000
+if [ -n "$START_EPOCH" ] && [ "$WAITSEC" -gt "$WAIT_CAP" ]; then
+  red S8 "预约档起等 ${WAITSEC}s 超 $((WAIT_CAP/60)) 分钟上限（钉台最近档过远），如实记红不陪烧"
   echo "LEDGER[S8]: $(ledger_dump | tr '\n' ' ' | head -c 700)"
   shot diag-S8-far-slot; evd S8; return 0
 fi

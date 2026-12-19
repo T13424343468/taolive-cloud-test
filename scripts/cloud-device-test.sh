@@ -586,7 +586,7 @@ try:
     best = None
     for e in (d.get(code, {}) or {}).get('program', []):
         st, et = int(e['st']), int(e['et'])
-        if st <= now: continue
+        if st <= now or et <= st: continue  # 零时长脏档剔除（Run#50419150864 实锤：st==et 档卡片必不现形）
         total = (st - now) + (et - st)
         if total <= 5400 and (best is None or total < best[0]):
             best = (total, st, et)
@@ -601,6 +601,33 @@ except Exception:
     fi
   done
   echo "$best_pick"
+}
+# 回退路径受同一起等上界约束（Run#50419150864 实锤：页面冻结后盲点首钮，把 9 小时外的远档约进账，
+# S8 起等上界闸才记红——远档根本不该约）。逐钮找其上方最近「HH:mm – HH:mm」起时刻，仅约起等≤上限的档。
+pick_book_tap_capped(){
+  local MAXWAIT=${1:-5400}
+  local NOW=$(adb shell date +%s | tr -d '\r')
+  python3 - "$NOW" "$MAXWAIT" <<'UIEOF2'
+import sys, re, datetime
+now = int(sys.argv[1]); maxwait = int(sys.argv[2])
+try: xml = open('ui.xml', encoding='utf-8', errors='ignore').read()
+except Exception: raise SystemExit
+nodes = []
+for m in re.finditer(r'<node[^>]*text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    x1, y1, x2, y2 = map(int, m.group(2, 3, 4, 5))
+    nodes.append((m.group(1), (x1+x2)//2, (y1+y2)//2))
+midnight = int(datetime.datetime.strptime(datetime.datetime.utcfromtimestamp(now).strftime('%Y-%m-%d'), '%Y-%m-%d').replace(tzinfo=datetime.timezone.utc).timestamp())
+for b in [n for n in nodes if n[0] == '预约录制']:
+    above = [r for r in nodes if re.fullmatch(r'\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2}', r[0] or '') and r[2] <= b[2]]
+    if not above: continue
+    r = min(above, key=lambda r: b[2]-r[2])
+    if b[2] - r[2] > 160: continue
+    mm = re.match(r'(\d{2}):(\d{2})', r[0])
+    st = midnight + int(mm.group(1))*3600 + int(mm.group(2))*60
+    if st < now - 3600: st += 86400  # 跨天档
+    if 0 <= st - now <= maxwait:
+        print(f"{b[1]} {b[2]}"); break
+UIEOF2
 }
 pick_book_tap(){
   python3 - "$1" <<'UIEOF'
@@ -665,10 +692,11 @@ book_short_or_first(){
     open_guide_zj "$TAG" || true
   fi
   for i in 1 2 3 4 5 6 7 8 9 10; do
-    dump; BB=$(python3 scripts/tapfind.py "预约录制" 2>/dev/null || true)
-    if [ -n "$BB" ]; then adb shell input tap $BB; sleep 2; book_submit "$TAG"; BOOKED=1; echo "TAP[$TAG]: 预约录制"; return; fi
+    dump; BB=$(pick_book_tap_capped 5400)
+    if [ -n "$BB" ]; then adb shell input tap $BB; sleep 2; book_submit "$TAG"; BOOKED=1; echo "TAP[$TAG]: 预约录制（回退受90分上界约束）"; return; fi
     swipe_up; sleep 1
   done
+  echo "$TAG: 回退路径90分钟内无可预约档，不约远档（Run#50419150864 口径）"
 }
 
 # ---------- 打开浙江卫视节目单（老板 2026-12-17 令「换个台测」：录制测试台 CCTV1→浙江卫视）----------
@@ -1000,8 +1028,8 @@ if [ -z "$STIME" ] && [ "$S8_HAS" != "yes" ]; then
   BOOKED=0
   for round in 1 2; do
     for i in 1 2 3 4 5 6 7 8 9 10; do
-      dump; BB=$(python3 scripts/tapfind.py "预约录制" 2>/dev/null || true)
-      if [ -n "$BB" ]; then adb shell input tap $BB; sleep 3; book_submit "S8"; BOOKED=1; echo "TAP[S8]: 预约录制（第${round}轮）"; break; fi
+      dump; BB=$(pick_book_tap_capped 5400)
+      if [ -n "$BB" ]; then adb shell input tap $BB; sleep 3; book_submit "S8"; BOOKED=1; echo "TAP[S8]: 预约录制（第${round}轮，受90分上界约束）"; break; fi
       swipe_up; sleep 1
     done
     [ "$BOOKED" = "1" ] && break

@@ -256,7 +256,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    Trace($"[自研内核] 分片喂解失败：{ex.Message}");
+                    Trace($"[自研内核] 分片喂解失败：{ex.Message} @ {segment.Url}");
                     RaiseError(ErrorCode.Internal, $"{ex.Message} @ {segment.Url}");
                     break;
                 }

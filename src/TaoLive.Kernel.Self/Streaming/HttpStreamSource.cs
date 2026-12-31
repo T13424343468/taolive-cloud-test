@@ -85,10 +85,20 @@ public sealed class HttpStreamSource : IDisposable
         return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };   // 超时按连接/读分家管
     }
 
-    /// <summary>打开流（源内核 open 口径）：重定向跟随→响应码校验→Content-Length 立账。</summary>
+    /// <summary>打开流（源内核 open 口径）：重定向跟随→响应码校验→Content-Length 立账。
+    /// file:// 本地分片直读（旧内核 DataSpec file 通道同能力，自研内核补齐）：本地代理/缓存
+    /// 分片不走 HTTP——趟 53019565527 实锤缺这条腿时「分片喂解失败 scheme=file」零帧装载风暴。</summary>
     public async Task OpenAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
         var current = new Uri(url);
+        if (current.IsFile)
+        {
+            _stream = new FileStream(current.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            _bytesToRead = _stream.CanSeek ? _stream.Length : -1;
+            _bytesRead = 0;
+            _transferStarted = true;
+            return;
+        }
         int redirectCount = 0;
         while (true)
         {

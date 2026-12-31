@@ -1410,7 +1410,7 @@ public partial class MainActivity
         try
         {
             // SetBufferConfigAsync 在端特有扩展契约（IPlayerKernelExtensions）上，不进主契约；
-            // Android 内核（ExoPlayerKernel）双实现齐备，判别转换后下发
+            // Android 内核（SelfKernel）双实现齐备，判别转换后下发
             if (_processKernel is TaoLive.Contracts.IPlayerKernelExtensions ext)
                 _ = ext.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
                 {

@@ -29,9 +29,15 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     public int AudioSampleRate { get; private set; } = 48000;
     public int AudioChannels { get; private set; } = 2;
 
-    private readonly Surface? _surface;   // 真机出画面（统一闸口径：内核 Paint 裁决才贴屏）
+    private Surface? _surface;   // 真机出画面（统一闸口径：内核 Paint 裁决才贴屏）
     private MediaCodec? _videoCodec;
     private MediaCodec? _audioCodec;
+    /// <summary>解码前占位（真实宽高随输出格式变更记账，源内核 onOutputFormatChanged 口径）。
+    /// 分辨率全档位口径（老板 2027-01-01 令）：320p~8K 按流实际尺寸参数化支持，此处只作解码器
+    /// configure 的初始提示值，不设档位上限——真实尺寸以输出格式变更为准（8K=7680x4320 同账）。</summary>
+    public int InitialVideoWidth { get; set; } = 1920;
+    public int InitialVideoHeight { get; set; } = 1080;
+
     private int _videoWidth = 1920;   // 解码前占位（真实宽高随输出格式变更记账）
     private int _videoHeight = 1080;
     private int _pendingOutputIndex = -1;   // 在手未裁决的输出缓冲（防泄漏账）
@@ -39,6 +45,14 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     public MediaCodecDecodeBackend(Surface? surface) => _surface = surface;
 
     public MediaCodecDecodeBackend() { }
+
+    /// <summary>热态换面（挂面沿/摘面沿）：更新解码目标面，已建解码器整只释放，下拍按新面重建。</summary>
+    public void SetSurface(Surface? surface)
+    {
+        if (ReferenceEquals(_surface, surface)) return;
+        _surface = surface;
+        Reset();
+    }
 
     /// <summary>换源沿清账（源内核 MediaCodecRenderer.releaseCodec 口径）：解码器整只释放重建，账随清。</summary>
     public void Reset()
@@ -152,7 +166,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
             ?? throw new InvalidOperationException($"设备无 {VideoMimeType} 硬解解码器（交上层换源/软解兜底）");
         try
         {
-            using var format = MediaFormat.CreateVideoFormat(VideoMimeType, _videoWidth, _videoHeight)!;
+            using var format = MediaFormat.CreateVideoFormat(VideoMimeType, InitialVideoWidth, InitialVideoHeight)!;
             codec.Configure(format, _surface, null, MediaCodecConfigFlags.None);
             codec.Start();
         }

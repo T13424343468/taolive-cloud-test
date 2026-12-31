@@ -32,7 +32,7 @@ public static class AuraWiring
         {
             // 帧率九条之八（2026-12-20 老板令）：电视端同开帧率匹配——匹配器按解码输出实际帧间隔
             // 统计+滞回（48 帧窗/5 秒稳定）才对屏要档，即「按屏幕实测开档」口径；失败静默不挡播放
-            ExoPlayerKernel.FrameRateMatchEnabled = true;
+            SelfKernel.FrameRateMatchEnabled = true;
             // 电视三令（老板 2026-12-30「电视版也是一样 超分跟屏幕分辨率挂钩 读数按超分后的分辨率计算显示
             // 帧数是超帧后的真实总帧数」）：覆盖 12-28「电视版全面剔除超分超帧」旧令——两链重开；
             // 超分出口按分辨率超分、按屏幕尺寸挂画（引擎 SrOutSize 口径），选路运行时探测自动回退。
@@ -53,7 +53,7 @@ public static class AuraWiring
                 var engine = new StationEngine(new AndroidSegmentCodec(), new CpuSrLeg(), new CpuInterpLeg(),
                     msg => TaoLive.Session.SessionTrace.Emit(msg, detail: true));
                 // 水位提前量口径（老板 2026-12-30 令「按这个口径落码」）：加工钟=片长+可用水位，
-                // 水位读数=内核缓冲快照（ExoPlayerKernel.BufferLevelSink 灌入）；水位≤下限闸回片长（实时对拍）。
+                // 水位读数=内核缓冲快照（SelfKernel.BufferLevelSink 灌入）；水位≤下限闸回片长（实时对拍）。
                 engine.BufferLevelMsProvider = () => AuraVideoEngine.BufferLevelMs;
                 try
                 {
@@ -114,14 +114,14 @@ public static class AuraWiring
                 $"[Aura] 能力账：SoC={DeviceCaps.SoC} GPU={DeviceCaps.GpuRenderer} 核={DeviceCaps.Cores} " +
                 $"内存={DeviceCaps.RamTotalMb}MB 加工线程={DeviceCaps.FxThreads}");
             // 内核日志双通道接线（2026-12-05 17:0x 埋点令，电视端同步手机）
-            ExoPlayerKernel.TraceSink = msg => TaoLive.Session.SessionTrace.Emit(msg);
+            SelfKernel.TraceSink = msg => TaoLive.Session.SessionTrace.Emit(msg);
             // ⑬源色彩传输接线（2026-12-08 老板令「拉到最高 设备上自适应」，电视端同步手机）：帧元数据回调灌引擎，
             // 管线据此判 BT2020_PQ 输出面与 PQ 解码；接在开关判前——直出态也记账
-            ExoPlayerKernel.SourceColorTransferSink = v => AuraVideoEngine.SetSourceColorTransfer(v);
+            SelfKernel.SourceColorTransferSink = v => AuraVideoEngine.SetSourceColorTransfer(v);
             // ⑭色彩空间标记接线（2026-12-08 老板令 21 项，电视端同步手机）：标记灌引擎供管线核对配对一致性
-            ExoPlayerKernel.SourceColorSpaceSink = v => AuraVideoEngine.SetSourceColorSpace(v);
+            SelfKernel.SourceColorSpaceSink = v => AuraVideoEngine.SetSourceColorSpace(v);
             // ⑱缓冲水位接线（2026-12-08 老板令 21 项，电视端同步手机）：缓冲存货灌引擎作水位读数
-            ExoPlayerKernel.BufferLevelSink = v => AuraVideoEngine.SetBufferLevelMs(v);
+            SelfKernel.BufferLevelSink = v => AuraVideoEngine.SetBufferLevelMs(v);
             if (!Enabled) return;
             if (context is Android.App.Activity activity)
                 AuraVideoEngine.Current.Initialize(activity);
@@ -154,7 +154,7 @@ public static class AuraWiring
         bool engineActive = Enabled;
         // vc113 诊断补盲刀2/刀3：关分支不再静默置空——播放期第一现场亮判关读数（Enabled+装配注）；
         // 开分支 CreateVideoSink 返回空（自检未过/档位直出）与工厂整体判关从此分得开
-        ExoPlayerKernel.VideoSinkFactory = engineActive
+        SelfKernel.VideoSinkFactory = engineActive
             ? (Func<global::Android.Views.Surface, IEngineVideoSink?>)(target =>
             {
                 if (AuraVideoEngine.Current.CreateVideoSink(target) is { } sink)
@@ -188,7 +188,7 @@ public static class AuraWiring
     private static void SyncAudioGate()
     {
         bool engineActive = Enabled;
-        ExoPlayerKernel.AudioGateQuery = engineActive
+        SelfKernel.AudioGateQuery = engineActive
             ? (Func<bool>?)(() => AuraVideoEngine.FirstFrameOnScreen)
             : null;
     }

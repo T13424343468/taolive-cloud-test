@@ -6,7 +6,7 @@ namespace TaoLive.Kernel.Android;
 /// 引擎视频挂点适配口（AI 版基线纠偏批 2026-12-03，老板令「拿历史版本去做」）：
 /// 内核只认本口不认引擎实现（依赖倒置，同 TaoAura IAuraVideoSink 口径）——
 /// 解码器出帧 → 挂点（引擎管线：AI 优化 → 音画质收尾）→ 输出面。
-/// 实现由宿主经 <see cref="ExoPlayerKernel.VideoSinkFactory"/> 注入；未注入=直出（现状口径）。
+/// 实现由宿主经 <see cref="SelfKernel.VideoSinkFactory"/> 注入；未注入=直出（现状口径）。
 /// 自旧仓 TaoLive.Players/EngineVideoSink.cs 一比一移植，命名空间随新内核。
 /// </summary>
 public interface IEngineVideoSink : IDisposable

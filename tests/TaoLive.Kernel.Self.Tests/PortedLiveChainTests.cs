@@ -190,6 +190,124 @@ public class HlsLiveLoaderTests
     }
 }
 
+/// <summary>分辨率全档位边界测试（老板 2027-01-01 令「320-8k都要支持」）：
+/// 引擎出画口不设分辨率档位，320p~8K 帧尺寸按流实际值直通不变形；
+/// 硬解后端参数化面（InitialVideoWidth/Height）随流实际尺寸自适应（真机路径，沙箱亲看核对）。</summary>
+public class ResolutionBoundaryTests
+{
+    private sealed class SizedFrameBackend : IDecodeBackend
+    {
+        private readonly int _width;
+        private readonly int _height;
+
+        public SizedFrameBackend(int width, int height) { _width = width; _height = height; }
+
+        public int Rendered;
+        public int AudioSampleRate => 48000;
+        public int AudioChannels => 2;
+
+        public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
+        {
+            foreach (var s in samples)
+            {
+                yield return new DecodedFrame(s.Pts90k, _width, _height, Array.Empty<byte>(),
+                    renderToSurface: () => Rendered++,
+                    discardOutput: () => { });
+            }
+        }
+
+        public IEnumerable<DecodedAudio> DecodeAudio(byte[] data, ulong firstPts90k) => Array.Empty<DecodedAudio>();
+        public void Dispose() { }
+    }
+
+    [Theory]
+    [InlineData(320, 180)]      // 320p 下界
+    [InlineData(1920, 1080)]    // 1080p 中档
+    [InlineData(3840, 2160)]    // 4K
+    [InlineData(7680, 4320)]    // 8K 上界
+    public void 出画口_全档位尺寸直通不设档(int width, int height)
+    {
+        var backend = new SizedFrameBackend(width, height);
+        var engine = new LiveKernelEngine(backend);
+        DecodedFrame? painted = null;
+        engine.OnFramePainted += f => painted = f;
+
+        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 2000));   // 水满放行（首帧在闸内被扣）
+        engine.FeedSegment(MakeSegmentSpan(90000 * 3, 90000 * 3, 0));   // 准点帧出画
+
+        Assert.NotNull(painted);
+        Assert.Equal(width, painted!.Value.Width);    // 尺寸按流实际值直通，不变形不设档
+        Assert.Equal(height, painted!.Value.Height);
+        Assert.Equal(1, backend.Rendered);
+    }
+
+    // —— TS 造包（与 HardDecodeOutputPathTests 同口径） ————
+    private static byte[] MakePacket(ushort pid, bool startIndicator, ReadOnlySpan<byte> payload)
+    {
+        var p = new byte[TsDemuxer.PacketSize];
+        p[0] = 0x47;
+        p[1] = (byte)((startIndicator ? 0x40 : 0x00) | ((pid >> 8) & 0x1F));
+        p[2] = (byte)(pid & 0xFF);
+        p[3] = 0x10;
+        payload.CopyTo(p.AsSpan(4));
+        return p;
+    }
+
+    private static byte[] MakePat(ushort pmtPid)
+    {
+        var t = new byte[1 + 8 + 4 + 4];
+        t[0] = 0x00;
+        t[1] = 0x00; t[2] = 0xB0; t[3] = 0x0D;
+        t[4] = 0x00; t[5] = 0x01; t[6] = 0xB1; t[7] = 0x00; t[8] = 0x00;
+        t[9] = 0x00; t[10] = 0x01;
+        t[11] = (byte)(0xE0 | ((pmtPid >> 8) & 0x1F));
+        t[12] = (byte)(pmtPid & 0xFF);
+        return MakePacket(0, true, t);
+    }
+
+    private static byte[] MakePmt(ushort videoPid, ushort audioPid)
+    {
+        var t = new byte[1 + 12 + 5 * 2 + 4];
+        t[0] = 0x00; t[1] = 0x02; t[2] = 0xB0; t[3] = 0x17;
+        t[4] = 0x00; t[5] = 0x01; t[6] = 0xB1; t[7] = 0x00; t[8] = 0x00;
+        t[9] = 0x00; t[10] = 0x00; t[11] = 0x00; t[12] = 0x00;
+        t[13] = 0x1B; t[14] = (byte)(0xE0 | ((videoPid >> 8) & 0x1F)); t[15] = (byte)(videoPid & 0xFF);
+        t[16] = 0x00; t[17] = 0x00;
+        t[18] = 0x0F; t[19] = (byte)(0xE0 | ((audioPid >> 8) & 0x1F)); t[20] = (byte)(audioPid & 0xFF);
+        t[21] = 0x00; t[22] = 0x00;
+        return MakePacket(0x1000, true, t);
+    }
+
+    private static byte[] MakePes(ushort pid, ulong pts, int payloadLen)
+    {
+        var pes = new byte[9 + 5 + payloadLen];
+        pes[0] = 0x00; pes[1] = 0x00; pes[2] = 0x01;
+        pes[3] = pid == 0x101 ? (byte)0xE0 : (byte)0xC0;
+        int bodyLen = 3 + 5 + payloadLen;
+        pes[4] = (byte)(bodyLen >> 8); pes[5] = (byte)bodyLen;
+        pes[6] = 0x80; pes[7] = 0x80; pes[8] = 0x05;
+        ulong v = pts;
+        pes[9]  = (byte)(0x20 | ((v >> 29) & 0x0E) | 0x10);
+        pes[10] = (byte)(((v >> 22) & 0xFF));
+        pes[11] = (byte)(((v >> 14) & 0xFE) | 0x01);
+        pes[12] = (byte)(((v >> 7) & 0xFF));
+        pes[13] = (byte)(((v << 1) & 0xFE) | 0x01);
+        return MakePacket(pid, true, pes);
+    }
+
+    private static byte[] MakeSegmentSpan(ulong videoPts, ulong audioPts, long spanMs)
+    {
+        using var ms = new MemoryStream();
+        ms.Write(MakePat(0x1000));
+        ms.Write(MakePmt(0x101, 0x102));
+        ms.Write(MakePes(0x101, videoPts, 64));
+        ms.Write(MakePes(0x102, audioPts, 64));
+        if (spanMs > 0)
+            ms.Write(MakePes(0x102, audioPts + (ulong)(spanMs * 90), 64));
+        return ms.ToArray();
+    }
+}
+
 /// <summary>硬解出画裁决路径测试：RenderToSurface/DiscardOutput 动作随内核裁决放行/归还。</summary>
 public class HardDecodeOutputPathTests
 {

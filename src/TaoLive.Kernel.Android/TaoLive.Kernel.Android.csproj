@@ -7,11 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer" Version="1.11.1" />
-    <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Hls" Version="1.11.1" />
-    <PackageReference Include="Xamarin.AndroidX.Media3.DataSource" Version="1.11.1" />
-  </ItemGroup>
+  <!-- 老板 2027-01-01 令：旧内核（ExoPlayer/Media3）依赖全摘除，播放路唯一内核=SelfKernel（自研内核） -->
   <ItemGroup>
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />

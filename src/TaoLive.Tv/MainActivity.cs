@@ -291,7 +291,7 @@ public partial class MainActivity : Activity
         _ = WireCatalogAfterBootAsync(InitAppHostSafe(
             () =>
             {
-                var kernel = new TaoLive.Kernel.Android.ExoPlayerKernel(ApplicationContext!);
+                var kernel = new TaoLive.Kernel.Android.SelfKernel(ApplicationContext!);
                 // 缓冲三档下发（老板令 2026-12-01 拍板接线）：契约线接通——出厂 1.2s/30s/120s，进阶调优可调；
                 // 内核装载（LoadCore）建播放器时读配置，首播前落值即全程生效
                 kernel.SetBufferConfigAsync(new TaoLive.Contracts.BufferConfig
@@ -310,7 +310,7 @@ public partial class MainActivity : Activity
                 WireSegmentPulse(kernel); // 逐片爬升接线（老板 2026-12-02 令）：取片脉冲过智能闸升档
                 // 内核错误码镜像进诊断日志流（老板 2026-12-06 令「先全落常规版」）：
                 // 内核 OnPlayerError 错误码经静态出口镜像进 CrashNet 诊断流，真机日志可查内核侧归因
-                TaoLive.Kernel.Android.ExoPlayerKernel.DiagSink = msg => CrashNet.Record(msg);
+                TaoLive.Kernel.Android.SelfKernel.DiagSink = msg => CrashNet.Record(msg);
                 // 正播让路接线（老板 2026-12-06 令「正播不判死」）：探活前查源 URL 是否属正播台，
                 // 命中让路重排队缓判——正播实测即真相，探活不抢判死
                 TaoLive.Services.ProbeScheduler.PlayingChannelUrlGuard = url =>
@@ -330,7 +330,7 @@ public partial class MainActivity : Activity
         // 改挂待撤旗：本台第一帧真渲染的帧节拍才准撤——键位对账：只有「当前会话本内核」的帧节拍
         // 有资格（L3 单会话单内核，ReferenceEquals 即对账）；渲染线程回调落主线程执行，遮罩代数防快速连切串代。
         // #15：经 Shell 路由——内核跨 Recreate 存活，帧节拍必须打到当前壳，不钉死建内核时的那个壳
-        void WireVeilReveal(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireVeilReveal(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             // vc72 审查清零 P1：帧回调在渲染线程，VeilFrameTick 写遮罩代/出画倒计时账与主线程
             // 遮罩倒计时并发——过 _main 归主线程（L162 注释「回调落主线程」自本修起为真）。
@@ -344,7 +344,7 @@ public partial class MainActivity : Activity
         // 守卫 3 秒泵下一拍即走重建→切线路→强制换源递进，不再硬等 20 秒窗。只动账不动状态机：
         // 换线动作 L3 会话层自救统一执行（出过画升级换线/未出画报错收口），与内核错误沿天然竞速但方向一致。
         // 信号回调在内核播放线程：过 _main 回主线程，与守卫泵读写零帧账不并发。
-        void WireVideoFault(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireVideoFault(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             kernel.ErrorOccurred += (_, e) => _main.Post(() =>
             {
@@ -366,7 +366,7 @@ public partial class MainActivity : Activity
 
         // 视频真实宽高接线（老板 2026-12-02 令）：内核探得流宽高即记账并重算画面比例——
         // 守卫 ReferenceEquals 当前会话内核，非当前内核的尺寸不掺和
-        void WireVideoSize(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireVideoSize(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             kernel.VideoSizeChanged += (_, e) => _main.Post(() =>
             {
@@ -383,7 +383,7 @@ public partial class MainActivity : Activity
         // 逐片爬升接线（老板 2026-12-02 令「每一次爬升先过智能判断闸」）：内核每取完一片媒体块，
         // 端壳过闸尝试升一档——判据与智能档同一套（近期无快跌/断水/抖动/报错才放行），
         // 放行才套新上限（下一片生效）；封顶或冷静期未满保持当前。非当前内核的脉冲不掺和。
-        void WireSegmentPulse(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireSegmentPulse(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             kernel.SegmentLoaded += (_, _) => _main.Post(() =>
             {
@@ -397,7 +397,7 @@ public partial class MainActivity : Activity
         // 开画闸圆点接线（老板 2026-12-02 定稿）：首帧已出=绿（救回也走这条变绿）；内核报错=红。
         // 2026-12-04 六条拍板令「圆点报错翻红后，画面恢复连续出帧自动翻回绿」（电视端同步手机）：
         // 红态下连续 3 拍有帧（≈画面恢复连续出帧）即自动翻绿，不等下次首帧事件；守卫 ReferenceEquals 当前会话内核
-        void WireGateDot(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireGateDot(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             kernel.FirstFrameRendered += (_, _) => _main.Post(() =>
             {
@@ -432,7 +432,7 @@ public partial class MainActivity : Activity
         // 画面平稳无感量化埋点（v20）：帧回调进滑窗，每 10 秒取数落 [画面平稳] 日志行；
         // P95≤250ms 且连续 3 窗超阈即写「疑似卡顿」——真机验收按此行核，不靠人工观感。
         // 内核进程级单实例（vc8 主链切换），闭包生命周期随内核，无跨会话账。
-        void WireFramePulse(TaoLive.Kernel.Android.ExoPlayerKernel kernel)
+        void WireFramePulse(TaoLive.Kernel.Android.SelfKernel kernel)
         {
             var pulse = new FramePulse();
             DateTimeOffset lastReport = DateTimeOffset.UtcNow;
@@ -625,7 +625,7 @@ public partial class MainActivity : Activity
         // 会话层出口已提前至引擎装配前（2026-12-04 装载排查批），此处不再重复赋值
         TaoLive.Catalog.TicketResolver.Reporter = m => CrashNet.Record(m);
         TaoLive.Catalog.ChannelWarmer.Reporter = m => CrashNet.Record(m);
-        TaoLive.Players.ExoPlayerPlayer.Reporter = m => CrashNet.Record(m); // 方案A首版：诊断出口随内核换装
+        TaoLive.Players.SelfPlayer.Reporter = m => CrashNet.Record(m); // 方案A首版：诊断出口随内核换装
         TaoLive.Session.ChannelPrecheck.Reporter = m => CrashNet.Record(m); // 预检既有 Reporter 此前未接线，一并接通
         // 备源耗尽提示（一期口径：全源不可达时明确提示，不静默装死；OK 键重试）
         // 只收当前会话事件（热备攒流/换台竞速不掺内部，画面不受热备起播影响——方案书 v5 口径）
@@ -2374,7 +2374,7 @@ public partial class MainActivity : Activity
         {
             // 摘引擎（2026-12-05 令）：常规版无引擎装配，读数恒走源数据口径（与手机同步）——
             // 解码器实际输出+源帧率（内核不报帧率时用 2 秒滑窗实测账，真实不虚标）
-            float? srcFps = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.SrcFrameRate;
+            float? srcFps = (_processKernel as TaoLive.Kernel.Android.SelfKernel)?.SrcFrameRate;
             int w = _videoW, h = _videoH;
             bool engineOn = AuraWiring.Enabled;
             // 电视三令（老板 2026-12-30「读数按超分后的分辨率计算显示」）：加工在班=分辨率段跟超分出口
@@ -2389,14 +2389,14 @@ public partial class MainActivity : Activity
             // 读数口径（2026-12-22 老板令拍板「不要×了 就显示真实的」终版，电视端同步手机）：
             // 帧率=真实帧=实测解码输出，×锁定倍数全线退役（补拍占拍是屏的事，读数不记账）。
             // 取数口：实测=匹配器实测（PTS 间隔账，最真）→2 秒滑窗实测→解码器自报。
-            float srcReal = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.MeasuredContentRate ?? 0f;
+            float srcReal = (_processKernel as TaoLive.Kernel.Android.SelfKernel)?.MeasuredContentRate ?? 0f;
             if (srcReal <= 0) srcReal = _measuredFps > 0 ? _measuredFps : (srcFps ?? 0f);
             if (w <= 0 && srcReal <= 0) return "—";
             // 2026-12-10 老板令改口径：K 制按短边定档（1080→1K、1440→2K、2160→4K、4320→8K）；
             // 短边 <1080 仍按 P 制（888P/720P）（电视端同步手机）
             string res = w > 0 ? ResLabel(Math.Max(w, h), Math.Min(w, h)) : "";
             // 软硬解标识（2026-12-15 选路令，晚改口：分隔符统一用圆点与读数其余段一致）：帧率段后追加 ·HW/·SW；解码器未初始化不加后缀
-            bool? decSw = (_processKernel as TaoLive.Kernel.Android.ExoPlayerKernel)?.VideoDecoderIsSoftware;
+            bool? decSw = (_processKernel as TaoLive.Kernel.Android.SelfKernel)?.VideoDecoderIsSoftware;
             // vc53 对齐手机口径：插帧在班=帧率显示=源实测+插帧实测（·AI 标记）——真实帧，不乘任何数；
             // 3 秒无新产出=插帧实际停着，回退源实测口径（状态求真，不拿旧账虚标）
             bool interpOn = engineOn && AuraVideoEngine.InterpOn;
@@ -2649,7 +2649,7 @@ public partial class MainActivity : Activity
     private void ApplyKernelBitrateCap(long? capBps)
     {
         if (_manager.Current is not { } cur) return;
-        if (cur.Kernel is not TaoLive.Kernel.Android.ExoPlayerKernel player) return;
+        if (cur.Kernel is not TaoLive.Kernel.Android.SelfKernel player) return;
         player.ApplyMaxVideoBitrate(capBps);
         // 日志瘦身令 2026-12-06：套上限属正常操作流水，不落账
     }
@@ -2658,7 +2658,7 @@ public partial class MainActivity : Activity
 
     /// <summary>源实有码率台阶（画质九级台阶批）：内核轨道探账直读，空=未探得（单码率源/未就绪）。</summary>
     private long[]? SourceSteps()
-        => _manager.Current?.Kernel is TaoLive.Kernel.Android.ExoPlayerKernel k ? k.SourceVideoBitrates : null;
+        => _manager.Current?.Kernel is TaoLive.Kernel.Android.SelfKernel k ? k.SourceVideoBitrates : null;
 
     /// <summary>换源查账套上限（内核装载按当前源查账）：手动档与智能档同走逐片爬升（老板 2026-12-02 令
     /// 「手动/智能都算，第 1 片最低档」）——手动档封顶设定档、坏兆头只冻结爬升；智能档封顶顶档、兆头降档。

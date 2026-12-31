@@ -65,6 +65,10 @@ public sealed class LiveKernelEngine
     /// <summary>迟帧丢弃回调（追实时口径）。</summary>
     public Action<DecodedFrame>? OnFrameDropped { get; set; }
 
+    /// <summary>音频 PCM 出口沿（M3 音频出口接线口）：解码出的 PCM 段按序回调，平台音频出口消费。
+    /// 空回调=不接音频出口（沙箱测试路径），解码照走不积压。</summary>
+    public Action<DecodedAudio>? OnAudioPcm { get; set; }
+
     /// <summary>帧脉冲事件（10Hz 节流；全量账见 <see cref="RenderedFrames"/>）。</summary>
     public event Action? FrameTick;
 
@@ -146,6 +150,9 @@ public sealed class LiveKernelEngine
                     {
                         TrackPts(payload.Pts.Value, ref minPts, ref maxPts);
                         _clock.OnAudio(payload.Pts.Value);   // 音频沿推进主钟（时间线照走，闸关也走）
+                        // 音频解码出口沿：PCM 交平台出口（真机 AudioTrack；沙箱无出口照解不积压）
+                        foreach (var pcm in _decoder.DecodeAudio(payload.Data, payload.Pts.Value))
+                            OnAudioPcm?.Invoke(pcm);
                     }
                 }
                 else if (info.Kind == TsStreamKind.Video && payload.Pts.HasValue)

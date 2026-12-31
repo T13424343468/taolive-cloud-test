@@ -1,7 +1,7 @@
 ﻿// 内核适配器（新写，2026-12-01 加速令）：旧 IPlayer 契约 → 新 IPlayerKernel（ExoPlayer 内核）。
 // 老板 2026-12-01 令「ExoPlayer 回归任发动机」：Media3 绑定包本地实有（此前「无货」系包名误记），
-// 内核换 ExoPlayerKernel（真机 IllegalStateException 已修：内核全操作投递主线程）。
-// 界面层契约（ExoPlayerPlayer 名字与事件）逐字保留，实现全走新内核，旧 ExoPlayer 代码零复用。
+// 内核换 SelfKernel（真机 IllegalStateException 已修：内核全操作投递主线程）。
+// 界面层契约（SelfPlayer 名字与事件）逐字保留，实现全走新内核，旧 ExoPlayer 代码零复用。
 // 请求头（Referer/UA）经 DefaultHttpDataSource.Factory 落地，MediaPlayer 时代缺口已补。
 namespace TaoLive.Players;
 
@@ -13,9 +13,9 @@ using TaoLive.Foundation;
 using TaoLive.Kernel.Android;
 using TaoLive.Model;
 
-public sealed class ExoPlayerPlayer : IPlayer
+public sealed class SelfPlayer : IPlayer
 {
-    private readonly ExoPlayerKernel _kernel; // 播放路唯一内核（老板令 ExoPlayer 回归任发动机）
+    private readonly SelfKernel _kernel; // 播放路唯一内核（老板令 ExoPlayer 回归任发动机）
     private Func<SourceEndpoint, Task<string?>>? _streamResolver; // 取票回调（MainActivity 装配注入）
     private Func<string, Task<string?>>? _reissue; // 坏票轮换回调（vc165：清单 4xx/断流换新票重试同源）
     private string? _lastLoadedUrl; // 最近喂内核的流地址（轮换按它反查作废旧票）
@@ -44,9 +44,9 @@ public sealed class ExoPlayerPlayer : IPlayer
         Reporter?.Invoke("[详]" + message);
     }
 
-    public ExoPlayerPlayer(Context context)
+    public SelfPlayer(Context context)
     {
-        _kernel = new ExoPlayerKernel(context);
+        _kernel = new SelfKernel(context);
         _kernel.FirstFrameRendered += (_, _) =>
             OnFirstFrame?.Invoke(this, new PlayerFirstFrameEventArgs { AtUtc = DateTimeOffset.UtcNow });
         _kernel.ErrorOccurred += (_, e) =>
@@ -119,12 +119,12 @@ public sealed class ExoPlayerPlayer : IPlayer
     public event EventHandler<PlayerVideoSizeEventArgs>? OnVideoSizeChanged; // 视频真实宽高（老板 2026-12-02 令接线）
     public event EventHandler? OnSegmentLoaded; // 取片完成脉冲（老板 2026-12-02 令「逐片爬升」）
 
-    public ExoPlayerPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver)
+    public SelfPlayer WithStreamResolver(Func<SourceEndpoint, Task<string?>> resolver)
     {
         _streamResolver = resolver; // 真存回调：Web 取票口先取票再喂内核（API 地址直喂内核=「容器格式不支持」根因）
         return this;
     }
-    public ExoPlayerPlayer WithManifestReissue(Func<string, Task<string?>> reissue)
+    public SelfPlayer WithManifestReissue(Func<string, Task<string?>> reissue)
     {
         _reissue = reissue; // 真存回调：坏票轮换按播放地址反查换新票（此前空壳致 403 后吃缓存死票全灭）
         return this;

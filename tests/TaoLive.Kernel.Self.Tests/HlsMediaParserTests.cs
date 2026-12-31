@@ -69,4 +69,25 @@ public class HlsMediaParserTests
         Assert.Equal(102, fresh[0].SequenceNumber);
         Assert.Equal(3, first.Count);
     }
+
+    [Fact]
+    public void 解析_根相对地址_按主机拼合不误判file()
+    {
+        // 坑（趟53026617754实锤）：Unix/Mono 下 Uri.TryCreate("/x", Absolute) 误判为 file:///x，
+        // 本地代理分片（/seg/、/standby/ 前缀）被打成 file:// 打不开→零帧。
+        var proxyBase = "http://127.0.0.1:33893/shared.m3u8";
+        var playlist = HlsMediaParser.Parse(proxyBase, LivePlaylist("/seg/68747470", "/standby/seg5"));
+
+        Assert.Equal("http://127.0.0.1:33893/seg/68747470", playlist.Segments[0].Url);
+        Assert.Equal("http://127.0.0.1:33893/standby/seg5", playlist.Segments[1].Url);
+    }
+
+    [Fact]
+    public void 解析_带协议的绝对地址_原样保留()
+    {
+        var playlist = HlsMediaParser.Parse(BaseUrl, LivePlaylist("https://cdn.example.org/x/a.ts", "file:///cache/seg/b.ts"));
+
+        Assert.Equal("https://cdn.example.org/x/a.ts", playlist.Segments[0].Url);
+        Assert.Equal("file:///cache/seg/b.ts", playlist.Segments[1].Url);
+    }
 }

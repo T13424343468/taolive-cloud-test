@@ -653,7 +653,9 @@ public sealed class HlsRecorder
 
     private static string AbsoluteUrl(string baseUrl, string url)
     {
-        if (Uri.TryCreate(url, UriKind.Absolute, out var abs)) return abs.ToString();
+        // 坑（同 HlsMediaParser.ResolveUrl 趟53026617754）：Unix/Mono 下根相对 "/x" 被 Uri.TryCreate 误判绝对地址 file:///x，只有带 scheme 才算绝对
+        if (url.Contains("://", StringComparison.Ordinal) &&
+            Uri.TryCreate(url, UriKind.Absolute, out var abs)) return abs.ToString();
         var baseUri = new Uri(baseUrl, UriKind.Absolute);
         return new Uri(baseUri, url).ToString();
     }

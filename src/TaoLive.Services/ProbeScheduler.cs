@@ -468,7 +468,9 @@ public sealed class ProbeScheduler : IProbeScheduler
             var line = raw.TrimEnd('\r').Trim();
             if (line.Length == 0 || line.StartsWith('#'))
                 continue;
-            if (Uri.TryCreate(line, UriKind.Absolute, out var abs))
+            // 坑（同 HlsMediaParser.ResolveUrl 趟53026617754）：Unix/Mono 下根相对 "/x" 被误判绝对地址 file:///x，只有带 scheme 才算绝对
+            if (line.Contains("://", StringComparison.Ordinal) &&
+                Uri.TryCreate(line, UriKind.Absolute, out var abs))
                 return abs.ToString();
             if (baseUri is not null && Uri.TryCreate(baseUri, line, out var rel))
                 return rel.ToString();

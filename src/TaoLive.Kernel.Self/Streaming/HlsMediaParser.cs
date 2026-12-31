@@ -119,7 +119,12 @@ public static class HlsMediaParser
 
     internal static string ResolveUrl(string playlistUrl, string segmentRef)
     {
-        if (Uri.TryCreate(segmentRef, UriKind.Absolute, out var abs))
+        // 坑（趟53026617754实锤）：Unix/Mono 下 Uri.TryCreate("/standby/seg5", UriKind.Absolute)
+        // 会把根相对路径误判成绝对地址 file:///standby/seg5（Unix口径：绝对路径=文件URI），
+        // 本地代理分片（/seg/、/standby/ 前缀）全被打成 file:// 打不开→零帧装载风暴。
+        // 口径：只有带 scheme（含 ://）的才算绝对地址；/ 开头按根相对按主机拼合。
+        if (segmentRef.Contains("://", StringComparison.Ordinal) &&
+            Uri.TryCreate(segmentRef, UriKind.Absolute, out var abs))
             return abs.ToString();
         var baseUri = new Uri(playlistUrl, UriKind.Absolute);
         return new Uri(baseUri, segmentRef).ToString();

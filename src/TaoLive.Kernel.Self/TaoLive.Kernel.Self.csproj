@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>TaoLive.Kernel.Self</RootNamespace>
+    <Description>TaoLive 自研播放内核（C#）：直播拉流/解复用/硬解/音画同步，深度集成画质引擎。老板 2026-12-31 拍板。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

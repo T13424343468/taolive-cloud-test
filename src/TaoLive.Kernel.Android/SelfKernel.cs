@@ -75,7 +75,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
     private BufferConfig _bufferConfig = new();
     private KernelState _state = KernelState.Idle;
     private volatile bool _paused;
-    private readonly System.Threading.Channels.Channel<HlsSegment> _pendingSegments =
+    private System.Threading.Channels.Channel<HlsSegment> _pendingSegments =
         System.Threading.Channels.Channel.CreateUnbounded<HlsSegment>(new()
             { SingleReader = true, SingleWriter = true });
 
@@ -95,6 +95,8 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
     public override async Task LoadCoreAsync(string url, IReadOnlyDictionary<string, string>? headers, CancellationToken ct)
     {
         await StopInternalAsync().ConfigureAwait(false);   // 换源沿整只收口（旧账随清）
+        _pendingSegments = System.Threading.Channels.Channel.CreateUnbounded<HlsSegment>(new()
+            { SingleReader = true, SingleWriter = true });   // 新装载新通道：停机把旧通道关门，不跨装载沿用
         _url = url;
         _headers = headers;
         SetState(KernelState.Buffering);
@@ -237,7 +239,20 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
             if (_pendingSegments.Reader.TryRead(out var segment))
             {
                 try { await DownloadAndFeedAsync(segment, ct).ConfigureAwait(false); }
-                catch (System.Net.Http.HttpRequestException) { throw; }   // 拉流异常交外层统一归因
+                catch (InvalidResponseCodeException ex)
+                {
+                    // 坏票可见化（InvalidResponseCodeException 继承 HttpRequestException，须先于其捕获）：
+                    // 泵在 Task.Run 里静默重抛=无日志死亡，改打点+报错+收口
+                    Trace($"[自研内核] 分片拉流坏票：HTTP {ex.ResponseCode} @ {segment.Url}");
+                    RaiseError(ErrorCode.Internal, $"BAD_HTTP_STATUS: {ex.ResponseCode} @ {segment.Url}");
+                    break;
+                }
+                catch (System.Net.Http.HttpRequestException ex)
+                {
+                    Trace($"[自研内核] 分片拉流网络失败：{ex.Message} @ {segment.Url}");
+                    RaiseError(ErrorCode.Internal, $"{ex.Message} @ {segment.Url}");
+                    break;
+                }
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {

@@ -41,6 +41,10 @@ public static class HlsMediaParser
         if (string.IsNullOrWhiteSpace(playlistText))
             throw new InvalidDataException("HLS 列表为空");
 
+        // 非 HLS 文本（如 HTML 错误页、乱码）必须在门口拦下，不静默返回空列表。
+        if (!playlistText.Contains("#EXTM3U", StringComparison.Ordinal))
+            throw new InvalidDataException("HLS 列表缺少 #EXTM3U 头，疑似非列表内容");
+
         var lines = playlistText.Split('\n');
         bool isLive = true;
         double targetDuration = 0;

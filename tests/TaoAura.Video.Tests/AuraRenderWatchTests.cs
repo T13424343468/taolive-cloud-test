@@ -47,8 +47,8 @@ public class AuraRenderWatchTests
     public void 失败与摘面两本账互不干扰()
     {
         var watch = new AuraRenderWatch();
-        for (int i = 0; i < AuraRenderWatch.FailLimit; i++) watch.RecordFailure();
-        for (int i = 0; i < AuraRenderWatch.NullReportLoops; i++) watch.RecordNullLoop();
+        for (int i = 0; i < AuraRenderWatch.FailLimit - 1; i++) watch.RecordFailure();
+        for (int i = 0; i < AuraRenderWatch.NullReportLoops; i++) watch.RecordNullLoop(); // 摘面账满
         Assert.True(watch.RecordFailure(), "摘面账满不影响失败账已达限的判定");
     }
 }

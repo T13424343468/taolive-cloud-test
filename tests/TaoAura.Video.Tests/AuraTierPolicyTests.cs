@@ -25,7 +25,7 @@ public class AuraTierPolicyTests
     [Theory]
     [InlineData(true, true, AuraTier.HdrFull)]     // HDR 屏 + 高性能 GPU：全开
     [InlineData(true, false, AuraTier.HdrGlobal)]  // HDR 屏 + 中端 GPU：只开全局
-    [InlineData(false, true, AuraTier.SdrEnhance)] // SDR 屏 + 性能充足：画质增强档
+    [InlineData(false, true, AuraTier.DirectOut)]  // 2026-12-22 老板令「只保留SDR转HDR」：SDR 屏增强档删除，一律直出
     [InlineData(false, false, AuraTier.DirectOut)] // 低端设备：直出
     public void FourTierGrading(bool hdr, bool gpuHigh, AuraTier expected)
     {
@@ -35,8 +35,8 @@ public class AuraTierPolicyTests
 
     [Theory]
     [InlineData(AuraTier.HdrFull, AuraTier.HdrGlobal)]
-    [InlineData(AuraTier.HdrGlobal, AuraTier.SdrEnhance)]
-    [InlineData(AuraTier.SdrEnhance, AuraTier.DirectOut)]
+    [InlineData(AuraTier.HdrGlobal, AuraTier.DirectOut)] // 2026-12-22 老板令后 SdrEnhance 不可达，阶梯收口到直出
+    [InlineData(AuraTier.SdrEnhance, AuraTier.DirectOut)] // 已不可达档位，兜底仍直出
     [InlineData(AuraTier.DirectOut, AuraTier.DirectOut)] // 已直出原地不动
     public void PowerDowngradeLadder(AuraTier from, AuraTier expected)
     {

@@ -34,21 +34,25 @@ public readonly record struct AuraDeviceCapabilities(
 /// </summary>
 public static class AuraTierPolicy
 {
-    /// <summary>启动判档：探测未完成或能力不足一律直出，不硬塞增强。</summary>
+    /// <summary>启动判档：探测未完成或能力不足一律直出，不硬塞增强。
+    /// 2026-12-22 老板令「只保留SDR转HDR」：SDR 屏增强档删除，非 HDR 屏一律直出。</summary>
     public static AuraTier Decide(AuraDeviceCapabilities caps)
     {
-        if (!caps.ProbeCompleted) return AuraTier.DirectOut;
-        if (!caps.DecodeCapable) return AuraTier.DirectOut;
-        if (caps.HdrScreen) return caps.GpuHighTier ? AuraTier.HdrFull : AuraTier.HdrGlobal;
-        return caps.GpuHighTier ? AuraTier.SdrEnhance : AuraTier.DirectOut;
+        var tier = !caps.ProbeCompleted ? AuraTier.DirectOut
+            : !caps.DecodeCapable ? AuraTier.DirectOut
+            : caps.HdrScreen ? (caps.GpuHighTier ? AuraTier.HdrFull : AuraTier.HdrGlobal)
+            : AuraTier.DirectOut;
+        // vc113 诊断补盲（插帧专项云测实锤：判档直出=工厂判关=MEMC 整链不启动，账面却零行可查）：
+        // 判档沿落一行账，直出有据可查——「链路病」与「环境不支持」从此分得开。
+        AuraLog.Info($"[Aura] 判档账：探测完={caps.ProbeCompleted} 解码可用={caps.DecodeCapable} HDR屏={caps.HdrScreen} GPU高档={caps.GpuHighTier} → 档位={tier}");
+        return tier;
     }
 
-    /// <summary>功耗降级阶梯下一档（07-1：超预算先降局部→全局，再超旁路直出）；已是直出则原地不动。</summary>
+    /// <summary>功耗降级阶梯下一档（07-1：超预算先降局部→全局，再超旁路直出）；已是直出则原地不动。
+    /// 2026-12-22 老板令后 SdrEnhance 已不可达（SDR 屏直出），降级阶梯收口到直出。</summary>
     public static AuraTier Downgrade(AuraTier tier) => tier switch
     {
         AuraTier.HdrFull => AuraTier.HdrGlobal,
-        AuraTier.HdrGlobal => AuraTier.SdrEnhance,
-        AuraTier.SdrEnhance => AuraTier.DirectOut,
         _ => AuraTier.DirectOut,
     };
 

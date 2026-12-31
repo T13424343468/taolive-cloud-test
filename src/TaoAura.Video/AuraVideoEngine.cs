@@ -37,31 +37,19 @@ public sealed class AuraVideoEngine
     /// 模拟器无 HDR 屏/高档 GPU，自动判档恒直出，单点轮靠宿主预置档指定档位逐项排除。</summary>
     public static AuraTier? TierOverride { get; set; }
 
-    /// <summary>画质档位（2026-12-08 老板定稿令：自然/标准/影院+源质，无自定义无开关，默认标准）。
-    /// 静态注入（仿 SetDisplayTarget 风格）：管线逐帧套用，Standard=映射产出原样直出，不调=零差异。</summary>
-    public static AuraQualityPreset QualityPreset { get; private set; } = AuraQualityPreset.Standard;
+    /// <summary>HDR 屏探测值（2026-12-20 老板令「SDR转HDR常开底座」直连口）：常开底座只认
+    /// 驱动 PQ 输出支持+HDR 屏两项探测，不再经旧判档阶梯转手——判档哪环落假都不拖累底座。</summary>
+    public static bool HdrScreenDetected => Current._caps.HdrScreen;
 
-    /// <summary>档位变更通知（2026-12-08 老板令「档位旋钮必须即时生效」）：管线订阅，
-    /// 切档下一帧立即换参数（源质=立即直出；加工档=立即重算），不等统计周期。</summary>
-    public static event Action<AuraQualityPreset>? PresetChanged;
-
-    /// <summary>宿主灌画质档位（设置页选档/启动回灌路径）：置位即广播，管线下一帧生效。</summary>
-    public static void SetQualityPreset(AuraQualityPreset preset)
-    {
-        QualityPreset = preset;
-        PresetChanged?.Invoke(preset);
-    }
-
-    /// <summary>源码率（Mbps，⑲按源码率自适应力度，2026-12-08 老板令 21 项）：宿主灌入薄转发口，
-    /// 逻辑本体在 AuraQualityPresets（纯逻辑文件，全测可达；引擎文件只在安卓目标编译）。</summary>
-    public static float SourceBitrateMbps => AuraQualityPresets.SourceBitrateMbps;
-
-    /// <summary>宿主灌源码率（Mbps，⑲）：转发纯逻辑口，非正值忽略。</summary>
-    public static void SetSourceBitrateMbps(float mbps) => AuraQualityPresets.SetSourceBitrateMbps(mbps);
-
-    /// <summary>宿主灌设备屏幕亮度（0–1，2026-12-09 老板令「自适应屏幕亮度」）：转发纯逻辑口，
-    /// 低亮度下引擎自动收敛对比、增强曝光纠偏保暗部观感；负值忽略，0=未灌入不联动。</summary>
-    public static void SetScreenBrightness(float brightness) => AuraQualityPresets.SetScreenBrightness(brightness);
+    // —— 画质读数账口（vc56 移植，vc59 精修口径）：管线静态账直通，壳层读数取数 ——
+    public static bool InterpOn => AuraVideoPipeline.InterpOn;
+    public static float InterpOutFps => AuraVideoPipeline.InterpOutFps;
+    public static long InterpLastPasteMs => AuraVideoPipeline.InterpLastPasteMs;
+    public static int ContentSecFrames => AuraVideoPipeline.ContentSecFrames;       // vc93 刀二：内容秒账（读数=正播那一秒的实际帧数）
+    public static long ContentSecStampMs => AuraVideoPipeline.ContentSecStampMs;    // vc93 刀二：内容秒账新鲜度判据
+    public static int SrOutW => AuraVideoPipeline.SrOutW;                           // 老板 12-30 令「读数按分辨率显示」：超分出口实际宽
+    public static int SrOutH => AuraVideoPipeline.SrOutH;                           // 超分出口实际高
+    public static long SrOutStampMs => AuraVideoPipeline.SrOutStampMs;              // 超分出口账新鲜度判据
 
     /// <summary>源色彩传输特征（⑬真 HDR 通路，2026-12-08 老板令「拉到最高 设备上自适应」）：
     /// MediaFormat.ColorTransfer 原值（6=PQ/ST2084、7=HLG、1=SDR sRGB、0=未知），内核解码回调灌入，
@@ -77,10 +65,15 @@ public sealed class AuraVideoEngine
     public static void SetSourceColorSpace(int colorSpace) => System.Threading.Volatile.Write(ref _sourceColorSpace, colorSpace);
 
     /// <summary>播放缓冲存货（毫秒，⑱缓冲水位联动，2026-12-08 老板令 21 项）：内核缓冲快照灌入，
-    /// 管线消费判插帧让路；0=无读数（不判低水位，防误降）。</summary>
+    /// 留作水位联动判据（超分插帧链已删）；0=无读数（不判低水位，防误降）。</summary>
     private static long _bufferLevelMs;
     public static long BufferLevelMs => System.Threading.Volatile.Read(ref _bufferLevelMs);
     public static void SetBufferLevelMs(long ms) => System.Threading.Volatile.Write(ref _bufferLevelMs, ms);
+
+    /// <summary>分片装载脉冲（分片加工站，老板 2026-12-30 令）：内核每取完一片媒体块，壳层接线灌一拍，
+    /// 管线据此到点结算上一片、开新片时钟（伸缩式片长时钟=片长）。引擎关=无订阅零开销。</summary>
+    public static event EventHandler? SegmentPulse;
+    public static void NotifySegmentLoaded() => SegmentPulse?.Invoke(null, EventArgs.Empty);
 
     /// <summary>当前档位（诊断页读数用）。</summary>
     public AuraTier Tier => _tier;
@@ -91,7 +84,7 @@ public sealed class AuraVideoEngine
     public static int DisplayH { get; private set; } = 720;
 
     /// <summary>设备屏幕真实刷新率（系统实读支持档最大值，无人为上限，165Hz 也照追；
-    /// 插帧目标与画质读数取数口，同令）。</summary>
+    /// 画质读数取数口，同令）。</summary>
     public static float DisplayRefresh { get; private set; } = 60f;
 
     /// <summary>屏幕目标已由宿主首装账灌入（DeviceCaps 首装读一次落盘口径，老板 2026-12-04 令
@@ -118,9 +111,69 @@ public sealed class AuraVideoEngine
     public static int SrCapW { get; private set; }
     public static int SrCapH { get; private set; }
 
+    /// <summary>超分链平台开关（超帧超分方案稿落点 05）：默认关，宿主按端置位。
+    /// 老板令 2026-12-21 晚「先只出手机端看效果」：手机端置位，电视端不置位（代码含能力）。</summary>
+    public static bool SrUpscaleEnabled { get; private set; }
+
+    /// <summary>批插档平台开关（方案稿落点 09）：默认关，与超分链同批置位。</summary>
+    public static bool BatchInterpEnabled { get; private set; }
+
+    /// <summary>宿主置位超分与批插链（一次置位，两端各自决定；不置位=链路零开销直通）。</summary>
+    public static void SetUpscaleChainsEnabled(bool sr, bool interp)
+    {
+        SrUpscaleEnabled = sr;
+        BatchInterpEnabled = interp;
+    }
+
+    /// <summary>插帧后端（引擎侧选路，老板 2026-12-26 令「要跟手机版做兼容落在引擎侧
+    /// 根据真机类型能力选择不同的执行路径」）：按真机能力分档选执行路径，壳层不传端别。</summary>
+    public enum AuraInterpBackend
+    {
+        /// <summary>插帧链关闭（平台开关未置位）。</summary>
+        None,
+        /// <summary>现有 NPU/GPU 腿：ANVIL（NPU）优先、RIFE（ncnn Vulkan）回退——手机口径。</summary>
+        Npu,
+        /// <summary>GPU 运动补偿插帧腿（GLES31 计算，零 NPU 零模型资产）——电视口径。</summary>
+        GpuMemc,
+    }
+
+    /// <summary>
+    /// 当前插帧后端（懒判，随装配账就绪）：ANVIL SoC 在册=NPU 腿（最优先，4824111 线不动）；
+    /// vc108 治本（2026-12-30 老板令「123都要」）：MEMC 腿零读回（画面全程 GPU 流转）优先于 RIFE——
+    /// RIFE 整帧 GPU→CPU 读回干在渲染线程，弱机实锤 1080p 约 1s/帧吃死出画（vc107 真机台账）；
+    /// ES 3.1+ 计算可用即走 MEMC，RIFE 降为 MEMC 腿挂时的回退（腿级降级账在管线侧）。
+    /// 判据全在引擎侧能力账，壳层只置平台开关。
+    /// </summary>
+    public static AuraInterpBackend InterpBackend
+    {
+        get
+        {
+            if (!BatchInterpEnabled) return AuraInterpBackend.None;
+            if (AuraAnvilInterop.Soc is not null) return AuraInterpBackend.Npu;
+            if (AuraMemcPass.Gles31ComputeAvailable) return AuraInterpBackend.GpuMemc;
+            return AuraRifeInterop.Available ? AuraInterpBackend.Npu : AuraInterpBackend.GpuMemc;
+        }
+    }
+
     /// <summary>8K 封顶盒常量（老板 2026-12-08 令）：分辨率上限不随屏幕走，统一 7680x4320。</summary>
     public const int Cap8KW = 7680;
     public const int Cap8KH = 4320;
+
+    /// <summary>超分出口尺寸（老板 2026-12-30 令「按分辨率超分，按屏幕尺寸挂画」）：超分目的=提升画质细节，
+    /// 出口跟真机分辨率走、不被呈现窗口拖小——源长边贴真机屏长边（面板实读账 DisplayW/H，
+    /// 如 1264x2780 的 1.5K 屏→长边 2780），保比例；源长边≥屏长边时原尺寸过链（缩小过 EASU+RCAS=超采样抗锯齿）。
+    /// 挂画归呈现：窗口只做映射（超分通道画完恢复调用方视口，Output2D 按屏挂画），窗口尺寸不参与超分目标。
+    /// 屏幕账未灌（0）时保输入尺寸不猜。</summary>
+    public static (int w, int h) SrOutSize(int inW, int inH)
+    {
+        int panelLong = Math.Max(DisplayW, DisplayH);
+        int inLong = Math.Max(inW, inH);
+        if (panelLong <= 0 || inLong <= 0 || inLong >= panelLong) return (inW, inH);
+        double scale = (double)panelLong / inLong;
+        int w = Math.Max(2, (int)(inW * scale) & ~1); // 偶数维（编解码口径）
+        int h = Math.Max(2, (int)(inH * scale) & ~1);
+        return (w, h);
+    }
 
     private static void SetSrCap(int width, int height)
     {
@@ -164,10 +217,15 @@ public sealed class AuraVideoEngine
             }
             if (w > 0) { DisplayW = w; DisplayH = h; SetSrCap(DisplayW, DisplayH); }
             float maxRefresh = 0f;
-            var disp = activity.WindowManager?.DefaultDisplay;
-            if (disp is { } d) maxRefresh = d.RefreshRate; // 兜底=当前刷新率（主路径走宿主首装账直灌）
+            var disp = OperatingSystem.IsAndroidVersionAtLeast(30) ? activity.Display : activity.WindowManager?.DefaultDisplay;
+            // 账跟真走（2026-12-30 老板令）：支持档最大值——当前档在视频场景常被系统降到 60，
+            // 旧口径只读当前档，把 120Hz 面板按 60 封顶（插帧名额少六分之五实锤）
+            if (disp is { } d && OperatingSystem.IsAndroidVersionAtLeast(23) && d.GetSupportedModes() is { Length: > 0 } modes)
+                foreach (var m in modes)
+                    if (m.RefreshRate > maxRefresh) maxRefresh = m.RefreshRate;
+            if (maxRefresh <= 0 && disp is { } dCur) maxRefresh = dCur.RefreshRate; // 拿不到支持档退当前档
             if (maxRefresh > 0) DisplayRefresh = maxRefresh;
-            // 超分输出目标=屏幕真实分辨率（无人为上限，8K 屏也照追）
+            // 输出目标=屏幕真实分辨率（无人为上限，8K 屏也照追）
             AuraVideoPipeline.StageOutW = DisplayW;
             AuraVideoPipeline.StageOutH = DisplayH;
         }
@@ -247,17 +305,6 @@ public sealed class AuraVideoEngine
         {
             AuraLog.Info($"[Aura] 视频挂点创建失败降级直出：{ex.Message}");
             return null;
-        }
-    }
-
-    /// <summary>功耗看门狗（方案 07-1：超预算自动降级 局部→全局→旁路直出）。帧耗时超预算时调用。</summary>
-    public void ReportOverBudget()
-    {
-        var next = AuraTierPolicy.Downgrade(_tier);
-        if (next != _tier)
-        {
-            _tier = next;
-            AuraLog.Info($"[Aura] 功耗超预算降级 → {_tier}");
         }
     }
 }

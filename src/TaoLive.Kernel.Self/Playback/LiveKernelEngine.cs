@@ -131,7 +131,7 @@ public sealed class LiveKernelEngine
 
         int painted = 0;
         ulong? minPts = null, maxPts = null;
-        var videoPayloads = new List<(ulong Pts, TsPayload Payload)>();
+        var videoSamples = new List<VideoSample>();   // 视频样本（源内核样本队列口径：ES 按序入队，解码器整段吃）
 
         for (int off = 0; off + TsDemuxer.PacketSize <= tsSegment.Length; off += TsDemuxer.PacketSize)
         {
@@ -151,15 +151,16 @@ public sealed class LiveKernelEngine
                 else if (info.Kind == TsStreamKind.Video && payload.Pts.HasValue)
                 {
                     TrackPts(payload.Pts.Value, ref minPts, ref maxPts);
-                    videoPayloads.Add((payload.Pts.Value, payload));
+                    videoSamples.Add(new VideoSample(payload.Data, payload.Pts.Value));
                 }
             }
         }
 
-        // 两段式（原管线口径）：解包走完音频先立钟，再解码出画——视频包在前也不抢跑
-        foreach (var (pts, _) in videoPayloads)
+        // 两段式（原管线口径）：解包走完音频先立钟，再解码出画——视频包在前也不抢跑。
+        // 视频样本整段一次喂解码器（源内核样本队列口径：样本按序入队，不逐包重解整段）
+        if (videoSamples.Count > 0)
         {
-            foreach (var frame in _decoder.DecodeVideo(tsSegment, pts))
+            foreach (var frame in _decoder.DecodeVideo(videoSamples))
             {
                 _renderedFrames++;   // 全量出帧账先行（每帧都记，节流只限事件拍）
                 RaiseFrameTickThrottled();
@@ -167,7 +168,7 @@ public sealed class LiveKernelEngine
                 switch (_clock.Judge(processed.Pts90k))
                 {
                     case FrameDecision.Paint:
-                        if (_deferOutputUntilReady) break;   // 统一闸：水未满不出画（帧不外发不记丢）
+                        if (_deferOutputUntilReady) { DiscardFrame(processed); break; }   // 统一闸：水未满不出画（帧不外发不记丢）
                         PaintedFrames++;
                         painted++;
                         if (!AudioGateOpen)
@@ -175,14 +176,20 @@ public sealed class LiveKernelEngine
                             AudioGateOpen = true;   // 画面首帧已出，音频放行（音画同出口径）
                             FirstFramePainted?.Invoke();
                         }
+                        processed.RenderToSurface?.Invoke();   // 硬解出画（源内核 renderOutputBuffer 口径）
                         OnFramePainted?.Invoke(processed);
                         break;
                     case FrameDecision.DropLate:
-                        if (_deferOutputUntilReady) break;   // 闸关期间不进丢帧账（无面渲染口径）
+                        if (_deferOutputUntilReady) { DiscardFrame(processed); break; }   // 闸关期间不进丢帧账（无面渲染口径）
                         DroppedFrames++;
+                        DiscardFrame(processed);   // 迟帧丢弃：硬解缓冲即弃（releaseOutputBuffer(index,false) 口径）
                         OnFrameDropped?.Invoke(processed);
                         break;
-                    // Wait / WaitAudio：挂起不出画（主钟未到，不抢跑）
+                    // Wait / WaitAudio：挂起不出画（主钟未到，不抢跑）。硬解路径按弃帧归还输出缓冲
+                    // （自研内核直播口径=追实时：早帧不持有解码器缓冲，防解码器停摆；账不进丢帧账）
+                    default:
+                        DiscardFrame(processed);
+                        break;
                 }
             }
         }
@@ -337,6 +344,9 @@ public sealed class LiveKernelEngine
         if (!min.HasValue || pts < min.Value) min = pts;
         if (!max.HasValue || pts > max.Value) max = pts;
     }
+
+    /// <summary>弃帧（硬解路径=归还解码器输出缓冲不贴屏；沙箱路径=空操作）。</summary>
+    private static void DiscardFrame(DecodedFrame frame) => frame.DiscardOutput?.Invoke();
 }
 
 public enum LiveKernelState

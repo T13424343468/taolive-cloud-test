@@ -17,13 +17,22 @@ public sealed class FFmpegDecodeBackend : IDecodeBackend
 
     public FFmpegDecodeBackend(string ffmpegPath = "ffmpeg") => _ffmpegPath = ffmpegPath;
 
-    public IEnumerable<DecodedFrame> DecodeVideo(byte[] data, ulong firstPts90k)
+    public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
     {
+        // 样本队列拼回 ES（源内核样本队列口径：解码器整段吃）；PTS 取首样本（帧级 PTS 由 25fps 口径推算）
+        ulong pts = samples.Count > 0 ? samples[0].Pts90k : 0;
+        var es = new byte[samples.Sum(s => s.Data.Length)];
+        int off = 0;
+        foreach (var s in samples)
+        {
+            Buffer.BlockCopy(s.Data, 0, es, off, s.Data.Length);
+            off += s.Data.Length;
+        }
+
         // RGB24 逐帧流式读：攒够一帧吐一帧，内存恒定单帧（直播不积压口径）
         int frameBytes = 1920 * 1080 * 3;
-        ulong pts = firstPts90k;
         var carry = new List<byte>(frameBytes * 2);
-        foreach (var chunk in StreamDecode(data, $"-v error -an -f rawvideo -pix_fmt rgb24 -"))
+        foreach (var chunk in StreamDecode(es, $"-v error -an -f rawvideo -pix_fmt rgb24 -"))
         {
             carry.AddRange(chunk);
             while (carry.Count >= frameBytes)
@@ -54,7 +63,7 @@ public sealed class FFmpegDecodeBackend : IDecodeBackend
     /// <summary>起解码进程，按块流式读标准输出；进程退出码非零抛错（坏流不静默）。</summary>
     private IEnumerable<byte[]> StreamDecode(byte[] data, string outputArgs)
     {
-        var tmp = Path.Combine(Path.GetTempPath(), $"taokernel_{Guid.NewGuid():N}.ts");
+        var tmp = Path.Combine(Path.GetTempPath(), $"taokernel_{Guid.NewGuid():N}.es");
         Process? proc = null;
         try
         {

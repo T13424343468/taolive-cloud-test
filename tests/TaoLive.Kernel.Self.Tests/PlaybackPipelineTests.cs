@@ -72,7 +72,7 @@ internal sealed class FakeDecodeBackend : IDecodeBackend
     public int AudioSampleRate => 48000;
     public int AudioChannels => 2;
 
-    public IEnumerable<DecodedFrame> DecodeVideo(byte[] data, ulong firstPts90k)
+    public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
     {
         var list = new List<DecodedFrame>();
         foreach (var pts in NextVideoPts)
@@ -421,9 +421,9 @@ internal sealed class RequestPtsDecodeBackend : IDecodeBackend
     public int AudioSampleRate => 48000;
     public int AudioChannels => 2;
 
-    public IEnumerable<DecodedFrame> DecodeVideo(byte[] data, ulong firstPts90k)
+    public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
     {
-        yield return new DecodedFrame(firstPts90k, 16, 9, new byte[] { 0xAA });
+        yield return new DecodedFrame(samples.Count > 0 ? samples[0].Pts90k : 0, 16, 9, new byte[] { 0xAA });
     }
 
     public IEnumerable<DecodedAudio> DecodeAudio(byte[] data, ulong firstPts90k) => Array.Empty<DecodedAudio>();

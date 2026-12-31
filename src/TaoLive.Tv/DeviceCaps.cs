@@ -10,7 +10,7 @@ namespace TaoLive.Tv;
 /// - 首装首启采集一次落盘（taolive_prefs: caps_* 键组），以后每次启动只读这一次盘灌进本静态类，
 ///   整个打开-关闭生命周期用内存这份，随处可用不再读设备；
 /// - 电视端收 AI 判档所需芯片字段（SoC/核数/内存/GPU 名）＋屏幕首装账（长短边/刷新率，
-///   老板 2026-12-04 令「超分/插帧目标跟屏幕真实分辨率与刷新率」电视端同步手机，装配直灌引擎）；
+///   电视端同步手机，装配直灌引擎）；
 /// - 存档走逐字段偏好键（不走 JSON 反射序列化：裁剪环境下反射元数据不可靠）。
 /// </summary>
 public static class DeviceCaps
@@ -64,13 +64,18 @@ public static class DeviceCaps
                 Persist(prefs);
             }
             // 存档偏小补正（2026-12-05 令「全部用设备能力表」对齐手机端）：旧存档可能采到降档后的当前档位，
-            // 比面板物理档小；补采物理档取大者落盘一次（能力表只认面板真值，宁可补也不带病用）
-            var physFix = Capture();
-            if (physFix.ScreenShortSide > ScreenShortSide || physFix.ScreenLongSide > ScreenLongSide || physFix.RefreshRate > RefreshRate)
+            // 比面板物理档小；补采物理档取大者落盘一次（能力表只认面板真值，宁可补也不带病用）。
+            // 一次性闸：补正是旧档迁移动作，落盘后不再每启重采 Capture()（换屏重装走首装采集路径）
+            if (!prefs.GetBoolean("caps_phys_fixed", false))
             {
-                if (physFix.ScreenShortSide > ScreenShortSide) ScreenShortSide = physFix.ScreenShortSide;
-                if (physFix.ScreenLongSide > ScreenLongSide) ScreenLongSide = physFix.ScreenLongSide;
-                if (physFix.RefreshRate > RefreshRate) RefreshRate = physFix.RefreshRate;
+                var physFix = Capture();
+                if (physFix.ScreenShortSide > ScreenShortSide || physFix.ScreenLongSide > ScreenLongSide || physFix.RefreshRate > RefreshRate)
+                {
+                    if (physFix.ScreenShortSide > ScreenShortSide) ScreenShortSide = physFix.ScreenShortSide;
+                    if (physFix.ScreenLongSide > ScreenLongSide) ScreenLongSide = physFix.ScreenLongSide;
+                    if (physFix.RefreshRate > RefreshRate) RefreshRate = physFix.RefreshRate;
+                }
+                prefs.Edit()?.PutBoolean("caps_phys_fixed", true)?.Apply();
                 Persist(prefs);
             }
         }

@@ -218,7 +218,7 @@ public static class FrameProbeService
         catch { /* 挂链失败不挡队列：缓存已记确认，冷却后不再重试（挂链下次收录自然补） */ }
     }
 
-    // —— 模板库：内置台标 PNG 懒加载归一（252 枚，零网络依赖） ——
+    // —— 模板库：内置台标 PNG 懒加载归一（267 枚，零网络依赖；与 ChannelLogoMap 映射同步） ——
 
     private sealed class Tpl
     {

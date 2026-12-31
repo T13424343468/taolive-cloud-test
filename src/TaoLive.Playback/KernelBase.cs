@@ -65,9 +65,27 @@ public abstract class KernelBase : IPlayerKernel
     protected void RaiseFrameTick(DateTimeOffset atUtc)
         => FrameTick?.Invoke(this, atUtc);
 
-    /// <summary>平台内核探得视频真实宽高时调用（老板 2026-12-02 令接线）：基座只转发。</summary>
+    private int _lastRaisedW, _lastRaisedH; // vc81：尺寸去重账（0=未报过）
+
+    /// <summary>尺寸去重账随停机清（vc82 修读数消失）：账挂内核实例，而同源重建/换线（RebuildSameSource/
+    /// SwitchToUrl/静默重连）复用同一内核只走 Stop→Load——端壳换台沿已清 _videoW/_videoH，内核若仍按
+    /// 旧账去重，重启后同尺寸补报被拦=端壳分辨率段永久丢失（读数只剩帧率）。停机即清账，新装载重新立账。</summary>
+    protected void ResetVideoSizeLedger()
+    {
+        _lastRaisedW = 0;
+        _lastRaisedH = 0;
+    }
+
+    /// <summary>平台内核探得视频真实宽高时调用（老板 2026-12-02 令接线）：基座只转发。
+    /// vc81 重建循环斩根：同尺寸不重报——首帧沿兜底补报（RaiseVideoSizeFallback）每次 OnRenderedFirstFrame
+    /// 都来，重复灌引擎=SetStageSourceSize 置脏=加工/插帧链整链重建（真机 1-8 秒重建循环=闪+马赛克放大器）。</summary>
     protected void RaiseVideoSize(int width, int height)
-        => VideoSizeChanged?.Invoke(this, new VideoSizeEventArgs { Width = width, Height = height });
+    {
+        if (width == _lastRaisedW && height == _lastRaisedH) return;
+        _lastRaisedW = width;
+        _lastRaisedH = height;
+        VideoSizeChanged?.Invoke(this, new VideoSizeEventArgs { Width = width, Height = height });
+    }
 
     /// <summary>平台内核取完一片媒体块时调用（老板 2026-12-02 令「逐片爬升」）：基座只转发。</summary>
     protected void RaiseSegmentLoaded()
@@ -76,5 +94,6 @@ public abstract class KernelBase : IPlayerKernel
 
 internal static class ClockExt
 {
-    public static long GetTimestampMs(this TimeProvider tp) => tp.GetTimestamp() / 1_000_000;
+    // 黄7：时戳换算按 TimestampFrequency——原硬除 1_000_000 只对 1GHz 频率成立，Win QPC 10MHz 账全歪
+    public static long GetTimestampMs(this TimeProvider tp) => (long)(tp.GetTimestamp() * 1000.0 / tp.TimestampFrequency);
 }

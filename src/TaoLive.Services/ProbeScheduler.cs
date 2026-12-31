@@ -58,11 +58,14 @@ public sealed class ProbeScheduler : IProbeScheduler
     private readonly IProbeNetworkReporter? _reporter;
     private readonly OutboundScheduler? _scheduler;
     private readonly TimeProvider _clock;
+    private readonly string? _fallbackUa;   // 探活四刀③：无头源落播放同款兜底 UA（AppHost 装配）
 
     /// <summary>探活结果回报（资源闸弱网检测的数据来源）。</summary>
     public interface IProbeNetworkReporter
     {
-        void Report(bool success, int latencyMs);
+        /// <param name="responseLevelFailure">探活四刀④（老板令 2026-12-24）：拿到了 HTTP 响应但源拒绝
+        /// （403/404/假直播等）——网络明明通，不喂弱网样本，防「源病算网病」自反馈。</param>
+        void Report(bool success, int latencyMs, bool responseLevelFailure = false);
     }
 
     public ProbeScheduler(
@@ -73,7 +76,8 @@ public sealed class ProbeScheduler : IProbeScheduler
         HttpClient http,
         IProbeNetworkReporter? reporter = null,
         TimeProvider? clock = null,
-        OutboundScheduler? scheduler = null)
+        OutboundScheduler? scheduler = null,
+        string? fallbackUserAgent = null)
     {
         _sources = sources;
         _queue = queue;
@@ -83,6 +87,7 @@ public sealed class ProbeScheduler : IProbeScheduler
         _reporter = reporter;
         _clock = clock ?? TimeProvider.System;
         _scheduler = scheduler;
+        _fallbackUa = fallbackUserAgent;
     }
 
     /// <summary>后台运行档落档（老板 2026-12-06 令）：探活活源复探 5min→2.5min、抖动 30s→15s、
@@ -198,7 +203,10 @@ public sealed class ProbeScheduler : IProbeScheduler
         }
 
         var (success, latencyMs, failReason, contentType) = await ProbeHttpAsync(source, ct);
-        _reporter?.Report(success, latencyMs ?? SlowLatencyMs);
+        // 探活四刀④（老板令 2026-12-24）：拿到 HTTP 响应的失败（404/403/假直播）是源病不是网病，
+        // 不喂弱网账；只有超时/连接异常（无响应）才算网络样本
+        bool responseLevelFailure = !success && failReason != FailReason.Timeout;
+        _reporter?.Report(success, latencyMs ?? SlowLatencyMs, responseLevelFailure);
         NetworkSample?.Invoke(success, latencyMs ?? SlowLatencyMs);
 
         // 真直播判定（老板 2026-12-02 竞品机制拍板）：清单带 #EXT-X-ENDLIST = 点播伪装直播
@@ -264,24 +272,47 @@ public sealed class ProbeScheduler : IProbeScheduler
 
     private async Task<(bool Success, int? LatencyMs, string? FailReason, string? ContentType)> ProbeHttpAsync(SourceEntity source, CancellationToken ct)
     {
+        var head = await ProbeWithMethodAsync(HttpMethod.Head, source, ct);
+        if (head.Success) return head;
+        // 探活四刀②（老板令 2026-12-24「全部落码」）：HEAD 失败一律 GET 复核——不少直播服务器只认 GET，
+        // HEAD 静默丢包/超时/403 都会把活源探死（探活假死实锤路径）。404=地址构造错坐实死，不复核。
+        if (head.FailReason == FailReason.NotFound) return head;
+        var get = await ProbeWithMethodAsync(HttpMethod.Get, source, ct);
+        return get.Success ? get : head;
+    }
+
+    /// <summary>探活请求头装配统一口（四刀③）：源自带头 + 无 UA 落播放兜底 UA + nmtv Referer 特判，
+    /// 与播放侧（PlaybackSession/StreamProbe）同口径，防 UA 过滤服务器把活源探死。</summary>
+    private void ApplyProbeHeaders(HttpRequestMessage req, SourceEntity source)
+    {
+        bool hasUa = false, hasReferer = false;
+        if (!string.IsNullOrWhiteSpace(source.Headers))
+            (hasUa, hasReferer) = ApplyHeaders(req, source.Headers);
+        if (!hasUa && !string.IsNullOrEmpty(_fallbackUa))
+            req.Headers.TryAddWithoutValidation("User-Agent", _fallbackUa);
+        if (!hasReferer && Uri.TryCreate(source.Url, UriKind.Absolute, out var pu)
+            && pu.Host.EndsWith("nmtv.cn", StringComparison.OrdinalIgnoreCase))
+            req.Headers.TryAddWithoutValidation("Referer", "https://www.nmtv.cn/");
+    }
+
+    /// <summary>单方法探测：HEAD 直发；GET 带 Range 0-1 短拉。5 秒超时各自独立计。</summary>
+    private async Task<(bool Success, int? LatencyMs, string? FailReason, string? ContentType)> ProbeWithMethodAsync(HttpMethod method, SourceEntity source, CancellationToken ct)
+    {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(5));
         try
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            using var req = new HttpRequestMessage(HttpMethod.Head, source.Url);
-            if (!string.IsNullOrWhiteSpace(source.Headers))
-                ApplyHeaders(req, source.Headers);
+            using var req = new HttpRequestMessage(method, source.Url);
+            if (method == HttpMethod.Get)
+                req.Headers.Range = new RangeHeaderValue(0, 1);
+            ApplyProbeHeaders(req, source);
             using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
-            if (resp.StatusCode == System.Net.HttpStatusCode.MethodNotAllowed ||
-                resp.StatusCode == System.Net.HttpStatusCode.NotImplemented)
+            if (method == HttpMethod.Head && (resp.StatusCode == System.Net.HttpStatusCode.MethodNotAllowed ||
+                resp.StatusCode == System.Net.HttpStatusCode.NotImplemented))
             {
                 // HEAD 不支持则改用短 GET（Range 0-1）
-                using var getReq = new HttpRequestMessage(HttpMethod.Get, source.Url);
-                getReq.Headers.Range = new RangeHeaderValue(0, 1);
-                if (!string.IsNullOrWhiteSpace(source.Headers))
-                    ApplyHeaders(getReq, source.Headers);
-                using var getResp = await _http.SendAsync(getReq, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                using var getResp = await SendGetAsync(source, cts.Token);
                 sw.Stop();
                 return (IsSuccess(getResp.StatusCode), (int)sw.ElapsedMilliseconds, null, getResp.Content.Headers.ContentType?.ToString());
             }
@@ -300,6 +331,15 @@ public sealed class ProbeScheduler : IProbeScheduler
             var reason = ex.StatusCode == System.Net.HttpStatusCode.NotFound ? FailReason.NotFound : FailReason.Other;
             return (false, null, reason, null);
         }
+    }
+
+    private async Task<System.Net.Http.HttpResponseMessage> SendGetAsync(SourceEntity source, CancellationToken token)
+    {
+        using var getReq = new HttpRequestMessage(HttpMethod.Get, source.Url);
+        getReq.Headers.Range = new RangeHeaderValue(0, 1);
+        if (!string.IsNullOrWhiteSpace(source.Headers))
+            ApplyHeaders(getReq, source.Headers);
+        return await _http.SendAsync(getReq, HttpCompletionOption.ResponseHeadersRead, token);
     }
 
     /// <summary>测速节流判定：最近一条成功流水已带新鲜速度样本（未超复测间隔）= 不重复实拉。
@@ -475,8 +515,10 @@ public sealed class ProbeScheduler : IProbeScheduler
             await _sources.SetTicketKindAsync(source.SourceId, kind, ct);
     }
 
-    private static void ApplyHeaders(HttpRequestMessage req, string headersJson)
+    /// <summary>装配源自带请求头；返回 (是否带 User-Agent, 是否带 Referer)——四刀③对齐播放用。</summary>
+    private static (bool HasUa, bool HasReferer) ApplyHeaders(HttpRequestMessage req, string headersJson)
     {
+        bool hasUa = false, hasReferer = false;
         try
         {
             using var doc = System.Text.Json.JsonDocument.Parse(headersJson);
@@ -486,9 +528,15 @@ public sealed class ProbeScheduler : IProbeScheduler
                 if (value is null)
                     continue;
                 if (p.Name.Equals("Referer", StringComparison.OrdinalIgnoreCase))
+                {
                     req.Headers.Referrer = new Uri(value);
+                    hasReferer = true;
+                }
                 else if (p.Name.Equals("User-Agent", StringComparison.OrdinalIgnoreCase))
+                {
                     req.Headers.UserAgent.ParseAdd(value);
+                    hasUa = true;
+                }
                 else
                     req.Headers.TryAddWithoutValidation(p.Name, value);
             }
@@ -505,6 +553,7 @@ public sealed class ProbeScheduler : IProbeScheduler
         {
             // P3 收口（2026-12-08 全量审核）：User-Agent 含非法字符同按无头处理，不卡当轮批次
         }
+        return (hasUa, hasReferer);
     }
 
     private static bool IsSuccess(System.Net.HttpStatusCode code) =>

@@ -1,6 +1,8 @@
 ﻿using Android.Content;
+using TaoAura.Station.Core;
 using TaoAura.Video;
 using TaoLive.Kernel.Android;
+using TaoLive.Session.Standby;
 
 namespace TaoLive.Phone;
 
@@ -16,9 +18,6 @@ public static class AuraWiring
     /// <summary>偏好键：音画质增强开关（默认开；老板 2026-12-03 令「所有开关都默认开」）。</summary>
     public const string PrefKey = "aura_enabled";
 
-    /// <summary>偏好键：画质档位（2026-12-08 老板定稿令：三档 自然/标准/影院，默认标准，无开关无自定义）。</summary>
-    public const string PresetPrefKey = "aura_quality_preset";
-
     /// <summary>引擎是否启用（壳层偏好读数；引擎上岗证 Certified 未过时读数不生效）。</summary>
     public static bool Enabled { get; private set; }
 
@@ -28,6 +27,22 @@ public static class AuraWiring
     {
         try
         {
+            // 帧率匹配（线二，方案 v4）：手机端默认开——解码输出实际帧间隔统计→滞回→对屏要档
+            //（API 30+），治帧节奏 2-2-3 交替的显示不匀；电视端不置位（TCL 档位实测后再定）
+            ExoPlayerKernel.FrameRateMatchEnabled = true;
+            // 超帧超分链（方案稿落点 05/09）：老板令 2026-12-21 晚「先只出手机端看效果」——
+            // 手机端置位超分+批插，电视端不置位（代码含能力，开关不打开）
+            AuraVideoEngine.SetUpscaleChainsEnabled(sr: true, interp: true);
+            // RIFE 模型提供者（方案稿落点 09）：Asset 读 flownet.param/bin（v4.6 单网模型，MIT 许可链见备料报告）。
+            // 读失败/桥接库缺失=批插档整链自动关闭（AuraRifeInterop.Available=false），播放链路零影响。
+            // 用应用上下文（Attach 传进来的可能是 Activity，静态委托持有=泄漏源）
+            var appContext = context.ApplicationContext ?? context;
+            AuraRifeInterop.ModelProvider = () =>
+            {
+                using var param = appContext.Assets!.Open("flownet.param");
+                using var model = appContext.Assets!.Open("flownet.bin");
+                return (AssetReader.ReadAllBytes(param), AssetReader.ReadAllBytes(model));
+            };
             // 装载证据接线：引擎 [Aura] 日志出口落诊断日志（CrashNet.Record 同缓存层台账出口口径），
             // 诊断页日志页签直接可查判档结果。
             AuraLog.Sink ??= message =>
@@ -46,6 +61,79 @@ public static class AuraWiring
                 int dh = landscape ? DeviceCaps.ScreenShortSide : DeviceCaps.ScreenLongSide;
                 AuraVideoEngine.SetDisplayTarget(dw, dh, DeviceCaps.RefreshRate);
             }
+            // ANVIL 插帧 NPU 后端装配（ANVIL 线落码 2026-12-25）：context 二进制随包（Asset），
+            // Skel 首用提取到 files/anvil（DSP RPC 经 ADSP_LIBRARY_PATH 加载），档位按 SoC 映射；
+            // 任一环缺失=ANVIL 关闭回退 RIFE（AuraAnvilInterop.TryCreate=false），播放链路零影响。
+            AuraAnvilInterop.AttachLog();
+            AuraAnvilInterop.ContextProvider = () =>
+            {
+                // 多机型接入（2026-12-26 落码）：按档取 anvil/context_{档位}.serialized.bin
+                // （V73/V75/V79/V81 四档随包，2.42 工具链产物，与包内运行库同口径）；
+                // 按档资产缺失时回退旧单档（demo V75 产物），再缺=ANVIL 关闭回退 RIFE。
+                if (AuraAnvilInterop.Soc is { } anvilTier)
+                {
+                    try
+                    {
+                        using var perTier = appContext.Assets!.Open($"anvil/context_{anvilTier}.serialized.bin");
+                        return AssetReader.ReadAllBytes(perTier);
+                    }
+                    catch (Java.IO.FileNotFoundException) { }
+                }
+                using var ctx = appContext.Assets!.Open("anvil/context.serialized.bin");
+                return AssetReader.ReadAllBytes(ctx);
+            };
+            AuraAnvilInterop.Soc = HtpSocVersion(DeviceCaps.SoC);
+            if (AuraAnvilInterop.Soc is { } anvilSoc)
+            {
+                try
+                {
+                    var anvilDir = System.IO.Path.Combine(appContext.FilesDir!.AbsolutePath, "anvil");
+                    System.IO.Directory.CreateDirectory(anvilDir);
+                    var skelDst = System.IO.Path.Combine(anvilDir, $"libQnnHtp{anvilSoc}Skel.so");
+                    if (!System.IO.File.Exists(skelDst))
+                    {
+                        // 资产名带 .bin（.NET Android 会把 Assets 下的 .so 误认原生库），落盘还原 .so 名
+                        using var skel = appContext.Assets!.Open($"anvil/libQnnHtp{anvilSoc}Skel.bin");
+                        using var fs = System.IO.File.Create(skelDst);
+                        skel.CopyTo(fs);
+                    }
+                    // DSP RPC 搜索路径：Skel 提取目录在前，原生库目录兜底（QNN 运行时库）
+                    AuraAnvilInterop.SearchDir = $"{anvilDir}:{appContext.ApplicationInfo?.NativeLibraryDir}";
+                }
+                catch (System.Exception ex)
+                {
+                    AuraAnvilInterop.SearchDir = null; // 提取失败=ANVIL 关闭回退 RIFE
+                    TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] ANVIL Skel 提取失败回退 RIFE：{ex.Message}");
+                }
+            }
+            // 加工站接线（接线方案 M2，老板 2026-12-30 令「接线 出包 先手机后电视32」）：
+            // 开关默认开；腿组合=CPU 先行（ANVIL NPU 腿适配后置，方案 M1 口径）；
+            // 编解码=MediaCodec 硬解硬编+托管 TS 复用（AndroidSegmentCodec）；临时目录装配期注入。
+            // 校准账落 files 目录（暖启动），站弃装沿落盘；站取流带装载头（UA/Referer 与内核同身份）。
+            AndroidTemp.Dir = appContext.CacheDir!.AbsolutePath;
+            var stationCalibPath = System.IO.Path.Combine(appContext.FilesDir!.AbsolutePath, "station_calib.json");
+            StationHub.Enabled = prefs.GetBoolean(StationHub.PrefKey, true);
+            StationHub.ProxyFactory = (upstream, headers) =>
+            {
+                var engine = new StationEngine(new AndroidSegmentCodec(), new CpuSrLeg(), new CpuInterpLeg(),
+                    msg => TaoLive.Session.SessionTrace.Emit(msg, detail: true));
+                // 水位提前量口径（老板 2026-12-30 令「按这个口径落码」）：加工钟=片长+可用水位，
+                // 水位读数=内核缓冲快照（ExoPlayerKernel.BufferLevelSink 灌入）；水位≤下限闸回片长（实时对拍）。
+                engine.BufferLevelMsProvider = () => AuraVideoEngine.BufferLevelMs;
+                try
+                {
+                    if (System.IO.File.Exists(stationCalibPath))
+                        engine.LoadCalibration(System.IO.File.ReadAllText(stationCalibPath));
+                }
+                catch (System.Exception calEx) { TaoLive.Session.SessionTrace.Emit($"[站] 校准账读取失败按冷启走：{calEx.Message}"); }
+                var proxy = new StationProxy(engine, upstream, headers);
+                proxy.Disposed += () =>
+                {
+                    try { System.IO.File.WriteAllText(stationCalibPath, engine.ExportCalibration()); } catch { }
+                };
+                return proxy;
+            };
+            TaoLive.Session.SessionTrace.Emit($"[站] 加工站装配完成：开关={(StationHub.Enabled ? "开" : "关")} 腿=CPU 先行（NPU 腿适配后置）");
             // 默认开 + 上岗证门放行（老板 2026-12-03 令「所有开关都默认开」）
             AuraVideoEngine.Certified = true;
             Enabled = prefs.GetBoolean(PrefKey, true);
@@ -61,8 +149,6 @@ public static class AuraWiring
             // 映射展开与软滚降按真机峰值缩放；未定标=0，用标准值（HLG 1000 / PQ 4000）
             var peakNits = prefs.GetFloat("aura_peak_nits", 0f);
             if (peakNits > 0) AuraDisplayProfile.PeakNitsOverride = peakNits;
-            // 画质档位回灌（2026-12-08 老板定稿令）：启动读偏好灌引擎，默认标准；不选=零差异
-            AuraVideoEngine.SetQualityPreset(LoadPreset(prefs));
             // 能力表全量上诊断页（老板 2026-12-04 令「写完了就要用上，不要漏」）
             TaoLive.Session.SessionTrace.Sink?.Invoke(
                 $"[Aura] 能力账：SoC={DeviceCaps.SoC} GPU={DeviceCaps.GpuRenderer} 核={DeviceCaps.Cores} " +
@@ -76,23 +162,17 @@ public static class AuraWiring
             ExoPlayerKernel.SourceColorTransferSink = v => AuraVideoEngine.SetSourceColorTransfer(v);
             // ⑭色彩空间标记接线（2026-12-08 老板令 21 项）：标记灌引擎供管线核对配对一致性
             ExoPlayerKernel.SourceColorSpaceSink = v => AuraVideoEngine.SetSourceColorSpace(v);
-            // ⑱缓冲水位接线（2026-12-08 老板令 21 项）：缓冲存货灌引擎供管线判插帧让路
+            // ⑱缓冲水位接线（2026-12-08 老板令 21 项）：缓冲存货灌引擎作水位读数
             ExoPlayerKernel.BufferLevelSink = v => AuraVideoEngine.SetBufferLevelMs(v);
-            // 马赛克第一刀接线（2026-12-08 老板令）：内核轨码率灌引擎——<4M 源插帧自动停，
-            // 低码率锐化收敛/降噪上调系数同步生效；未探得灌 0 清旧账。接在开关判前：直出态也记账
-            ExoPlayerKernel.SourceBitrateSink = v => AuraVideoEngine.SetSourceBitrateMbps(v / 1_000_000f);
-            // 屏幕亮度自适应接线（2026-12-09 老板令「设备最低亮度画面观感也必须保证，应该自适应屏幕亮度」）：
-            // 启动读当前亮度灌引擎，系统亮度变化沿（观察者）与手势调亮沿同步跟；
-            // 接在开关判前：直出态也记账
-            WireScreenBrightness(context);
             if (!Enabled) return;
             if (context is Android.App.Activity activity)
                 AuraVideoEngine.Current.Initialize(activity);
             WireSinkFactory();
             // 音画同出闸门接线（老板 2026-12-05 15:0x 令）：内核闸门放行查询接引擎首帧上屏账——
             // 画面首帧上屏前音频出静音，上屏即同出；引擎关（直出）时查询返回真不扣音。
-            ExoPlayerKernel.AudioGateQuery = () => AuraVideoEngine.FirstFrameOnScreen;
-            TaoLive.Session.SessionTrace.Sink?.Invoke("[Aura] 引擎装配完成（精简版：纯杜比/HDR 映射，零 AI 零 NPU）");
+            // 源质=全关（2026-12-13 老板令）：闸门随档位判，源质档启动=摘除。
+            SyncAudioGate();
+            TaoLive.Session.SessionTrace.Sink?.Invoke(TaoLive.Session.SessionTrace.DetailTag + "[Aura] 引擎装配完成（精简版：纯杜比/HDR 映射，零 AI 零 NPU）"); // 2026-12-12 日志瘦身令：一次性装配确认，详级
         }
         catch (System.Exception ex)
         {
@@ -102,70 +182,48 @@ public static class AuraWiring
         }
     }
 
-    /// <summary>屏幕亮度接线（2026-12-09 老板令「自适应屏幕亮度」）：启动读当前亮度灌引擎 +
-    /// 注册系统亮度观察者跟变化沿；手势调亮沿由 TouchUi.SetBrightness 调 NotifyScreenBrightness 跟账。
-    /// 观察者异常只落日志不挡装配（自适应降级为启动值）。</summary>
-    private static void WireScreenBrightness(Context context)
-    {
-        NotifyScreenBrightness(ReadScreenBrightness(context));
-        try
-        {
-            var resolver = context.ApplicationContext?.ContentResolver ?? context.ContentResolver;
-            var brightnessUri = Android.Provider.Settings.System.GetUriFor(Android.Provider.Settings.System.ScreenBrightness);
-            if (resolver != null && brightnessUri != null)
-            {
-                resolver.RegisterContentObserver(
-                    brightnessUri,
-                    true,
-                    new ScreenBrightnessObserver(() =>
-                        NotifyScreenBrightness(ReadScreenBrightness(context))));
-            }
-        }
-        catch (System.Exception ex)
-        {
-            TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 亮度观察者装配失败（自适应降级为启动值）：{ex.Message}");
-        }
-    }
-
-    /// <summary>读当前实际亮度（TouchUi 同构口径）：窗口覆写→系统亮度→兜底 0.5；只读不改。</summary>
-    public static float ReadScreenBrightness(Context context)
-    {
-        try
-        {
-            if (context is Android.App.Activity activity &&
-                activity.Window?.Attributes is { } attr && attr.ScreenBrightness >= 0f)
-                return Math.Clamp(attr.ScreenBrightness, 0.05f, 1f);
-            int v = Android.Provider.Settings.System.GetInt(
-                context.ContentResolver!, Android.Provider.Settings.System.ScreenBrightness, 128);
-            return Math.Clamp(v / 255f, 0.05f, 1f);
-        }
-        catch
-        {
-            return 0.5f;
-        }
-    }
-
-    /// <summary>亮度沿灌引擎（手势与系统观察者共用）：钳 0.05–1 后灌，引擎侧低亮度自适应即时生效。</summary>
-    public static void NotifyScreenBrightness(float brightness)
-        => AuraVideoEngine.SetScreenBrightness(Math.Clamp(brightness, 0.05f, 1f));
-
-    /// <summary>系统亮度观察者：变化沿回调宿主重读灌引擎（auto-brightness 与设置页改动都走这条沿）。</summary>
-    private sealed class ScreenBrightnessObserver(Action onChange) : Android.Database.ContentObserver(null)
-    {
-        public override void OnChange(bool selfChange) => onChange();
-    }
-
     /// <summary>
     /// 视频挂点工厂注入（内核只认接口不认引擎实现，依赖倒置）：引擎开=解码输出经引擎管线
     /// （音画质引擎收尾→上屏）；关=工厂置空=直出（现状口径）。挂点创建失败由内核降级直出。
     /// </summary>
     private static void WireSinkFactory()
     {
-        ExoPlayerKernel.VideoSinkFactory = Enabled
+        // 源质档接轻过手（老板 2026-12-21 令，覆盖 12-13「源质=全关」旧口径）：源质档保持挂点在班，
+        // 解码帧经零加工直通口（统计直通一段上屏，uniforms 全中性）由节拍器上屏——源质享受变化分拍数
+        // 分配与静止帧吸收的节奏控制；代价=每帧一次轻搬运+约一帧延迟（老板已拍板接受）。
+        // 引擎总开关关=工厂置空=直出（现状口径不变）。
+        bool engineActive = Enabled;
+        ExoPlayerKernel.VideoSinkFactory = engineActive
             ? target => AuraVideoEngine.Current.CreateVideoSink(target) is { } sink
                 ? new AuraSinkAdapter(sink)
                 : null
             : null;
+    }
+
+    /// <summary>音画同出闸门查询同步（引擎在班=挂首帧账；关=摘除，否则音频白扣）。
+    /// 引擎在班判据与 WireSinkFactory 同口径：总开关开（源质档轻过手在班，2026-12-21 令）。</summary>
+    private static void SyncAudioGate()
+    {
+        bool engineActive = Enabled;
+        ExoPlayerKernel.AudioGateQuery = engineActive
+            ? (Func<bool>?)(() => AuraVideoEngine.FirstFrameOnScreen)
+            : null;
+    }
+
+    /// <summary>SoC → HTP 档位映射（ANVIL 线口径：8 Gen 2 起全部支持，含所有至尊版）。
+    /// Build.SocModel 各厂取值不一（型号/营销名都可能出现），双口径匹配；不在册=回退 RIFE。
+    /// SM8850（第五代骁龙8至尊版/一加15T）V81 档解锁（2026-12-26）：QAIRT 2.42.0.251225 带 V81
+    /// Stub/Skel，上下文按档随包，无需升级 SDK。</summary>
+    private static string? HtpSocVersion(string soc)
+    {
+        if (string.IsNullOrEmpty(soc)) return null;
+        string s = soc.ToUpperInvariant();
+        if (s.Contains("SM8850") || s.Contains("GEN 5") || s.Contains("GEN5")) return "V81";
+        if (s.Contains("SM8750") || s.Contains("8 ELITE")) return "V79";
+        if (s.Contains("SM8650") || s.Contains("8 GEN 3") || s.Contains("8GEN3")) return "V75";
+        if (s.Contains("SM8550") || s.Contains("8 GEN 2") || s.Contains("8GEN2")) return "V73";
+        if (s.Contains("SM8475")) return "V69";
+        return null;
     }
 
     /// <summary>开关切换（设置页调）：持久化 + 引擎开关同步；异常只落日志。</summary>
@@ -178,9 +236,7 @@ public static class AuraWiring
             Enabled = value && AuraVideoEngine.Certified;
             AuraVideoEngine.Current.HdrEnabled = Enabled;
             // 音画同出闸门查询随引擎开关同步（引擎关=无首帧账，查询必须摘除，否则音频白扣）
-            ExoPlayerKernel.AudioGateQuery = Enabled
-                ? (Func<bool>?)(() => AuraVideoEngine.FirstFrameOnScreen)
-                : null;
+            SyncAudioGate();
             WireSinkFactory();
         }
         catch (System.Exception ex)
@@ -188,25 +244,6 @@ public static class AuraWiring
             TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 开关切换异常：{ex.Message}");
         }
     }
-
-    /// <summary>画质档位切换（设置页调，2026-12-08 老板定稿令）：持久化 + 引擎即时同步；异常只落日志。</summary>
-    public static void SetQualityPreset(ISharedPreferences prefs, AuraQualityPreset preset)
-    {
-        try
-        {
-            prefs.Edit()?.PutString(PresetPrefKey, preset.ToString())?.Apply();
-            AuraVideoEngine.SetQualityPreset(preset);
-        }
-        catch (System.Exception ex)
-        {
-            TaoLive.Session.SessionTrace.Sink?.Invoke($"[Aura] 画质档位切换异常：{ex.Message}");
-        }
-    }
-
-    /// <summary>读档位偏好（默认标准；脏值回标准，不外溢）。</summary>
-    public static AuraQualityPreset LoadPreset(ISharedPreferences prefs)
-        => System.Enum.TryParse<AuraQualityPreset>(prefs.GetString(PresetPrefKey, null), out var p)
-            ? p : AuraQualityPreset.Standard;
 }
 
 /// <summary>引擎挂点适配器：IAuraVideoSink → IEngineVideoSink（内核只认接口不认引擎实现，依赖倒置）。</summary>
@@ -216,7 +253,13 @@ internal sealed class AuraSinkAdapter(IAuraVideoSink sink) : IEngineVideoSink
     public void SetOutputSurface(Android.Views.Surface? target) => sink.SetOutputSurface(target);
     public bool IsFailed => sink.IsFailed;
     public long HeartbeatAgeMs => sink.HeartbeatAgeMs;
-    public bool StageBusy => sink.StageBusy; // 2138 班甲：忙≠死，内核探针据此放宽心跳判据
+    public bool StageBusy => sink.StageBusy;
+    public bool BypassActive => sink.BypassActive;
+    public Action<global::Android.Views.Surface?>? BypassSwitch
+    {
+        get => sink.BypassSwitch;
+        set => sink.BypassSwitch = value;
+    } // 2138 班甲：忙≠死，内核探针据此放宽心跳判据
     public event Action? FrameArrived
     {
         add => sink.FrameArrived += value;
@@ -227,5 +270,17 @@ internal sealed class AuraSinkAdapter(IAuraVideoSink sink) : IEngineVideoSink
         add => sink.FirstFrameOut += value;
         remove => sink.FirstFrameOut -= value;
     }
+    public void NotifySourceChanged() => sink.NotifySourceChanged(); // vc87 换源沿：旧台的水不入新台（老板令）
     public void Dispose() => sink.Dispose();
+}
+
+/// <summary>Asset 流读全字节（RIFE 模型内存加载用；8MB 级一次性读，无复用诉求）。</summary>
+internal static class AssetReader
+{
+    public static byte[] ReadAllBytes(Stream s)
+    {
+        using var ms = new MemoryStream();
+        s.CopyTo(ms);
+        return ms.ToArray();
+    }
 }

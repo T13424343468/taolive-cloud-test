@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net10.0-android36.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>TaoAura.Station.Core</AssemblyName>
+    <RootNamespace>TaoAura.Station.Core</RootNamespace>
+  </PropertyGroup>
+
+  <!-- 引擎抽库（接线方案 M1，老板 12-30 拍板「接线，方案带三腿探测」）：
+       加工核心（ProcessSegment+时钟+校准+账本）自沙箱 exe 原样平移，零 NuGet 依赖、零 TaoLive.* 引用。
+       腿接口统一 byte[]（yuv420p）进出；腿实现由宿主注入（沙箱=ffmpeg 进程腿，设备=MediaCodec/NPU/GPU 腿）。
+       编解码走 ISegmentCodec 抽象：沙箱=进程调 ffmpeg；设备=MediaCodec 解码/编码+托管 TS 复用。 -->
+
+</Project>

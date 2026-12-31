@@ -8,11 +8,32 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationId>com.taolive.phone</ApplicationId>
     <!-- AI 版基线纠偏批（2026-12-03 老板令「拿历史版本去做」）：以 vc26 为基线续号 vc27，AI 增强 + 全开关默认开 -->
-    <ApplicationVersion>33</ApplicationVersion>
+    <!-- 2026-12-12 修：内部版本号长期停在 32 没跟交付命名走，日志自证 vc32 被误读旧包——对齐交付线，此后随包递增（vc50=超分重做前版，本包 vc51） -->
+    <!-- vc83（2026-12-26）：QNN 运行库全套降级 2.42（context 内嵌 v2.42.0.251225 与 2.49 运行时版本不匹配=0x36b1 根因）；
+         桥接改用 2.42 头文件重编（接口版本 v2_32≠v2_38），四库+Skel 均核验 16KB 对齐、依赖仅系统库 -->
+    <!-- vc84（2026-12-26）：vc83 真机 2.42 库仍报 0x36b1 → 新根因=ADSP_LIBRARY_PATH 冒号分隔，
+         fastrpc 官方口径分号，Skel 从未被 DSP 找到；桥接进 ADSP 前冒号换分号 -->
+    <!-- vc86（2026-12-26）：vc85 真机无任何性能档账 → deviceGetInfrastructure 整段静默跳过，满档未生效；
+         补全每条失败路径的账 + 修类型强转（dev_infra 是 QnnHtpDevice_Infrastructure_t，perfInfra 是成员） -->
+    <!-- vc87（2026-12-26）：老板令「变化帧/运动帧判定只作为排序 优先插，不限制插帧数」——
+         采集侧与投递侧静止段判活硬闸撤除，变化分只作排序参考；首单未跑每 5s 落账报卡点 -->
+    <!-- vc98（2026-12-26）：老板令「回V87」——整树回退超分接进线（vc88-vc97 全数不进），
+         恢复 vc87 已知良好基线（插帧在班、超分不接进）；版本接流水 97→98 -->
+    <!-- vc99（2026-12-26）：老板令「把其它机型都接入」——ANVIL 插帧 NPU 腿多档接入：
+         V73/V79/V81 三档上下文现编进包（2.42 工具链，元数据核验同口径），Stub/Skel 按档补齐，
+         ContextProvider 按档选路（旧单档兜底），SM8850（一加15T）V81 分支解锁；版本接流水 98→99；
+         vc100（2026-12-26 老板令「能拉多少拉多少」）：插帧多帧变步长贴满刷新率＋余拍运动帧同吃＋源像素封顶撤除 -->
+    <!-- vc114（2026-12-30）：老板令「接线 出包 先手机后电视32」——加工站接线（接线方案 M2）：
+         M1 引擎抽库 TaoAura.Station.Core（加工核心+腿接口+三腿探测+站代理）进包；
+         会话层主装载接站代理（StationHub 枢纽，同源复用/换源重建/起失败回共享水原路）；
+         设备腿=AndroidSegmentCodec（MediaCodec 硬解硬编+托管 TS 复用）+CPU 腿先行（NPU 腿适配后置）；
+         站取流带装载头（UA/Referer 同身份）；校准账落 files 暖启动；异常路径堵挂死（编解码看门狗+预算熔断）；
+         版本接流水 113→114 -->
+    <ApplicationVersion>121</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
-    <_ExtraTrimmerArgs Condition="'$(Configuration)' == 'Release'">--action copy System.Collections --action copy System.Collections.Concurrent --action copy System.Collections.NonGeneric --action copy System.Collections.Specialized --action copy System.ComponentModel.TypeConverter --action copy System.Diagnostics.DiagnosticSource --action copy System.Diagnostics.Process --action copy System.IO.FileSystem.DriveInfo --action copy System.Linq --action copy System.Net.Http --action copy System.Net.HttpListener --action copy System.Net.NameResolution --action copy System.Net.Primitives --action copy System.Net.Requests --action copy System.Net.Security --action copy System.Net.WebProxy --action copy System.Private.Uri --action copy System.Private.Xml.Linq --action copy System.Security.Claims --action copy System.Security.Cryptography --action copy System.Text.Encodings.Web --action copy System.Text.Json --action copy System.Text.RegularExpressions --action copy System.Threading.Channels --action copy System.Runtime.Numerics</_ExtraTrimmerArgs>
+    <!-- 裁剪豁免清单已撤（2026-12-10 老板令「撤掉」）：与 TV 壳同口径全量裁剪，撤后需双测+真机验证 -->
     <!-- RID 口径（老板 2026-12-05 令「重出」砍 x86 系）：单 arm64——真机手机全覆盖，x86_64 仅模拟器/云机用不上；
          云测若需 x86_64 设备另出测试包，不走 -p: 命令行传分号（MSB1006/NETSDK1083 历史两轮坐实） -->
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
@@ -32,6 +53,50 @@
     <!-- AI 版基线纠偏批（2026-12-03 老板令「拿历史版本去做」）：引擎包（含 AI 优化站）随工程移植 -->
   </ItemGroup>
   <ItemGroup>
+    <!-- RIFE v4.6 模型（超帧超分方案稿落点 09，MIT 许可链见 rife-prep 备料报告）：
+         AndroidAsset 随包，运行时读字节走桥接内存加载（ncnn_net_load_*_memory，免落盘）。
+         桥接库缺失时模型为死重，批插档整链自动关闭零影响（AuraRifeInterop.Available=false）。 -->
+    <AndroidAsset Include="Assets\flownet.param" />
+    <AndroidAsset Include="Assets\flownet.bin" />
+    <!-- ANVIL 插帧 NPU 线（2026-12-25 落码；2026-12-26 多机型接入）：context 二进制按档随包
+         （V73/V75/V79/V81 四档，2.42 工具链产物，与包内运行库同口径；V75 为 demo 现成产物兜底）+
+         HTP Skel（DSP RPC 运行时，首用提取到 files/anvil）。桥接/QNN 库缺失时 ANVIL 关闭回退 RIFE。 -->
+    <AndroidAsset Include="Assets\anvil\context.serialized.bin" />
+    <AndroidAsset Include="Assets\anvil\context_V73.serialized.bin" />
+    <AndroidAsset Include="Assets\anvil\context_V79.serialized.bin" />
+    <AndroidAsset Include="Assets\anvil\context_V81.serialized.bin" />
+    <AndroidAsset Include="Assets\anvil\libQnnHtpV73Skel.bin" />
+    <AndroidAsset Include="Assets\anvil\libQnnHtpV75Skel.bin" />
+    <AndroidAsset Include="Assets\anvil\libQnnHtpV79Skel.bin" />
+    <AndroidAsset Include="Assets\anvil\libQnnHtpV81Skel.bin" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('AnvilBridge\arm64-v8a\libanvil_bridge.so')">
+    <!-- ANVIL 桥接动态库（dlopen QNN HTP 运行时，arm64-v8a 单架构）：
+         文件在位才进包（编译期 Exists 条件，桥接未就绪=包内无库，ANVIL 自动回退 RIFE 零影响） -->
+    <AndroidNativeLibrary Include="AnvilBridge\arm64-v8a\libanvil_bridge.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('RifeBridge\arm64-v8a\librife_bridge.so')">
+    <!-- RIFE 桥接动态库（ncnn 静态链接 + rife.Warp 自定义层，arm64-v8a 单架构）：
+         文件在位才进包（编译期 Exists 条件，桥接未就绪=包内无库，批插档自动关闭零影响） -->
+    <AndroidNativeLibrary Include="RifeBridge\arm64-v8a\librife_bridge.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('QnnRuntime\arm64-v8a\libQnnHtp.so')">
+    <!-- QNN HTP 运行时库（QAIRT 2.49.0.260730，已剥符号）：libQnnHtp 主后端 + System + Prepare（图终备，
+         79MB 为 SDK 原生大小）+ V73/V75/V79/V81 四档 Stub（多机型接入 2026-12-26，2.42 工具链同源）。
+         ANVIL 桥接 dlopen 加载；缺失=ANVIL 回退 RIFE 零影响 -->
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtp.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnSystem.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtpPrepare.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtpV73Stub.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtpV75Stub.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtpV79Stub.so" />
+    <AndroidNativeLibrary Include="QnnRuntime\arm64-v8a\libQnnHtpV81Stub.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\TaoAura.Video\aurargb\arm64-v8a\libaurargb.so')">
+    <!-- NEON 转换库（vc54 无损写法：RGBA↔CHW/SAD 走原生，ncnn mat_pixel 写法移植） -->
+    <AndroidNativeLibrary Include="..\TaoAura.Video\aurargb\arm64-v8a\libaurargb.so" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- 界面层只挂适配层（Shim）、组合根（App）与安卓内核；
          DisableTransitiveProjectReferences 断开 App 的新底层传递引用，
          避免旧命名空间（TaoLive.Session 等）与新底层同名类型二义 -->
@@ -45,6 +110,7 @@
     <ProjectReference Include="../TaoAura.Video/TaoAura.Video.csproj" />
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />
+    <ProjectReference Include="../TaoAura.Station.Core/TaoAura.Station.Core.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>

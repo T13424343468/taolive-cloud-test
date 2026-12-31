@@ -221,10 +221,13 @@ internal sealed class FakeGate : IResourceGate, ProbeScheduler.IProbeNetworkRepo
     public bool IsWeakNetwork => !Allow;
     public bool TryAcquire(string purpose, out IDisposable lease) { lease = new L(); return Allow; }
     private sealed class L : IDisposable { public void Dispose() { } }
-    public void Report(bool success, int latencyMs) { }
+    public void Report(bool success, int latencyMs, bool responseLevelFailure = false) { }
     public void SetPlaybackActive(bool active) => PlaybackActive = active;
     public void SetPlaybackWaterMs(long bufferedMs, long targetMs) => WaterMs = bufferedMs;
     public bool PlaybackHealthy => !PlaybackActive || WaterMs >= 1;
+    public bool IsPlaybackActive => PlaybackActive;
+    public long PlaybackWaterMs => WaterMs;
+    public long PlaybackTargetMs => 2; // 满水位 2ms：WaterMs>=1 即过中线，保持原放行口径
 }
 
 /// <summary>假 HTTP：按 URL 字典响应；支持 404 / 异常（超时）。</summary>

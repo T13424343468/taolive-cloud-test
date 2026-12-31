@@ -12,5 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="../TaoLive.Contracts/TaoLive.Contracts.csproj" />
     <ProjectReference Include="../TaoLive.Services/TaoLive.Services.csproj" />
+    <ProjectReference Include="../TaoAura.Station.Core/TaoAura.Station.Core.csproj" />
   </ItemGroup>
 </Project>

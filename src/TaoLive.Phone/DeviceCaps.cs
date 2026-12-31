@@ -1,10 +1,13 @@
 ﻿using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Hardware;
+using Android.Hardware.Display;
 using Android.Media;
 using Android.Net;
 using Android.OS;
 using Android.Util;
+using Android.Views;
 
 namespace TaoLive.Phone;
 
@@ -99,8 +102,10 @@ public static class DeviceCaps
                 Persist(prefs, fix);
             }
             // 存档偏小补正（2026-12-05 令「全部用设备能力表」）：旧存档可能采到智能切换降档后的当前档位，
-            // 比面板物理档小；补采物理档取大者落盘一次（能力表只认面板真值，宁可补也不带病用）
-            if (ctx is Activity actCaps && ProbePhysicalScreen(actCaps) is { } phys)
+            // 比面板物理档小；补采物理档取大者落盘一次（能力表只认面板真值，宁可补也不带病用）。
+            // 2026-12-30 老板令「账跟真走」：补正脱离 Activity 依赖——非 Activity 上下文走 DisplayManager 默认屏，
+            // 旧账 60 按住 120Hz 面板的病根在此收口
+            if (ResolveDisplay(ctx) is { } dCaps && ProbePhysicalScreen(dCaps) is { } phys)
             {
                 bool fixScreen = phys.ShortSide > ScreenShortSide || phys.LongSide > ScreenLongSide;
                 bool fixRefresh = phys.RefreshRate > RefreshRate;
@@ -138,15 +143,15 @@ public static class DeviceCaps
     }
 
     /// <summary>面板物理档探测（2026-12-05 令「全部用设备能力表」）：系统支持档位里取像素数最高的模式
-    /// 与最大刷新率（智能切换只动当前档，物理档不变）；拿不到支持档位退回整屏度量旧口径。</summary>
-    private static (int ShortSide, int LongSide, float RefreshRate)? ProbePhysicalScreen(Activity act)
+    /// 与最大刷新率（智能切换只动当前档，物理档不变）；拿不到支持档位退回整屏度量旧口径。
+    /// 2026-12-30 老板令「账跟真走」：改收 Display 对象，补正不再依赖 Activity 启动场景。</summary>
+    private static (int ShortSide, int LongSide, float RefreshRate)? ProbePhysicalScreen(Display disp)
     {
         try
         {
-            var disp = OperatingSystem.IsAndroidVersionAtLeast(30) ? act.Display : act.WindowManager?.DefaultDisplay;
             int w = 0, h = 0;
             float refresh = 0f;
-            if (OperatingSystem.IsAndroidVersionAtLeast(23) && disp?.GetSupportedModes() is { Length: > 0 } modes)
+            if (OperatingSystem.IsAndroidVersionAtLeast(23) && disp.GetSupportedModes() is { Length: > 0 } modes)
             {
                 foreach (var m in modes)
                 {
@@ -160,14 +165,29 @@ public static class DeviceCaps
             }
             if (w <= 0)
             {
-#pragma warning disable CS0618, CA1422 // GetRealMetrics/DefaultDisplay：支持档位拿不到时的整屏兜底（唯一旧口径）
+#pragma warning disable CS0618, CA1422 // GetRealMetrics：支持档位拿不到时的整屏兜底（唯一旧口径）
                 var dm = new DisplayMetrics();
-                (act.WindowManager?.DefaultDisplay ?? disp)?.GetRealMetrics(dm);
-#pragma warning restore CS0618
+                disp.GetRealMetrics(dm);
+#pragma warning restore CS0618, CA1422
                 if (dm.WidthPixels > 0) { w = dm.WidthPixels; h = dm.HeightPixels; }
-                refresh = disp?.RefreshRate ?? 0f;
+                refresh = disp.RefreshRate;
             }
             return w > 0 ? (Math.Min(w, h), Math.Max(w, h), refresh) : null;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>显示对象解析（2026-12-30 老板令「账跟真走」）：Activity 走窗口显示，其余上下文走
+    /// DisplayManager 默认屏——首装账补正脱离 Activity 依赖，能力表只认面板真值。</summary>
+    internal static Display? ResolveDisplay(Context ctx)
+    {
+        try
+        {
+            if (ctx is Activity act)
+#pragma warning disable CS0618, CA1422 // DefaultDisplay：非 Activity 30 以下唯一旧口径
+                return OperatingSystem.IsAndroidVersionAtLeast(30) ? act.Display : act.WindowManager?.DefaultDisplay;
+#pragma warning restore CS0618, CA1422
+            return (ctx.GetSystemService(Context.DisplayService) as DisplayManager)?.GetDisplay(Display.DefaultDisplay);
         }
         catch { return null; }
     }
@@ -218,11 +238,12 @@ public static class DeviceCaps
         dto.Density = appDm.Density;
         dto.DensityDpi = (int)appDm.DensityDpi; // 绑定枚举 DisplayMetricsDensity 显式转 int 存档
 
-        if (ctx is Activity act)
+        // 2026-12-30 老板令「账跟真走」：屏幕段脱离 Activity 依赖——非 Activity 上下文走 DisplayManager 默认屏
+        if (ResolveDisplay(ctx) is { } dCap)
         {
             // 整屏口径（含挖孔完整屏）：首装账取面板物理档（2026-12-05 令「全部用设备能力表」：
             // 智能切换降档时当前档位偏小，物理档才是面板真值，落盘终身用不受系统档位摆布）
-            if (ProbePhysicalScreen(act) is { } p)
+            if (ProbePhysicalScreen(dCap) is { } p)
             {
                 dto.ScreenShortSide = p.ShortSide;
                 dto.ScreenLongSide = p.LongSide;
@@ -230,9 +251,8 @@ public static class DeviceCaps
             }
             try
             {
-                var dispHdr = OperatingSystem.IsAndroidVersionAtLeast(30) ? act.Display : act.WindowManager?.DefaultDisplay;
 #pragma warning disable CS0618, CA1422 // GetHdrCapabilities：判 HDR 支持唯一口径
-                dto.HdrSupported = dispHdr?.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
+                dto.HdrSupported = dCap.GetHdrCapabilities()?.GetSupportedHdrTypes()?.Length > 0;
 #pragma warning restore CS0618
             }
             catch { dto.HdrSupported = false; }

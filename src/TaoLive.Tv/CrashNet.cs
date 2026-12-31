@@ -27,7 +27,7 @@ public static class CrashNet
     /// <summary>挂接未捕获异常：托管域 + Java 侧线程（含内核渲染线程）双入口，记日志后照常交系统，不吞异常。</summary>
     public static void Install()
     {
-        Record($"[启动] TaoLive {VersionTag()} 进程启动——此行起日志归属该包（vc99 令：日志自证版本，杜绝新旧包混淆）");
+        Record($"[启动] ══════ TaoLive {VersionTag()} 进程启动 ══════（台账追加写：最新一次启动在文件末尾）");
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             RecordNow($"未捕获异常 {e.ExceptionObject}");
         var next = Java.Lang.Thread.DefaultUncaughtExceptionHandler;
@@ -35,7 +35,8 @@ public static class CrashNet
             Java.Lang.Thread.DefaultUncaughtExceptionHandler = new UncaughtCrashPeer(next);
     }
 
-    /// <summary>包版本标识（vc99 令：崩溃日志面板标题与启动行均带，真机截图一眼分清新旧包）。</summary>
+    /// <summary>包版本标识（崩溃日志面板标题与启动行均带，真机截图一眼分清新旧包）。
+    /// 2026-12-12 对齐手机端口径：补 vc 内部号（ApplicationVersion 对齐交付线 vc36）。</summary>
     public static string VersionTag()
     {
         try
@@ -43,8 +44,8 @@ public static class CrashNet
             var ctx = global::Android.App.Application.Context!;
 #pragma warning disable CA1422, CS0612, CS0619
             var pkg = ctx.PackageManager!.GetPackageInfo(ctx.PackageName!, 0)!;
+            return $"v{pkg.VersionName}(vc{pkg.VersionCode})";
 #pragma warning restore CA1422, CS0612, CS0619
-            return $"v{pkg.VersionName}";
         }
         catch { return "v?"; }
     }
@@ -54,13 +55,30 @@ public static class CrashNet
 
     /// <summary>记录一条异常（文本版）。主线程只入队，磁盘 IO 交给后台批量拍。
     /// vc95 诊断：同步镜像一条到系统日志（Log.Info，tag=taolive）——云端测试 logcat 直出，
-    /// 台账文件拉取时机受限时（Case A 拉到空账）链路卡点仍可从 logcat 取证。</summary>
-    public static void Record(string text)
+    /// 台账文件拉取时机受限时（Case A 拉到空账）链路卡点仍可从 logcat 取证。
+    /// 2026-12-12 日志瘦身令：detail=true 为详级（设计内降级/兜底路径）——照常异步落台账
+    /// （批量拍，主线程零 IO，不丢证），诊断页崩溃页签过滤不显示，一键复制仍给全量。</summary>
+    public static void Record(string text, bool detail = false)
     {
+        if (detail) text = TaoLive.Session.SessionTrace.DetailTag + text; // 详级标记：页面过滤按此识别，复制全量含
         try { Android.Util.Log.Info("taolive", text.Length > 512 ? text[..512] : text); } catch { }
         try { Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text}\n\n"); }
         catch { }
     }
+
+
+    // 2026-12-16 八刀之八（老板令）：同因 10 秒限频——同键 10 秒内只落首条，其余静默；
+    // 详级口径同 Record。失败重试风暴不再刷屏，证据不丢（首条照常落台账）。
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> _throttleAt = new();
+
+    /// <summary>记录一条同因限频日志：同 cause 键 10 秒内只落首条（detail 口径同 Record）。</summary>
+    public static void RecordThrottled(string cause, string text, bool detail = false)
+    {
+        var now = System.Environment.TickCount64;
+        if (_throttleAt.TryGetValue(cause, out var last) && now - last < 10_000) return;
+        _throttleAt[cause] = now;
+        Record(text, detail);
+}
 
     /// <summary>同步落盘（不走批量队列）——仅供进程即死的兜底路径（未捕获异常处理器）使用。</summary>
     public static void RecordNow(string text)
@@ -82,7 +100,9 @@ public static class CrashNet
         _pending.Enqueue(line);
     }
 
-    /// <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。</summary>
+    /// <summary>后台批量落盘（每秒一拍，单飞护栏防并发写；≤32KB/拍防单拍过长占住 IO）。
+    /// Run#56 云测实锤（2026-12-09，手机版同款修）：出队后写盘失败整拍静默丢账，启动后无后续落账点时
+    /// 台账文件整段缺失（统计页/崩溃页全空）——落盘失败整拍退回队列下拍再试。</summary>
     static void Flush()
     {
         if (_pending.IsEmpty) return;
@@ -97,17 +117,19 @@ public static class CrashNet
                 if (batch.Length >= 32 * 1024) break; // 单拍封顶，剩余下拍继续
             }
             if (batch.Length == 0) return;
-            WriteAndRotate(batch.ToString());
+            if (!WriteAndRotate(batch.ToString()))
+                Enqueue(batch.ToString()); // 落盘失败：整拍退回，下拍重试（有界队列满了才丢）
         }
         catch { }
         finally { Interlocked.Exchange(ref _flushing, 0); }
     }
 
-    /// <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶），再追加本次内容。
+    /// <summary>写入前按轮转策略收敛历史日志（1MB 两代封顶 + 只保留当天，过期自动清——老板令 2026-12-03），
+    /// 再追加本次内容。返回是否落盘成功（Flush 依此退回重试）。
     /// vc73 审查清零 P2：轮转与追加同一把 _ioGate 互斥——RecordNow（进程即死兜底）与后台
     /// Flush 并发走到这里，无共享锁时 File.AppendAllText 会抛 IOException，旧空吞=丢一条崩溃账；
     /// 落在 _ioGate 后互斥串行，IOException 概率归零，仍兜 catch（失败落 Console.Error 不空吞、不抛）。</summary>
-    static void WriteAndRotate(string line)
+    static bool WriteAndRotate(string line)
     {
         var path = LogPath();
         try
@@ -123,11 +145,13 @@ public static class CrashNet
                 }
                 File.AppendAllText(path, line);
             }
+            return true;
         }
         catch (Exception ex)
         {
             // 轮转/追加失败：落 Console.Error 不空吞（三.2），崩溃兜底路径仍不能抛
             try { Console.Error.WriteLine($"[CrashNet] write failed: {ex.Message}"); } catch { }
+            return false;
         }
     }
 

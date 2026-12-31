@@ -33,9 +33,6 @@ public static class MarkMatcher
     /// <summary>候选块外接框边长上限（原图像素）：过大是画面主体不是台标。</summary>
     public const int MaxBlockPx = 160;
 
-    /// <summary>匹配结果：模板索引 + 重叠率；无命中返回 -1。</summary>
-    public readonly record struct MarkHit(int TemplateIndex, double Score, int Corner);
-
     /// <summary>模板归一形态：32×32 二值 + 原始宽高比。</summary>
     public sealed class NormTemplate
     {
@@ -62,7 +59,6 @@ public static class MarkMatcher
     {
         var best = new MarkMatch();
         int cw = (int)(fw * 0.28), ch = (int)(fh * 0.22); // 角落候选区尺寸
-        Span<bool> region = stackalloc bool[0];
         for (int corner = 0; corner < 4; corner++)
         {
             int ox = (corner & 1) == 0 ? 0 : fw - cw;

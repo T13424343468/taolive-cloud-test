@@ -26,10 +26,22 @@ public interface IEngineVideoSink : IDisposable
     /// <summary>AI 推理在班旗（2138 班甲）：真=渲染线程正跑 AI 推理（忙非死），探针放宽心跳判据防慢帧误摘。</summary>
     bool StageBusy { get; }
 
+    /// <summary>HDR 直通旁路在班旗（2026-12-20 老板令拍板）：真=解码器已被旁路直配输出面，
+    /// 内核同面复挂时据此保持解码器在输出面不拽回（防旁路期被复挂拽回中间面黑屏）。</summary>
+    bool BypassActive { get; }
+
+    /// <summary>HDR 直通旁路切换委托（旁路开=解码器直配输出面；关=回引擎中间面）。内核创建挂点时接线。</summary>
+    Action<Surface?>? BypassSwitch { get; set; }
+
     /// <summary>帧到达沿（2026-12-09 病根修复）：解码器每出一帧即触发——引擎在班时 Media3 帧元数据
     /// 回调失明（真机实锤），内核帧记账改吃本沿，防每秒误判停帧重连。</summary>
     event Action? FrameArrived;
 
     /// <summary>首帧出画沿（同批修复）：引擎真出画第一帧即触发——内核进出画账、壳层撤遮罩改吃本沿。</summary>
     event Action? FirstFrameOut;
+
+    /// <summary>换源沿（vc87，老板令「永远是用当前台正播源的水去做插帧」）：内核装载新源/预装接棒沿通知，
+    /// 引擎管线整链清账——环账归零、SAD 基线重立、ME 在飞账清，旧源的水绝不喂进新源的插帧。
+    /// 幂等：重复通知只清一次（脏标记，渲染线程下一帧应用）。</summary>
+    void NotifySourceChanged();
 }

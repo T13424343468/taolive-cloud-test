@@ -29,7 +29,12 @@ public sealed class MainPlaybackManager
     private readonly Action<Channel>? _onSwitchingChannel; // 换台钩子（邻台预取等端壳行为）
     private Channel? _pendingSwitch;                       // L3 未就绪期间的挂起换台
     private string? _pendingPinUrl;                        // 挂起换台的指定源（随冲账一起执行）
-    private readonly Dictionary<IPlaybackSession, SessionView> _views = new();
+    // 视图单槽位（vc70 全项目亲读审查修复）：L3 单会话架构，旧实现 Dictionary 只增不删——
+    // 每次换台新建 PlaybackSession 即新增一条视图账，旧会话视图连同已 Dispose 的会话对象
+    // 被字典与事件订阅永久钉住，长时间观看换台数百次即无界泄漏。改单槽位：只留当前会话的
+    // 视图，换会话即弃旧账（旧视图随旧会话一起可回收），「同一会话同一视图实例」契约不变。
+    private IPlaybackSession? _viewSession;
+    private SessionView? _view;
     private readonly object _viewLock = new();
 
     public MainPlaybackManager(Func<L3Manager?> l3, L3Dispatcher? dispatcher = null,
@@ -53,9 +58,12 @@ public sealed class MainPlaybackManager
             if (session is null) return null;
             lock (_viewLock)
             {
-                if (!_views.TryGetValue(session, out var view))
-                    view = _views[session] = new SessionView(session, l3!);
-                return view;
+                if (!ReferenceEquals(_viewSession, session))
+                {
+                    _view = new SessionView(session, l3!);
+                    _viewSession = session;
+                }
+                return _view;
             }
         }
     }
@@ -74,12 +82,14 @@ public sealed class MainPlaybackManager
             _pendingPinUrl = pinUrl;
             return;
         }
-        var id = ChannelIdMap.ResolveId(channel.Name);
+        // 整改（老板 2026-12-13 令「业务字段不当主键」）：换台投递优先挂库频道主键（DbId），
+        // 台名映射只作静态兜底表频道（DbId=0，库未灌入）的过渡通道。
+        var id = channel.DbId > 0 ? channel.DbId : ChannelIdMap.ResolveId(channel.Name);
         if (id is null)
         {
             // vc3 真机修 2026-12-02：映射未加载（启动早期/InitAsync 未完成）不静默丢——挂起待 Ready 冲账；
             // 映射已加载仍查无此台（订阅未同步完）：维持原口径不误投旧台
-            if (!ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
+            if (channel.DbId <= 0 && !ChannelIdMap.Loaded) { _pendingSwitch = channel; _pendingPinUrl = pinUrl; }
             else onRejected?.Invoke(channel, channel.Name); // 静默丢弃补信号（老板令 12-04）：端壳对账回写，不让高亮说谎
             return;
         }
@@ -154,9 +164,11 @@ public sealed class MainPlaybackManager
     {
         if (_pendingSwitch is { } pending)
         {
+            // 黄15：先取局部再清账——原口径 pinUrl 在 SwitchTo 之后才清，中途再入 Ready 会拿半清账重放
+            var pinUrl = _pendingPinUrl;
             _pendingSwitch = null;
-            SwitchTo(pending, _pendingPinUrl);
             _pendingPinUrl = null;
+            SwitchTo(pending, pinUrl);
         }
     }
 
@@ -227,7 +239,7 @@ public sealed class MainPlaybackManager
             {
                 // vc3 真机修 2026-12-02：原静默吞——映射加载失败无任何痕迹，换台全丢查无第一手原因。
                 // 落会话日志（端壳 Sink 接崩溃日志页），失败后按未加载走，换台时挂起待冲账
-                TaoLive.Session.SessionTrace.Emit($"[映射] 频道映射加载失败：{ex.Message}");
+                TaoLive.Session.SessionTrace.Emit($"[映射] 频道映射加载失败：{ex.Message}", detail: true);
             }
         }
 
@@ -295,8 +307,6 @@ public sealed class SessionView
     public bool StartupGateOpened => _session is L3Session p && p.StartupGateOpened;
     /// <summary>出画账透传（绿点重建恢复 2026-12-09）：壳重建后圆点对账用——出过画且在播即翻绿。</summary>
     public bool EverDrawn => _session is L3Session p && p.EverDrawn;
-    /// <summary>当前源冷却账（vc177 断粮快切口径）：近期内核报错=源已知断供。</summary>
-    public bool CurrentSourceCooling => _session is L3Session p && p.CurrentSourceCooling;
     /// <summary>最近内核错误是否内部渲染类（判死改真）：失败终态沿健康账红叉分诊读数。</summary>
     public bool LastFaultInternal => _session is L3Session p && p.LastFaultInternal;
     /// <summary>底层播放内核（端壳诊断口：类型判别/扩展能力经此取用）。</summary>
@@ -432,7 +442,6 @@ public sealed class SessionView
         });
 
     public bool IsForeground { get; set; } = true;
-    public System.TimeSpan OpenTimeout { get; set; } = System.TimeSpan.FromSeconds(12);
     public void ReorderQueueWinnerFirst(int winnerIndex) { /* L3 队列序由质量分排序，端壳重排钩子退役 */ }
     public void NotifyBackupWaterReady(SourceEndpoint endpoint) { /* 热备水备口径随单会话退役 */ }
 }

@@ -68,9 +68,8 @@ public sealed class WatchStatsService : IWatchStatsService
         }
 
         var raw = (freqScore + durationScore) * decay;
-        return Math.Clamp(raw / 0.8 * 0.8, 0, 100);   // 归一到 0~100
+        return Math.Clamp(raw / 0.8, 0, 100);   // 归一到 0~100（黄19：原 raw/0.8*0.8 自相消，账不变式直书）
     }
 
     private DateTimeOffset Now() => _clock.GetUtcNow();
-    private string NowText() => Now().ToString("O");
 }

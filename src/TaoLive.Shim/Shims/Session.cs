@@ -74,80 +74,6 @@ public class SwitchDebouncer
     public void Clear() { _lastTapMs = 0; _target = ""; }
 }
 
-/// <summary>链路健康线（实测账打分输入；适配版保留 API，读数走实测账）。</summary>
-public class LinkHealthLine
-{
-    private double _margin = 1.0;
-    public void ReportStockDrop(long bufferedNowMs, long bufferedLastMs, long sinceMs) { }
-    public void ReportSegmentInterval(long intervalMs) { }
-    public void ReportThroughput(long kbps) { }
-    public void ReportBadFrames(int count) { }
-    public double Margin() => _margin;
-    public double AllowFactor() => Math.Clamp(_margin, 0.0, 1.0);
-    public void Reset() => _margin = 1.0;
-}
-
-/// <summary>换台仲裁器（防抖窗口/对齐升级/逃生口；适配版保留判定原语）。</summary>
-public enum SwitchIntentKind { UserTap, AutoRewind, AlignUpgrade, Escape }
-public class SwitchArbiter
-{
-    public bool IsPrimaryDormant { get; set; }
-    public int EscapeFailCount { get; set; }
-    public bool Submit(SwitchIntentKind kind) => true;
-    public void Consume() { }
-    public void SweepPending() { }
-    public void CancelAll() { }
-    public void ReportOutcome(bool success) { if (!success) EscapeFailCount++; }
-    public void ResetDormancy() => IsPrimaryDormant = false;
-    public bool TryRequestAutoRewind() => false;
-}
-
-/// <summary>实测健康账（微卡/盲区/实测成功；进程级内存账，聚合入 L3 watch_stats）。</summary>
-public class QualityHealthEntry
-{
-    public string K { get; set; } = "";
-    public long MicrolagCount { get; set; }
-    public long MicrolagTrips { get; set; }
-    public long GoodCount { get; set; }
-    public long LastGoodUtcMs { get; set; }
-    public bool BlindZone { get; set; }
-    public long MicrolagLastMs { get; set; }
-    public long BadFrames { get; set; }
-    public long ShortTicketCount { get; set; }
-}
-
-public class QualityHealthStore
-{
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, QualityHealthEntry> _entries = new();
-    public static long SortScore(QualityHealthEntry? e, bool probeDead)
-    {
-        long score = 0;
-        if (probeDead) score += 100_000;
-        if (e is not null)
-        {
-            score += e.MicrolagTrips * 1_000;
-            if (e.BlindZone) score += 500;
-            if (e.GoodCount > 0) score -= 200;
-        }
-        return score;
-    }
-    public QualityHealthEntry? Peek(string epgKey, string sourceId, string endpointUrl)
-        => _entries.TryGetValue($"{epgKey}|{sourceId}|{endpointUrl}", out var e) ? e : null;
-    public void ReportBufferingTrip(string epgKey, string sourceId, string endpointUrl)
-    { var e = Entry(epgKey, sourceId, endpointUrl); e.MicrolagTrips++; e.MicrolagCount++; }
-    public void ReportGood(string epgKey, string sourceId, string endpointUrl)
-    { var e = Entry(epgKey, sourceId, endpointUrl); e.GoodCount++; e.LastGoodUtcMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); }
-    public void MarkBlindZone(string epgKey, string sourceId, string endpointUrl)
-    { Entry(epgKey, sourceId, endpointUrl).BlindZone = true; }
-    public void ReportBadFrames(string epgKey, string sourceId, string endpointUrl, int count)
-    { Entry(epgKey, sourceId, endpointUrl).BadFrames += count; }
-    public void ReportShortTicket(string epgKey, string sourceId, string endpointUrl)
-    { Entry(epgKey, sourceId, endpointUrl).ShortTicketCount++; }
-    public bool IsBlindZoneUrl(string url) => false;
-    private QualityHealthEntry Entry(string epgKey, string sourceId, string endpointUrl)
-        => _entries.GetOrAdd($"{epgKey}|{sourceId}|{endpointUrl}", _ => new QualityHealthEntry { K = endpointUrl });
-}
-
 /// <summary>探活健康账（落盘跨启动；新底层归 L3 探活调度，此处保壳层读数）。</summary>
 public class SourceHealthRecord
 {
@@ -203,38 +129,41 @@ public class SourceHealthStore
     internal IEnumerable<KeyValuePair<string, SourceHealthEntry>> All => _entries;
 }
 
-/// <summary>收藏顺序账（vc53 排序模式口径；写通 L4 收藏服务）。</summary>
+/// <summary>收藏顺序账（vc53 排序模式口径；写通 L4 收藏服务）。
+/// 整改（老板 2026-12-13 令「保设置和收藏是主键去做 而不是台号」）：顺序账改挂频道 Id 主键，
+/// 台号只是显示数据——旧数字顺序账解析不出即重置，成员账（favorites 表/ids 集合）不受影响。</summary>
 public class FavoriteStore
 {
-    private readonly List<int> _numbers = new();
-    public IReadOnlyList<int> Numbers => _numbers;
-    public bool IsFavorite(int channelNumber) => _numbers.Contains(channelNumber);
-    public void Toggle(int channelNumber)
+    private readonly List<string> _ids = new();
+    public IReadOnlyList<string> Ids => _ids;
+    public bool IsFavorite(string channelId) => _ids.Contains(channelId);
+    public void Toggle(string channelId)
     {
-        if (!IsFavorite(channelNumber)) _numbers.Add(channelNumber);
-        else _numbers.Remove(channelNumber);
+        if (string.IsNullOrEmpty(channelId)) return;
+        if (!IsFavorite(channelId)) _ids.Add(channelId);
+        else _ids.Remove(channelId);
     }
-    public void MoveUp(int channelNumber) => MoveBy(channelNumber, -1);
-    public void MoveDown(int channelNumber) => MoveBy(channelNumber, 1);
-    public void MoveBy(int channelNumber, int steps)
+    public void MoveUp(string channelId) => MoveBy(channelId, -1);
+    public void MoveDown(string channelId) => MoveBy(channelId, 1);
+    public void MoveBy(string channelId, int steps)
     {
-        int i = _numbers.IndexOf(channelNumber);
+        int i = _ids.IndexOf(channelId);
         if (i < 0) return;
-        int j = Math.Clamp(i + steps, 0, _numbers.Count - 1);
+        int j = Math.Clamp(i + steps, 0, _ids.Count - 1);
         if (i == j) return;
-        (_numbers[i], _numbers[j]) = (_numbers[j], _numbers[i]);
+        (_ids[i], _ids[j]) = (_ids[j], _ids[i]);
     }
-    public void MoveToTop(int channelNumber)
+    public void MoveToTop(string channelId)
     {
-        if (!_numbers.Remove(channelNumber)) return;
-        _numbers.Insert(0, channelNumber);
+        if (!_ids.Remove(channelId)) return;
+        _ids.Insert(0, channelId);
     }
-    public string Serialize() => string.Join(",", _numbers);
+    public string Serialize() => string.Join(",", _ids);
     public void Restore(string? state)
     {
-        _numbers.Clear();
+        _ids.Clear();
         if (string.IsNullOrWhiteSpace(state)) return;
-        foreach (var p in state.Split(',')) if (int.TryParse(p, out var n)) _numbers.Add(n);
+        foreach (var p in state.Split(',')) if (!string.IsNullOrWhiteSpace(p)) _ids.Add(p.Trim());
     }
 }
 
@@ -311,19 +240,6 @@ public static class NetReadiness
 public static class StreamProbe
 {
     public const int TimeoutMs = 8_000;
-    public const int HeadBytes = 16 * 1024;
-    public static string? PickFirstSegment(string? playlistText, string baseUri)
-    {
-        if (string.IsNullOrWhiteSpace(playlistText)) return null;
-        foreach (var raw in playlistText.Split('\n'))
-        {
-            var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith("#")) continue;
-            try { return new Uri(new Uri(baseUri), line).ToString(); } catch { return line; }
-        }
-        return null;
-    }
-    public static bool IsAdShell(byte[]? head) => false;
     public static async Task<bool> PullAsync(string url, string userAgent, CancellationToken ct = default)
     {
         try
@@ -345,19 +261,19 @@ public static class StreamProbe
     private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
 }
 
-/// <summary>列表页签（vc183 口径：全部/收藏/央视/卫视/地方台——收藏插第二位；左右键循环切标签）。</summary>
+/// <summary>列表页签（老板 2026-12-12 令：全部/收藏/央视/卫视/海外/地方——收藏插第二位；左右键循环切标签）。</summary>
 public static class ListTabs
 {
-    public enum Tab { All, Favorite, Cctv, Satellite, Local, Overseas }
+    public enum Tab { All, Favorite, Cctv, Satellite, Overseas, Local }
 
     public static string Label(Tab t) => t switch
     {
         Tab.All => "全部", Tab.Cctv => "央视", Tab.Satellite => "卫视",
-        Tab.Local => "地方台", Tab.Favorite => "收藏", Tab.Overseas => "海外",
+        Tab.Local => "地方", Tab.Favorite => "收藏", Tab.Overseas => "海外",
         _ => "",
     };
 
-    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→地方台→海外（枚举序即行序）。</summary>
+    /// <summary>标签循环（左右键切标签）：顺序 全部→收藏→央视→卫视→海外→地方（枚举序即行序）。</summary>
     public static Tab NextTab(Tab t, bool rightward)
     {
         var all = (Tab[])Enum.GetValues(typeof(Tab));
@@ -366,49 +282,41 @@ public static class ListTabs
         return all[i];
     }
 
-    /// <summary>按标签过滤频道（收藏标签=收藏频道顺次铺开；其余照 vc53 分类口径）。</summary>
+    /// <summary>按标签过滤频道（收藏标签=收藏频道顺次铺开；其余按真实分类一一对应，自有源归地方）。</summary>
     public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite)
         => Filter(tab, channels, isFavorite, null);
 
-    /// <summary>带收藏顺序的过滤：收藏页签按 favoriteOrder（收藏先后）顺次铺开，未入册的按频道表序。</summary>
-    public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<int>? favoriteOrder)
+    /// <summary>带收藏顺序的过滤：收藏页签按 favoriteOrder（收藏先后，挂频道 Id 主键）顺次铺开，未入册的按频道表序。</summary>
+    public static IReadOnlyList<Channel> Filter(Tab tab, IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<string>? favoriteOrder)
     {
         IEnumerable<Channel> q = tab switch
         {
-            // vc53 v22 第 7 项（老板拍板）：CGTN 并回「央视」；老板 2026-12-03 20:0x 令：CGTN 归「央视」，专项移出；
-            // 23:2x 真机反馈令：CCTV 开头的专项台（风云剧场/第一剧场等央视专版）移出海外归央视。
-            Tab.Cctv => channels.Where(c => c.Category is ChannelCategory.Cctv or ChannelCategory.Cgtn
-                || (c.Category == ChannelCategory.Special && c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
-            Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Provincial),
-            // vc53 v22 第 7 项：「地方台」只放真城市台（City/自有源），不再兜杂烩
-            Tab.Local => channels.Where(c => c.Category is ChannelCategory.City or ChannelCategory.UserSource),
-            // 老板 2026-12-03 20:1x 令：海外可以加，专项也放进海外；23:1x 真机反馈令：海外页签内
-            // 真海外台（Overseas）排最上，专项台（剧集类等）缀后——组间不混排；
-            // 23:2x 令：CCTV 开头的专项台（央视专版）移出海外归央视，海外页签不再出现。
-            Tab.Overseas => channels.Where(c => c.Category == ChannelCategory.Overseas)
-                .Concat(channels.Where(c => c.Category == ChannelCategory.Special
-                    && !c.Name.StartsWith("CCTV", StringComparison.OrdinalIgnoreCase))),
+            // 老板 2026-12-12 令：真实分类四类一一对应——央视/卫视/海外各归各，地方收编城市台与自有源。
+            Tab.Cctv => channels.Where(c => c.Category == ChannelCategory.Cctv),
+            Tab.Satellite => channels.Where(c => c.Category == ChannelCategory.Satellite),
+            Tab.Local => channels.Where(c => c.Category is ChannelCategory.Local or ChannelCategory.UserSource),
+            Tab.Overseas => channels.Where(c => c.Category == ChannelCategory.Overseas),
             Tab.Favorite => OrderFavorites(channels, isFavorite, favoriteOrder),
             _ => channels,
         };
         return q.ToList();
     }
 
-    /// <summary>收藏顺序铺开：order 在前的在前；order 外的按频道表序缀后。</summary>
-    private static List<Channel> OrderFavorites(IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<int>? favoriteOrder)
+    /// <summary>收藏顺序铺开：order 在前的在前；order 外的按频道表序缀后（整改：按频道 Id 主键对号，不按台号）。</summary>
+    private static List<Channel> OrderFavorites(IReadOnlyList<Channel> channels, Func<Channel, bool> isFavorite, IReadOnlyList<string>? favoriteOrder)
     {
         var result = new List<Channel>();
-        var used = new HashSet<int>();
+        var used = new HashSet<string>();
         if (favoriteOrder != null)
         {
-            foreach (var n in favoriteOrder)
+            foreach (var id in favoriteOrder)
             {
-                var ch = channels.FirstOrDefault(c => c.Number == n);
-                if (ch != null && isFavorite(ch) && used.Add(ch.Number)) result.Add(ch);
+                var ch = channels.FirstOrDefault(c => c.Id == id);
+                if (ch != null && isFavorite(ch) && used.Add(ch.Id)) result.Add(ch);
             }
         }
         foreach (var ch in channels)
-            if (isFavorite(ch) && used.Add(ch.Number)) result.Add(ch);
+            if (isFavorite(ch) && used.Add(ch.Id)) result.Add(ch);
         return result;
     }
 }
@@ -442,20 +350,25 @@ public class FrameStopJudge
                                // 「闩锁不刷屏」但无锁，停帧期间每 250ms 拍重复坐实，每坐实即触发
                                // NotifyVideoStall→静默重连=重连风暴「一秒一顿」放大器
 
-    public FrameStopJudge(Func<DateTimeOffset>? clock = null) { }
     public void Reset(string channelKey, int lineIndex) { _lastFrame = DateTimeOffset.UtcNow; _stopLatched = false; }
     public void RecordFrame(DateTimeOffset atUtc) { _lastFrame = atUtc; _stopLatched = false; } // 帧到即解锁：下次真停帧再坐实
 
-    /// <summary>评估一拍（水位泵 250ms 拍驱动）：返回本次新坐实的结论；状态未变返回 None（闩锁不刷屏）。</summary>
+    /// <summary>评估一拍（水位泵 250ms 拍驱动）：返回本次新坐实的结论；状态未变返回 None（闩锁不刷屏）。
+    /// 2026-12-13 卡死定因修复（老板令「全修」）：坐实不再就地落闩——闩改由介入方在真正介入后落
+    /// （Latch()）。原实现先闩后查水位，水位不够/状态不对被拦时结论被白吃且闩永不解锁
+    /// （无帧来解锁）=冻结到底不再救。被拦不落闩，下拍重评：水位涨到够即介入，防风暴语义不变
+    /// （介入后落闩，一次坐实只介入一次）。</summary>
     public Verdict Evaluate()
     {
         if (Suspended) return Verdict.None;
-        if (_stopLatched) return Verdict.None; // 已坐实未解锁：不重复介入（重连风暴根治）
+        if (_stopLatched) return Verdict.None; // 已介入未解锁：不重复介入（重连风暴根治）
         bool frameStop = (DateTimeOffset.UtcNow - _lastFrame).TotalMilliseconds >= FrameStopThresholdMs(null);
         if (!frameStop) return Verdict.None;
-        _stopLatched = true;
-        return Verdict.FrameStop;
+        return Verdict.FrameStop; // 不就地落闩：闩归介入方（介入被拦不白吃结论）
     }
+
+    /// <summary>介入真正执行后落闩（2026-12-13 卡死定因修复）：一次坐实只介入一次，防重连风暴。</summary>
+    public void Latch() => _stopLatched = true;
 
     /// <summary>帧停阈值：max(1 秒, 3×该台基线帧间隔) 按台自适应。</summary>
     public static long FrameStopThresholdMs(BaselineAccount? baseline)
@@ -504,55 +417,6 @@ public class FramePulse
         return (int)sorted[(int)(sorted.Count * 0.95)];
     }
     public bool StallSuspicion => (WindowP95Ms() ?? 0) > P95ThresholdMs * 3;
-}
-
-/// <summary>后台单车道（让路播放；适配版保 API，串行执行）。</summary>
-public class BackgroundLane
-{
-    public enum LaneTier { Idle = 0, Standard, Urgent }
-    private static readonly SemaphoreSlim _gate = new(1, 1);
-    public static bool FirstFrameLanded { get; private set; }
-    public static void SetFirstFrameLanded(bool v) => FirstFrameLanded = v;
-    public static bool Playing { get; private set; }
-    public static void SetPlaying(bool v) => Playing = v;
-    public static int PlayingGapOverrideMs { get; set; }
-    public static bool WaterStable { get; private set; }
-    public static void SetWaterStable(bool v) => WaterStable = v;
-    public static bool DrawerOpen { get; private set; }
-    public static void SetDrawerOpen(bool v) => DrawerOpen = v;
-    public static int IdleGapOverrideMs { get; set; }
-    public static Func<long> Now { get; set; } = () => Environment.TickCount64;
-    public static int PendingWaitMs() => 0;
-    public static async Task RunAsync(Func<Task> work, CancellationToken ct = default, LaneTier tier = LaneTier.Standard)
-    {
-        await _gate.WaitAsync(ct).ConfigureAwait(false);
-        try { await work().ConfigureAwait(false); }
-        finally { _gate.Release(); }
-    }
-}
-
-/// <summary>偷拉管道（判稳期偷拉主源；适配版保 API，验证走 L3 探活）。</summary>
-public interface ISegmentLoader
-{
-    Task<byte[]?> PullAsync(string sourceUrl, CancellationToken ct);
-}
-
-public class StealthPipeline
-{
-    public Action<Channel, SourceEndpoint>? SegmentPulled { get; set; }
-    public bool Validated { get; private set; }
-    public SourceEndpoint? Target { get; private set; }
-    public void Retarget(Channel? channel, SourceEndpoint? endpoint)
-    {
-        Target = endpoint; Validated = false;
-        if (channel is not null && endpoint is not null)
-        {
-            Validated = true;
-            try { SegmentPulled?.Invoke(channel, endpoint); } catch { }
-        }
-    }
-    public void UpdateGates(long playingStockMs, double allowFactor) { }
-    public void Tick() { }
 }
 
 /// <summary>邻台预取器（取票落缓存；适配版走 L3 预热通道，壳层语义不变）。</summary>
@@ -647,9 +511,8 @@ public static class FallbackQueueSource
         Func<SourceEndpoint, FallbackHealthHint?>? healthOf = null,
         SubscriptionSourceStore? subscription = null)
     {
+        // 备援登记表已清（恒空死账，2026-12-21 审核令）：备源队列只走订阅同台源
         var list = new List<SourceEndpoint>();
-        foreach (var fb in FallbackSourceRegistry.GetAll(channel.Name))
-            list.Add(new SourceEndpoint(fb.Url, SourceKind.Cdn, 1));
         if (subscription is not null)
             foreach (var sub in subscription.GetAll(channel.Name))
                 list.Add(new SourceEndpoint(sub.Url, SourceKind.Cdn, 1));
@@ -657,65 +520,10 @@ public static class FallbackQueueSource
     }
 }
 
-/// <summary>握手探针（竞速赛马；适配版保 API，逐候选轻探）。</summary>
-public interface IHandshakeProber
-{
-    Task<int> RaceAsync(Channel channel, IReadOnlyList<SourceEndpoint> candidates, int maxRacers = 3, CancellationToken ct = default);
-}
-
-public class HttpHandshakeProber : IHandshakeProber
-{
-    public async Task<int> RaceAsync(Channel channel, IReadOnlyList<SourceEndpoint> candidates, int maxRacers = 3, CancellationToken ct = default)
-    {
-        for (int i = 0; i < candidates.Count; i++)
-            if (await StreamProbe.PullAsync(candidates[i].Url, channel.UserAgent, ct).ConfigureAwait(false))
-                return i;
-        return -1;
-    }
-}
-
-public class TicketFusedProber : IHandshakeProber
-{
-    private readonly IHandshakeProber _inner;
-    private readonly Func<Channel, SourceEndpoint, Task<string?>> _resolve;
-    public TicketFusedProber(IHandshakeProber inner, Func<Channel, SourceEndpoint, Task<string?>> resolve)
-    { _inner = inner; _resolve = resolve; }
-    public async Task<int> RaceAsync(Channel channel, IReadOnlyList<SourceEndpoint> candidates, int maxRacers = 3, CancellationToken ct = default)
-    {
-        for (int i = 0; i < candidates.Count; i++)
-        {
-            if (candidates[i].Ticket == SourceTicketKind.Direct) continue;
-            var url = await _resolve(channel, candidates[i]).ConfigureAwait(false);
-            if (!string.IsNullOrWhiteSpace(url) &&
-                await StreamProbe.PullAsync(url, channel.UserAgent, ct).ConfigureAwait(false))
-                return i;
-        }
-        return await _inner.RaceAsync(channel, candidates, maxRacers, ct).ConfigureAwait(false);
-    }
-}
-
-public class HttpSegmentLoader : ISegmentLoader
-{
-    /// <summary>闸四修复（P2）：共享 HttpClient（4 秒超时口径不变），不再逐次新建耗 socket。</summary>
-    private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromMilliseconds(4000) };
-
-    public async Task<byte[]?> PullAsync(string sourceUrl, CancellationToken ct)
-    {
-        try
-        {
-            return await SharedHttp.GetByteArrayAsync(sourceUrl, ct).ConfigureAwait(false);
-        }
-        catch { return null; }
-    }
-}
-
 /// <summary>预检器（全台轮探；新底层归 L3 探活调度，此处保壳层读数与回灌口）。</summary>
 public class ChannelPrecheck
 {
     public const int RetireAfterConsecutiveFails = 3;
-    public const long StaleAfterMs = 24 * 60 * 60 * 1000L;
-    public const int MarkGreenMinConsecutiveOks = 1;
-    public const int ProbeJitterMaxMs = 400;
     public const float PanelRatio = 2f / 3f;
     public static Action<string>? Reporter { get; set; }
     public Action<string, ChannelHealth>? StateChanged { get; set; }
@@ -723,16 +531,10 @@ public class ChannelPrecheck
     public int AliveRecheckIntervalMs { get; set; } = 600;
     private readonly Func<Channel, Task<bool>> _probe;
     private readonly int _gapMs;
-    private readonly Dictionary<string, SourceHealthEntry> _live = new(StringComparer.OrdinalIgnoreCase);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SourceHealthEntry> _live = new(StringComparer.OrdinalIgnoreCase);
 
     public ChannelPrecheck(Func<Channel, Task<bool>> probe, int gapMs) { _probe = probe; _gapMs = gapMs; }
     public void AttachHealthStore(SourceHealthStore store) { HealthStore = store; store.Load(); }
-
-    internal static string NormalizeName(string name) => name.Trim();
-    public static int ComputePanelWidthPx(int screenW) => (int)(screenW * PanelRatio);
-    public static float PanelInnerU() => 40f * PanelRatio - 1.5f;
-    public float RowContentU(int nameLen, float nameMulU) => nameLen * nameMulU;
-    public bool FitsPanel(int worstNameLen, float nameMulU) => worstNameLen * nameMulU <= 40f * PanelRatio;
 
     public ChannelHealth Of(Channel ch) => SourceHealthOf(ch)?.State ?? ChannelHealth.Unknown;
     public SourceHealthEntry? SourceHealthOf(Channel ch)
@@ -747,7 +549,6 @@ public class ChannelPrecheck
         return null;
     }
     public ChannelHealth MarkOf(Channel ch) => Of(ch);
-    public Channel? BestAliveSource(Channel ch, IEnumerable<Channel> catalog) => null;
     public void MarkState(Channel ch, ChannelHealth state)
     {
         var e = LiveEntry(ch);
@@ -782,11 +583,9 @@ public class ChannelPrecheck
     private SourceHealthEntry LiveEntry(Channel ch)
     {
         var key = $"{ch.SourceId}|{ch.EpgKey}";
-        if (!_live.TryGetValue(key, out var e))
-        {
-            e = SourceHealthOf(ch) ?? new SourceHealthEntry { SourceId = ch.SourceId, EpgKey = ch.EpgKey };
-            _live[key] = e;
-        }
-        return e;
+        // 并发口径（黄11）：读侧（SourceHealthOf/MarkOf）与写侧（MarkState/ReportSourceResult）跨线程，
+        // GetOrAdd 原子入账，同键并发首建只落一份
+        return _live.GetOrAdd(key, _ =>
+            SourceHealthOf(ch) ?? new SourceHealthEntry { SourceId = ch.SourceId, EpgKey = ch.EpgKey });
     }
 }

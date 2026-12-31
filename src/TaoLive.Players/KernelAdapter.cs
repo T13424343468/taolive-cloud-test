@@ -30,6 +30,20 @@ public sealed class ExoPlayerPlayer : IPlayer
 
     public static Action<string>? Reporter { get; set; }
 
+    // —— 日志降级（性能批 2026-12-16 老板令）：异常路径失败重试行改详级＋同因限频——
+    // [详] 前缀与会话层 SessionTrace.DetailTag 同值（适配层不依赖会话层故用字面量，同内核层口径），
+    // 照常落台账、诊断页不显示、一键复制给全量；同因 10 秒只记一条，失败重试风暴不再刷屏、证据不丢。
+    private const int FailLogThrottleMs = 10_000;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> FailLogAtMs = new();
+
+    private static void EmitFailLog(string cause, string message)
+    {
+        var now = System.Environment.TickCount64;
+        if (FailLogAtMs.TryGetValue(cause, out var last) && now - last < FailLogThrottleMs) return;
+        FailLogAtMs[cause] = now;
+        Reporter?.Invoke("[详]" + message);
+    }
+
     public ExoPlayerPlayer(Context context)
     {
         _kernel = new ExoPlayerKernel(context);
@@ -37,8 +51,9 @@ public sealed class ExoPlayerPlayer : IPlayer
             OnFirstFrame?.Invoke(this, new PlayerFirstFrameEventArgs { AtUtc = DateTimeOffset.UtcNow });
         _kernel.ErrorOccurred += (_, e) =>
         {
-            Reporter?.Invoke($"[内核] {e.Code}: {e.Message}");
-            _lastFaultUtc = DateTimeOffset.UtcNow; // 换源冷却退避账（老板 2026-12-02 令接线）：报错即记账
+            // 2026-12-16 八刀之八（老板令）：内核错误行同因 10 秒限频+详级（复用 EmitFailLog 口径）；
+            // OnVideoFault 快速信号照常每发必达，行为不变。
+            EmitFailLog("kernel:" + e.Code, $"[内核] {e.Code}: {e.Message}");
             OnVideoFault?.Invoke(this, $"{e.Code}: {e.Message}"); // 视频故障快速信号（老板 2026-12-02 令接线）：坏线秒级递进
             // 坏票轮换（vc165 口径，云测 46639412160 实锤补线）：清单 4xx（票失效/防盗链拒绝）或直播流
             // 提前结束，先按播放地址反查换新票重装同源——换不动或超封顶才上抛交自救，不吃缓存死票硬撞
@@ -47,7 +62,7 @@ public sealed class ExoPlayerPlayer : IPlayer
                 var attempt = Interlocked.Increment(ref _reissueCount);
                 if (attempt <= MaxReissuePerPlay)
                 {
-                    Reporter?.Invoke($"[内核] 坏票轮换：换新票重试（第 {attempt} 次）");
+                    EmitFailLog("reissue", $"[内核] 坏票轮换：换新票重试（第 {attempt} 次）");
                     _ = ReissueAndReloadAsync();
                     return; // 轮换中不上抛：自救让路
                 }
@@ -93,12 +108,7 @@ public sealed class ExoPlayerPlayer : IPlayer
     public long? DiskAheadMs => null;
     public bool StartupGateAccumulating => false;
     public bool StartupGateOpened => true;
-    // 换源冷却读数（老板 2026-12-02 令接线）：内核报错即记退避账，60 秒窗固定值（无旋钮）——
-    // 守卫出手前看灯：冷却期内不主动换源，防坏源被高频重试打爆
-    public bool CurrentSourceCooling
-        => _lastFaultUtc != default && (DateTimeOffset.UtcNow - _lastFaultUtc).TotalSeconds < SourceCoolingWindowSec;
-    private DateTimeOffset _lastFaultUtc; // 最近一次内核报错时刻（退避账起点）
-    private const int SourceCoolingWindowSec = 60; // 冷却窗固定值（老板令：无旋钮）
+    // 换源冷却读数整个摘除（12-11 老板令「不要冷却 等就是白等」）：源好不好判活说了算
 
     public event EventHandler<PlayerFirstFrameEventArgs>? OnFirstFrame;
     public event EventHandler<PlayerBufferingEventArgs>? OnBufferingStart;
@@ -145,7 +155,7 @@ public sealed class ExoPlayerPlayer : IPlayer
                 var resolved = await _streamResolver(endpoint).ConfigureAwait(false);
                 if (string.IsNullOrEmpty(resolved))
                 {
-                    Reporter?.Invoke($"[内核] 取票失败，报错收口：{_channelName}");
+                    EmitFailLog("ticketfail", $"[内核] 取票失败，报错收口：{_channelName}");
                     OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "TicketFailed", Message = $"取票失败：{_channelName}" });
                     return;
                 }
@@ -181,7 +191,7 @@ public sealed class ExoPlayerPlayer : IPlayer
             var newUrl = await fresh.ConfigureAwait(false);
             if (string.IsNullOrEmpty(newUrl))
             {
-                Reporter?.Invoke("[内核] 坏票轮换：换不到新票，上抛自救");
+                EmitFailLog("reissue-dry", "[内核] 坏票轮换：换不到新票，上抛自救");
                 OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "Internal", Message = "坏票轮换失败" });
                 return;
             }
@@ -192,7 +202,7 @@ public sealed class ExoPlayerPlayer : IPlayer
         }
         catch (Exception ex)
         {
-            Reporter?.Invoke($"[内核] 坏票轮换重装失败：{ex.Message}");
+            EmitFailLog("reissue-reload", $"[内核] 坏票轮换重装失败：{ex.Message}");
             OnError?.Invoke(this, new PlayerErrorEventArgs { Code = "Internal", Message = ex.Message });
         }
     }
@@ -210,7 +220,6 @@ public sealed class ExoPlayerPlayer : IPlayer
     }
     public void SeekBack(long backMs) { /* MediaPlayer 无回退跳原语，适配版空实现 */ }
     public void SeekForward(long forwardMs) { }
-    public void SetStartupGateMode(BufferInventory.Mode mode) { /* 缓冲闸经 SetBufferConfigAsync 下发 */ }
     public void ApplyBitrateCeiling(long? maxVideoBitrate)
         => _kernel.ApplyMaxVideoBitrate(maxVideoBitrate); // 码率上限落内核（老板 2026-12-02 令接线）：TrackSelectionParameters.setMaxVideoBitrate
     /// <summary>终局释放（闸四修复 P1-3）：先停机再释放内核实例——原口径只 Stop 不 Dispose，

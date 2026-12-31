@@ -64,6 +64,9 @@ public sealed class ResourceGate : IResourceGate, ProbeScheduler.IProbeNetworkRe
         }
     }
 
+    /// <summary>当前是否播放期（性能刀③「备路候而不跑」探针输入）。</summary>
+    public bool IsPlaybackActive => _playbackActive;
+
     /// <summary>播放水位回报：会话层随缓冲回调上报当前缓冲与目标时长（毫秒）。</summary>
     public void SetPlaybackWaterMs(long bufferedMs, long targetMs)
     {
@@ -84,9 +87,18 @@ public sealed class ResourceGate : IResourceGate, ProbeScheduler.IProbeNetworkRe
         }
     }
 
-    /// <summary>探活结果回报（ProbeScheduler 自动回传），驱动弱网档位。</summary>
-    public void Report(bool success, int latencyMs)
+    /// <summary>2026-12-16 八刀之一（老板令）：备路升全量触发水位线提前——只读水位账，供备路探针
+    /// 用比中线更高的提前线（3/4 目标）判定，水位往下走先升备路；探活/外发闸口径不动。</summary>
+    public long PlaybackWaterMs => _waterMs;
+    public long PlaybackTargetMs => _targetMs;
+
+    /// <summary>探活结果回报（ProbeScheduler 自动回传），驱动弱网档位。
+    /// 探活四刀④（老板令 2026-12-24）：响应级失败（拿到 HTTP 响应但源拒绝）不喂样本——
+    /// 网络明明通，喂进去会把源病算成网病，弱网档挂起四道外发再反过来探死更多源（自反馈实锤）。</summary>
+    public void Report(bool success, int latencyMs, bool responseLevelFailure = false)
     {
+        if (!success && responseLevelFailure)
+            return;   // 源病不算网病：不进弱网窗口
         _samples.Enqueue((success, latencyMs, Now()));
         TrimWindow();
     }

@@ -15,16 +15,61 @@ namespace TaoLive.Kernel.Win;
 /// （DECODE 归为解码能力问题，与网络故障分账，不混报）；③逐帧脉冲/取片脉冲 MF 无对应回调，
 /// FrameTick/SegmentLoaded 不发（端壳零帧守卫退化为首帧+缓冲双信号，见壳层接线注释）。
 /// </summary>
-public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPlaybackSpeedKernel, IDisposable
+public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKernelExtensions, IPlaybackSpeedKernel, IFrameAccountKernel, IDisposable
 {
     private readonly object _lock = new();
     private MediaPlayer? _player;
     private AdaptiveMediaSource? _adaptiveSource; // PC对齐批④：自适应源句柄（码率上限钳制挂此）
     private long? _pendingCapBps;                 // PC对齐批④：待套码率上限（源未建时先记账，建源即套）
     private volatile KernelState _state = KernelState.Idle; // 全量审核 2026-12-08：状态跨线程读（GetStateAsync），加 volatile 防读旧值
-    private BufferConfig _config = new();
+    private long _renderedFrames;                  // 出画账（IFrameAccountKernel）：位置推进拍代帧账（口径见属性注释）
+    private CancellationTokenSource? _frameAccountCts; // 出画账循环停机闸（随播放器实例重建/释放）
 
     public MediaFoundationKernel() : base() { }
+
+    /// <summary>累计出帧数（IFrameAccountKernel，12-11 老板令「Win 补帧账」）。MF 无逐帧回调
+    /// （类头已知边界③），落口径：以播放位置推进代帧账——位置在走=解码输出在走，出画账循环每 500ms 拍
+    /// 位置前进即自增；差值判活语义与安卓帧账一致（在涨=真活，零增长=假活），绝对刻度不参与判定。
+    /// 跨装载不清零（契约口径），会话层按差值判。</summary>
+    public long RenderedFrames => Interlocked.Read(ref _renderedFrames);
+
+    /// <summary>出画账循环（随 LoadCoreAsync 起账，ReleasePlayer/Stop 停闸）：每 500ms 读播放位置，
+    /// 前进即自增出画账；位置冻结（断流/缓冲挂死）=账零增长，会话层状态循环按差值判假活。
+    /// 只在播放器实例在班时跑，实例换建/释放即退出，不串台。</summary>
+    private void StartFrameAccountLoop(MediaPlayer player)
+    {
+        StopFrameAccountLoop();
+        var cts = new CancellationTokenSource();
+        lock (_lock) _frameAccountCts = cts;
+        _ = Task.Run(async () =>
+        {
+            long lastPosTicks = -1;
+            var session = player.PlaybackSession;
+            while (!cts.IsCancellationRequested)
+            {
+                try
+                {
+                    await Task.Delay(500, cts.Token).ConfigureAwait(false);
+                    if (!ReferenceEquals(_player, player)) return;   // 实例已换建：本循环即退
+                    var pos = session.Position;
+                    if (pos.Ticks > lastPosTicks)
+                    {
+                        Interlocked.Increment(ref _renderedFrames);
+                        lastPosTicks = pos.Ticks;
+                    }
+                }
+                catch (OperationCanceledException) { return; }
+                catch { /* 读数失败不拖垮循环，下一拍重试 */ }
+            }
+        }, CancellationToken.None);
+    }
+
+    private void StopFrameAccountLoop()
+    {
+        CancellationTokenSource? cts;
+        lock (_lock) { cts = _frameAccountCts; _frameAccountCts = null; }
+        if (cts is not null) { try { cts.Cancel(); cts.Dispose(); } catch { } }
+    }
 
     /// <summary>终局释放（闸四修复 P1-3 配套）：适配器/壳层退场调用，播放器与自适应源句柄一并清。</summary>
     public void Dispose()
@@ -62,6 +107,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
             SetState(KernelState.Buffering);
         }
+        StartFrameAccountLoop(player); // 出画账随装载起算（12-11 令 Win 补帧账）
 
         // headers 缺口：MF 无请求头通道，见类注释（票类 URL 为完整地址不受影响）。
         // PC对齐批④：优先走 AdaptiveMediaSource（支持 DesiredMaxBitrate 码率上限钳制，对齐电视版
@@ -157,8 +203,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
     public Task SetBufferConfigAsync(BufferConfig config, CancellationToken ct)
     {
-        _config = config; // MF 无直接水位旋钮；水位账由 L2 会话层按 GetBufferStatsAsync 判定
-        return Task.CompletedTask;
+        return Task.CompletedTask; // MF 无直接水位旋钮；水位账由 L2 会话层按 GetBufferStatsAsync 判定
     }
 
     public Task SetTrackAsync(TrackSelection selection, CancellationToken ct) => Task.CompletedTask; // 端特有音轨/字幕：直播场景暂无诉求
@@ -195,14 +240,12 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
     private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
     {
-        // HEVC 归因：MF 错误枚举各 SDK 版本命名不一，按枚举文本关键字分账
-        // （含 Decoder/Encoding 记解码能力，与网络故障分账不混报）；ErrorMessage 兜底文案。
+        // HEVC 归因（黄13）：按错误枚举精确分账——原关键字匹配「Decoder」对不上枚举文本
+        // DecodingError（子串不含 Decoder），解码类故障全被误报网络。ErrorMessage 兜底文案。
         // 闸四修复（P1-1）：解码类问题报 AllSourcesFailed（非网络故障），其余报 NetworkUnavailable——
         // 原口径两条码写反，上层自救策略（换源/等网）被带偏。
         var msg = string.IsNullOrWhiteSpace(args.ErrorMessage) ? "media failed" : args.ErrorMessage;
-        var errText = args.Error.ToString();
-        var isDecoder = errText.Contains("Decoder", StringComparison.OrdinalIgnoreCase)
-                        || errText.Contains("Encoding", StringComparison.OrdinalIgnoreCase);
+        var isDecoder = args.Error == MediaPlayerError.DecodingError;
         SetState(KernelState.Error);
         RaiseError(isDecoder ? ErrorCode.AllSourcesFailed : ErrorCode.NetworkUnavailable, msg, isDecoder);
     }
@@ -253,6 +296,7 @@ public sealed class MediaFoundationKernel : KernelBase, IPlayerKernel, IPlayerKe
 
     private void ReleasePlayer()
     {
+        StopFrameAccountLoop(); // 出画账循环随播放器释放停闸（12-11 令 Win 补帧账）
         if (_player is null) return;
         try
         {

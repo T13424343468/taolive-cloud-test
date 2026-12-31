@@ -5,8 +5,9 @@ using System.Linq;
 namespace TaoLive.Win;
 
 /// <summary>
-/// 内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 + 并源批 240 枚 + 归并台标批 32 枚 = 367 枚，
-/// 内容命名清台批（2026-12-03 老板令「全清」）移除 113 枚后 = 252 枚 PNG，零网络依赖真机必现）。
+/// 内置台标资源映射（B 包第 12 项 v4 同源 78 枚 + 台标清查批新增 17 枚 + 并源批 240 枚 + 归并台标批 32 枚起，
+/// 经内容命名清台批移除 113 枚、同流异名去重移除 4 台，后续清台/新增批次累计：现映射 267 台，
+/// PNG 与映射同步 267 枚，零孤零网络依赖真机必现；历史分批算式不再逐批累注）。
 /// 同流异名去重批（2026-12-03 老板令「留一去重」）：移除战争电影/刘德华电影/功夫电影/河北农民 4 台
 /// （与在留台同一路流，按流判断不按台名；映射与 PNG 同步清零孤）。
 /// 内容命名清台批（2026-12-03 老板令「全清」）：移除剧集/电影/合集等内容命名台 113 台（清单经老板过目拍板），
@@ -32,8 +33,10 @@ public static class ChannelLogoMap
         ["CGTN纪录"] = "logo_cgtn_jilu",
         ["CCTV风云剧场"] = "logo_fengyun_juchang", ["CCTV第一剧场"] = "logo_diyi_juchang",
         ["CCTV怀旧剧场"] = "logo_huaijiu_juchang",
-        ["北京卫视"] = "logo_beijing_ws", ["江苏卫视"] = "logo_jiangsu_ws", ["东方卫视"] = "logo_dongfang_ws",
+        ["北京卫视"] = "logo_beijing_ws", ["江苏卫视"] = "logo_jiangsu_ws", ["东方卫视"] = "logo_dongfang_ws", ["东方卫视4K"] = "logo_dongfang_4k_ws",
         ["浙江卫视"] = "logo_zhejiang_ws", ["湖南卫视"] = "logo_hunan_ws", ["湖北卫视"] = "logo_hubei_ws",
+        ["TVBS-Asia"] = "logo_tvbs_asia", ["France 24 英文台"] = "logo_france24_en", ["KTV韩国国会台"] = "logo_ktv_kr",
+        ["TVB翡翠台"] = "logo_tvb_jade", ["TVBPearl"] = "logo_tvb_pearl", ["TVBPlus"] = "logo_tvb_plus", ["TVB星河"] = "logo_tvb_xinghe", ["龙华电影"] = "logo_longhua_movie", ["龙华经典"] = "logo_longhua_classic", ["龙华偶像"] = "logo_longhua_idol", ["龙华戏剧"] = "logo_longhua_drama", ["龙华洋片"] = "logo_longhua_cartoon", ["五星体育"] = "logo_wuxing_sports", ["广东珠江"] = "logo_gd_zhujiang", ["海峡卫视"] = "logo_haixia_ws",
         ["广东卫视"] = "logo_guangdong_ws", ["广西卫视"] = "logo_guangxi_ws", ["黑龙江卫视"] = "logo_heilongjiang_ws",
         ["海南卫视"] = "logo_hainan_ws", ["重庆卫视"] = "logo_chongqing_ws", ["深圳卫视"] = "logo_shenzhen_ws",
         ["四川卫视"] = "logo_sichuan_ws", ["河南卫视"] = "logo_henan_ws", ["东南卫视"] = "logo_dongnan_ws",
@@ -66,7 +69,6 @@ public static class ChannelLogoMap
         // 并源批（2026-12-03）：老订阅池探源 240 路新台台标（99 枚帧裁实标 + 141 枚水墨文字标；同流异名去重移除 4 台），
         // 认台口径=帧上台标优先，无台标按订阅名；详见认台账 final_plan.json。
         ["Arirang"] = "logo_arirang",
-        ["CCTV4K超高清"] = "logo_cctv4k_chao_gao_qing",
         ["CNA"] = "logo_cna",
         ["RT Arabic"] = "logo_rtarabic",
         ["RT Balkan"] = "logo_rtbalkan",

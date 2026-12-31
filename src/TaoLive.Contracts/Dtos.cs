@@ -81,6 +81,8 @@ public sealed class BufferConfig
     public long OngoingWatermarkMs { get; set; } = 30000;
     /// <summary>缓冲上限（毫秒），防内存无界；0=不限制（内核转 int.MaxValue + 内存软顶兜底）。</summary>
     public long MaxBufferMs { get; set; } = 120000;
+    /// <summary>音频延迟（毫秒，vc75）：MEMC 显示滞后时音频同延迟对齐口型；0=关（非 MEMC 场景零开销）。</summary>
+    public int AudioDelayMs { get; set; } = 0;
 }
 
 public sealed class TrackSelection

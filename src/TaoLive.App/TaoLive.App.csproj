@@ -10,9 +10,6 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="BuiltinBackupSeed.json" />
-    <EmbeddedResource Include="BuiltinAuditSeed1203.json" />
-    <EmbeddedResource Include="BuiltinAuditSeed1203b.json" />
     <EmbeddedResource Include="Resources/prebuilt_taolive.db" Condition="Exists('Resources/prebuilt_taolive.db')" />
   </ItemGroup>
   <ItemGroup>
@@ -22,5 +19,13 @@
     <ProjectReference Include="../TaoLive.Services/TaoLive.Services.csproj" />
     <ProjectReference Include="../TaoLive.Session/TaoLive.Session.csproj" />
     <ProjectReference Include="../TaoLive.Playback/TaoLive.Playback.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- vc113 插帧专项云测（老板令「本地流喂云机」）：构建期 TAOLIVE_TEST_SEED_URL 非空=注入程序集元数据，
+         AppHost 种子闸读它追加「测试流」直连频道；不设=零元数据，种子与现在完全一致，真机路径零影响 -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadata" Condition="'$(TAOLIVE_TEST_SEED_URL)' != ''">
+      <_Parameter1>TaoliveTestSeedUrl</_Parameter1>
+      <_Parameter2>$(TAOLIVE_TEST_SEED_URL)</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

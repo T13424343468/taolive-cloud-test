@@ -72,8 +72,6 @@ public sealed class BackgroundScheduler
         lock (_lock) { _jobs.Remove(name); }
     }
 
-    public int RegisteredCount { get { lock (_lock) { return _jobs.Count; } } }
-
     /// <summary>常驻轮：档位升序、同档最久未跑优先、轮次串行；TriggerNow 插队当轮先跑。</summary>
     public async Task RunAsync(CancellationToken ct = default)
     {

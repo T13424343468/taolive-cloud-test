@@ -34,7 +34,7 @@ public static class CrashNet
         // 未捕获异常处理器重复挂=每条崩溃记两遍。进程级只装一次。
         if (_installed) return;
         _installed = true;
-        Record($"[启动] TaoLive {VersionTag()} 进程启动——此行起日志归属该包（vc99 令：日志自证版本，杜绝新旧包混淆）");
+        Record($"[启动] ══════ TaoLive {VersionTag()} 进程启动 ══════（台账追加写：最新一次启动在文件末尾）");
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             var text = $"未捕获异常 {e.ExceptionObject}";
@@ -67,9 +67,12 @@ public static class CrashNet
 
     /// <summary>记录一条异常（文本版）。主线程只入队，磁盘 IO 交给后台批量拍。
     /// vc95 诊断：同步镜像一条到系统日志（Log.Info，tag=taolive）——云端测试 logcat 直出，
-    /// 台账文件拉取时机受限时（Case A 拉到空账）链路卡点仍可从 logcat 取证。</summary>
-    public static void Record(string text)
+    /// 台账文件拉取时机受限时（Case A 拉到空账）链路卡点仍可从 logcat 取证。
+    /// 2026-12-12 日志瘦身令：detail=true 为详级（设计内降级/兜底路径）——照常异步落台账
+    /// （批量拍，主线程零 IO，不丢证），诊断页崩溃页签过滤不显示，一键复制仍给全量。</summary>
+    public static void Record(string text, bool detail = false)
     {
+        if (detail) text = TaoLive.Session.SessionTrace.DetailTag + text; // 详级标记：页面过滤按此识别，复制全量含
         try { Android.Util.Log.Info("taolive", text.Length > 512 ? text[..512] : text); } catch { }
         if (text.StartsWith("[Aura]", StringComparison.Ordinal) || text.StartsWith("[取证]", StringComparison.Ordinal))
         {
@@ -89,6 +92,20 @@ public static class CrashNet
         try { Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text}\n\n"); }
         catch { }
     }
+
+
+    // 2026-12-16 八刀之八（老板令）：同因 10 秒限频——同键 10 秒内只落首条，其余静默；
+    // 详级口径同 Record。失败重试风暴不再刷屏，证据不丢（首条照常落台账）。
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> _throttleAt = new();
+
+    /// <summary>记录一条同因限频日志：同 cause 键 10 秒内只落首条（detail 口径同 Record）。</summary>
+    public static void RecordThrottled(string cause, string text, bool detail = false)
+    {
+        var now = System.Environment.TickCount64;
+        if (_throttleAt.TryGetValue(cause, out var last) && now - last < 10_000) return;
+        _throttleAt[cause] = now;
+        Record(text, detail);
+}
 
     /// <summary>同步落盘（不走批量队列）——仅供进程即死的兜底路径（未捕获异常处理器）使用。</summary>
     public static void RecordNow(string text)

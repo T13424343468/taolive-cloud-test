@@ -28,7 +28,6 @@ public sealed class SessionManager : ISessionManager, IDisposable
     private readonly Func<SourceInfo, TaoLive.Session.Standby.SegmentFetcher>? _fetcherFactory;   // 三备抓取口（测试注入）
     private readonly TaoLive.Session.Standby.StandbyWaterOptions? _standbyOptions;                // 攒水旋钮（测试注入）
     private PlaybackSession? _current;
-    private long _currentChannelId = -1;
     private bool _disposed;
 
     public IPlaybackSession? Current => _current;
@@ -125,7 +124,6 @@ public sealed class SessionManager : ISessionManager, IDisposable
         session.StateChanged += (o, e) => SessionChanged?.Invoke(this, e);
         // 日志瘦身令 2026-12-06：换台耗时埋点撤线（正常流水不落账）
         _current = session;
-        _currentChannelId = channelId;
         await session.StartAsync(ct, pinUrl).ConfigureAwait(false);
     }
 

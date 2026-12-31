@@ -9,7 +9,8 @@ namespace TaoLive.Tv;
 /// WiFi 辅路（双通道竞速，老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：电视端网线走系统默认路由
 /// （主路照旧不动），WiFi 网卡常被闲置——本类把辅助攒水路的套接字显式绑到 WiFi 网
 /// （ConnectivityManager.Network.BindSocket，手机版蜂窝辅助同款机制），两条物理通道一起拉流。
-/// - 出手/退下按水位滞回（对齐手机蜂窝辅助定稿条 3）：水位低于 8 秒出手、回到 15 秒退下；
+/// - 出手/退下按水位滞回（双通道竞速定稿条 3，2026-12-03 拍板）：水位低于 8 秒出手、回到 15 秒退下。
+///   注意：这是常驻辅路的滞回口径，不是手机蜂窝 7 秒闸（12-11 令只管蜂窝退勤，本类常驻不退勤）；
 /// - 攒水路只供水不换屏（ReadyWaterMs=long.MaxValue，永不「就绪」），进水进共享段库喂主画面；
 /// - 双通道前提：网线与 WiFi 同时在线（只接一条时绑了也是同一条道，辅助路惰性旁路不白拉）；
 /// - 部分 ROM 插网线自动断 WiFi：WiFi 网不在账即静默等，下一拍重试，不误拉不致命。
@@ -26,9 +27,11 @@ public sealed class WifiAssist : IAsyncDisposable
     private readonly object _lock = new();
     private StandbyWater? _route;                          // WiFi 攒水路（0 或 1 条）
     private SourceInfo? _routeSource;                      // 路所挂源（换源重建）
+    private long? _startLoggedSourceId;                    // 八刀之八：出手行单发账（同源重试静默，换源沿才再报）
     private System.Net.Http.HttpClient? _routeHttp;        // 路所配 HTTP 客户端（退下随路回收，防换源泄漏）
     private bool _disposed;
 
+    /// <summary>构造：注入源读数与共享水库，双通道出手时建 WiFi 攒水路用。</summary>
     public WifiAssist(Func<SourceInfo?> sourceReader, SharedSegmentLibrary library)
     {
         _sourceReader = sourceReader;
@@ -75,8 +78,10 @@ public sealed class WifiAssist : IAsyncDisposable
         cm.RegisterNetworkCallback(request, new WatchCallback(transport));
     }
 
+    /// <summary>网络回调账：OnAvailable 记网、OnLost 同网才清（防网络切换沿误清他网账）。</summary>
     private sealed class WatchCallback(TransportType transport) : ConnectivityManager.NetworkCallback
     {
+        /// <summary>网络可用沿：按传输类型各记各的账（WiFi 记辅路账、网线记主路账）。</summary>
         public override void OnAvailable(Network network)
         {
             if (transport == TransportType.Wifi) Volatile.Write(ref _wifiNetwork, network);
@@ -127,7 +132,7 @@ public sealed class WifiAssist : IAsyncDisposable
             StopRouteLocked();
             try
             {
-                var (fetcher, http) = CreateWifiFetcher();
+                var (fetcher, http) = CreateBoundFetcher();
                 var route = new StandbyWater(source, fetcher, options: new StandbyWaterOptions
                 {
                     Library = _library,             // 辅路进水进共享段库喂主画面（定稿条 6）
@@ -137,9 +142,13 @@ public sealed class WifiAssist : IAsyncDisposable
                 _route = route;
                 _routeHttp = http;
                 _routeSource = source;
-                CrashNet.Record($"[WiFi辅路] 双通道出手（水位不足，网线主路口径）：{source.Url}");
+                if (_startLoggedSourceId != source.SourceId) // 八刀之八：真状态沿单发——同源重试静默，换源沿才再报
+                {
+                    _startLoggedSourceId = source.SourceId;
+                    CrashNet.Record($"[WiFi辅路] 双通道出手（水位不足，网线主路口径）：{source.Url}");
+                }
             }
-            catch (Exception ex) { CrashNet.Record($"[WiFi辅路] 辅助路起失败不致命：{ex.Message}"); }
+            catch (Exception ex) { CrashNet.Record($"[WiFi辅路] 辅助路起失败不致命：{ex.Message}", detail: true); }
         }
         await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
     }
@@ -160,16 +169,19 @@ public sealed class WifiAssist : IAsyncDisposable
         _ = Task.Run(async () =>
         {
             try { await route.DisposeAsync().ConfigureAwait(false); }
-            catch (Exception ex) { CrashNet.Record($"[WiFi辅路] 辅助路退下异常不致命：{ex.Message}"); }
+            catch (Exception ex) { CrashNet.Record($"[WiFi辅路] 辅助路退下异常不致命：{ex.Message}", detail: true); }
             try { http?.Dispose(); } catch { /* 客户端回收异常不致命（修红自查 2026-12-04：换源重建不再泄漏，对齐 Win NetAssist 口径） */ }
         });
     }
 
     /// <summary>WiFi 绑定抓取器：套接字绑 WiFi 网（Network.BindSocket(Java.Net.Socket)，绑定只收 Java 系套接字，
     /// 托管套接字拿不到 Java 文件描述符——走 Java 套接字+双工流包装），流量走 WiFi 道不蹭默认路由；
-    /// WiFi 网不在了抛异常，攒水路按失败自判。返回客户端随路回收（StopRouteLocked，修红自查 2026-12-04）。</summary>
-    private (SegmentFetcher Fetcher, System.Net.Http.HttpClient Http) CreateWifiFetcher()
+    /// WiFi 网不在了抛异常，攒水路按失败自判。返回客户端随路回收（StopRouteLocked，修红自查 2026-12-04）。
+    /// 双网抢水令 12（老板 12-10 深夜口述）：公开化为静态口，三备池 net1 路经端壳钩子取同一绑定抓取器
+    /// （电视端以太＋WiFi 双网常驻，不受 7 秒闸限）。</summary>
+    public static (SegmentFetcher Fetcher, System.Net.Http.HttpClient Http) CreateBoundFetcher()
     {
+        EnsureNetworkWatch();
         var network = Volatile.Read(ref _wifiNetwork) ?? throw new InvalidOperationException("wifi network unavailable");
         var handler = new System.Net.Http.SocketsHttpHandler
         {

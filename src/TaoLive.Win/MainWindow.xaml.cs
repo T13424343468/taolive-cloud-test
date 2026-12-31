@@ -146,9 +146,6 @@ public sealed partial class MainWindow : Window
         // 多源叠加加速总闸读档（定稿条 1，老板 2026-12-03 拍板；PC 端对齐批）：开关默认关；
         // 总闸开=主装载走共享水代理，几路进水叠着喂画面；关=回单链路
         _ = ReadBoostGateAsync();
-        // 音画质增强读档（Win 端 AI 落地批 2026-12-04，老板令「Win端也要全面对齐上云」）：
-        // 开关默认开（老板 2026-12-04 00:54 令全线默认开），读档即生效并回填开关显示
-        _ = ReadAuraGateAsync();
         // 双通道竞速（老板 2026-12-03 拍板「网线主路+WiFi 辅路」）：网线走系统默认路由不动，
         // WiFi 辅路套接字绑 WiFi 网卡本地地址，两条物理通道一起拉流；进程级一份，会话泵喂水位账
         _netAssist = new NetAssist(() => _sessions?.Current?.CurrentSource, TaoLive.Session.Standby.SharedSegmentLibrary.Shared);
@@ -200,7 +197,7 @@ public sealed partial class MainWindow : Window
         {
             var on = ((ToggleSwitch)sender).IsOn;
             TaoLive.Session.Standby.SharedSegmentLibrary.MasterEnabled = on;
-            if (!on) TaoLive.Session.Standby.SharedSegmentLibrary.Shared.Clear();   // 关=回单链路：库清账一点不多拉
+            if (!on) TaoLive.Session.Standby.SharedSegmentLibrary.ClearAllPools();   // 关=回单链路：全池清账一点不多拉（令 3 按源分池：全局池＋全部按源池）
             if (_settings is not null)
                 await _settings.SetSettingAsync("multisource_boost", on ? "1" : "0", CancellationToken.None);
         }
@@ -508,10 +505,15 @@ public sealed partial class MainWindow : Window
             if (_tabButtons.TryGetValue("全部", out var bAll)) bAll.Content = $"全部 {total}";
 
             int favTotal = 0;
-            foreach (var cat in new[] { "央视", "卫视", "地方", "纪录", "少儿" })
+            // 分类计数（真实分类四类收口）：L4 分类口一次回全量，直接取 Count；
+            // 「地方」页签按 Shim 口径合并 地方+自有源 两类计数
+            foreach (var cat in new[] { "央视", "卫视", "海外", "地方" })
             {
-                var list = await _channels.GetChannelsAsync(cat, 0, 1, CancellationToken.None);
-                if (_tabButtons.TryGetValue(cat, out var b)) b.Content = $"{cat} {list.Count}";
+                var count = cat == "地方"
+                    ? (await _channels.GetChannelsAsync("地方", 0, 0, CancellationToken.None)).Count
+                      + (await _channels.GetChannelsAsync("自有源", 0, 0, CancellationToken.None)).Count
+                    : (await _channels.GetChannelsAsync(cat, 0, 0, CancellationToken.None)).Count;
+                if (_tabButtons.TryGetValue(cat, out var b)) b.Content = $"{cat} {count}";
             }
             if (_favorites is not null)
                 favTotal = (await _favorites.GetAllFavoritesAsync(CancellationToken.None)).Count;
@@ -779,25 +781,6 @@ public sealed partial class MainWindow : Window
         probe.BatchCompleted += () => FrameProbeService.EnqueueAliveSources();
     }
 
-    // ============ 音画质增强开关（Win 端 AI 落地批 2026-12-04）：对齐手机/电视版口径（aura_enabled，默认开） ============
-
-    /// <summary>音画质增强读档（Win 端 AI 落地批 2026-12-04）：默认开（老板 2026-12-04 00:54 令全线默认开），
-    /// 读档即生效并回填开关显示（对齐 ReadBoostGateAsync 口径）。</summary>
-    private async Task ReadAuraGateAsync()
-    {
-        if (_settings is null) return;
-        await AuraWiring.AttachAsync(_settings).ConfigureAwait(true);
-        SwAura.IsOn = AuraWiring.Enabled; // 回填显示（触发 Toggled 写回同值，幂等无害）
-    }
-
-    /// <summary>音画质增强开关（Win 端 AI 落地批 2026-12-04）：开关即时生效（站开关沿接缝重判），不等重启；
-    /// Toast 对齐电视版文案。</summary>
-    private void OnAuraToggled(object sender, RoutedEventArgs args)
-    {
-        var on = ((ToggleSwitch)sender).IsOn;
-        AuraWiring.SetEnabled(_settings, on);
-        ShowToast(on ? "音画质增强：开" : "音画质增强：关");
-    }
 
     // ============ 画中画迷你操作条（PC对齐批⑬） ============
 
@@ -860,7 +843,9 @@ public sealed partial class MainWindow : Window
     {
         CategoryTabs.Children.Clear();
         _tabButtons.Clear();
-        foreach (var cat in new[] { "全部", "央视", "卫视", "地方", "纪录", "少儿", "收藏" }) // 收藏页签（PC对齐批①）
+        // 真实分类四类收口（老板 2026-12-12 令，手机/电视同款页签序=全部/收藏/央视/卫视/海外/地方）：
+        // 「地方」页签合并 地方+自有源 两类（与 Shim ListTabs.Tab.Local 口径一致）
+        foreach (var cat in new[] { "全部", "收藏", "央视", "卫视", "海外", "地方" })
         {
             var key = cat;
             var b = new Button
@@ -899,7 +884,13 @@ public sealed partial class MainWindow : Window
             }
             else
             {
-                var page = await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
+                // 「地方」页签合并 地方+自有源 两类（真实分类收口，与 Shim ListTabs.Tab.Local 同口径）；
+                // 分类查询 L4 一次回全量（不翻页），只有「全部」走分页
+                IReadOnlyList<ChannelInfo> page = _category == "地方"
+                    ? (await _channels.GetChannelsAsync("地方", 0, 0, CancellationToken.None))
+                        .Concat(await _channels.GetChannelsAsync("自有源", 0, 0, CancellationToken.None))
+                        .ToList()
+                    : await _channels.GetChannelsAsync(_category, _offset, 60, CancellationToken.None);
                 var acc = new List<ChannelInfo>(_loaded); // 修红自查 2026-12-03：页内逐台 Append+ToList 是 O(n²)，整页攒一次
                 foreach (var c in page)
                 {

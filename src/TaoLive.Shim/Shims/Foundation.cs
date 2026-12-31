@@ -21,10 +21,6 @@ public interface IPlayer : IDisposable
     /// 默认 true：无闸概念的内核/测试替身不改变既有守卫口径。</summary>
     bool StartupGateOpened => true;
 
-    /// <summary>当前源是否在冷却账上（vc177 断粮快切刀）：内核灌水管线对当前源键的退避账处于冷却期。
-    /// 默认 false：无管线概念的内核/测试替身不改变既有递进口径。</summary>
-    bool CurrentSourceCooling => false;
-
     void SeekBack(long backMs) { }
     void SeekForward(long forwardMs) { }
     event EventHandler<PlayerFirstFrameEventArgs>? OnFirstFrame;
@@ -80,40 +76,6 @@ public interface IVideoSinkDiagnostics
     string? LastEngineDetachReason { get; }
 }
 
-/// <summary>起播水位档位（界面层传给内核的闸门口径）。</summary>
-public static class BufferInventory
-{
-    public enum Mode { Normal, SilentRefetch, FastStart }
-
-    public const long MB = 1024L * 1024;
-    public const int TargetMs = 7000;
-    public const int FillWindowMs = 30_000;
-    public const int SilentRefetchOpenMs = TargetMs;
-    public static Mode Default => Mode.SilentRefetch;
-    public static int MaxWatermarkSeconds(long totalMemBytes) => 12;
-    public static int FirstFrameOpenMs(Mode mode) => mode switch
-    {
-        Mode.SilentRefetch => SilentRefetchOpenMs,
-        Mode.FastStart => 1500,
-        _ => 4000,
-    };
-    public static int StartCachingMs(Mode mode, int ladderMs) => FirstFrameOpenMs(mode);
-    public static int FillWindowCachingMs(int ladderMs) => FillWindowMs;
-}
-
-public enum BufferAction { Keep, Fill, Drain }
-
-/// <summary>缓冲策略（界面层读水位档位用）。</summary>
-public static class BufferPolicy
-{
-    /// <summary>安全水位上限（秒）：走 AdvancedTuning.PrefetchWindowSec 旋钮（总纲「旋钮写活不写死」；
-    /// totalMemBytes 参数保留兼容既有调用口径，不再参与分档）。</summary>
-    public static int MaxWatermarkSeconds(long totalMemBytes) => AdvancedTuning.PrefetchWindowSec;
-
-    public static BufferAction Observe(double bufferedSeconds, bool networkSteady, long totalMemBytes)
-        => bufferedSeconds < 4 ? BufferAction.Fill : BufferAction.Keep;
-}
-
 /// <summary>进阶调参（界面层设置页旋钮落点；出厂值即口径）。</summary>
 public static class AdvancedTuning
 {
@@ -133,11 +95,17 @@ public static class AdvancedTuning
     public const long DefaultOngoingWatermarkMs = 60_000;
     public const long DefaultMaxBufferMs = MaxBufferUnlimitedSentinelMs;
     // 统一发令处饥饿提升阈值（老板 2026-12-02 拍板「60s/120s 同意且要加旋钮」；
-    // 2026-12-06 道序调整令对调：预取道 60 秒、探活道 120 秒）
-    public const int DefaultStarveProbeSec = 120;
+    // 2026-12-06 道序调整令对调：预取道 60 秒、探活道 120 秒；
+    // 2026-12-16 旋钮重排令：出厂默认固化真机当前值——探活 300 秒、预热 60 秒）
+    public const int DefaultStarveProbeSec = 300;
     public const int DefaultStarvePreheatSec = 60;
     /// <summary>缓冲上限「不限制」档哨兵：0=不设上限（内核转 int.MaxValue + 内存软顶兜底）。</summary>
     public const long MaxBufferUnlimitedSentinelMs = 0;
+    // 状态循环两判据（老板 2026-12-11 令「状态＋循环判定」+「有旋钮的必须用旋钮值，而不是写死」；
+    // 12-11 追令「首帧定胜负」：装载推进线数值判据整个摘除，界面与代码不再有此机制）：
+    // 进阶调优页可调（老板 12-02 令「没接线的全部接线」），毫秒存档、界面按秒展示（对齐缓冲三档口径）
+    public const int DefaultStateLoopTickMs = 250;          // 状态循环拍间隔（2026-12-16 旋钮重排令：出厂固化真机当前值 250ms）
+    public const long DefaultDrawnNoFrameHealMs = 2_000;    // 出画后无帧自愈线（2026-12-16 旋钮重排令：出厂固化真机当前值 2 秒；装载期判假活观察窗同吃此线）
 
     public static int SelfHealFailGate { get; private set; } = DefaultFailGate;
     public static long SelfHealReprobeMs { get; private set; } = DefaultReprobeMs;
@@ -152,6 +120,8 @@ public static class AdvancedTuning
     public static long MaxBufferMs { get; private set; } = DefaultMaxBufferMs;
     public static int StarveProbeSec { get; private set; } = DefaultStarveProbeSec;
     public static int StarvePreheatSec { get; private set; } = DefaultStarvePreheatSec;
+    public static int StateLoopTickMs { get; private set; } = DefaultStateLoopTickMs;
+    public static long DrawnNoFrameHealMs { get; private set; } = DefaultDrawnNoFrameHealMs;
 
     // 刀开关（vc160 刀②④ / vc160 刀④；默认开，诊断时可关回原口径）
     private static volatile bool _knifeZeroFrameGuard = true;
@@ -177,12 +147,18 @@ public static class AdvancedTuning
     public static void Apply(int failGate, long reprobeMs, int listCacheSec,
         long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin,
         int starveProbeSec, int starvePreheatSec)
+        => Apply(failGate, reprobeMs, listCacheSec, retryBaseMs, retryMaxMs, prefetchWindowSec, liveLagSec, failoverCapPerMin,
+            starveProbeSec, starvePreheatSec, StateLoopTickMs, DrawnNoFrameHealMs);
+    public static void Apply(int failGate, long reprobeMs, int listCacheSec,
+        long retryBaseMs, long retryMaxMs, int prefetchWindowSec, int liveLagSec, int failoverCapPerMin,
+        int starveProbeSec, int starvePreheatSec, int stateLoopTickMs, long drawnNoFrameHealMs)
     {
         SelfHealFailGate = failGate; SelfHealReprobeMs = reprobeMs; ListCacheSec = listCacheSec;
         RetryBaseMs = retryBaseMs; RetryMaxMs = retryMaxMs;
         PrefetchWindowSec = prefetchWindowSec; LiveLagSec = liveLagSec;
         FailoverCapPerMin = failoverCapPerMin;
         StarveProbeSec = starveProbeSec; StarvePreheatSec = starvePreheatSec;
+        StateLoopTickMs = stateLoopTickMs; DrawnNoFrameHealMs = drawnNoFrameHealMs;
     }
     /// <summary>缓冲三档落值（端壳旋钮与启动读档共用）：顺序钳制 起播 ≤ 播放中 ≤ 上限——
     /// Media3 LoadControl 口径要求 min ≤ max 单调，乱序档位在此归位，端壳不必各自防。
@@ -197,26 +173,12 @@ public static class AdvancedTuning
     {
         Apply(DefaultFailGate, DefaultReprobeMs, DefaultListCacheSec, DefaultRetryBaseMs, DefaultRetryMaxMs,
             DefaultPrefetchWindowSec, DefaultLiveLagSec, DefaultFailoverCapPerMin,
-            DefaultStarveProbeSec, DefaultStarvePreheatSec);
+            DefaultStarveProbeSec, DefaultStarvePreheatSec,
+            DefaultStateLoopTickMs, DefaultDrawnNoFrameHealMs); // 状态循环两判据随还原回出厂
         ApplyBuffer(DefaultStartWatermarkMs, DefaultOngoingWatermarkMs, DefaultMaxBufferMs); // 缓冲三档随还原回出厂
     }
 }
 
-/// <summary>备援源登记表（界面层读兜底源；新底层暂空表，订阅源并入走 L3）。</summary>
-public static class FallbackSourceRegistry
-{
-    public sealed record FallbackEntry(string Name, string Url, string Referer = "", string UserAgent = "", bool ObservationRank = false);
-    private static readonly Dictionary<string, List<FallbackEntry>> _entries = new(StringComparer.OrdinalIgnoreCase);
-    public static bool ContainsUrl(string url) => _entries.Values.Any(l => l.Any(e => e.Url == url));
-    public static bool Has(string channelName) => _entries.ContainsKey(channelName);
-    public static IReadOnlyList<FallbackEntry> GetAll(string channelName)
-        => _entries.TryGetValue(channelName, out var l) ? l : [];
-    public static void Register(string channelName, FallbackEntry entry)
-    {
-        if (!_entries.TryGetValue(channelName, out var l)) _entries[channelName] = l = new List<FallbackEntry>();
-        l.Add(entry);
-    }
-}
 
 /// <summary>订阅源档案（界面层订阅并入与刷新；落盘口径不变，合并走 L3 供给侧）。</summary>
 public class SubscriptionSourceStore
@@ -225,7 +187,6 @@ public class SubscriptionSourceStore
 
     public static SubscriptionSourceStore Shared { get; } = new();
     public static Action<string>? Reporter { get; set; }
-    public DateTime? LastRefreshedAt { get; private set; }
 
     private Dictionary<string, List<SubEntry>> _byChannel = new(StringComparer.OrdinalIgnoreCase);
     private string _dir = "";
@@ -245,7 +206,6 @@ public class SubscriptionSourceStore
     public bool Has(string channelName) => _byChannel.ContainsKey(channelName);
     public IReadOnlyList<SubEntry> GetAll(string channelName)
         => _byChannel.TryGetValue(channelName, out var l) ? l : [];
-    public bool ContainsUrl(string url) => _byChannel.Values.Any(l => l.Any(e => e.Url == url));
     public List<(string Name, string Url)> ParseM3U(string text)
     {
         var result = new List<(string, string)>();
@@ -266,14 +226,6 @@ public class SubscriptionSourceStore
         }
         return result;
     }
-    public async Task<int> RefreshAsync(IEnumerable<string> knownChannelNames, string ua,
-        CancellationToken ct = default, Func<bool>? abortWhenBusy = null)
-    {
-        if (abortWhenBusy?.Invoke() == true) return 0; // 拉源避开播放（老板令 2026-11-26）：忙即停手
-        await Task.CompletedTask.ConfigureAwait(false);
-        LastRefreshedAt = DateTime.UtcNow;
-        return 0; // 新底层供给侧归 L3 FeedSync（订阅刷新通道），壳层刷新仅记账
-    }
     public async Task<bool> ProbeAsync(string url, string ua, CancellationToken ct = default)
     {
         try
@@ -290,8 +242,6 @@ public class SubscriptionSourceStore
     /// <summary>闸四修复（P2）：探活共享客户端（4 秒超时口径不变），全进程复用不再逐次新建。</summary>
     private static readonly HttpClient ProbeHttp = new() { Timeout = TimeSpan.FromMilliseconds(4000) };
     public string NormalizeName(string name) => name.Trim();
-    public Dictionary<string, string> BuildAliasMap(IEnumerable<string> knownNames) => new();
-    public bool IsMainstreamNewChannel(string name) => false;
     public IReadOnlyList<(string Name, IReadOnlyList<SubEntry> Entries)> GetNewChannels(IEnumerable<string> knownNames)
     {
         var known = new HashSet<string>(knownNames.Select(NormalizeName), StringComparer.OrdinalIgnoreCase);

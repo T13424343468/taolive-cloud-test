@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.taolive.phone"
-    android:versionCode="33"
-    android:versionName="1.0">
+    package="com.taolive.phone">
+  <!-- 版本号单一账：由 csproj ApplicationVersion/ApplicationDisplayVersion 下发，清单不再写死
+       （对齐电视端 2026-12-02 修法；vc42 出包实锤：清单写死 41 覆盖 csproj 42，白打一趟） -->
+
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -27,6 +28,9 @@
                android:allowBackup="false"
                android:enableOnBackInvokedCallback="false"
                android:usesCleartextTraffic="true">
+    <!-- ANVIL 插帧 NPU 线（2026-12-25）：vendor DSP RPC 库放行（QNN HTP 经它加载 Skel 跑 NPU），
+         required=false=无 DSP 设备照常安装（ANVIL 自动回退 RIFE） -->
+    <uses-native-library android:name="libcdsprpc.so" android:required="false" />
     <!-- 后台保活前台服务（老板令 2026-11-27 #20）：切后台起、回前台撤 -->
     <service android:name="com.taolive.phone.KeepAliveService"
              android:exported="false"

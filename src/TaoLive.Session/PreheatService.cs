@@ -30,7 +30,8 @@ public sealed class PreheatService : IPreheatService
     {
         foreach (var id in channelIds)
         {
-            if (ct.IsCancellationRequested || _warmed.Contains(id)) return;
+            if (ct.IsCancellationRequested) return;
+            if (_warmed.Contains(id)) continue;   // 已预热台跳过，不截断后续台
             IDisposable lease;
             if (_scheduler is { } sched)
                 lease = await sched.AcquireAsync(TaoLive.Services.OutboundScheduler.Lane.Preheat, ct).ConfigureAwait(false);

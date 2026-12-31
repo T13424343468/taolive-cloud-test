@@ -197,6 +197,37 @@ public partial class MainActivity : Activity
         // base.OnCreate 之后第一件事——启动早期（装配/采集/接线之前）的崩溃也要有网兜，不留无网窗口
         CrashNet.Install(); // 未捕获异常先落日志再放行（崩溃日志页可查可清）
 
+        // 启动崩溃网（vc123 诊断批，老板真机 vc122 启动即闪退且模拟器不复现）：启动期任何异常
+        // 不再无声闪退——全栈落台账 + 原样上屏（App 保持存活可截图），真机一眼拿到根因。
+        try
+        {
+            OnCreateCore(savedInstanceState);
+        }
+        catch (Exception ex)
+        {
+            CrashNet.RecordNow($"[启动崩溃网] OnCreate 异常（进程保持存活上屏取证）：\n{ex}");
+            ShowStartupFatal(ex);
+        }
+    }
+
+    /// <summary>启动崩溃网上屏（vc123 诊断批）：异常全栈原样渲染到屏，App 不闪退保持可截图；
+    /// 只兜启动期（OnCreate）异常，展示后不再交系统——真机取证优先。</summary>
+    private void ShowStartupFatal(Exception ex)
+    {
+        try
+        {
+            var scroll = new Android.Widget.ScrollView(this);
+            var tv = new Android.Widget.TextView(this) { Text = $"TaoLive 启动异常 {CrashNet.VersionTag()}\n请整屏截图发给老板\n\n{ex}" };
+            tv.TextSize = 11f;
+            tv.SetPadding(28, 28, 28, 28);
+            scroll.AddView(tv);
+            SetContentView(scroll);
+        }
+        catch { }
+    }
+
+    private void OnCreateCore(Bundle? savedInstanceState)
+    {
         // 持久化设置（vc53 口径）：UI 缩放档 + 后台预热开关 + 进阶调优旋钮，启动装载
         //（缩放档须在 BuildRoot 前就位，全套令牌按档位重算）
         _prefs = GetSharedPreferences("taolive_prefs", FileCreationMode.Private)!;

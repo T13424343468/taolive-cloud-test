@@ -65,32 +65,40 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
     {
         if (samples.Count == 0) yield break;
-        EnsureVideoCodec();
 
-        var codec = _videoCodec!;
-        var info = new MediaCodec.BufferInfo();
         foreach (var sample in samples)
         {
-            QueueSample(codec, sample.Data, sample.Pts90k);
-            // 出一拍输出（源内核 drainOutputBuffer 口径：喂一段排一拍，不空转不积压）
-            foreach (var frame in DrainVideoOutputs(codec, info))
+            DecodedFrame[] frames;
+            try
+            {
+                EnsureVideoCodec();
+                var codec = _videoCodec!;
+                var info = new MediaCodec.BufferInfo();
+                QueueSample(codec, sample.Data, sample.Pts90k);
+                // 出一拍输出（源内核 drainOutputBuffer 口径：喂一段排一拍，不空转不积压）
+                var list = new List<DecodedFrame>();
+                list.AddRange(DrainVideoOutputs(codec, info));
+                // 段尾再排一拍：解码器内部可能还有攒着的帧（直播口径=追实时，排干不拖段）
+                list.AddRange(DrainVideoOutputs(codec, info, drainAll: true));
+                frames = list.ToArray();
+            }
+            catch (MediaCodec.CodecException) { Reset(); throw; }   // 解码器异常：整只释放重建，交上层换源（不自留死解码器）
+            catch (Java.Lang.IllegalStateException) { Reset(); throw; }   // 解码器非法态（趟53032664773 getBufferAndFormat 同族）：释放重建再抛
+            catch (InvalidOperationException) { Reset(); throw; }   // 排队超时/缓冲缺失：同口径释放重建再抛
+            foreach (var frame in frames)
                 yield return frame;
         }
-        // 段尾再排一拍：解码器内部可能还有攒着的帧（直播口径=追实时，排干不拖段）
-        foreach (var frame in DrainVideoOutputs(codec, info, drainAll: true))
-            yield return frame;
     }
 
-    /// <summary>样本入队（源内核 queueInputBuffer 口径）：按输入缓冲容量切块，续块同 PTS。</summary>
+    /// <summary>样本入队（源内核 queueInputBuffer 口径）：按输入缓冲容量切块，续块同 PTS。
+    /// 取输入缓冲走有界重试口径（趟53032664773 实锤：见负数一律秒抛→换源风暴）。</summary>
     private void QueueSample(MediaCodec codec, byte[] data, ulong pts90k)
     {
         long ptsUs = (long)(pts90k / 90m);   // 90kHz → µs
         int offset = 0;
         while (offset < data.Length)
         {
-            int index = codec.DequeueInputBuffer(DefaultDequeueTimeoutUs);
-            if (index < 0)
-                throw new InvalidOperationException("解码器输入排队超时（直播不积压口径，交上层换源）");
+            int index = DequeueInputWithRetry(codec);
             using var inputBuffer = codec.GetInputBuffer(index) ?? throw new InvalidOperationException("解码器输入缓冲缺失");
             int capacity = inputBuffer.Capacity();
             int size = Math.Min(capacity, data.Length - offset);
@@ -98,6 +106,23 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
             inputBuffer.Put(data, offset, size);
             codec.QueueInputBuffer(index, 0, size, ptsUs, MediaCodecBufferFlags.None);
             offset += size;
+        }
+    }
+
+    /// <summary>输入缓冲有界重试（趟53032664773 口径）：-2=输入格式变更沿（直接重试）；
+    /// -1=暂无缓冲（有界重试，预算 500ms 后才判真超时交上层换源），不再见负就秒抛引发换源风暴。</summary>
+    private int DequeueInputWithRetry(MediaCodec codec)
+    {
+        int waitedUs = 0;
+        while (true)
+        {
+            int index = codec.DequeueInputBuffer(DefaultDequeueTimeoutUs);
+            if (index >= 0) return index;
+            if (index == (int)MediaCodecInfoState.OutputFormatChanged)
+                continue;   // 输入格式变更哨兵：无缓冲可取，直接重试
+            waitedUs += DefaultDequeueTimeoutUs;
+            if (waitedUs >= InputRetryBudgetUs)
+                throw new InvalidOperationException("解码器输入排队超时（直播不积压口径，交上层换源）");
         }
     }
 
@@ -110,10 +135,13 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
             int index = codec.DequeueOutputBuffer(info, drainAll ? DefaultDequeueTimeoutUs : 0);
             if (index == (int)MediaCodecInfoState.TryAgainLater)
                 yield break;   // 暂无输出：本拍收工
+            if (index == (int)MediaCodecInfoState.OutputBuffersChanged)
+                continue;   // 输出缓冲集变更哨兵（趟53032664773 口径）：无帧可出，继续排，不落假帧
             if (index == (int)MediaCodecInfoState.OutputFormatChanged)
             {
-                // 格式变更（源内核 onOutputFormatChanged 口径）：真实宽高记账
-                using var format = codec.GetOutputFormat(index)!;
+                // 格式变更（源内核 onOutputFormatChanged 口径）：真实宽高记账。
+                // 无参重取格式（趟53032664773 实锤：带参重载在负哨兵上走 getBufferAndFormat 校验抛 IllegalState）
+                using var format = codec.OutputFormat!;   // 属性=无参 getOutputFormat()（绑定口径）
                 _videoWidth = format.ContainsKey(MediaFormat.KeyWidth) ? format.GetInteger(MediaFormat.KeyWidth) : _videoWidth;
                 _videoHeight = format.ContainsKey(MediaFormat.KeyHeight) ? format.GetInteger(MediaFormat.KeyHeight) : _videoHeight;
                 continue;
@@ -186,16 +214,20 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
         EnsureAudioCodec();
         var codec = _audioCodec!;
         var info = new MediaCodec.BufferInfo();
-        QueueSample(codec, data, firstPts90k);
+        try { QueueSample(codec, data, firstPts90k); }
+        catch (Java.Lang.IllegalStateException) { Reset(); throw; }   // 解码器非法态：释放重建再抛（与视频同口径）
+        catch (InvalidOperationException) { Reset(); throw; }
 
         ulong pts = firstPts90k;
         while (true)
         {
             int index = codec.DequeueOutputBuffer(info, DefaultDequeueTimeoutUs);
             if (index == (int)MediaCodecInfoState.TryAgainLater) yield break;
+            if (index == (int)MediaCodecInfoState.OutputBuffersChanged) continue;   // 输出缓冲集变更哨兵：继续排（与视频同口径）
             if (index == (int)MediaCodecInfoState.OutputFormatChanged)
             {
-                using var format = codec.GetOutputFormat(index)!;
+                // 无参重取格式（带参重载在负哨兵上抛 IllegalState，趟53032664773 同族）
+                using var format = codec.OutputFormat!;   // 属性=无参 getOutputFormat()（绑定口径）
                 AudioSampleRate = format.ContainsKey(MediaFormat.KeySampleRate) ? format.GetInteger(MediaFormat.KeySampleRate) : AudioSampleRate;
                 AudioChannels = format.ContainsKey(MediaFormat.KeyChannelCount) ? format.GetInteger(MediaFormat.KeyChannelCount) : AudioChannels;
                 continue;
@@ -254,6 +286,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     }
 
     private const int DefaultDequeueTimeoutUs = 10_000;   // 10ms（源内核同步模式排空拍口径）
+    private const int InputRetryBudgetUs = 500_000;   // 输入缓冲有界重试预算 500ms（超预算才判真超时）
 
     public void Dispose()
     {

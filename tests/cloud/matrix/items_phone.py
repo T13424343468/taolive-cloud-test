@@ -22,12 +22,8 @@ def _h():
 
 def _no_video_state():
     """无视频态探测：自研内核通道 bug 期间整屏无画面（「正在连接」/水位 0 秒），
-    控制栏呼不出属盲区非功能坏（vc123 P01/P20 截图实锤），命中即降 EVID 留走查。
-    趟53046346503实锤：状态行文字节点半树漏采（P20 截图状态行明明在屏、树采不到
-    「正在连接」也采不到「水位·0秒」→ 探针假阴 → P20-P27 八连 FAIL），改 find_retry
-    三轮重采防假阴。"""
-    return bool(find_retry(text="正在连接", contains=True, tries=3)
-                or find_retry(text="水位·0秒", contains=True, tries=3))
+    控制栏呼不出属盲区非功能坏（vc123 P01/P20 截图实锤），命中即降 EVID 留走查。"""
+    return bool(find(text="正在连接", contains=True) or find(text="水位·0秒", contains=True))
 
 
 def i_P01():
@@ -115,13 +111,6 @@ def i_P06():
             if again and again[0]["desc"] != lock[0]["desc"]:
                 after = again
                 break
-    # 趟53046346503实锤：无视频态下点锁定后栏自动收起（P06 截图栏已不在屏），
-    # 树缓存仍吐旧 desc 假节点，重采三轮也拿不到新 desc——desc 联动在此环境无法机械读态，
-    # 无视频态下 desc 未变即降 EVID 留走查，不冤枉功能也不假绿；有画面态 desc 仍不变才是真 FAIL
-    if after and after[0]["desc"] == lock[0]["desc"] and _no_video_state():
-        shot("P06-lock")
-        key(4)
-        return "EVID", "无视频态点锁定后栏自动收起+树缓存滞后，desc 联动无法机械读态，留走查", ["P06-lock.png"]
     shot("P06-lock")
     key(4)
     if not after:
@@ -229,10 +218,7 @@ def i_P10():
     if not _open_drawer_px():
         return nf("抽屉未打开，关闭断言前置不成立", "P10-no-drawer")
     a = shot("P10-open")
-    # 趟53046346503实锤：_open_drawer_px 已像素差确证抽屉在开，而非 force 版 _close_drawer
-    # 仍拿树探针当开关（树采不到 ListView → Back 压根没发 → P10-open/P10-closed 两图抽屉
-    # 全开着只差时钟，像素差 0.05% 假 FAIL）——像素差已确证在开就 force 发 Back
-    _close_drawer(force=True)
+    _close_drawer()
     b = shot("P10-closed")
     gone_tree = not find(cls="android.widget.ListView")
     closed, d = _drawer_closed_px(a, b)
@@ -244,9 +230,9 @@ def i_P10():
 
 
 def i_P11():
-    # Tab 切换：点第二个页签后列表内容变化（趟53046346503实锤：树版开抽屉半树假阴
-    # 连锁 FAIL，改像素差版；页签定位仍走树，采不到降 EVID）
-    if not _open_drawer_px():
+    # Tab 切换：点第二个页签后列表内容变化
+    d = _open_drawer()
+    if not d:
         return nf("抽屉未打开")
     a = shot("P11-tab-a")
     tabs = find(text="央视", contains=True) or find(text="卫视", contains=True) or find(desc="卫视", contains=True)
@@ -282,7 +268,8 @@ def i_P12():
 
 
 def i_P13():
-    if not _open_drawer_px():
+    d = _open_drawer()
+    if not d:
         return nf("抽屉未打开")
     rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
     if rows:
@@ -295,8 +282,9 @@ def i_P13():
 
 
 def i_P14():
-    # 排序模式：长按进入后拖拽，Back 退出（开抽屉改像素差版防树假阴）
-    if not _open_drawer_px():
+    # 排序模式：长按进入后拖拽，Back 退出
+    d = _open_drawer()
+    if not d:
         return nf("抽屉未打开")
     rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
     if rows:
@@ -367,8 +355,8 @@ def i_P17():
 
 
 def i_P18():
-    # DpadCenter/Enter 焦点确认（开抽屉改像素差版防树假阴）
-    _open_drawer_px()
+    # DpadCenter/Enter 焦点确认
+    _open_drawer()
     key(20)  # down
     key(23)  # center
     time.sleep(2)
@@ -395,8 +383,7 @@ def i_P19():
 
 def _open_settings():
     tap(540, 2000)
-    # 趟53046346503实锤：半树漏采下默认两轮重试不够，设置钮在场而采不到 → P20-P27 八连假 FAIL
-    s = find_retry(desc="设置", tries=3)
+    s = find_retry(desc="设置")
     if not s:
         return False
     tap_node(s[0])
@@ -451,9 +438,7 @@ def i_P22():
 
 def i_P23():
     if not _open_settings():
-        if _no_video_state():
-            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P23-no-settings"]
-        return nf("设置面板未打开", "P23-no-settings")
+        return nf("设置面板未打开")
     sw = find(text="订阅", contains=True)
     if not sw:
         key(4)
@@ -467,9 +452,7 @@ def i_P23():
 
 def i_P24():
     if not _open_settings():
-        if _no_video_state():
-            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P24-no-settings"]
-        return nf("设置面板未打开", "P24-no-settings")
+        return nf("设置面板未打开")
     row = find(text="添加", contains=True) or find(text="订阅源", contains=True) or find(text="入口", contains=True)
     if not row:
         key(4)
@@ -485,9 +468,7 @@ def i_P24():
 
 def i_P25():
     if not _open_settings():
-        if _no_video_state():
-            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P25-no-settings"]
-        return nf("设置面板未打开", "P25-no-settings")
+        return nf("设置面板未打开")
     diag = find(text="诊断", contains=True) or find(desc="诊断", contains=True)
     if not diag:
         key(4)
@@ -503,9 +484,7 @@ def i_P25():
 
 def i_P26():
     if not _open_settings():
-        if _no_video_state():
-            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P26-no-settings"]
-        return nf("设置面板未打开", "P26-no-settings")
+        return nf("设置面板未打开")
     lic = find(text="许可", contains=True) or find(desc="许可", contains=True)
     if not lic:
         key(4)
@@ -521,9 +500,7 @@ def i_P26():
 
 def i_P27():
     if not _open_settings():
-        if _no_video_state():
-            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P27-no-settings"]
-        return nf("设置面板未打开", "P27-no-settings")
+        return nf("设置面板未打开")
     cr = find(text="崩溃", contains=True) or find(desc="崩溃", contains=True)
     if not cr:
         key(4)

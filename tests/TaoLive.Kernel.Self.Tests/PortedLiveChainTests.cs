@@ -232,14 +232,13 @@ public class ResolutionBoundaryTests
         DecodedFrame? painted = null;
         engine.OnFramePainted += f => painted = f;
 
-        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 5000));   // 水满放行（首帧在闸内被扣）
-        engine.AdvanceClock(2000);                                 // 钟走到 3 秒（按钟节拍口径）
+        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 2000));   // 水满放行（首帧在闸内被扣）
         engine.FeedSegment(MakeSegmentSpan(90000 * 3, 90000 * 3, 0));   // 准点帧出画
 
         Assert.NotNull(painted);
         Assert.Equal(width, painted!.Value.Width);    // 尺寸按流实际值直通，不变形不设档
         Assert.Equal(height, painted!.Value.Height);
-        Assert.Equal(2, backend.Rendered);   // 锚点帧（起播沿）+ 准点帧各出画一次
+        Assert.Equal(1, backend.Rendered);
     }
 
     // —— TS 造包（与 HardDecodeOutputPathTests 同口径） ————
@@ -351,14 +350,12 @@ public class HardDecodeOutputPathTests
     {
         var backend = new RenderCountingBackend();
         var engine = new LiveKernelEngine(backend);
-        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 5000));   // 水满放行：锚点帧当拍出画
+        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 2000));   // 水满放行（首帧在闸内被扣）
+        Assert.Equal(1, backend.Discarded);
+
+        engine.FeedSegment(MakeSegmentSpan(90000 * 3, 90000 * 3, 0));   // 准点帧
         Assert.Equal(1, backend.Rendered);   // 出画动作真被调用（贴屏沿）
         Assert.Equal(1, engine.PaintedFrames);
-
-        engine.AdvanceClock(2000);   // 钟走到 3 秒（按钟节拍口径）
-        engine.FeedSegment(MakeSegmentSpan(90000 * 3, 90000 * 3, 0));   // 准点帧
-        Assert.Equal(2, backend.Rendered);
-        Assert.Equal(2, engine.PaintedFrames);
     }
 
     [Fact]
@@ -366,13 +363,13 @@ public class HardDecodeOutputPathTests
     {
         var backend = new RenderCountingBackend();
         var engine = new LiveKernelEngine(backend);
-        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 2000));       // 起播（锚点帧当拍出画）
+        engine.FeedSegment(MakeSegmentSpan(90000, 90000, 2000));       // 起播
         engine.AlignToLiveEdge(90000 * 10);                            // 直播边跳 10 秒
         engine.FeedSegment(MakeSegmentSpan(90000, 90000 * 10, 0));     // 1 秒旧帧迟 9 秒
 
         Assert.Equal(1, engine.DroppedFrames);
-        Assert.Equal(1, backend.Discarded);   // 迟帧弃 1 次（起播帧已出画不弃）
-        Assert.Equal(1, backend.Rendered);    // 锚点帧出画动作
+        Assert.Equal(2, backend.Discarded);   // 首段闸关帧弃 1 次 + 迟帧弃 1 次（累计账）
+        Assert.Equal(0, backend.Rendered);
     }
 
     // —— TS 造包（与 PlaybackPipelineTests 同口径） ————

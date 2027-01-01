@@ -88,16 +88,6 @@ public partial class MainActivity : Activity
     // 静态账后闭包与任意壳读写同一份，重建不再孤儿。
     private static long _lastVideoFrameAtMs;   // #75 音画同出兜底：最近一次视频帧单调时刻（0=尚未出过帧）
     private static bool _surfaceAttachConfirmed; // 挂面守卫：本台输出面已确认出画（帧节拍/首帧沿置真，换台/换面清零；新壳对账置假待新面确认）
-    /// <summary>vc133 云机黑屏探针：模拟器指纹判定（云机 x86_64 镜像 sdk_gphone/ranchu 家族）。
-    /// 真机用户指纹不含这些串恒 false，行为零变化；仅云机把视频面置顶做窗口盖面 A/B。</summary>
-    private static bool IsEmulatorFingerprint()
-    {
-        var fp = Build.Fingerprint ?? string.Empty;
-        return fp.Contains("sdk_gphone", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("generic_x86", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("emulator", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("ranchu", StringComparison.OrdinalIgnoreCase);
-    }
     private long _surfaceGuardSinceMs = System.Environment.TickCount64; // 挂面守卫：起算时刻（换台/换面重置，满窗未见出画即补挂）
     // 挂面守卫取证（2026-12-09 老板令「常规版是好的，原因找到了吗」）：换台以来三个挂面点各触发几次——
     // 守卫开火时随台账落账，一次真机复现即可指认漏挂的沿（状态沿/显面沿/纹理沿），源头收口不再靠猜
@@ -1488,10 +1478,6 @@ public partial class MainActivity : Activity
         // 观感像「没铺满」；播放页垫纯黑，与视频黑边融为一体（根布局水墨底只管开机露底，不动）
         _playerPage.SetBackgroundColor(Color.Black);
         _videoView = new SurfaceView(this);
-        // vc133 云机黑屏探针（老板死循环令）：云机模拟器上把视频面置顶——验证「窗口盖面/透明区失效」嫌疑。
-        // 证据链：GL 内容读回非黑+Swap 成功+MediaCodec 直出也黑，唯窗口层 HUD 在——若置顶后云机出画，
-        // 坐实合成器窗口盖面（透明区提示在云机 SF 失效）；真机指纹恒不命中，行为零变化。
-        if (IsEmulatorFingerprint()) _videoView.SetZOrderOnTop(true);
         _playerPage.AddView(_videoView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
         // 手机版整改令 2026-11-27：画面等比适配——视频区按 16:9 contain 居中（竖屏上下留边、横屏左右留边），
@@ -2297,14 +2283,13 @@ public partial class MainActivity : Activity
     private void OnSurfaceReady(Surface surface)
     {
         _textureSurface = surface; // Holder 自有面：壳层不释放不重建，销毁沿统一走 OnSurfaceGone
-        CrashNet.Record($"[挂面取证] 壳层面句柄=0x{surface.Handle:x} 有效={surface.IsValid}");   // vc125 面身份账：与内核挂面账同号对账，屏黑一眼定贴没贴对面
         // vc53 面尺寸取证（2026-12-21 深夜老板令「渲染面为什么不是 1.5K」）：窗口面 1264x711 与面板
         // 2772x1240 对不上——把系统显示真实分辨率/当前模式/窗口密度一次落账，下轮真机日志直接定病根
         // （显示模式被系统降档 or 应用窗被信箱化，二者修法不同）。
         try
         {
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
-            var disp = WindowManager?.DefaultDisplay;   // vc125：同上改已转型入口，防 InvalidCastException
+            var disp = ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay;
             var real = new Android.Graphics.Point();
             disp?.GetRealSize(real);
             var dm = Resources!.DisplayMetrics!;
@@ -2354,7 +2339,7 @@ public partial class MainActivity : Activity
             { CrashNet.Record($"[渲染面提真] 跳过：面 {width}x{height} 视图在班={_videoView is not null}"); return; }
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
             var real = new Android.Graphics.Point();
-            WindowManager?.DefaultDisplay?.GetRealSize(real);   // vc125：GetSystemService 强转 IWindowManager 在真机绑定抛 InvalidCastException（vc124 实锤连报），Activity.WindowManager 是已转型入口
+            ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay?.GetRealSize(real);
 #pragma warning restore CA1422
             if (real.X <= 0 || real.Y <= 0)
             { CrashNet.Record($"[渲染面提真] 跳过：面板实读落空 {real.X}x{real.Y}"); return; }
@@ -2367,21 +2352,6 @@ public partial class MainActivity : Activity
             CrashNet.Record($"[渲染面提真] 原面 {width}x{height} → {bw}x{bh}（面板真实 {real.X}x{real.Y}）");
         }
         catch (Exception ex) { CrashNet.Record($"[渲染面提真] 异常不挡播放：{ex.Message}"); } // 提真失败不挡播放：面维持原尺寸
-        finally
-        {
-            // vc129 换面孤儿面修复（老板令）：SurfaceChanged 沿原生窗口被系统重建（真机实锤 1264x711→1264x716），
-            // 引擎此前用旧原生窗口建的 EGL 窗出面成孤儿——GL 内容非黑、屏上黑（vc126/127/128 实锤）。
-            // 沿面变化补挂新面：内核重新 SetOutputSurface，引擎销旧 EGL 面按新原生窗口重建。
-            // finally 口径：提真块四处提前 return（含最常见「面板级不动」）也必补挂，全路径不漏。
-            // 幂等：重复挂面无害；SetFixedSize 后 holder.Surface 即新面，照新面挂。
-            try { if (holder.Surface is { IsValid: true } sf) _textureSurface = sf; }
-            catch { }
-            _zeroFrameSinceMs = null; // 挂面清首帧宽限账（同 OnSurfaceReady 口径，新面出画重新起算）
-            _surfaceAttachConfirmed = false; // 挂面守卫：新面未见出画重新起算（防旧台首帧沿占住确认账，守卫永不补挂=黑屏闭环）
-            _surfaceGuardSinceMs = System.Environment.TickCount64;
-            _attachTriesTexture++; // 挂面守卫取证：换面沿挂面尝试计数
-            AttachSurfaceIfShown();
-        }
     }
 
     // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」） ——————————————————

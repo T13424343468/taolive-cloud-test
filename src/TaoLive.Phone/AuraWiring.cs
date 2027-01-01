@@ -11,7 +11,7 @@ namespace TaoLive.Phone;
 /// TaoAura.Video 音画质引擎接回手机版播放链路的壳层侧装配点。管线次序=取流标配→解码→音画质引擎收尾→上屏。
 /// 精简口径：零 AI、零 NPU、零 QNN、零 ncnn、零降噪——包内只有杜比/HDR 音画质映射（GPU 着色器，纯引擎），
 /// 无帧加工站（FrameStage 恒空=逐帧判空直出，零开销）。
-/// 引擎开（默认，vc132 恢复）：出口面锁 8bit 实证路径后引擎全程在链上。引擎/任何异常只跳过，帧照常走完管线，播放永不被挡。
+/// 引擎关（默认）=现状零差异：不建挂点、不判档、零开销。引擎/任何异常只跳过，帧照常走完管线，播放永不被挡。
 /// </summary>
 public static class AuraWiring
 {
@@ -134,10 +134,7 @@ public static class AuraWiring
                 return proxy;
             };
             TaoLive.Session.SessionTrace.Emit($"[站] 加工站装配完成：开关={(StationHub.Enabled ? "开" : "关")} 腿=CPU 先行（NPU 腿适配后置）");
-            // 默认开（vc132 恢复，老板令「全量ok出画，引擎全程在链上」）：vc126-130 引擎路径黑屏
-            // 根因已定案=引擎 InitGl 三级位深择路在旗舰机选中 10bit RGBA1010102 建 EGL 窗口面，
-            // 合成器不合成 10bit 窗口面缓冲（GL 内容好、读回 alpha=255、Swap 成功但屏黑）；
-            // vc132 出口面锁 8bit 实证路径，16F/10bit 择路整段退役，引擎恢复默认在链上。
+            // 默认开 + 上岗证门放行（老板 2026-12-03 令「所有开关都默认开」）
             AuraVideoEngine.Certified = true;
             Enabled = prefs.GetBoolean(PrefKey, true);
             // 引擎总闸启动同步：HdrEnabled 只在 SetEnabled 切换路径置位，冷启动装配路径漏置

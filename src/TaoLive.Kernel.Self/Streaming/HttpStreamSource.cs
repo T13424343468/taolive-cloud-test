@@ -40,11 +40,6 @@ public sealed class HttpStreamSource : IDisposable
     private readonly HttpClient _client;
     private readonly bool _disposedByOwner;
 
-    /// <summary>共享连接池（静态，跨实例跨装载复用）：每次装载 new HttpStreamSource 不再重新冷握手——
-    /// 真机 2 秒假活窗死亡循环的帮凶（每装载新 HttpClient=重新冷 TLS，首片永远跑不完）。
-    /// 清单/分片同主机连接回池复用，热连接分片 0.2s 级（冷连接 2.8s 级，趟 53054310905 实锤）。</summary>
-    private static readonly HttpClient SharedClient = BuildDefaultClient();
-
     /// <summary>默认请求头（源内核 Factory.defaultRequestProperties 口径）：每次请求都带。</summary>
     public IReadOnlyDictionary<string, string> DefaultRequestProperties { get; set; } =
         new Dictionary<string, string>();
@@ -68,7 +63,7 @@ public sealed class HttpStreamSource : IDisposable
     private long _bytesRead;
     private bool _transferStarted;
 
-    public HttpStreamSource() : this(SharedClient, disposedByOwner: false) { }
+    public HttpStreamSource() : this(BuildDefaultClient(), disposedByOwner: true) { }
 
     /// <summary>注入既有 HttpClient（端壳复用连接池口径）：实例关闭不释放底层 client。</summary>
     public HttpStreamSource(HttpClient client) : this(client, disposedByOwner: false) { }

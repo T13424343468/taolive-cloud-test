@@ -41,38 +41,14 @@ public class AvSyncClockTests
     }
 
     [Fact]
-    public void 锚定后随墙钟推进_旧沿不回拨()
-    {
-        // 新口径（趟 53054310905 根因修复）：音频沿只锚定不推钟——钟随墙钟走，
-        // 旧口径「音频沿推钟」撞整段喂入节奏，钟被拽到片段尾，整段视频帧被判迟帧丢弃
-        var clock = new AvSyncClock();
-        clock.OnAudio(90000);
-        clock.Advance(1000);
-        Assert.Equal(2.0, clock.NowSeconds);
-        clock.OnAudio(90000); // 旧沿不回拨（音频沿不再推钟）
-        Assert.Equal(2.0, clock.NowSeconds);
-    }
-
-    [Fact]
-    public void 未锚定_推进无效()
-    {
-        var clock = new AvSyncClock();
-        clock.Advance(1000);
-        Assert.Equal(FrameDecision.WaitAudio, clock.Judge(90000));   // 没锚就没钟（无账不放行）
-    }
-
-    [Fact]
-    public void 断流重锚_钟跳最新沿只进不退()
+    public void 音频沿推进_主钟只进不退()
     {
         var clock = new AvSyncClock();
         clock.OnAudio(90000);
-        clock.Advance(500);
-        Assert.False(clock.NeedsReanchor(90000 * 2));   // 超前 1.5 秒 < 阈值：不重锚
-        Assert.True(clock.NeedsReanchor(90000 * 10));   // 沿超前 9.5 秒=内容跳变
-        clock.Reanchor(90000 * 10);
-        Assert.Equal(10.0, clock.NowSeconds);
-        clock.Advance(1000);
-        Assert.Equal(11.0, clock.NowSeconds);
+        clock.OnAudio(180000);
+        Assert.Equal(2.0, clock.NowSeconds);
+        clock.OnAudio(90000); // 旧沿不回拨
+        Assert.Equal(2.0, clock.NowSeconds);
     }
 }
 
@@ -320,18 +296,16 @@ public class LiveKernelEngineTests
     [Fact]
     public void 统一闸_水满放行_首帧沿出画()
     {
-        // 分片跨度 5 秒 ≥ 起播闸 1200ms：Ready 沿放行；钟走到 3 秒后准点帧出画，首帧沿+音频闸门开
+        // 分片跨度 2 秒 ≥ 起播闸 1200ms：Ready 沿放行；下一段准点帧出画，首帧沿+音频闸门开
         var engine = MakeEngine();
         int firstFrames = 0;
         engine.FirstFramePainted += () => firstFrames++;
-        engine.FeedSegment(SegmentSpan(90000, 90000, 5000));
+        engine.FeedSegment(SegmentSpan(90000, 90000, 2000));
         Assert.Equal(LiveKernelState.Playing, engine.State);   // 水满放行
-        Assert.True(engine.AudioGateOpen);                     // 闸放行当拍锚点帧即出画（按钟节拍口径）
-        Assert.Equal(1, engine.PaintedFrames);
+        Assert.False(engine.AudioGateOpen);                    // 首帧未出，音频闸门还关着
 
-        engine.AdvanceClock(2000);                             // 钟走到 3 秒（水位 5000-2000 仍 Playing）
         engine.FeedSegment(Segment(90000 * 3, 90000 * 3));     // 准点帧
-        Assert.Equal(2, engine.PaintedFrames);
+        Assert.Equal(1, engine.PaintedFrames);
         Assert.True(engine.AudioGateOpen);
         Assert.Equal(1, firstFrames);
     }
@@ -405,73 +379,9 @@ public class LiveKernelEngineTests
         int ticks = 0;
         engine.FrameTick += () => ticks++;
         for (int i = 1; i <= 4; i++)
-        {
             engine.FeedSegment(Segment((ulong)(90000 * i), (ulong)(90000 * i)));
-            engine.AdvanceClock(1000);   // 按钟节拍：钟走到哪帧解到哪帧（新口径）
-        }
         Assert.Equal(4, engine.RenderedFrames);   // 全量账每帧都记
         Assert.InRange(ticks, 1, 4);              // 事件按 10Hz 拍合并
-    }
-
-    [Fact]
-    public void 按钟节拍_整段喂入逐帧出画不再幻灯片()
-    {
-        // 趟 53054310905 根因回归：整段喂入（音频先立钟）后，帧按钟节拍持续出画，
-        // 不再「整段只出最后 1 帧」的幻灯片（旧口径钟被拽到片段尾，整段帧全判迟帧丢弃）
-        var engine = MakeEngine();
-        var painted = new List<ulong>();
-        engine.OnFramePainted = f => painted.Add(f.Pts90k);
-
-        engine.FeedSegment(SegmentSpan(90000, 90000, 5000));   // 整段喂入：音频先立钟（锚 1 秒），水位 5 秒闸放行
-        Assert.Equal(1, engine.PaintedFrames);   // 锚点帧准点出画（旧口径钟被拽到片段尾，整段帧全判迟帧丢弃=幻灯片）
-        Assert.Equal(0, engine.DroppedFrames);
-
-        engine.AdvanceClock(2000);   // 钟走到 3 秒
-        engine.FeedSegment(SegmentSpan(90000 * 3, 90000 * 3, 0));   // 3 秒帧准点
-        Assert.Equal(2, engine.PaintedFrames);
-        Assert.Equal(0, engine.DroppedFrames);   // 全程零迟帧：钟不再跳变
-    }
-
-    [Fact]
-    public void 断流重锚_队头远超主钟钟追到队头()
-    {
-        // 断流恢复口径：内容跳变（队头沿远超主钟）→钟追到队头，旧帧交迟帧丢弃
-        var engine = MakeEngine();
-        engine.FeedSegment(SegmentSpan(90000, 90000, 5000));   // 起播（钟锚 1 秒）
-        Assert.Equal(LiveKernelState.Playing, engine.State);
-
-        engine.FeedSegment(SegmentSpan(90000 * 30, 90000 * 30, 0));   // 断流后内容跳到 30 秒
-        Assert.Equal(6.0, engine.Clock.NowSeconds);   // 先重锚到缓冲沿（最旧待解内容=6 秒缓冲音频）
-        engine.AdvanceClock(1000);                    // 钟走过缓冲沿：队头 30 秒远超主钟 → 追到队头
-        Assert.Equal(30.0, engine.Clock.NowSeconds);
-        Assert.Equal(LiveKernelState.Playing, engine.State);
-    }
-
-    [Fact]
-    public void 起播对齐_首解帧沿远超音频锚_钟重锚到首帧沿()
-    {
-        // 趟 vc123 探针实锤：GOP 中段起播，首解帧（IDR）沿=音频锚+5.36s——按钟喂 IDR 要等 ~5 秒，
-        // 真机 2 秒假活窗必死。起播抢喂找 IDR，首解帧沿重锚（对齐下一关键帧，沿前旧音频丢弃）
-        var backend = new MidJoinDecodeBackend { IdrPts90k = 90000 * 8 };
-        var engine = new LiveKernelEngine(backend);
-        engine.StartPlaybackWatermarkMs = 0;
-        var painted = new List<ulong>();
-        engine.OnFramePainted = f => painted.Add(f.Pts90k);
-
-        // 音频锚 1 秒；视频队头 1 秒（GOP 中段 P 帧，解不出），IDR 在 8 秒；音频拖到 9 秒撑水位
-        using var ms = new MemoryStream();
-        ms.Write(MakePat(0x1000));
-        ms.Write(MakePmt(0x101, 0x102));
-        ms.Write(MakePes(0x101, 90000, 64));            // 视频 1 秒：中段帧
-        ms.Write(MakePes(0x101, 90000 * 8, 64));        // 视频 8 秒：IDR
-        ms.Write(MakePes(0x102, 90000, 64));            // 音频 1 秒：锚
-        ms.Write(MakePes(0x102, 90000 * 9, 64));        // 音频 9 秒：撑水位
-        engine.FeedSegment(ms.ToArray());
-
-        engine.AdvanceClock(1000);   // 抢喂第二块（队头 8 秒+2 秒窗）：IDR 解出，钟重锚到 8 秒沿
-        Assert.Equal(8.0, engine.Clock.NowSeconds);   // 旧口径钟停在 2 秒等 IDR（真机 2 秒窗必死）
-        Assert.Equal(1, engine.PaintedFrames);        // IDR 帧当拍出画
-        Assert.Equal(90000L * 8, (long)painted[0]);
     }
 
     [Fact]
@@ -488,11 +398,11 @@ public class LiveKernelEngineTests
     public void 对准直播边_钟跳最新沿_旧帧按迟帧丢弃()
     {
         var engine = MakeEngine();
-        engine.FeedSegment(SegmentSpan(90000, 90000, 2000));   // 先起播（闸开，锚点帧当拍出画）
+        engine.FeedSegment(SegmentSpan(90000, 90000, 2000));   // 先起播（闸开）
         engine.AlignToLiveEdge(90000 * 10);                    // 直播边在 10 秒
         engine.FeedSegment(Segment(90000, 90000 * 10));        // 1 秒的旧帧迟 9 秒
         Assert.Equal(1, engine.DroppedFrames);
-        Assert.Equal(1, engine.PaintedFrames);   // 锚点帧已在起播沿出画
+        Assert.Equal(0, engine.PaintedFrames);
     }
 
     [Fact]
@@ -503,24 +413,6 @@ public class LiveKernelEngineTests
         engine.FeedSegment(Segment(90000, 90000));
         Assert.True(engine.HasReading);    // 上报后真读数（哪怕跨度 0）
     }
-}
-
-/// <summary>中段起播假解码后端：只解 IDR 沿（队头样本 ≥ IDR 沿才吐帧），中段样本零帧
-/// （真机 MediaCodec 中段切片口径，起播对齐回归用）。</summary>
-internal sealed class MidJoinDecodeBackend : IDecodeBackend
-{
-    public ulong IdrPts90k { get; set; }
-    public int AudioSampleRate => 48000;
-    public int AudioChannels => 2;
-
-    public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
-    {
-        if (samples.Count > 0 && samples[0].Pts90k >= IdrPts90k)
-            yield return new DecodedFrame(samples[0].Pts90k, 16, 9, new byte[] { 0xAA });
-    }
-
-    public IEnumerable<DecodedAudio> DecodeAudio(byte[] data, ulong firstPts90k) => Array.Empty<DecodedAudio>();
-    public void Dispose() { }
 }
 
 /// <summary>按请求 PTS 吐帧的假解码后端：喂哪段的 PTS 就吐哪帧（机制账单测口径）。</summary>

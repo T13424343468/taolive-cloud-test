@@ -86,9 +86,7 @@ public static class AuraWiring
                 int dh = landscape ? DeviceCaps.ScreenShortSide : DeviceCaps.ScreenLongSide;
                 AuraVideoEngine.SetDisplayTarget(dw, dh, DeviceCaps.RefreshRate);
             }
-            // 默认开（vc132 恢复，老板令「全量ok出画，引擎全程在链上」）：引擎路径黑屏根因已定案
-            // （vc130 手机探针+vc132 出口锁8bit定案=10bit EGL 窗口面合成器不合成），
-            // vc132 出口面锁 8bit 实证路径，引擎恢复默认在链上。
+            // 默认开 + 上岗证门放行（老板 2026-12-04 令全线默认开）
             AuraVideoEngine.Certified = true;
             Enabled = prefs.GetBoolean(PrefKey, true);
             // 引擎总闸启动同步（2026-12-04 真机实锤 SM8850，电视端同步手机修）：HdrEnabled 只在

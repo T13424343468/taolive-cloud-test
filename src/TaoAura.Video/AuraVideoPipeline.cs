@@ -291,7 +291,6 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                                        // 自毁窗口面且永不重建（首帧后黑屏根因，真机 vc164 实锤）
     private readonly object _faceLock = new();
     private Surface? _target;          // 当前输出面
-    private bool _sameFaceRebuildLogged; // vc129 一次性账：同号面强制重建首沿落账（孤儿面修复在班凭证，不刷屏）
     private volatile bool _disposed;
     private volatile bool _failed;     // 渲染线程失活旗（B15）：内核据此摘引擎真降级直出
     private bool _initOk;
@@ -427,16 +426,6 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
     // 8 Gen3 实锤选不上（位深择路=10bit），不赌驱动；源本 SDR 8bit，中间 8bit 无精度损失。
     private int _hdrMidTex, _hdrMidFbo, _hdrMidW, _hdrMidH;
     private bool _pqExtDisp, _pqExtCli; // PQ 扩展两口落账（判档定位取证点）
-
-    // vc127 黑屏取证与自愈（vc126 真机实锤：引擎在班、超分在跑、首帧出画沿已发，屏仍全黑——
-    // 病灶锁在「GL 画到出口面」到「屏合成」之间，两嫌：①SDR→PQ 转换链真机画全黑（2026-12-20 新链，
-    // 末代好版 vc26 无此链）；②PQ 面屏端合成不出。修法=出口读回小样自愈：真出画沿每 300ms 读回
-    // 16x16 中心小样，连续 5 拍全黑（内容在流）→HDR 面在班即降回 SDR 面（vc26 实证路径）自愈；
-    // SDR 面仍全黑=坐实 GL 产出路径病（OES 采样/栅栏），落账定病根不瞎猜。
-    private bool _hdrOutBlocked;         // HDR 出口读回全黑实锤旗：真=降 SDR 面不再回 HDR
-    private int _hdrBlackVotes;          // 连续全黑票数（非黑清零）
-    private long _hdrCheckLastMs = -1;   // 上次读回时刻（-1=未查过，首帧即查）
-    private bool _outAlphaLogged;        // vc130：出口 alpha 取证一次性账（防刷屏）
 
     // —— 设备自适应批（2026-12-08 老板令「所有依赖设备能力的都自适应」）——
 
@@ -921,24 +910,12 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                     _pendingTarget = null;
                     _pendingDirty = false;
                 }
-                // vc129 换面孤儿面修复（老板令）：faceDirty 即重建，同对象也重建。
-                // 病根：换台沿系统重建原生窗口（真机实锤 1264x711→716），旧 EGL 窗出面成孤儿——
-                // GL 内容非黑、SwapBuffers 成功、屏上黑（vc126/127/128 实锤）；同对象短路=引擎继续往死面画。
-                // vc166 刀①语义不动：_pendingDirty 只在显式请求（SetOutputSurface/构造）时为真，
-                // 无请求仍不动面；摘面(null)路径行为不变（RecreateOutSurface(null) 照旧销面）。
-                if (faceDirty)
+                if (faceDirty && !ReferenceEquals(pending, _target))
                 {
                     if (_bypassActive)
                         BypassSwitch?.Invoke(pending); // 旁路期换面：解码器直切新面（EGL 面已让出，不重建）
                     else
-                    {
-                        if (ReferenceEquals(pending, _target) && !_sameFaceRebuildLogged)
-                        {
-                            _sameFaceRebuildLogged = true; // 一次性账：同号面强制重建在班凭证（不刷屏）
-                            AuraLog.Info("[Aura] 换面沿同号面强制重建出口面（孤儿面修复在班）");
-                        }
                         RecreateOutSurface(pending);
-                    }
                     _target = pending;
                 }
 
@@ -946,8 +923,7 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                 // SDR→HDR 全源常开（2026-12-20 老板令「所有源先走SDR转HDR，再按设备能力走档位优化；包括原质也要走SDR转HDR」）：
                 // 源质档同样出真 HDR 面（前提：驱动支持 PQ 输出 + 判档真 HDR 屏）；PQ 编码开关跟面走，加工照旧全关。
                 bool wantHdr = _hdrOutSupported
-                    && AuraVideoEngine.HdrScreenDetected
-                    && !_hdrOutBlocked;   // vc127：出口读回全黑实锤=降 SDR 面自愈，不再回 HDR
+                    && AuraVideoEngine.HdrScreenDetected;
                 if (wantHdr != _hdrOutActive && _target is not null && ConfirmToggle(0, wantHdr, _hdrOutActive))
                 {
                     _hdrOutActive = wantHdr;
@@ -1284,22 +1260,37 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 真机驱动上窗口面创建失败/挂起（挂起=渲染线程卡死在首个窗口面，SurfaceTexture 无人消费，
         // 解码器输出队列堵死=零帧根因；模拟器 SwiftShader 宽容验不出，云测档位盲区）。
         // 统计 pbuffer 与输出窗口面共用一个双能力配置，两端都合法。
-        // vc132 出口面锁 8bit（黑屏根因定案，老板令「全量ok出画，不许关这关那」）：
-        // 病根=⑫三级择路在旗舰驱动上选中 10bit（RGBA1010102）配置建窗口面——真机证据链全对上：
-        // ①老板机（Adreno 750）每轮日志只有「16F 无配置降级」一行=10bit 配置必中，窗口面全程 10bit；
-        // ②引擎出口读回内容好（vc130 alpha峰值=255）、SwapBuffers 成功、每秒 38 拍，屏上纯黑=
-        //   合成器不合成 10bit 窗口面缓冲（GL 内容非黑、上屏纯黑，vc126-130 五包实锤）；
-        // ③直出包（vc125，解码原生窗口 API，不经 EGL）同面同机出画实锤；
-        // ④引擎历史出画设备（TCL 50V8G、云机 SwiftShader）全部无 16F/10bit 配置=落 8bit。
-        // 处置：出口面只认 8bit 实证路径（历史全出画配置），16F/10bit 择路整段退役；
-        // 位深升级待出口面在真机实证出画后另议。中间纹理精度随 _eglFloatExt=false 落 8bit（同历史实证口径）。
+        // ⑫10-bit 输出三级择路（2026-12-08 老板令「拉到最高、设备自适应」）：逐级探测逐级验证——
+        // ① RGBA16F（16bit 半浮点，需 EGL_EXT_pixel_format_float 扩展，旗舰芯片驱动暴露）→
+        // ② RGBA1010102（10bit 整数，主流手机 OLED 与电视面板硬件位深）→
+        // ③ RGBA8（全设备保底）。
+        // EGL 分量尺寸为最小匹配条件，低级配置不满足高级下限=天然不误选；浮点配置须显式带分量类型属性，
+        // 不带该属性时驱动不返回浮点配置（10bit 级天然隔离，不会误选 16F）。
+        // 每级「配置→上下文→统计 pbuffer」全链验证，任一环失败销毁半成品降下一级，不挡播放。
         var configs = new EGLConfig[1];
         int[] num = new int[1];
+        // 浮点扩展是 EGL 客户端扩展：正规查询口在 EGL_NO_DISPLAY 的客户扩展串，部分驱动不把它
+        // 重复进显示扩展串（骁龙8 Gen3 真机实锤：显示串无此串被误判中低端档锁 8bit）。两口都查，任一命中即算。
+        var extStr = EGL14.EglQueryString(_dpy, EglExtensions);
+        string? clientExt = null;
+        try { clientExt = EGL14.EglQueryString(EGL14.EglNoDisplay, EglExtensions); } catch { }
+        bool dispHas = !string.IsNullOrEmpty(extStr) && extStr.Contains("EGL_EXT_pixel_format_float", StringComparison.Ordinal);
+        bool cliHas = !string.IsNullOrEmpty(clientExt) && clientExt.Contains("EGL_EXT_pixel_format_float", StringComparison.Ordinal);
+        bool floatExt = dispHas || cliHas;
+        int[] tier16F = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglColorComponentType, EglColorComponentTypeFloat, EglRedSize, 16, EglGreenSize, 16, EglBlueSize, 16, EglNone };
+        int[] tier10 = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglRedSize, 10, EglGreenSize, 10, EglBlueSize, 10, EglAlphaSize, 2, EglNone };
         int[] tier8 = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglNone };
-        var tiers = new[] { tier8 };
-        // vc41 真机崩溃修复（2026-12-20 19:49 8 Gen3 实锤 Arg_IndexOutOfRangeException）：名字数组
-        // 必须与 tiers 恒等长（历史教训：tiers 裁名不裁=索引越界整体崩）。锁 8bit 后恒 1 项。
-        var tierNames = new[] { "8bit" };
+        // 2026-12-15 晚老板令「按设备档锁，性能最好口径」：GPU 单链中低端档（无浮点扩展，TCL 50V8G 档）
+        // 跳过 16F/10bit 直接锁 8bit 输出（10bit 中间链带宽照翻倍，性能不划算）；
+        // 旗舰（浮点扩展可用）保持三级择路现状，画质不白丢。NPU 网络超分路径落码前全设备走 GPU 链，按浮点扩展分档。
+        // 骁龙8 Gen3 真机实锤（2026-12-20）：显示串/客户串都无 EGL_EXT_pixel_format_float，扩展串当档位闸
+        // 会把旗舰误锁 8bit。改能力探测：三级全试，配置选不上自然降级——驱动有没有 16F/10bit 配置，
+        // 试一把就知道，比扩展串旁证准。TCL 50V8G 档无此配置，照样落 8bit，12-15 按档锁令意图不变。
+        var tiers = new[] { tier16F, tier10, tier8 };
+        // vc41 真机崩溃修复（2026-12-20 19:49 8 Gen3 实锤 Arg_IndexOutOfRangeException）：98e7f987 改三级
+        // 全试后 tiers 恒 3 项，名字数组却按 floatExt 裁成 1 项——第二级取 tierNames[1] 越界，InitGl 整体
+        // 崩溃降级直出。名字必须与 tiers 恒等长（探测口径=三级全试，配置选不上自然降级，名字照实报）。
+        var tierNames = new[] { "16F", "10bit", "8bit" };
 
 
         int[] ctxAttribs = { EglContextClientVersion, 3, EglNone };
@@ -1386,15 +1377,9 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 同机浮点扩展前科——骁龙驱动不把扩展重复进显示串，显示串+客户串任一命中即算，不再单口误判。
         string? clientExtPq = null;
         try { clientExtPq = EGL14.EglQueryString(EGL14.EglNoDisplay, EglExtensions); } catch { }
-        string? dispExtPq = null;
-        try { dispExtPq = EGL14.EglQueryString(_dpy, EglExtensions); } catch { }
-        bool pqDisp = !string.IsNullOrEmpty(dispExtPq) && dispExtPq.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
+        bool pqDisp = !string.IsNullOrEmpty(extStr) && extStr.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
         bool pqCli = !string.IsNullOrEmpty(clientExtPq) && clientExtPq.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
-        // vc127 真机实锤收口（vc126/127 黑屏定案）：出口读回账连续查得「画出去的内容非黑」（无全黑票），
-        // 屏仍全黑=GL 画对了、屏不合成 PQ 面——8 Gen3（Adreno 750）显示串报 PQ 扩展、客户串没有，
-        // 单凭显示串开 PQ 面屏端不认。原「任一命中即算」口径（Ace 5 单口实锤）在本机翻车，收紧为
-        // 两口全有才开 HDR 面（缺口=SDR 面出画，vc26~vc47 实证路径）；Ace 5 类单口机降 SDR 画质不丢画。
-        _hdrOutSupported = pqDisp && pqCli;
+        if (pqDisp || pqCli) _hdrOutSupported = true;
         _pqExtDisp = pqDisp; _pqExtCli = pqCli;
         // HDR 通路落账一行（2026-12-20 老板令「切了HDR还是直出」定位盲区）：HDR输出支持+两项探测值，
         // 启动打一次。老板 12-20 撤过未令的判档日志，本行系 HDR 档定位专项、经老板选路「补判档日志定位」批准。
@@ -2094,10 +2079,8 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         if (EGL14.EglQuerySurface(_dpy, _outSurface, EglWidth, _outWq, 0) && _outWq[0] > 0) _outW = _outWq[0];
         if (EGL14.EglQuerySurface(_dpy, _outSurface, EglHeight, _outHq, 0) && _outHq[0] > 0) _outH = _outHq[0];
         GLES20.GlViewport(0, 0, _outW, _outH);
-        GLES20.GlDisable(GLES20.GlBlend); // vc130 出口不透明化：帧四边形禁混合整面覆写（水印自开自关不受影响），防混合态残留把 A 通道洗成 0
         DrawFrame(fxPath, tex);
         _watermark.Draw(_outW, _outH); // 起播水印叠画在正片之后、上屏之前（3 秒自动消失，异常退场不挡播放）
-        VerifyOutNotBlack(); // vc127：出口读回自愈账（HDR 面全黑降 SDR；SDR 面全黑落账定病根）
         if (!EGL14.EglSwapBuffers(_dpy, _outSurface))
         {
             MarkEglFailure("SwapBuffers");
@@ -2121,59 +2104,6 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         AuraVideoEngine.NoteFirstFrameOnScreen(); // 首帧上屏信号（12-05 音画同出令：音频闸门据此放行）
     }
 
-    /// <summary>vc127 出口读回自愈账：真出画沿每 300ms 读回出口面中心 16x16 小样（1KB，同步读开销可忽略）。
-    /// 连续 5 拍全黑（内容在流=真帧沿在推进）→HDR 面在班即降回 SDR 面（vc26 实证路径）自愈；
-    /// SDR 面仍全黑=坐实 GL 产出路径病（OES 采样/栅栏/转换链），落账定病根不瞎猜。
-    /// 读回读的是 GL 画出去的内容，屏端合成好坏不在此账——全黑=GL 就没画出东西，这一刀先定生死。</summary>
-    private void VerifyOutNotBlack()
-    {
-        if (_bypassActive) return; // 旁路期解码直出屏，GL 出口不在班
-        var now = Environment.TickCount64;
-        if (_hdrCheckLastMs >= 0 && now - _hdrCheckLastMs < 300) return;   // ~300ms 一查
-        _hdrCheckLastMs = now;
-        try
-        {
-            const int n = 16;
-            using var bb = Java.Nio.ByteBuffer.AllocateDirect(n * n * 4);
-            GLES20.GlReadPixels((_outW - n) / 2, (_outH - n) / 2, n, n, GLES20.GlRgba, GLES20.GlUnsignedByte, bb);
-            byte max = 0, maxA = 0;
-            for (int i = 0; i < n * n * 4; i++)
-            {
-                byte b = (byte)(bb.Get(i) & 0xff);
-                if (b > max) max = b;
-                if ((i & 3) == 3 && b > maxA) maxA = b; // 每 4 字节一组的 A 通道峰值（vc130 不透明化取证）
-            }
-            if (!_outAlphaLogged)
-            {
-                _outAlphaLogged = true;
-                AuraLog.Sink?.Invoke($"[Aura] 出口读回 alpha峰值={maxA}（vc130 不透明化取证，一次性账）");
-                if (max > 0 && maxA == 0)
-                    AuraLog.Sink?.Invoke("[Aura] 出口内容透明度=0 实锤：RGB 有内容但全透明，合成器当透明层丢弃=黑屏病根（vc130 取证）");
-            }
-            if (max == 0)
-            {
-                _hdrBlackVotes++;
-                if (_hdrBlackVotes == 1)
-                    AuraLog.Sink?.Invoke($"[Aura] 出口读回全黑首票：面={(_hdrOutActive ? "HDR" : "SDR")} {_outW}x{_outH}（vc127 取证点，连续 5 票降面/定病根）");
-                if (_hdrBlackVotes >= 5)
-                {
-                    if (_hdrOutActive)
-                    {
-                        _hdrOutBlocked = true;   // 下拍 wantHdr=false 自动重建 SDR 面（vc26 实证路径）
-                        AuraLog.Sink?.Invoke("[Aura] HDR出口连续全黑实锤 → 降回SDR面自愈（vc127：PQ转换链/合成嫌疑坐实，SDR面继续取证）");
-                    }
-                    else
-                    {
-                        _hdrBlackVotes = 0;   // SDR 面也全黑：票数清零防刷屏，病根=GL 产出路径，账已立
-                        AuraLog.Sink?.Invoke("[Aura] SDR面出口仍连续全黑 → 坐实GL产出路径病（OES采样/栅栏/转换链），非面之罪（vc127 定病根账）");
-                    }
-                }
-            }
-            else _hdrBlackVotes = 0;   // 出口有内容：清票
-        }
-        catch { /* 读回失败不挡渲染：账断下拍再查 */ }
-    }
-
     /// <summary>画一帧到当前出口：fxPath=true 走 2D 纹理（加工/合成输出，恒等矩阵——翻转已在第一遍处理），
     /// false 走原 OES 直渲（站关=零差异零开销）。</summary>
     private void DrawFrame(bool fxPath, int fxTex)
@@ -2189,12 +2119,9 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 直出（无映射语义）统一走统计直通一段上屏（真机反复实证出画），两段管与 OES 全链退役。
         if (!fxPath)
         {
-            // vc130 插帧上场（老板死命令「插帧真出画」）：SDR 源同样走加工/插帧链——撤 12-13
-            // 「SDR 面 SDR 源一段直出零开销」省算力捷径（真机实锤该捷径下插帧/超分零参与：
-            // vc128/129 站账「超分0步 插帧0帧」）。老板现验收口径优先，覆盖旧令。
-            // 链路与 HDR 面同构（OES→统计直通中间2D→超分→Output2D），SDR 输出编码 uHdrOut=0
-            //（uniform 跟 _hdrOutActive 走，SDR 面 sRGB 电平域，不碰 PQ）。
-            if (_fxProgram != 0)
+            // HDR 输出面在班时走两段管（OES→统计直通中间 2D→Output2D 全链）：
+            // PQ 编码头只在链上存在，一段直出无编码语义；SDR 面 SDR 源维持一段直出零开销（12-13 令）。
+            if (_hdrOutActive && _fxProgram != 0)
             {
                 if (UpscaleDue)
                 {

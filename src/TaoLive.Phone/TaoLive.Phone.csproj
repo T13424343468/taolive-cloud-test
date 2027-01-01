@@ -29,7 +29,12 @@
          设备腿=AndroidSegmentCodec（MediaCodec 硬解硬编+托管 TS 复用）+CPU 腿先行（NPU 腿适配后置）；
          站取流带装载头（UA/Referer 同身份）；校准账落 files 暖启动；异常路径堵挂死（编解码看门狗+预算熔断）；
          版本接流水 113→114 -->
-    <ApplicationVersion>132</ApplicationVersion>
+    <!-- vc134（定版接线还原批）：引擎管线逐字对照插帧线定版（真机实证出画接线）整文件还原，
+         vc127/129/130/132 探针期补丁（同号面强制重建/HDR黑自愈/出口不透明化/8bit锁）随还原退场；
+         换面沿 queueBuffer -22 病根=同号面强制重建在挂面守卫周期补挂下反复拆建 EGL 窗出面
+         （freeAllBuffers while dequeued→slot not owned→-22），定版语义（同对象不动面）还原即根修。
+         解码器四缺陷修复（趟53032664773实锤）在班。版本接流水 123→134 -->
+    <ApplicationVersion>134</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>

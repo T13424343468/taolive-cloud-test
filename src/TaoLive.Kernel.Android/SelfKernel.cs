@@ -75,9 +75,6 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
     private BufferConfig _bufferConfig = new();
     private KernelState _state = KernelState.Idle;
     private volatile bool _paused;
-    private long _loadStartMs;                 // 装载起点（首片/首帧遥测锚）
-    private bool _firstSegmentLogged;          // 首片到手遥测（每装载一次）
-    private bool _firstFrameLogged;            // 首帧出画遥测（每装载一次）
     private System.Threading.Channels.Channel<HlsSegment> _pendingSegments =
         System.Threading.Channels.Channel.CreateUnbounded<HlsSegment>(new()
             { SingleReader = true, SingleWriter = true });
@@ -104,9 +101,6 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         _headers = headers;
         SetState(KernelState.Buffering);
         Trace($"[自研内核] 装载：{url}");
-        _loadStartMs = Environment.TickCount64;   // 首片/首帧遥测锚（装载沿起算）
-        _firstSegmentLogged = false;
-        _firstFrameLogged = false;
 
         _source = new HttpStreamSource();
         if (headers is { Count: > 0 })
@@ -129,30 +123,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         _engine.StartPlaybackWatermarkMs = _bufferConfig.StartPlaybackWatermarkMs;
         _engine.MaxBufferMs = _bufferConfig.MaxBufferMs <= 0 ? 120_000 : _bufferConfig.MaxBufferMs;
         _engine.FrameTick += () => RaiseFrameTick(DateTimeOffset.UtcNow);
-        _engine.FirstFramePainted += () =>
-        {
-            if (!_firstFrameLogged)
-            {
-                _firstFrameLogged = true;
-                Trace($"[自研内核] 首帧出画（装载后{Environment.TickCount64 - _loadStartMs}ms）");   // 泵遥测补盲：真机日志从此能定位首帧卡点
-            }
-            RaiseFirstFrame();
-        };
-        _engine.VideoStreamTypeDetected += streamType =>
-        {
-            var backend = _backend;
-            if (backend is null) return;
-            var mime = streamType switch
-            {
-                0x24 => "video/hevc",   // PMT 流类型接线（0x1B=H.264，0x24=HEVC）：旧口径硬编码 avc，HEVC 流静默零帧
-                _ => "video/avc",
-            };
-            if (!string.Equals(mime, backend.VideoMimeType, StringComparison.Ordinal))
-            {
-                backend.VideoMimeType = mime;
-                Trace($"[自研内核] 视频流类型 0x{streamType:X2} → {mime}（PMT 接线）");
-            }
-        };
+        _engine.FirstFramePainted += () => RaiseFirstFrame();
         _engine.OnFramePainted += frame => RaiseVideoSize(frame.Width, frame.Height);
         _engine.OnAudioPcm += pcm => _audio?.Enqueue(pcm);
         _engine.StateChanged += _ => RaiseBufferingSnapshot();
@@ -228,7 +199,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         if (_surface is null) return Task.CompletedTask;
         if (_engineSink is not null) { try { _engineSink.SetOutputSurface(_surface); } catch { } }
         else _backend?.SetSurface(_surface);
-        Trace($"[自研内核] 挂面完成：面句柄=0x{_surfaceHandle:x} 有效={_surface.IsValid} 直出={_engineSink is null}");   // vc125 面身份账：屏黑先对壳层同号面
+        Trace("[自研内核] 挂面完成");
         return Task.CompletedTask;
     }
 
@@ -343,27 +314,17 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         while ((read = await _source.ReadAsync(chunk, 0, chunk.Length, ct).ConfigureAwait(false)) > 0)
             ms.Write(chunk, 0, read);
         _source.Close();
-        if (!_firstSegmentLogged)
-        {
-            _firstSegmentLogged = true;
-            Trace($"[自研内核] 首片到手（{Environment.TickCount64 - _loadStartMs}ms，{ms.Length / 1024}KB）");   // 泵遥测补盲：真机日志从此能定位首片下载卡点
-        }
         _engine.FeedSegment(ms.ToArray());
         RaiseSegmentLoaded();   // 逐片爬升脉冲（老板 2026-12-02 令口径）
     }
 
     // —— 钟：消费存货 + 水位上报 ——————————————————————————————————————
-    // 拍距 20ms（趟 vc123 探针实锤）：迟帧线 40ms < 旧拍距 100ms，早帧在两拍之间从
-    // 「等」直接跌进「迟」被判丢（出画率仅 ~27% 幻灯片）；20ms 拍距下帧的 diff 穿过
-    // 出画窗（迟线 40ms+早线 12ms=52ms）至少判 2 次，出画节拍对齐帧率。
     private async Task ClockLoopAsync(CancellationToken ct)
     {
         long lastMs = Environment.TickCount64;
-        bool faultLogged = false;   // 异常落账只打一次（趟 vc124 无声实锤：钟循环无守卫，解码异常
-                                    // 静默杀死 Task.Run=钟冻结=音频到期线冻结无声、视频停摆）
         while (!ct.IsCancellationRequested)
         {
-            await Task.Delay(20, ct).ConfigureAwait(false);
+            await Task.Delay(100, ct).ConfigureAwait(false);
             var engine = _engine;
             if (engine is null) continue;
             long nowMs = Environment.TickCount64;
@@ -371,18 +332,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
             lastMs = nowMs;
             if (!_paused)
             {
-                try
-                {
-                    engine.AdvanceClock(elapsed);
-                }
-                catch (Exception ex)
-                {
-                    if (!faultLogged)
-                    {
-                        faultLogged = true;
-                        Trace($"[自研内核] 钟拍异常（首次，循环继续）：{ex.GetType().Name} {ex.Message}");
-                    }
-                }
+                engine.AdvanceClock(elapsed);
                 BufferLevelSink?.Invoke(engine.BufferedMs);   // 水位读数灌引擎（壳层实时对拍口径）
                 RaiseBufferingSnapshot();
             }
@@ -449,11 +399,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
 
         public void Enqueue(DecodedAudio pcm)
         {
-            if (_writer is null)
-            {
-                Trace($"[自研内核] 音频首块入队（{pcm.Pcm.Length} 短帧）→ 建出口");   // vc124 音频落账：无声先看这段在不在
-                Start(pcm);
-            }
+            if (_writer is null) Start(pcm);
             _queue.TryAdd(pcm);   // 满=直播弃旧不积压（TryAdd 失败即弃）
         }
 
@@ -479,9 +425,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
                     .SetTransferMode(AudioTrackMode.Stream)
                     .SetBufferSizeInBytes(rate * channels * 2 / 4)   // 250ms 环
                     .Build();
-                Trace($"[自研内核] 音频出口建立：state={_track?.State} rate={rate} ch={channels}");   // vc124 音频落账：建失败/未初始化在这现形
                 _track?.Play();
-                Trace($"[自研内核] 音频出口播放态：{_track?.PlayState}");   // vc124 音频落账：Play 后核对，防静默不起播
             }
             catch (Exception ex)
             {
@@ -491,8 +435,6 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
             _writer = Task.Run(() => WriteLoop(_cts.Token));
         }
 
-        private long _blocks;   // vc124 音频落账：写出块计数（首块与错误现形用）
-
         private void WriteLoop(CancellationToken ct)
         {
             foreach (var pcm in _queue.GetConsumingEnumerable(ct))
@@ -501,14 +443,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
                 if (track is null) continue;
                 var bytes = new byte[pcm.Pcm.Length * 2];
                 System.Buffer.BlockCopy(pcm.Pcm, 0, bytes, 0, bytes.Length);
-                try
-                {
-                    var written = track.Write(bytes, 0, bytes.Length);
-                    _blocks++;
-                    if (_blocks == 1) Trace($"[自研内核] 音频首块写出：{written}B state={track.State}");   // vc124 音频落账
-                    else if (written < 0) Trace($"[自研内核] 音频写出错误码：{written}（块{_blocks}）");   // vc124 音频落账：负数错误码不再静默吞
-                    else if (_blocks % 375 == 0) Trace($"[自研内核] 音频写出块{_blocks}");   // vc124 音频落账：约15秒一拍心跳
-                }
+                try { track.Write(bytes, 0, bytes.Length); }
                 catch (Exception ex) { Trace($"[自研内核] 音频写出失败：{ex.Message}"); }
             }
         }

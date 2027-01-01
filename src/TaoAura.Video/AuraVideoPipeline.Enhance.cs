@@ -219,23 +219,10 @@ internal sealed partial class AuraVideoPipeline
     private readonly long[] _ringCaptMs = new long[InterpRingSlots];
     private readonly float[] _ringScore = new float[InterpRingSlots];
 
-    // vc130 插帧闸取证（老板令「插帧真出画」）：vc128/129 真机站账插帧零产出且全程无插帧链日志=
-    // 采集在第一道闸就被静默弹回，病根藏在哪个判据无从知晓。闸未过落一次性全量账，下轮日志一锤定音。
-    private bool _interpGateLogged;
-    private void LogInterpGateOnce()
-    {
-        if (_interpGateLogged) return;
-        _interpGateLogged = true;
-        AuraLog.Sink?.Invoke(
-            $"[Aura] 插帧采集闸未过（vc130 取证）：MEMC腿={UseMemcBackend} 批插开关={AuraVideoEngine.BatchInterpEnabled} " +
-            $"关链={_interpChainOff} 源={_fxW}x{_fxH} 刷新率={AuraVideoEngine.DisplayRefresh}Hz " +
-            $"插帧后端={AuraVideoEngine.InterpBackend}（一次性账，闸过沿不再报）");
-    }
-
     private bool CollectInterpCapture(long ptsNs = 0)
     {
         if (UseMemcBackend) return CollectMemcCapture(ptsNs);
-        if (!InterpChainActive) { LogInterpGateOnce(); return false; }
+        if (!InterpChainActive) return false;
         // vc87 判活降级（老板令 2026-12-26「变化帧/运动帧判定只作为排序 优先插，不限制插帧数」）：
         // 静止段判活闸整道撤除——变化分只随槽记账（_ringScore）供排序/占拍用，不再拦采集。
         // 采集节奏仍由水位闸＋每秒预算管（算力账，非运动判定），vc54 省活诉求由采集侧预算承担。
@@ -390,7 +377,7 @@ internal sealed partial class AuraVideoPipeline
     /// 异常只关链不挡播放（方案稿 08 节降级矩阵口径）。</summary>
     private bool CollectMemcCapture(long ptsNs)
     {
-        if (!MemcChainActive) { LogInterpGateOnce(); return false; }
+        if (!MemcChainActive) return false;
         // vc96 刀1（一秒一插一结算·整链收账）：秒界整链结算——采集环、SAD 基线、ME 在飞账、读回缓冲、
         // 贴屏账五笔整链账不跨秒，算的永远是正播源的水（vc95 刀1 只落了分配账，此处补齐整链）。
         long settleSec = Environment.TickCount64 / 1000;

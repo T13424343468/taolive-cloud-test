@@ -285,17 +285,9 @@ jobs:
           # 起播确认闸：轮询 logcat 等首帧账行，上限 5 分钟；等不到立刻收证据 fail 不跑满
           # 趟53039753187实锤：自研内核接线后旧账行「[首帧] 上屏」退场，现役账行=「[起播流畅] 首帧到平稳」
           # （MainActivity.cs:485），闸口径两账行通吃防再脱节
-          # 趟53046283830实锤：「[起播流畅] 首帧到平稳」只在首帧满 20 秒且无疑点游程才落账
-          # （日志瘦身令：正常起播不落账），云机 SwiftShader 软渲染 P95 恒超 250ms → 疑点游程
-          # 永不断 → 该账行永远不出，闸空等 5 分钟误判 NOT_PLAYING（logcat 实锤画面已出画在渲染）。
-          # 加认「[画面平稳]」（MainActivity.cs:601，只在真出帧渲染后才落账，疑似卡顿变体也算出画）
-          # 趟53098964284实锤（vc131 电视）：云机帧间隔 P95 未过 750ms 疑点线 → [画面平稳] 也不落
-          # （StallSuspicion=P95>250*3），正常播放零账行，闸空等 5 分钟误判 NOT_PLAYING——logcat 实锤
-          # 内核 06:19:32 首帧出画+帧持续渲染（EGL 帧统计/解码缓冲池在动）。加认内核首帧账行
-          # 「[自研内核] 首帧出画」（SelfKernel.cs:137，每装载一次必落，不受日志瘦身令影响）
           FIRST=0
           for i in $(seq 1 30); do
-            if timeout 60 adb logcat -d 2>/dev/null | grep -qE "\[首帧\] 上屏|\[起播流畅\] 首帧到平稳|\[画面平稳\]|\[自研内核\] 首帧出画"; then FIRST=1; echo "FIRST_FRAME at poll$i"; break; fi
+            if timeout 60 adb logcat -d 2>/dev/null | grep -qE "\[首帧\] 上屏|\[起播流畅\] 首帧到平稳"; then FIRST=1; echo "FIRST_FRAME at poll$i"; break; fi
             timeout 15 adb get-state > /dev/null 2>&1 || { echo "EMULATOR_DEAD_DURING_WAIT"; timeout 60 adb logcat -d > logcat-nofirst.txt || true; bash .github/emulator-postmortem.sh; 
             [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于等首帧，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
             sleep 10
@@ -309,22 +301,16 @@ jobs:
             timeout 30 adb pull /sdcard/nofirst.png nofirst.png || true
             exit 1
           fi
-          # 出画实锤截图（老板令：截图亲看才算过）：闸过即拍——趟53101162312实锤，插帧阶段在播时
-          # 不拍截图，收班杀流后截图步骤只能拍到「正在连接」尸体，绿跑零出画实证
-          sleep 15
-          ash screencap -p /sdcard/playing.png && timeout 30 adb pull /sdcard/playing.png interp-playing.png || true
           # 观察窗 4 分钟：qemu 存活每 30 秒一查，死了立刻 fail 不留假绿
           for i in $(seq 1 8); do
             sleep 30
             timeout 15 adb get-state > /dev/null 2>&1 || { timeout 60 adb logcat -d > logcat-interp.txt || true; echo "EMULATOR_DEAD_DURING_WATCH"; bash .github/emulator-postmortem.sh; 
               [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于观察窗，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
             echo "watch$i: alive"
-            if [ $i -eq 4 ]; then ash screencap -p /sdcard/playing.png && timeout 30 adb pull /sdcard/playing.png interp-playing-mid.png || true; fi
           done
           timeout 60 adb logcat -d > logcat-interp.txt || true
           [ -s logcat-interp.txt ] || { [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; }
-          # 不杀流（趟53101162312实锤）：后面的截图步骤重启 App 时测试流还活着，launch-60s 等
-          # 截图才能拍到测试流真画面；流随 job 收班自然退场
+          kill $FFMPEG_PID 2>/dev/null || true
           python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true
           echo "===== 插帧专项对账表 ====="
           cat 对账表-interp.md
@@ -357,9 +343,6 @@ jobs:
           ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png switch-back-30s.png || true
           sleep 60
           ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png launch-240s.png || true
-          # vc133 云机黑屏取证（老板令）：合成器图层全量 dump——SurfaceView 层在不在、可见区/透明区、窗口盖面与否
-          ash "dumpsys SurfaceFlinger" > sf-dump.txt || echo "NO_SF_DUMP" > sf-dump.txt
-          ash "dumpsys window windows" > win-dump.txt || echo "NO_WIN_DUMP" > win-dump.txt
           ash "dumpsys activity processes | grep -i taolive.tv | head -20" > proc-info.txt || true
           ash "ps -A | grep taolive" > proc-ps.txt || true
           ash "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
@@ -434,7 +417,6 @@ jobs:
         with:
           name: taolive-next-tv-evidence
           path: |
-            interp-playing*.png
             launch-*.png
             switch-*.png
             page-*.png
@@ -447,7 +429,5 @@ jobs:
             dropbox.txt
             dropbox-5min.txt
             dropbox-taolive-count.txt
-            sf-dump.txt
-            win-dump.txt
             emulator.log
           if-no-files-found: warn

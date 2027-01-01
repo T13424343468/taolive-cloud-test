@@ -67,16 +67,6 @@ public partial class MainActivity : Activity
     private readonly Handler _main = new(Looper.MainLooper!);
     private bool _onPlayerPage;
     private static bool _surfaceAttachConfirmed; // 挂面守卫：本台输出面已确认出画（帧节拍/首帧沿置真，换台/换面清零；账随内核走，新壳对账置假待新面确认）
-    /// <summary>vc133 云机黑屏探针：模拟器指纹判定（云机 x86_64 镜像 sdk_gphone/ranchu 家族）。
-    /// 真机用户指纹不含这些串恒 false，行为零变化；仅云机把视频面置顶做窗口盖面 A/B。</summary>
-    private static bool IsEmulatorFingerprint()
-    {
-        var fp = Build.Fingerprint ?? string.Empty;
-        return fp.Contains("sdk_gphone", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("generic_x86", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("emulator", StringComparison.OrdinalIgnoreCase)
-            || fp.Contains("ranchu", StringComparison.OrdinalIgnoreCase);
-    }
     private long _surfaceGuardSinceMs = System.Environment.TickCount64; // 挂面守卫：起算时刻（换台/换面重置，满窗未见出画即补挂）
     private int _attachTriesStateEdge, _attachTriesShowPlayer, _attachTriesTexture; // 挂面守卫取证：三挂面沿尝试计数（与手机同口径）
     private bool _listOpen; // vc53 抽屉口径：抽屉开着=列表键位，画面在面板下继续
@@ -1177,10 +1167,6 @@ public partial class MainActivity : Activity
         // Visible（ShowList 同口径），面不被摘不重建，挂面仍走会话契约 AttachSurface(IntPtr of Surface)。
         _playerPage = new FrameLayout(this);
         _videoView = new SurfaceView(this);
-        // vc133 云机黑屏探针（老板死循环令）：云机模拟器上把视频面置顶——验证「窗口盖面/透明区失效」嫌疑。
-        // 证据链：GL 内容读回非黑+Swap 成功+MediaCodec 直出也黑，唯窗口层 UI 在——若置顶后云机出画，
-        // 坐实合成器窗口盖面；真机指纹恒不命中，行为零变化。
-        if (IsEmulatorFingerprint()) _videoView.SetZOrderOnTop(true);
         _playerPage.AddView(_videoView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
         _videoView.Holder!.AddCallback(new SurfaceHook(this));
@@ -2203,7 +2189,7 @@ public partial class MainActivity : Activity
             { CrashNet.Record($"[渲染面提真] 跳过：面 {width}x{height} 视图在班={_videoView is not null}"); return; }
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
             var real = new Android.Graphics.Point();
-            WindowManager?.DefaultDisplay?.GetRealSize(real);   // vc125：GetSystemService 强转 IWindowManager 真机绑定抛 InvalidCastException，改已转型入口（同手机端）
+            ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay?.GetRealSize(real);
 #pragma warning restore CA1422
             if (real.X <= 0 || real.Y <= 0)
             { CrashNet.Record($"[渲染面提真] 跳过：面板实读落空 {real.X}x{real.Y}"); return; }

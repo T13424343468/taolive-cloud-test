@@ -289,9 +289,13 @@ jobs:
           # （日志瘦身令：正常起播不落账），云机 SwiftShader 软渲染 P95 恒超 250ms → 疑点游程
           # 永不断 → 该账行永远不出，闸空等 5 分钟误判 NOT_PLAYING（logcat 实锤画面已出画在渲染）。
           # 加认「[画面平稳]」（MainActivity.cs:601，只在真出帧渲染后才落账，疑似卡顿变体也算出画）
+          # 趟53098964284实锤（vc131 电视）：云机帧间隔 P95 未过 750ms 疑点线 → [画面平稳] 也不落
+          # （StallSuspicion=P95>250*3），正常播放零账行，闸空等 5 分钟误判 NOT_PLAYING——logcat 实锤
+          # 内核 06:19:32 首帧出画+帧持续渲染（EGL 帧统计/解码缓冲池在动）。加认内核首帧账行
+          # 「[自研内核] 首帧出画」（SelfKernel.cs:137，每装载一次必落，不受日志瘦身令影响）
           FIRST=0
           for i in $(seq 1 30); do
-            if timeout 60 adb logcat -d 2>/dev/null | grep -qE "\[首帧\] 上屏|\[起播流畅\] 首帧到平稳|\[画面平稳\]"; then FIRST=1; echo "FIRST_FRAME at poll$i"; break; fi
+            if timeout 60 adb logcat -d 2>/dev/null | grep -qE "\[首帧\] 上屏|\[起播流畅\] 首帧到平稳|\[画面平稳\]|\[自研内核\] 首帧出画"; then FIRST=1; echo "FIRST_FRAME at poll$i"; break; fi
             timeout 15 adb get-state > /dev/null 2>&1 || { echo "EMULATOR_DEAD_DURING_WAIT"; timeout 60 adb logcat -d > logcat-nofirst.txt || true; bash .github/emulator-postmortem.sh; 
             [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于等首帧，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
             sleep 10

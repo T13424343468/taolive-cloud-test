@@ -134,9 +134,12 @@ public static class AuraWiring
                 return proxy;
             };
             TaoLive.Session.SessionTrace.Emit($"[站] 加工站装配完成：开关={(StationHub.Enabled ? "开" : "关")} 腿=CPU 先行（NPU 腿适配后置）");
-            // 默认开 + 上岗证门放行（老板 2026-12-03 令「所有开关都默认开」）
+            // 默认关（vc131 兜底令，老板 2027-01-01「回实证直出路径保画面，引擎回炉」）：
+            // vc126-130 引擎路径真机+云机双黑（vc130 探针实锤出口内容不透明仍黑=GL出口面上屏链路病），
+            // 引擎整体回炉，默认回 vc26/vc125 实证直出路径（解码器直贴壳层面）保画面；
+            // 引擎修到有实证再由设置页开启。上岗证门放行保留（设置页开启即走引擎）。
             AuraVideoEngine.Certified = true;
-            Enabled = prefs.GetBoolean(PrefKey, true);
+            Enabled = prefs.GetBoolean(PrefKey, false);
             // 引擎总闸启动同步：HdrEnabled 只在 SetEnabled 切换路径置位，冷启动装配路径漏置
             // → 引擎直出、映射永无产出（管线不建）。读开关后立即同步引擎总闸，与 SetEnabled 口径一致。
             AuraVideoEngine.Current.HdrEnabled = Enabled;

@@ -1389,7 +1389,11 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         try { clientExtPq = EGL14.EglQueryString(EGL14.EglNoDisplay, EglExtensions); } catch { }
         bool pqDisp = !string.IsNullOrEmpty(extStr) && extStr.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
         bool pqCli = !string.IsNullOrEmpty(clientExtPq) && clientExtPq.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
-        if (pqDisp || pqCli) _hdrOutSupported = true;
+        // vc127 真机实锤收口（vc126/127 黑屏定案）：出口读回账连续查得「画出去的内容非黑」（无全黑票），
+        // 屏仍全黑=GL 画对了、屏不合成 PQ 面——8 Gen3（Adreno 750）显示串报 PQ 扩展、客户串没有，
+        // 单凭显示串开 PQ 面屏端不认。原「任一命中即算」口径（Ace 5 单口实锤）在本机翻车，收紧为
+        // 两口全有才开 HDR 面（缺口=SDR 面出画，vc26~vc47 实证路径）；Ace 5 类单口机降 SDR 画质不丢画。
+        _hdrOutSupported = pqDisp && pqCli;
         _pqExtDisp = pqDisp; _pqExtCli = pqCli;
         // HDR 通路落账一行（2026-12-20 老板令「切了HDR还是直出」定位盲区）：HDR输出支持+两项探测值，
         // 启动打一次。老板 12-20 撤过未令的判档日志，本行系 HDR 档定位专项、经老板选路「补判档日志定位」批准。

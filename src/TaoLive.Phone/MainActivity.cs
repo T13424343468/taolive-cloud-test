@@ -2289,7 +2289,7 @@ public partial class MainActivity : Activity
         try
         {
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
-            var disp = ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay;
+            var disp = WindowManager?.DefaultDisplay;   // vc125：同上改已转型入口，防 InvalidCastException
             var real = new Android.Graphics.Point();
             disp?.GetRealSize(real);
             var dm = Resources!.DisplayMetrics!;
@@ -2339,7 +2339,7 @@ public partial class MainActivity : Activity
             { CrashNet.Record($"[渲染面提真] 跳过：面 {width}x{height} 视图在班={_videoView is not null}"); return; }
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
             var real = new Android.Graphics.Point();
-            ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay?.GetRealSize(real);
+            WindowManager?.DefaultDisplay?.GetRealSize(real);   // vc125：GetSystemService 强转 IWindowManager 在真机绑定抛 InvalidCastException（vc124 实锤连报），Activity.WindowManager 是已转型入口
 #pragma warning restore CA1422
             if (real.X <= 0 || real.Y <= 0)
             { CrashNet.Record($"[渲染面提真] 跳过：面板实读落空 {real.X}x{real.Y}"); return; }

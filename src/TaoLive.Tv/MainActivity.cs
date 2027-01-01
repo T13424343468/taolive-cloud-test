@@ -2189,7 +2189,7 @@ public partial class MainActivity : Activity
             { CrashNet.Record($"[渲染面提真] 跳过：面 {width}x{height} 视图在班={_videoView is not null}"); return; }
 #pragma warning disable CA1422 // 取证专用：GetRealSize 在 31+ 弃用但仍可用，诊断日志一次性落账
             var real = new Android.Graphics.Point();
-            ((Android.Views.IWindowManager?)GetSystemService(WindowService))?.DefaultDisplay?.GetRealSize(real);
+            WindowManager?.DefaultDisplay?.GetRealSize(real);   // vc125：GetSystemService 强转 IWindowManager 真机绑定抛 InvalidCastException，改已转型入口（同手机端）
 #pragma warning restore CA1422
             if (real.X <= 0 || real.Y <= 0)
             { CrashNet.Record($"[渲染面提真] 跳过：面板实读落空 {real.X}x{real.Y}"); return; }

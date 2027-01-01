@@ -427,6 +427,15 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
     private int _hdrMidTex, _hdrMidFbo, _hdrMidW, _hdrMidH;
     private bool _pqExtDisp, _pqExtCli; // PQ 扩展两口落账（判档定位取证点）
 
+    // vc127 黑屏取证与自愈（vc126 真机实锤：引擎在班、超分在跑、首帧出画沿已发，屏仍全黑——
+    // 病灶锁在「GL 画到出口面」到「屏合成」之间，两嫌：①SDR→PQ 转换链真机画全黑（2026-12-20 新链，
+    // 末代好版 vc26 无此链）；②PQ 面屏端合成不出。修法=出口读回小样自愈：真出画沿每 300ms 读回
+    // 16x16 中心小样，连续 5 拍全黑（内容在流）→HDR 面在班即降回 SDR 面（vc26 实证路径）自愈；
+    // SDR 面仍全黑=坐实 GL 产出路径病（OES 采样/栅栏），落账定病根不瞎猜。
+    private bool _hdrOutBlocked;         // HDR 出口读回全黑实锤旗：真=降 SDR 面不再回 HDR
+    private int _hdrBlackVotes;          // 连续全黑票数（非黑清零）
+    private long _hdrCheckLastMs = -1;   // 上次读回时刻（-1=未查过，首帧即查）
+
     // —— 设备自适应批（2026-12-08 老板令「所有依赖设备能力的都自适应」）——
 
     // ⑮ 帧率自适应 pacing：上次出画时刻（毫秒，0=未出过画）；出画间隔不足 1/刷新率×0.8 时消费帧不画
@@ -923,7 +932,8 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                 // SDR→HDR 全源常开（2026-12-20 老板令「所有源先走SDR转HDR，再按设备能力走档位优化；包括原质也要走SDR转HDR」）：
                 // 源质档同样出真 HDR 面（前提：驱动支持 PQ 输出 + 判档真 HDR 屏）；PQ 编码开关跟面走，加工照旧全关。
                 bool wantHdr = _hdrOutSupported
-                    && AuraVideoEngine.HdrScreenDetected;
+                    && AuraVideoEngine.HdrScreenDetected
+                    && !_hdrOutBlocked;   // vc127：出口读回全黑实锤=降 SDR 面自愈，不再回 HDR
                 if (wantHdr != _hdrOutActive && _target is not null && ConfirmToggle(0, wantHdr, _hdrOutActive))
                 {
                     _hdrOutActive = wantHdr;
@@ -2081,6 +2091,7 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         GLES20.GlViewport(0, 0, _outW, _outH);
         DrawFrame(fxPath, tex);
         _watermark.Draw(_outW, _outH); // 起播水印叠画在正片之后、上屏之前（3 秒自动消失，异常退场不挡播放）
+        VerifyOutNotBlack(); // vc127：出口读回自愈账（HDR 面全黑降 SDR；SDR 面全黑落账定病根）
         if (!EGL14.EglSwapBuffers(_dpy, _outSurface))
         {
             MarkEglFailure("SwapBuffers");
@@ -2102,6 +2113,47 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         }
         if (realFrame) _watermark.NotifyRealFrame(); // 真帧实际上屏才锚定水印时间线（2026-12-08 老板令：稳定出画 3 秒后起版）
         AuraVideoEngine.NoteFirstFrameOnScreen(); // 首帧上屏信号（12-05 音画同出令：音频闸门据此放行）
+    }
+
+    /// <summary>vc127 出口读回自愈账：真出画沿每 300ms 读回出口面中心 16x16 小样（1KB，同步读开销可忽略）。
+    /// 连续 5 拍全黑（内容在流=真帧沿在推进）→HDR 面在班即降回 SDR 面（vc26 实证路径）自愈；
+    /// SDR 面仍全黑=坐实 GL 产出路径病（OES 采样/栅栏/转换链），落账定病根不瞎猜。
+    /// 读回读的是 GL 画出去的内容，屏端合成好坏不在此账——全黑=GL 就没画出东西，这一刀先定生死。</summary>
+    private void VerifyOutNotBlack()
+    {
+        if (_bypassActive) return; // 旁路期解码直出屏，GL 出口不在班
+        var now = Environment.TickCount64;
+        if (_hdrCheckLastMs >= 0 && now - _hdrCheckLastMs < 300) return;   // ~300ms 一查
+        _hdrCheckLastMs = now;
+        try
+        {
+            const int n = 16;
+            using var bb = Java.Nio.ByteBuffer.AllocateDirect(n * n * 4);
+            GLES20.GlReadPixels((_outW - n) / 2, (_outH - n) / 2, n, n, GLES20.GlRgba, GLES20.GlUnsignedByte, bb);
+            byte max = 0;
+            for (int i = 0; i < n * n * 4; i++) { byte b = (byte)(bb.Get(i) & 0xff); if (b > max) max = b; }
+            if (max == 0)
+            {
+                _hdrBlackVotes++;
+                if (_hdrBlackVotes == 1)
+                    AuraLog.Sink?.Invoke($"[Aura] 出口读回全黑首票：面={(_hdrOutActive ? "HDR" : "SDR")} {_outW}x{_outH}（vc127 取证点，连续 5 票降面/定病根）");
+                if (_hdrBlackVotes >= 5)
+                {
+                    if (_hdrOutActive)
+                    {
+                        _hdrOutBlocked = true;   // 下拍 wantHdr=false 自动重建 SDR 面（vc26 实证路径）
+                        AuraLog.Sink?.Invoke("[Aura] HDR出口连续全黑实锤 → 降回SDR面自愈（vc127：PQ转换链/合成嫌疑坐实，SDR面继续取证）");
+                    }
+                    else
+                    {
+                        _hdrBlackVotes = 0;   // SDR 面也全黑：票数清零防刷屏，病根=GL 产出路径，账已立
+                        AuraLog.Sink?.Invoke("[Aura] SDR面出口仍连续全黑 → 坐实GL产出路径病（OES采样/栅栏/转换链），非面之罪（vc127 定病根账）");
+                    }
+                }
+            }
+            else _hdrBlackVotes = 0;   // 出口有内容：清票
+        }
+        catch { /* 读回失败不挡渲染：账断下拍再查 */ }
     }
 
     /// <summary>画一帧到当前出口：fxPath=true 走 2D 纹理（加工/合成输出，恒等矩阵——翻转已在第一遍处理），

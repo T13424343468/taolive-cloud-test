@@ -29,7 +29,7 @@
          设备腿=AndroidSegmentCodec（MediaCodec 硬解硬编+托管 TS 复用）+CPU 腿先行（NPU 腿适配后置）；
          站取流带装载头（UA/Referer 同身份）；校准账落 files 暖启动；异常路径堵挂死（编解码看门狗+预算熔断）；
          版本接流水 113→114 -->
-    <ApplicationVersion>126</ApplicationVersion>
+    <ApplicationVersion>127</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>

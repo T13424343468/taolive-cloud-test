@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (Station.Core 多目标 net10.0-android36.0 restore 需要)
+        run: dotnet workload install android
       - name: Run full test suite
         run: dotnet test tests/TaoLive.Tests/TaoLive.Tests.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
 
@@ -43,8 +45,19 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (Station.Core 多目标 net10.0-android36.0 restore 需要)
+        run: dotnet workload install android
       - name: Build Win shell (x64, warnings-as-errors)
         run: dotnet build src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false
+      - name: Dump XamlCompiler diagnostics (MSB3073 无细节时取 output.json)
+        if: failure()
+        shell: pwsh
+        run: |
+          $roots = Get-ChildItem -Path src/TaoLive.Win/obj -Recurse -Filter output.json -ErrorAction SilentlyContinue
+          foreach ($f in $roots) { "===== $($f.FullName) ====="; Get-Content $f.FullName -Raw }
+          $inputs = Get-ChildItem -Path src/TaoLive.Win/obj -Recurse -Filter XamlDiagnostic* -ErrorAction SilentlyContinue
+          foreach ($f in $inputs) { "===== $($f.FullName) ====="; Get-Content $f.FullName -Raw }
+          exit 0
       - name: Build Win kernel (码率上限口编译核验)
         run: dotnet build src/TaoLive.Kernel.Win/TaoLive.Kernel.Win.csproj -c Release -maxcpucount:1 -p:UseSharedCompilation=false
       - uses: actions/upload-artifact@v4
@@ -68,6 +81,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (Station.Core 多目标 net10.0-android36.0 restore 需要)
+        run: dotnet workload install android
       - name: Publish self-contained (x64)
         run: dotnet publish src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false -o publish
       - name: Install WiX 6.0.2
@@ -402,6 +417,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
+      - name: Install android workload (Station.Core 多目标 net10.0-android36.0 restore 需要)
+        run: dotnet workload install android
       - name: Build Win shell (x64)
         run: dotnet build src/TaoLive.Win/TaoLive.Win.csproj -c Release -p:Platform=x64 -maxcpucount:1 -p:UseSharedCompilation=false
       - uses: actions/setup-python@v5

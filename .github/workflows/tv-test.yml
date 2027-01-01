@@ -3,8 +3,14 @@ name: next-tv-emulator-test
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: '测试模式：interp=插帧专项（默认，老板令不跑整轮）/ full=全功能矩阵整轮'
+        required: false
+        default: 'interp'
+        type: choice
+        options: [interp, full]
       matrix_range:
-        description: '矩阵分段（如 1-17 / 18-34），多开并行各占一台云机；留空跑全量'
+        description: '矩阵分段（如 1-17 / 18-34），多开并行各占一台云机；仅 full 模式生效'
         required: false
         default: ''
   push:
@@ -17,6 +23,9 @@ jobs:
   build-tv-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # 插帧专项（默认）：构建期注入本地测试流种子 URL（csproj 装配元数据闸随包走）；full 模式留空=种子不变
+      TAOLIVE_TEST_SEED_URL: ${{ github.event.inputs.mode == 'full' && '' || 'http://10.0.2.2:8080/live.m3u8' }}
     steps:
       - uses: actions/checkout@v4
       - name: Cache NuGet packages (跨轮保云：依赖不重下)
@@ -51,7 +60,10 @@ jobs:
     runs-on: ubuntu-24.04
     needs: build-tv-apk
     timeout-minutes: 120
+    env:
+      TEST_MODE: ${{ github.event.inputs.mode || 'interp' }}
     steps:
+      - uses: actions/checkout@v4   # 矩阵脚本在仓内：装包作业补检出（run 48603847328 实锤 No such file）
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
@@ -76,6 +88,16 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /opt/hostedtoolcache/go || true
           sudo docker image prune -af > /dev/null 2>&1 || true
           df -h / | tail -1
+          # 本地流依赖 ffmpeg（趟 52779709112 实锤：runner 无 ffmpeg，流 404，App 起播也没米下锅）
+          timeout 300 sudo apt-get update -qq || true
+          timeout 300 sudo apt-get install -y -qq ffmpeg || { echo "FFMPEG_INSTALL_FAILED"; exit 1; }
+          ffmpeg -version | head -1
+          # 加 4G swap：模拟器连趟被杀疑宿主 OOM，swap 兜底
+          sudo fallocate -l 4G /mnt/extra-swap || true
+          sudo chmod 600 /mnt/extra-swap || true
+          sudo mkswap /mnt/extra-swap > /dev/null 2>&1 || true
+          sudo swapon /mnt/extra-swap || true
+          free -m | head -3
 
       - name: Install Android SDK (base)
         run: |
@@ -101,6 +123,18 @@ jobs:
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
 
+      - name: Ticket-endpoint precheck (预检闸：云机 IP 被拒就别烧模拟器)
+        run: |
+          set -e
+          OK=0
+          for i in $(seq 1 8); do
+            CODE=$(curl -sS -o /dev/null -m 10 -w "%{http_code}" "https://bkliveinfo.ysp.cctv.cn/" || true)
+            echo "probe$i: HTTP $CODE"
+            [ -n "$CODE" ] && [ "$CODE" != "000" ] && OK=1 && break
+            sleep 10
+          done
+          [ "$OK" = "1" ] || { echo "CLOUD_IP_REJECTED: 云机 IP 被取票口拒（2 分钟内不通），本轮不烧模拟器"; exit 1; }
+
       - name: Create AVD (TV shape 1080p landscape)
         run: |
           set -e
@@ -109,13 +143,14 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n testtv -k "$PICK" || true
           CFG=$ANDROID_AVD_HOME/testtv.avd/config.ini
-          grep -q '^hw.lcd.width=' "$CFG" && sed -i 's|^hw.lcd.width=.*|hw.lcd.width=1920|' "$CFG" || echo 'hw.lcd.width=1920' >> "$CFG"
-          grep -q '^hw.lcd.height=' "$CFG" && sed -i 's|^hw.lcd.height=.*|hw.lcd.height=1080|' "$CFG" || echo 'hw.lcd.height=1080' >> "$CFG"
+          # 640x360（趟16实锤：1280x720 窗口面合成压垮 SwiftShader，首帧后数秒 ColorBuffer 楔死）
+          grep -q '^hw.lcd.width=' "$CFG" && sed -i 's|^hw.lcd.width=.*|hw.lcd.width=640|' "$CFG" || echo 'hw.lcd.width=640' >> "$CFG"
+          grep -q '^hw.lcd.height=' "$CFG" && sed -i 's|^hw.lcd.height=.*|hw.lcd.height=360|' "$CFG" || echo 'hw.lcd.height=360' >> "$CFG"
           grep -q '^hw.lcd.density=' "$CFG" && sed -i 's|^hw.lcd.density=.*|hw.lcd.density=160|' "$CFG" || echo 'hw.lcd.density=160' >> "$CFG"
           grep -q '^hw.gpu.enabled=' "$CFG" && sed -i 's|^hw.gpu.enabled=.*|hw.gpu.enabled=no|' "$CFG" || echo 'hw.gpu.enabled=no' >> "$CFG"
           grep -q '^hw.gpu.mode=' "$CFG" && sed -i 's|^hw.gpu.mode=.*|hw.gpu.mode=off|' "$CFG" || echo 'hw.gpu.mode=off' >> "$CFG"
           grep -q '^hw.cpu.ncore=' "$CFG" && sed -i 's|^hw.cpu.ncore=.*|hw.cpu.ncore=4|' "$CFG" || echo 'hw.cpu.ncore=4' >> "$CFG"
-          grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=2048|' "$CFG" || echo 'hw.ramSize=2048' >> "$CFG"
+          grep -q '^hw.ramSize=' "$CFG" && sed -i 's|^hw.ramSize=.*|hw.ramSize=3072|' "$CFG" || echo 'hw.ramSize=3072' >> "$CFG"
           # 云机盘紧（runner 实锤：可用 6.7G < 默认 userdata 7.4G）：缩 userdata/cache 分区
           grep -q '^disk.dataPartition.size=' "$CFG" && sed -i 's|^disk.dataPartition.size=.*|disk.dataPartition.size=2048MB|' "$CFG" || echo 'disk.dataPartition.size=2048MB' >> "$CFG"
           grep -q '^disk.cachePartition.size=' "$CFG" && sed -i 's|^disk.cachePartition.size=.*|disk.cachePartition.size=128MB|' "$CFG" || echo 'disk.cachePartition.size=128MB' >> "$CFG"
@@ -135,7 +170,9 @@ jobs:
           fi
           EMU=$ANDROID_HOME/emulator/emulator
           set +e
-          "$EMU" @testtv -no-window -no-audio -no-boot-anim -no-snapshot $ACCEL -gpu swiftshader_indirect -memory 3072 -show-kernel > emulator.log 2>&1 &
+          # 宿主侧 swangle/lavapipe 连趟崩（趟52788716193/52791849181 实锤，-feature -Vulkan+720p 没拦住）——
+          # 撤 -gpu swiftshader_indirect（36.4.9 起也已废弃），让 AVD 配置 hw.gpu.enabled=no/mode=off 生效走客侧软件渲染，崩的层整个绕开
+          "$EMU" @testtv -no-window -no-audio -no-boot-anim -no-snapshot $ACCEL -memory 3072 -show-kernel > emulator.log 2>&1 &
           EMUPID=$!
           sleep 45
           if ! kill -0 $EMUPID 2>/dev/null; then
@@ -170,35 +207,154 @@ jobs:
           adb install -r TaoLive-tv.apk
           adb shell pm list packages | grep com.taolive.tv || echo "PACKAGE_NOT_FOUND"
 
-      - name: Launch app and capture evidence
+      - name: Interp-focused evidence (插帧专项：本地流喂云机+起播确认闸+存活检查)
+        if: env.TEST_MODE == 'interp'
         run: |
+
+          set -e
+          # 老板令「不白跑」：插帧步所有 adb 调用套 timeout（趟 52769616114 实锤：monkey 无 timeout，adb wedged 挂死整步 55 分钟）
+          ash(){ timeout 40 adb shell "$@" || echo "ADB_TIMEOUT: $*"; }
+          command -v ffmpeg > /dev/null || { echo "NO_FFMPEG"; exit 1; }
+          mkdir -p /tmp/stream
+          # 测试流降载（趟52893778626 实锤：1280x720 流+默认台 CCTV1 1080p，加工链跟源重建后软件 GL
+          # 约 1 帧/秒，guest 全机挂死）：320x180 源=加工链跟源 320x180，软件 GL 每帧约 30ms 扛得住
+          ffmpeg -re -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440 \
+            -c:v libx264 -preset ultrafast -tune zerolatency -g 50 -sc_threshold 0 -c:a aac \
+            -f hls -hls_time 2 -hls_list_size 6 -hls_flags delete_segments /tmp/stream/live.m3u8 &
+          FFMPEG_PID=$!
+          # http.server 访问日志落盘：App 真取到测试流的铁证（GET live.m3u8）
+          (python3 -m http.server 8080 --directory /tmp/stream > /tmp/stream/access.log 2>&1 &)
+          sleep 3
+          curl -sS -o /dev/null -w "local stream: HTTP %{http_code}\n" http://localhost:8080/live.m3u8
+          BASELINE=$(wc -l < /tmp/stream/access.log)
+          # 拆 CCTV1 引爆雷（趟52893778626/52895611795 实锤：App 起播默认播 CCTV1 1080p，加工链跟源重建
+          # 1080p，软件 GL 1.5 帧/秒拖垮图形管，ColorBuffer 损坏 qemu 死）：宿主侧防火墙掐取票口——
+          # 模拟器流量经 qemu NAT 走宿主 OUTPUT 链，比 guest 侧可靠（趟10 guest 侧被 IPv6 绕过）；
+          # 真实频道拿不到票=永不出 1080p 链，测试流直连零取票不受影响。预检闸在本步之前已跑完，不冲突。
+          for TIP in $(getent ahosts bkliveinfo.ysp.cctv.cn | awk '{print $1}' | sort -u); do
+            sudo iptables -A OUTPUT -d "$TIP" -j REJECT 2>/dev/null || true
+            sudo ip6tables -A OUTPUT -d "$TIP" -j REJECT 2>/dev/null || true
+            echo "host firewall block: $TIP"
+          done
+          # 先拉起 App（本步排在 Launch 之前，App 尚未启动——数字键打在桌面上无效，趟 52766389981 实锤）
+          # 首启 25 秒：预置库拷出+指纹补灌测试流，库就绪才能拉库算位
+          ash monkey -p com.taolive.tv -c android.intent.category.LAUNCHER 1
+          sleep 25
+          ash "dumpsys activity activities | grep -i taolive.tv" || echo "ACTIVITY_NOT_TOP"
+          # —— 开机默认台直写（趟12 实锤：数字键 270 全窗零换台账行，按键注入路线不可靠）——
+          # adb root 拉库算测试流真实 channel_id 与列表序；watch_time.json 直写常看 TOP1
+          # （DefaultChannelIndex=观看账本 TOP1，开机 EnterByBootAsync 直接 PlayAt 落测试流，绕开按键注入）
+          # 趟14 实锤：adb root 重启 adbd 会杀后台抓账——root/拉库/直写必须排在 logcat 清屏+抓账之前
+          TUNE_MODE="digits"
+          ORDINAL=270
+          timeout 30 adb root > /dev/null 2>&1; sleep 3; timeout 60 adb wait-for-device || true
+          timeout 30 adb shell am force-stop com.taolive.tv; sleep 3
+          for f in $(timeout 30 adb shell "find /data/data/com.taolive.tv -maxdepth 3 -name 'taolive.db*' 2>/dev/null" | tr -d '\r'); do timeout 60 adb pull "$f" . || true; done
+          # 16M 大缓冲（趟14 实锤：默认 256K 被 GMS 刷屏轮掉，重启后 04:31:36~04:32:06 的会话建立期账全丢）
+          timeout 30 adb logcat -G 16M || true
+          timeout 30 adb logcat -c || true
+          # 后台连续抓账：模拟器中途死，死前账行也留在 logcat-live.txt（不白跑）
+          (timeout 900 adb logcat -v time > logcat-live.txt 2>&1 &) || true
+          if [ -f taolive.db ]; then
+            MAP=$(python3 -c "import sqlite3; con=sqlite3.connect('taolive.db'); rows=con.execute(\"SELECT c.channel_id,c.name FROM channels c WHERE c.enabled=1 AND EXISTS (SELECT 1 FROM channel_sources cs JOIN sources s ON s.source_id=cs.source_id WHERE cs.channel_id=c.channel_id AND (s.url LIKE 'http://%' OR s.url LIKE 'https://%')) ORDER BY c.sort_order,c.channel_id\").fetchall(); con.close(); test=[r for r in rows if r[1]=='测试流']; print(f'{rows.index(test[0])+1} db_{test[0][0]}' if test else '0')")
+            ORDINAL=$(echo $MAP | awk '{print $1}')
+            EPGKEY=$(echo $MAP | awk '{print $2}')
+            echo "computed ordinal=$ORDINAL epgkey=$EPGKEY"
+            if [ -n "$EPGKEY" ] && [ "$ORDINAL" != "0" ]; then
+              APPUID=$(timeout 30 adb shell "stat -c %u /data/data/com.taolive.tv/files" | tr -d '\r')
+              timeout 30 adb shell "echo '{\"$EPGKEY\": 999999999}' > /data/data/com.taolive.tv/files/watch_time.json"
+              timeout 30 adb shell "chown $APPUID:$APPUID /data/data/com.taolive.tv/files/watch_time.json; chmod 600 /data/data/com.taolive.tv/files/watch_time.json; restorecon /data/data/com.taolive.tv/files/watch_time.json" || true
+              timeout 30 adb shell "cat /data/data/com.taolive.tv/files/watch_time.json" || true
+              TUNE_MODE="watchtime"
+            else
+              echo "SEED_ROW_NOT_FOUND: 回落数字键路线"
+            fi
+          else
+            echo "DB_PULL_FAILED: 回落数字键路线"
+          fi
+          ash monkey -p com.taolive.tv -c android.intent.category.LAUNCHER 1
+          sleep 20
+          # 数字键直达：FeedDigit 认列表序不认台号（趟11 按999越界、趟12 按270越界均零账行假象）——
+          # 按算出的真实列表序（趟15 实锤 ordinal=239）连按攒位，停稳 1.2s 提交 PlayUserAt
+          for D in $(echo $ORDINAL | grep -o '[0-9]'); do ash input keyevent $((7 + D)); sleep 0.4; done
+          echo "digits sent: $ORDINAL (tunemode=$TUNE_MODE)"
+          sleep 15
+          echo "--- access.log tail ---"; tail -20 /tmp/stream/access.log || true
+          # 不清账（趟16实锤：数字直达后4秒即出首帧，闸前清屏把首帧账擦了白等5分钟）——
+          # CCTV1 被防火墙掐死从不出画，缓冲里的 [首帧] 只能是测试流的
+          # 起播确认闸：轮询 logcat 等首帧账行，上限 5 分钟；等不到立刻收证据 fail 不跑满
+          # 趟53039753187实锤：自研内核接线后旧账行「[首帧] 上屏」退场，现役账行=「[起播流畅] 首帧到平稳」
+          # （MainActivity.cs:485），闸口径两账行通吃防再脱节
+          # 趟53046283830实锤：「[起播流畅] 首帧到平稳」只在首帧满 20 秒且无疑点游程才落账
+          # （日志瘦身令：正常起播不落账），云机 SwiftShader 软渲染 P95 恒超 250ms → 疑点游程
+          # 永不断 → 该账行永远不出，闸空等 5 分钟误判 NOT_PLAYING（logcat 实锤画面已出画在渲染）。
+          # 加认「[画面平稳]」（MainActivity.cs:601，只在真出帧渲染后才落账，疑似卡顿变体也算出画）
+          FIRST=0
+          for i in $(seq 1 30); do
+            if timeout 60 adb logcat -d 2>/dev/null | grep -qE "\[首帧\] 上屏|\[起播流畅\] 首帧到平稳|\[画面平稳\]"; then FIRST=1; echo "FIRST_FRAME at poll$i"; break; fi
+            timeout 15 adb get-state > /dev/null 2>&1 || { echo "EMULATOR_DEAD_DURING_WAIT"; timeout 60 adb logcat -d > logcat-nofirst.txt || true; bash .github/emulator-postmortem.sh; 
+            [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于等首帧，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
+            sleep 10
+          done
+          if [ "$FIRST" != "1" ]; then
+            timeout 60 adb logcat -d > logcat-nofirst.txt || true
+            echo "NOT_PLAYING: 5 分钟内未见 [首帧] 上屏，收证据即收"
+            echo "--- access.log 全文（分清播放列表/分片取到没有） ---"
+            cat /tmp/stream/access.log || true
+            timeout 30 adb shell screencap -p /sdcard/nofirst.png || true
+            timeout 30 adb pull /sdcard/nofirst.png nofirst.png || true
+            exit 1
+          fi
+          # 观察窗 4 分钟：qemu 存活每 30 秒一查，死了立刻 fail 不留假绿
+          for i in $(seq 1 8); do
+            sleep 30
+            timeout 15 adb get-state > /dev/null 2>&1 || { timeout 60 adb logcat -d > logcat-interp.txt || true; echo "EMULATOR_DEAD_DURING_WATCH"; bash .github/emulator-postmortem.sh; 
+              [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于观察窗，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
+            echo "watch$i: alive"
+          done
+          timeout 60 adb logcat -d > logcat-interp.txt || true
+          [ -s logcat-interp.txt ] || { [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; }
+          kill $FFMPEG_PID 2>/dev/null || true
+          python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true
+          echo "===== 插帧专项对账表 ====="
+          cat 对账表-interp.md
+      - name: Launch app and capture evidence
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          # 老板令「不白跑」：模拟器取证中途 wedged 会把 adb 挂死——所有 adb 调用套 timeout，挂死=快fail带证据收场，不烧满程
+          ash(){ timeout 40 adb shell "$@" || echo "ADB_TIMEOUT: $*"; }
+          apull(){ timeout 30 adb pull "$@" || echo "ADB_PULL_TIMEOUT: $*"; }
+          adb get-state > /dev/null 2>&1 || { echo "EMULATOR_DEAD_BEFORE_LAUNCH"; exit 1; }
           adb logcat -G 16M || true
           adb logcat -c
           (adb logcat -v time > logcat-continuous.txt 2>&1 &) || true
           adb shell monkey -p com.taolive.tv -c android.intent.category.LAUNCHER 1 || true
           sleep 60
-          adb shell "dumpsys activity activities | grep -i taolive.tv" || echo "ACTIVITY_NOT_TOP"
-          adb logcat -d > logcat-full.txt || true
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-60s.png || true
+          ash "dumpsys activity activities | grep -i taolive.tv" || echo "ACTIVITY_NOT_TOP"
+          timeout 60 adb logcat -d > logcat-full.txt || echo "LOGCAT_TIMEOUT" || true
+          ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png launch-60s.png || true
           # 换台验证（老板令 2026-12-01「不会换个台测？能不能灵活点？」）：上下键切邻台逐台取证，
           # 不再只盯默认台一条路——默认台被风控拒了，邻台还有别的源可验
-          adb shell input keyevent 20
+          ash input keyevent 20
           sleep 45
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-1-45s.png || true
-          adb shell input keyevent 20
+          ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png switch-1-45s.png || true
+          ash input keyevent 20
           sleep 45
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-2-90s.png || true
-          adb shell input keyevent 19
+          ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png switch-2-90s.png || true
+          ash input keyevent 19
           sleep 30
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-back-30s.png || true
+          ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png switch-back-30s.png || true
           sleep 60
-          adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-240s.png || true
-          adb shell "dumpsys activity processes | grep -i taolive.tv | head -20" > proc-info.txt || true
-          adb shell "ps -A | grep taolive" > proc-ps.txt || true
-          adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
+          ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png launch-240s.png || true
+          ash "dumpsys activity processes | grep -i taolive.tv | head -20" > proc-info.txt || true
+          ash "ps -A | grep taolive" > proc-ps.txt || true
+          ash "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
           grep -c taolive dropbox.txt > dropbox-taolive-count.txt || true
 
       - name: Page-by-page state walkthrough (九.9 全面覆盖：逐页逐状态截图，跑完逐帧亲看留痕)
+        continue-on-error: true
+        timeout-minutes: 6
         run: |
           shot() { adb shell screencap -p /sdcard/w.png && adb pull /sdcard/w.png "$1" >/dev/null 2>&1; echo "shot: $1"; }
           # 主菜单（Menu 键）与焦点移动各状态
@@ -222,10 +378,18 @@ jobs:
           adb shell "ps -A | grep taolive" > proc-after-walk.txt || true
           if [ -s proc-after-walk.txt ]; then echo "WALKTHROUGH_APP_ALIVE"; else echo "WALKTHROUGH_APP_DEAD"; fi
 
-      - name: Full-function matrix (T01-T29 全功能全机制实弹)
+      - name: Full-function matrix (T01-T29 全功能全机制实弹，仅 full 模式)
+        if: env.TEST_MODE == 'full'
         run: |
           pip3 install --quiet pillow numpy || true
-          MATRIX_RANGE="${ github.event.inputs.matrix_range }" python3 tests/cloud/matrix/run_matrix.py com.taolive.tv tv
+          # ANR 守护：云机 ARM 转译冷启动偶发输入超时系统弹窗，压屏会吃掉全部交互断言（手机端 48607195053 实锤）
+          python3 tests/cloud/matrix/anr_guard.py || true
+          # ANR 不止冷启动：播放中 ARM 转译拖慢主线程照样弹（手机端 48616822870 实锤），守护全程陪跑
+          python3 tests/cloud/matrix/anr_guard.py --loop &
+          GUARD_PID=$!
+          trap "kill $GUARD_PID 2>/dev/null" EXIT
+          MATRIX_RANGE="${{ github.event.inputs.matrix_range }}" python3 tests/cloud/matrix/run_matrix.py com.taolive.tv tv
+          kill $GUARD_PID 2>/dev/null || true
       - name: Upload matrix evidence
         uses: actions/upload-artifact@v4
         if: always()
@@ -233,11 +397,17 @@ jobs:
           name: taolive-tv-matrix
           path: |
             对账表-tv.md
+            对账表-interp.md
+            logcat-interp.txt
+            logcat-nofirst.txt
+            logcat-live.txt
+            emulator-postmortem.txt
             matrix-results.json
             matrix-evidence/
           if-no-files-found: warn
 
       - name: Stability watch (5min alive check)
+        timeout-minutes: 10
         run: |
           sleep 300
           adb shell "ps -A | grep taolive" > proc-ps-5min.txt || true

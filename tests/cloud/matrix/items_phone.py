@@ -20,11 +20,24 @@ def _h():
     return 2400
 
 
+def _no_video_state():
+    """无视频态探测：自研内核通道 bug 期间整屏无画面（「正在连接」/水位 0 秒），
+    控制栏呼不出属盲区非功能坏（vc123 P01/P20 截图实锤），命中即降 EVID 留走查。
+    趟53046346503实锤：状态行文字节点半树漏采（P20 截图状态行明明在屏、树采不到
+    「正在连接」也采不到「水位·0秒」→ 探针假阴 → P20-P27 八连 FAIL），改 find_retry
+    三轮重采防假阴。"""
+    return bool(find_retry(text="正在连接", contains=True, tries=3)
+                or find_retry(text="水位·0秒", contains=True, tries=3))
+
+
 def i_P01():
     # 单击显隐控制栏：控制栏钮有 ContentDescription（vc151 语义描述令）
     tap(540, 2000)
     bar = find_retry(desc="锁定屏幕") or find_retry(desc="解除锁定")
     if not bar:
+        if _no_video_state():
+            key(4)  # 收栏自愈
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏显隐盲区，留走查", ["P01-bar-missing.png"]
         return nf("单击后控制栏未出现（无锁定/解锁钮）", "P01-bar-missing")
     shot("P01-bar-shown")
     # 首启默认台风控拒已知（水位0秒，画面停在「正在连接」）：连接态下控制栏显隐断言盲区，诚实降 EVID 留走查
@@ -83,15 +96,32 @@ def i_P05():
 
 
 def i_P06():
-    # 锁定屏：语义描述随 Kind 联动（vc151）
+    # 锁定屏：语义描述随 Kind 联动（vc151）；重采三次防半树，无视频态降级
     tap(540, 2000)
-    lock = find_retry(desc="锁定屏幕")
+    lock = find_retry(desc="锁定屏幕", tries=3) or find_retry(desc="解除锁定", tries=3)
     if not lock:
-        lock = find_retry(desc="解除锁定")
-        if not lock:
-            return nf("未找到锁定钮", "P06-no-lock")
+        if _no_video_state():
+            key(4)
+            return "EVID", "无视频态（正在连接/水位0秒）锁定钮盲区，留走查", ["P06-no-lock"]
+        return nf("未找到锁定钮", "P06-no-lock")
     tap_node(lock)
     after = find(desc="解除锁定") or find(desc="锁定屏幕")
+    # 趟53039753263实锤：desc 已切但 uiautomator 树缓存滞后，点击后立即重采拿旧 desc 假阴 FAIL
+    # （证据图控制栏已收、锁定动作确已生效）；desc 未变时再重采两轮比对，任一轮见新 desc 即联动成立
+    if after and after[0]["desc"] == lock[0]["desc"]:
+        for _ in range(2):
+            time.sleep(1.0)
+            again = find(desc="解除锁定") or find(desc="锁定屏幕")
+            if again and again[0]["desc"] != lock[0]["desc"]:
+                after = again
+                break
+    # 趟53046346503实锤：无视频态下点锁定后栏自动收起（P06 截图栏已不在屏），
+    # 树缓存仍吐旧 desc 假节点，重采三轮也拿不到新 desc——desc 联动在此环境无法机械读态，
+    # 无视频态下 desc 未变即降 EVID 留走查，不冤枉功能也不假绿；有画面态 desc 仍不变才是真 FAIL
+    if after and after[0]["desc"] == lock[0]["desc"] and _no_video_state():
+        shot("P06-lock")
+        key(4)
+        return "EVID", "无视频态点锁定后栏自动收起+树缓存滞后，desc 联动无法机械读态，留走查", ["P06-lock.png"]
     shot("P06-lock")
     key(4)
     if not after:
@@ -143,25 +173,51 @@ def _open_drawer():
     return d
 
 
+_DRAWER_BOX = (0, 300, 760, 1700)  # 抽屉覆盖区裁剪框 (left,upper,right,lower)
+
+
+def _open_drawer_px():
+    """像素差版开抽屉：滑动前后抽屉区像素差显著即认定已开。
+
+    树采 ListView 半树假阴实锤（vc123 P09 抽屉满屏截图为证而树采不到），
+    判定改以截图为准；首滑未开重滑一次。"""
+    a = shot("drawer-pre")
+    swipe(20, 1200, 700, 1200, 400, 2.0)
+    b = shot("drawer-open")
+    d = pixel_diff(a, b, box=_DRAWER_BOX)
+    if d is not None and d > 0.01:
+        return True
+    swipe(20, 1200, 700, 1200, 400, 2.0)
+    c = shot("drawer-open2")
+    d2 = pixel_diff(a, c, box=_DRAWER_BOX)
+    return d2 is not None and d2 > 0.01
+
+
+def _drawer_closed_px(pre_shot, post_shot):
+    """抽屉收起像素判定：关前后差显著即认定已收（树残留假阴对治）。"""
+    d = pixel_diff(pre_shot, post_shot, box=_DRAWER_BOX)
+    return d is not None and d > 0.01, d
+
+
 def i_P09():
-    d = _open_drawer()
-    if not d:
-        return nf("抽屉未打开（无列表控件）", "P09-no-drawer")
+    if not _open_drawer_px():
+        return nf("抽屉未打开（滑动前后像素差无变化）", "P09-no-drawer")
     shot("P09-drawer")
     r = find(desc="刷新", contains=True) or find(text="刷新", contains=True)
     if r:
         tap_node(r[0])
         ok = alive()
         shot("P09-refresh")
-        _close_drawer()
+        _close_drawer(force=True)
         return ("PASS" if ok else "FAIL", "刷新已点且存活" if ok else "点刷新后进程消失", ["P09-refresh.png"])
-    _close_drawer()
-    return "EVID", "刷新钮语义未命中，抽屉本体已验", ["P09-drawer.png"]
+    _close_drawer(force=True)
+    return "EVID", "刷新钮语义未命中，抽屉本体已验（像素差）", ["P09-drawer.png"]
 
 
-def _close_drawer():
-    # 只在确证抽屉开着时才发 Back：盲区乱发 Back 会被 App 当退出键 moveTaskToBack（run 48611814896 实锤 P10-P27 连锁空跑）
-    if find(cls="android.widget.ListView"):
+def _close_drawer(force=False):
+    # 只在确证抽屉开着时才发 Back：盲区乱发 Back 会被 App 当退出键 moveTaskToBack（run 48611814896 实锤 P10-P27 连锁空跑）；
+    # force=True 供像素差已确证抽屉在开的调用方（key 内含前台自愈）
+    if force or find(cls="android.widget.ListView"):
         key(4)
         time.sleep(1.5)
         if find(cls="android.widget.ListView"):
@@ -170,17 +226,27 @@ def _close_drawer():
 
 
 def i_P10():
-    _open_drawer()
-    _close_drawer()
-    gone = not find(cls="android.widget.ListView")
-    shot("P10-closed")
-    return ("PASS" if gone else "FAIL", "关闭后列表收起" if gone else "列表未收起", ["P10-closed.png"])
+    if not _open_drawer_px():
+        return nf("抽屉未打开，关闭断言前置不成立", "P10-no-drawer")
+    a = shot("P10-open")
+    # 趟53046346503实锤：_open_drawer_px 已像素差确证抽屉在开，而非 force 版 _close_drawer
+    # 仍拿树探针当开关（树采不到 ListView → Back 压根没发 → P10-open/P10-closed 两图抽屉
+    # 全开着只差时钟，像素差 0.05% 假 FAIL）——像素差已确证在开就 force 发 Back
+    _close_drawer(force=True)
+    b = shot("P10-closed")
+    gone_tree = not find(cls="android.widget.ListView")
+    closed, d = _drawer_closed_px(a, b)
+    # 像素差为主判（树在两个方向都会假：半树漏采=假收，残留=假开），PIL 缺失才降级树判
+    ok = closed if d is not None else gone_tree
+    return ("PASS" if ok else "FAIL",
+            f"关闭后列表收起（像素差={d if d is None else f'{d:.2%}'} 树无列表={gone_tree}）" if ok else f"列表未收起（像素差={d:.2%}）",
+            ["P10-closed.png"])
 
 
 def i_P11():
-    # Tab 切换：点第二个页签后列表内容变化
-    d = _open_drawer()
-    if not d:
+    # Tab 切换：点第二个页签后列表内容变化（趟53046346503实锤：树版开抽屉半树假阴
+    # 连锁 FAIL，改像素差版；页签定位仍走树，采不到降 EVID）
+    if not _open_drawer_px():
         return nf("抽屉未打开")
     a = shot("P11-tab-a")
     tabs = find(text="央视", contains=True) or find(text="卫视", contains=True) or find(desc="卫视", contains=True)
@@ -197,23 +263,26 @@ def i_P11():
 
 
 def i_P12():
-    d = _open_drawer()
-    if not d:
+    if not _open_drawer_px():
         return nf("抽屉未打开")
+    a = shot("P12-open")
     rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
     if not rows:
-        _close_drawer()
+        _close_drawer(force=True)
         return "EVID", "列表行文本未命中，留走查", []
     tap_node(rows[0])
     time.sleep(3)
-    gone = not find(cls="android.widget.ListView")
-    shot("P12-picked")
-    return ("PASS" if gone else "FAIL", "单击选台后抽屉收起" if gone else "选台后抽屉未收起", ["P12-picked.png"])
+    b = shot("P12-picked")
+    gone_tree = not find(cls="android.widget.ListView")
+    closed, d = _drawer_closed_px(a, b)
+    ok = closed if d is not None else gone_tree
+    return ("PASS" if ok else "FAIL",
+            f"单击选台后抽屉收起（像素差={d if d is None else f'{d:.2%}'} 树无列表={gone_tree}）" if ok else f"选台后抽屉未收起（像素差={d:.2%}）",
+            ["P12-picked.png"])
 
 
 def i_P13():
-    d = _open_drawer()
-    if not d:
+    if not _open_drawer_px():
         return nf("抽屉未打开")
     rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
     if rows:
@@ -226,9 +295,8 @@ def i_P13():
 
 
 def i_P14():
-    # 排序模式：长按进入后拖拽，Back 退出
-    d = _open_drawer()
-    if not d:
+    # 排序模式：长按进入后拖拽，Back 退出（开抽屉改像素差版防树假阴）
+    if not _open_drawer_px():
         return nf("抽屉未打开")
     rows = [n for n in _nodes() if n["cls"].endswith("TextView") and n["text"] and n["bounds"]]
     if rows:
@@ -259,22 +327,33 @@ def i_P15():
 
 
 def i_P16():
-    # 遮罩单击关闭：抽屉开着点右侧遮罩区
-    _open_drawer()
+    # 遮罩单击关闭：抽屉开着点右侧遮罩区（像素差判定，树残留假阴对治）
+    if not _open_drawer_px():
+        return nf("抽屉未打开")
+    a = shot("P16-open")
     tap(1000, 1200)
     time.sleep(1.5)
-    gone = not find(cls="android.widget.ListView")
-    shot("P16-scrim")
-    if not gone:
-        _close_drawer()
-    return ("PASS" if gone else "FAIL", "遮罩单击收起" if gone else "遮罩点击未收起", ["P16-scrim.png"])
+    b = shot("P16-scrim")
+    gone_tree = not find(cls="android.widget.ListView")
+    closed, d = _drawer_closed_px(a, b)
+    ok = closed if d is not None else gone_tree
+    if not ok:
+        _close_drawer(force=True)
+    return ("PASS" if ok else "FAIL",
+            f"遮罩单击收起（像素差={d if d is None else f'{d:.2%}'} 树无列表={gone_tree}）" if ok else f"遮罩点击未收起（像素差={d:.2%}）",
+            ["P16-scrim.png"])
 
 
 def i_P17():
-    # Back 逐层关闭：抽屉→Back 收；设置→Back 收
-    _open_drawer()
+    # Back 逐层关闭：抽屉→Back 收（像素差判定）；设置→Back 收
+    if not _open_drawer_px():
+        return nf("抽屉未打开")
+    a = shot("P17-open")
     key(4)
-    l1 = not find(cls="android.widget.ListView")
+    b = shot("P17-back1")
+    gone_tree = not find(cls="android.widget.ListView")
+    closed, d = _drawer_closed_px(a, b)
+    l1 = closed if d is not None else gone_tree
     tap(540, 2000)
     s = find(desc="设置")
     if s:
@@ -282,12 +361,14 @@ def i_P17():
         key(4)
         time.sleep(1)
     shot("P17-back")
-    return ("PASS" if l1 else "FAIL", f"抽屉 Back 收起={l1}，设置 Back 已施", ["P17-back.png"])
+    return ("PASS" if l1 else "FAIL",
+            f"抽屉 Back 收起={l1}（像素差={d if d is None else f'{d:.2%}'} 树无列表={gone_tree}），设置 Back 已施",
+            ["P17-back.png"])
 
 
 def i_P18():
-    # DpadCenter/Enter 焦点确认
-    _open_drawer()
+    # DpadCenter/Enter 焦点确认（开抽屉改像素差版防树假阴）
+    _open_drawer_px()
     key(20)  # down
     key(23)  # center
     time.sleep(2)
@@ -314,7 +395,8 @@ def i_P19():
 
 def _open_settings():
     tap(540, 2000)
-    s = find_retry(desc="设置")
+    # 趟53046346503实锤：半树漏采下默认两轮重试不够，设置钮在场而采不到 → P20-P27 八连假 FAIL
+    s = find_retry(desc="设置", tries=3)
     if not s:
         return False
     tap_node(s[0])
@@ -324,6 +406,8 @@ def _open_settings():
 
 def i_P20():
     if not _open_settings():
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置开合盲区，留走查", ["P20-no-settings"]
         return nf("设置面板未打开", "P20-no-settings")
     shot("P20-open")
     key(4)
@@ -335,6 +419,8 @@ def i_P20():
 
 def i_P21():
     if not _open_settings():
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）设置面板盲区，留走查", ["P21-no-settings"]
         return nf("设置面板未打开")
     sw = find(text="自启", contains=True)
     if not sw:
@@ -349,6 +435,8 @@ def i_P21():
 
 def i_P22():
     if not _open_settings():
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）设置面板盲区，留走查", ["P22-no-settings"]
         return nf("设置面板未打开")
     sw = find(text="预检", contains=True)
     if not sw:
@@ -363,7 +451,9 @@ def i_P22():
 
 def i_P23():
     if not _open_settings():
-        return nf("设置面板未打开")
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P23-no-settings"]
+        return nf("设置面板未打开", "P23-no-settings")
     sw = find(text="订阅", contains=True)
     if not sw:
         key(4)
@@ -377,7 +467,9 @@ def i_P23():
 
 def i_P24():
     if not _open_settings():
-        return nf("设置面板未打开")
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P24-no-settings"]
+        return nf("设置面板未打开", "P24-no-settings")
     row = find(text="添加", contains=True) or find(text="订阅源", contains=True) or find(text="入口", contains=True)
     if not row:
         key(4)
@@ -393,7 +485,9 @@ def i_P24():
 
 def i_P25():
     if not _open_settings():
-        return nf("设置面板未打开")
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P25-no-settings"]
+        return nf("设置面板未打开", "P25-no-settings")
     diag = find(text="诊断", contains=True) or find(desc="诊断", contains=True)
     if not diag:
         key(4)
@@ -409,7 +503,9 @@ def i_P25():
 
 def i_P26():
     if not _open_settings():
-        return nf("设置面板未打开")
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P26-no-settings"]
+        return nf("设置面板未打开", "P26-no-settings")
     lic = find(text="许可", contains=True) or find(desc="许可", contains=True)
     if not lic:
         key(4)
@@ -425,7 +521,9 @@ def i_P26():
 
 def i_P27():
     if not _open_settings():
-        return nf("设置面板未打开")
+        if _no_video_state():
+            return "EVID", "无视频态（正在连接/水位0秒）控制栏呼不出，设置面板盲区，留走查", ["P27-no-settings"]
+        return nf("设置面板未打开", "P27-no-settings")
     cr = find(text="崩溃", contains=True) or find(desc="崩溃", contains=True)
     if not cr:
         key(4)

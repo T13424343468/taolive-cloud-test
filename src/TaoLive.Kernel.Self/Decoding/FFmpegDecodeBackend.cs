@@ -109,22 +109,22 @@ public sealed class FFmpegDecodeBackend : IDecodeBackend
             _args = args;
         }
 
-        /// <summary>喂一段 ES，产出本批解出的完整定长记录（惰性，消费一段读一段）。</summary>
+        /// <summary>喂一段 ES，产出本批解出的完整定长记录（惰性，消费一段读一段）。
+        /// 输入后台任务写、输出并行读（趟 vc123 抢喂实锤：大块 ES 先写后读撞管道互锁——
+        /// stdin 64KB 写满后 ffmpeg 停在读输入等 stdout 排水，Write 永不返回=死锁；
+        /// 批界=输入写完+输出静默，写没完不判批尾，读排水解开互锁）。</summary>
         public IEnumerable<byte[]> Feed(byte[] es, int recordBytes, int quietMs, int firstDataMs)
         {
             EnsureProcess();
             if (_proc is null) yield break;   // 起进程失败：本批零帧收尾，下批重试
 
-            try
+            var stdin = _proc.StandardInput.BaseStream;
+            bool? writeOk = null;   // null=写未完 true=写完 false=管道断
+            var writeTask = System.Threading.Tasks.Task.Run(() =>
             {
-                _proc.StandardInput.BaseStream.Write(es, 0, es.Length);
-                _proc.StandardInput.BaseStream.Flush();
-            }
-            catch (IOException)
-            {
-                Kill();   // 管道断（进程退场）：零帧收尾，下批懒重启
-                yield break;
-            }
+                try { stdin.Write(es, 0, es.Length); stdin.Flush(); writeOk = true; }
+                catch { writeOk = false; }   // 管道断（进程退场）：零帧收尾，下批懒重启
+            });
 
             _carry ??= new List<byte>(recordBytes * 2);
             bool gotData = false;
@@ -135,8 +135,9 @@ public sealed class FFmpegDecodeBackend : IDecodeBackend
                 if (eof) { Kill(); yield break; }   // 进程退场：零帧收尾，下批懒重启
                 if (chunk is null)
                 {
-                    if (gotData || quietMs <= 0) break;   // 静默窗到=批尾；微批口径不空等
-                    if (wait.ElapsedMilliseconds >= firstDataMs) break;   // 首数据等待有界：解码器探测期兜底，不锁死解码节拍
+                    if (writeOk == false) { Kill(); yield break; }   // 写端断：零帧收尾，下批懒重启
+                    if (gotData && writeOk == true) break;   // 输入写完+输出静默=批尾（写没完不判批尾，防写读互锁）
+                    if (!gotData && (quietMs <= 0 || wait.ElapsedMilliseconds >= firstDataMs)) break;   // 首数据等待有界：解码器探测期兜底，不锁死解码节拍
                     continue;
                 }
                 gotData = true;
@@ -147,6 +148,8 @@ public sealed class FFmpegDecodeBackend : IDecodeBackend
                     _carry.RemoveRange(0, recordBytes);
                 }
             }
+            if (writeOk is null) writeTask.Wait(200);   // 微批早退：等写收尾（小块写微秒级），防下批写交错
+            if (writeOk == false) Kill();   // 写端断：进程已亡，下批懒重启
         }
 
         /// <summary>读一段输出（超时返回 null）；eof=true 表示进程输出关（退场）。

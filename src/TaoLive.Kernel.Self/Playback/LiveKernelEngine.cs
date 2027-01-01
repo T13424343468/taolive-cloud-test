@@ -69,7 +69,6 @@ public sealed class LiveKernelEngine
     private readonly TsDemuxer _demuxer = new();
 
     private LiveKernelState _state = LiveKernelState.Idle;
-    private bool _startAligned;   // 起播对齐账：首解帧沿处理过即真（此后回归按钟节拍）
 
     /// <summary>解码前瞻（毫秒）：只解 PTS ≤ 钟+前瞻的帧；早帧持有待钟（量级=前瞻窗，有界不积压）。</summary>
     public const int DecodeLookaheadMs = 150;
@@ -157,7 +156,6 @@ public sealed class LiveKernelEngine
     {
         _deferOutputUntilReady = true;
         AudioGateOpen = false;
-        _startAligned = false;   // 新装载重新起播对齐
         ClearPendingSeek();
         SetState(LiveKernelState.Buffering);
     }
@@ -267,7 +265,6 @@ public sealed class LiveKernelEngine
             _announcedVideoStreams.Clear();
         }
         _clock.Reset();
-        _startAligned = false;   // 新源重新起播对齐
         ClearPendingSeek();
         System.Threading.Volatile.Write(ref _bufferedMsSnapshot, 0);
         _hasReadingSnapshot = false;
@@ -346,8 +343,8 @@ public sealed class LiveKernelEngine
 
             // 断流重锚：队头沿远超主钟（超 CatchUpAheadMs）=内容跳变（断流恢复/换台），
             // 钟追到队头，旧早帧全弃。起播对齐期不抢跑：抢喂本来就要越过钟沿找 IDR，
-            // 队头超前是抢喂常态不是断流（对齐重锚交首解帧沿处理）。
-            if (_startAligned || _pendingVideo.Count == 0)
+            // 队头超前是抢喂常态不是断流（对齐重锚交首帧沿处理）。
+            if (AudioGateOpen || _pendingVideo.Count == 0)
             {
                 ulong? head = HeadPts();
                 if (head.HasValue && head.Value > _clock.NowPts90k + (ulong)((long)CatchUpAheadMs * 90))
@@ -360,11 +357,13 @@ public sealed class LiveKernelEngine
             int painted = FlushReadyFrames();   // 到点早帧先出画（保持 PTS 序）
 
             // 到期视频解码（从队头按序取，队头未到期即停：直播 TS 单调，乱序交迟帧兜底）。
-            // 起播对齐期（首帧未解出）：视频按队头每拍抢先喂一块（FirstFrameEagerChunkMs），
+            // 起播对齐期（首帧未出画）：视频按队头每拍抢先喂一块（FirstFrameEagerChunkMs），
             // 不等钟走到——GOP 中段起播要等下一个 IDR，按钟喂 IDR 要 ~5 秒后才进解码器，
             // 真机 2 秒假活窗必死（趟 vc123 探针实锤：首解帧沿=音频锚+5.36s）。
+            // 对齐到首帧出画为止（不是首解帧：沙箱软解对中段切片有错误恢复破帧，
+            // 真机 MediaCodec 中段解不出不出帧，首帧即 IDR 沿）。
             ulong nowPts = _clock.NowPts90k;
-            bool startAligning = !_startAligned && _pendingVideo.Count > 0;
+            bool startAligning = !AudioGateOpen && _pendingVideo.Count > 0;
             ulong videoDueLimit = startAligning
                 ? _pendingVideo[0].Pts90k + (ulong)((long)FirstFrameEagerChunkMs * 90)
                 : nowPts + (ulong)((long)DecodeLookaheadMs * 90);
@@ -382,14 +381,14 @@ public sealed class LiveKernelEngine
                     _renderedFrames++;   // 全量出帧账先行（每帧都记，节流只限事件拍）
                     RaiseFrameTickThrottled();
                     var processed = _quality.Process(frame);
-                    if (!_startAligned)
+                    if (!AudioGateOpen)
                     {
-                        _startAligned = true;   // 首解帧即对齐沿（此后回归按钟节拍）
+                        // 起播对齐下一关键帧（标准播放器口径）：首帧出画前沿超前主钟超阈值
+                        // =起播点在 GOP 中段，钟重锚到该帧沿，沿前旧音频整段丢弃
+                        // （直播少听一段 GOP 前的旧账，不破音画同步）。破帧沿≈锚不触发。
                         long aheadMs = ((long)processed.Pts90k - (long)_clock.NowPts90k) * 1000 / 90000;
                         if (aheadMs > FirstFrameReanchorAheadMs)
                         {
-                            // 起播对齐下一关键帧（标准播放器口径）：钟重锚到首解帧沿，
-                            // 沿前旧音频整段丢弃（直播少听一段 GOP 前的旧账，不破音画同步）
                             _clock.Reanchor(processed.Pts90k);
                             _pendingAudio.RemoveAll(a => a.Pts90k < processed.Pts90k);
                         }

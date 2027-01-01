@@ -309,16 +309,22 @@ jobs:
             timeout 30 adb pull /sdcard/nofirst.png nofirst.png || true
             exit 1
           fi
+          # 出画实锤截图（老板令：截图亲看才算过）：闸过即拍——趟53101162312实锤，插帧阶段在播时
+          # 不拍截图，收班杀流后截图步骤只能拍到「正在连接」尸体，绿跑零出画实证
+          sleep 15
+          ash screencap -p /sdcard/playing.png && timeout 30 adb pull /sdcard/playing.png interp-playing.png || true
           # 观察窗 4 分钟：qemu 存活每 30 秒一查，死了立刻 fail 不留假绿
           for i in $(seq 1 8); do
             sleep 30
             timeout 15 adb get-state > /dev/null 2>&1 || { timeout 60 adb logcat -d > logcat-interp.txt || true; echo "EMULATOR_DEAD_DURING_WATCH"; bash .github/emulator-postmortem.sh; 
               [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true; echo "===== 插帧专项对账表（模拟器死于观察窗，按存活期账行出表） ====="; cat 对账表-interp.md || true; exit 1; }
             echo "watch$i: alive"
+            if [ $i -eq 4 ]; then ash screencap -p /sdcard/playing.png && timeout 30 adb pull /sdcard/playing.png interp-playing-mid.png || true; fi
           done
           timeout 60 adb logcat -d > logcat-interp.txt || true
           [ -s logcat-interp.txt ] || { [ -s logcat-live.txt ] && cp logcat-live.txt logcat-interp.txt || true; }
-          kill $FFMPEG_PID 2>/dev/null || true
+          # 不杀流（趟53101162312实锤）：后面的截图步骤重启 App 时测试流还活着，launch-60s 等
+          # 截图才能拍到测试流真画面；流随 job 收班自然退场
           python3 tests/cloud/matrix/interp_check.py logcat-interp.txt || true
           echo "===== 插帧专项对账表 ====="
           cat 对账表-interp.md
@@ -425,6 +431,7 @@ jobs:
         with:
           name: taolive-next-tv-evidence
           path: |
+            interp-playing*.png
             launch-*.png
             switch-*.png
             page-*.png

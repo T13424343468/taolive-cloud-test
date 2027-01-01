@@ -212,6 +212,9 @@ jobs:
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png switch-back-30s.png || true
           sleep 60
           adb shell screencap -p /sdcard/launch.png && adb pull /sdcard/launch.png launch-240s.png || true
+          # vc133 云机黑屏取证（老板令）：合成器图层全量 dump——SurfaceView 层在不在、可见区/透明区、窗口盖面与否
+          adb shell "dumpsys SurfaceFlinger" > sf-dump.txt 2>/dev/null || echo "NO_SF_DUMP" > sf-dump.txt
+          adb shell "dumpsys window windows" > win-dump.txt 2>/dev/null || echo "NO_WIN_DUMP" > win-dump.txt
           adb shell "dumpsys activity processes | grep -i taolive.phone | head -20" > proc-info.txt || true
           adb shell "ps -A | grep taolive" > proc-ps.txt || true
           adb shell "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
@@ -329,5 +332,7 @@ jobs:
             dropbox.txt
             dropbox-5min.txt
             dropbox-taolive-count.txt
+            sf-dump.txt
+            win-dump.txt
             emulator.log
           if-no-files-found: warn

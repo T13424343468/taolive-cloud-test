@@ -357,6 +357,9 @@ jobs:
           ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png switch-back-30s.png || true
           sleep 60
           ash screencap -p /sdcard/launch.png && apull /sdcard/launch.png launch-240s.png || true
+          # vc133 云机黑屏取证（老板令）：合成器图层全量 dump——SurfaceView 层在不在、可见区/透明区、窗口盖面与否
+          ash "dumpsys SurfaceFlinger" > sf-dump.txt || echo "NO_SF_DUMP" > sf-dump.txt
+          ash "dumpsys window windows" > win-dump.txt || echo "NO_WIN_DUMP" > win-dump.txt
           ash "dumpsys activity processes | grep -i taolive.tv | head -20" > proc-info.txt || true
           ash "ps -A | grep taolive" > proc-ps.txt || true
           ash "dumpsys dropbox --print" > dropbox.txt 2>/dev/null || echo "NO_DROPBOX"
@@ -444,5 +447,7 @@ jobs:
             dropbox.txt
             dropbox-5min.txt
             dropbox-taolive-count.txt
+            sf-dump.txt
+            win-dump.txt
             emulator.log
           if-no-files-found: warn

@@ -88,6 +88,16 @@ public partial class MainActivity : Activity
     // 静态账后闭包与任意壳读写同一份，重建不再孤儿。
     private static long _lastVideoFrameAtMs;   // #75 音画同出兜底：最近一次视频帧单调时刻（0=尚未出过帧）
     private static bool _surfaceAttachConfirmed; // 挂面守卫：本台输出面已确认出画（帧节拍/首帧沿置真，换台/换面清零；新壳对账置假待新面确认）
+    /// <summary>vc133 云机黑屏探针：模拟器指纹判定（云机 x86_64 镜像 sdk_gphone/ranchu 家族）。
+    /// 真机用户指纹不含这些串恒 false，行为零变化；仅云机把视频面置顶做窗口盖面 A/B。</summary>
+    private static bool IsEmulatorFingerprint()
+    {
+        var fp = Build.Fingerprint ?? string.Empty;
+        return fp.Contains("sdk_gphone", StringComparison.OrdinalIgnoreCase)
+            || fp.Contains("generic_x86", StringComparison.OrdinalIgnoreCase)
+            || fp.Contains("emulator", StringComparison.OrdinalIgnoreCase)
+            || fp.Contains("ranchu", StringComparison.OrdinalIgnoreCase);
+    }
     private long _surfaceGuardSinceMs = System.Environment.TickCount64; // 挂面守卫：起算时刻（换台/换面重置，满窗未见出画即补挂）
     // 挂面守卫取证（2026-12-09 老板令「常规版是好的，原因找到了吗」）：换台以来三个挂面点各触发几次——
     // 守卫开火时随台账落账，一次真机复现即可指认漏挂的沿（状态沿/显面沿/纹理沿），源头收口不再靠猜
@@ -1478,6 +1488,10 @@ public partial class MainActivity : Activity
         // 观感像「没铺满」；播放页垫纯黑，与视频黑边融为一体（根布局水墨底只管开机露底，不动）
         _playerPage.SetBackgroundColor(Color.Black);
         _videoView = new SurfaceView(this);
+        // vc133 云机黑屏探针（老板死循环令）：云机模拟器上把视频面置顶——验证「窗口盖面/透明区失效」嫌疑。
+        // 证据链：GL 内容读回非黑+Swap 成功+MediaCodec 直出也黑，唯窗口层 HUD 在——若置顶后云机出画，
+        // 坐实合成器窗口盖面（透明区提示在云机 SF 失效）；真机指纹恒不命中，行为零变化。
+        if (IsEmulatorFingerprint()) _videoView.SetZOrderOnTop(true);
         _playerPage.AddView(_videoView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
         // 手机版整改令 2026-11-27：画面等比适配——视频区按 16:9 contain 居中（竖屏上下留边、横屏左右留边），

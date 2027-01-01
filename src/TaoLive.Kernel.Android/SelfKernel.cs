@@ -75,6 +75,9 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
     private BufferConfig _bufferConfig = new();
     private KernelState _state = KernelState.Idle;
     private volatile bool _paused;
+    private long _loadStartMs;                 // 装载起点（首片/首帧遥测锚）
+    private bool _firstSegmentLogged;          // 首片到手遥测（每装载一次）
+    private bool _firstFrameLogged;            // 首帧出画遥测（每装载一次）
     private System.Threading.Channels.Channel<HlsSegment> _pendingSegments =
         System.Threading.Channels.Channel.CreateUnbounded<HlsSegment>(new()
             { SingleReader = true, SingleWriter = true });
@@ -101,6 +104,9 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         _headers = headers;
         SetState(KernelState.Buffering);
         Trace($"[自研内核] 装载：{url}");
+        _loadStartMs = Environment.TickCount64;   // 首片/首帧遥测锚（装载沿起算）
+        _firstSegmentLogged = false;
+        _firstFrameLogged = false;
 
         _source = new HttpStreamSource();
         if (headers is { Count: > 0 })
@@ -123,7 +129,30 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         _engine.StartPlaybackWatermarkMs = _bufferConfig.StartPlaybackWatermarkMs;
         _engine.MaxBufferMs = _bufferConfig.MaxBufferMs <= 0 ? 120_000 : _bufferConfig.MaxBufferMs;
         _engine.FrameTick += () => RaiseFrameTick(DateTimeOffset.UtcNow);
-        _engine.FirstFramePainted += () => RaiseFirstFrame();
+        _engine.FirstFramePainted += () =>
+        {
+            if (!_firstFrameLogged)
+            {
+                _firstFrameLogged = true;
+                Trace($"[自研内核] 首帧出画（装载后{Environment.TickCount64 - _loadStartMs}ms）");   // 泵遥测补盲：真机日志从此能定位首帧卡点
+            }
+            RaiseFirstFrame();
+        };
+        _engine.VideoStreamTypeDetected += streamType =>
+        {
+            var backend = _backend;
+            if (backend is null) return;
+            var mime = streamType switch
+            {
+                0x24 => "video/hevc",   // PMT 流类型接线（0x1B=H.264，0x24=HEVC）：旧口径硬编码 avc，HEVC 流静默零帧
+                _ => "video/avc",
+            };
+            if (!string.Equals(mime, backend.VideoMimeType, StringComparison.Ordinal))
+            {
+                backend.VideoMimeType = mime;
+                Trace($"[自研内核] 视频流类型 0x{streamType:X2} → {mime}（PMT 接线）");
+            }
+        };
         _engine.OnFramePainted += frame => RaiseVideoSize(frame.Width, frame.Height);
         _engine.OnAudioPcm += pcm => _audio?.Enqueue(pcm);
         _engine.StateChanged += _ => RaiseBufferingSnapshot();
@@ -314,17 +343,25 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         while ((read = await _source.ReadAsync(chunk, 0, chunk.Length, ct).ConfigureAwait(false)) > 0)
             ms.Write(chunk, 0, read);
         _source.Close();
+        if (!_firstSegmentLogged)
+        {
+            _firstSegmentLogged = true;
+            Trace($"[自研内核] 首片到手（{Environment.TickCount64 - _loadStartMs}ms，{ms.Length / 1024}KB）");   // 泵遥测补盲：真机日志从此能定位首片下载卡点
+        }
         _engine.FeedSegment(ms.ToArray());
         RaiseSegmentLoaded();   // 逐片爬升脉冲（老板 2026-12-02 令口径）
     }
 
     // —— 钟：消费存货 + 水位上报 ——————————————————————————————————————
+    // 拍距 20ms（趟 vc123 探针实锤）：迟帧线 40ms < 旧拍距 100ms，早帧在两拍之间从
+    // 「等」直接跌进「迟」被判丢（出画率仅 ~27% 幻灯片）；20ms 拍距下帧的 diff 穿过
+    // 出画窗（迟线 40ms+早线 12ms=52ms）至少判 2 次，出画节拍对齐帧率。
     private async Task ClockLoopAsync(CancellationToken ct)
     {
         long lastMs = Environment.TickCount64;
         while (!ct.IsCancellationRequested)
         {
-            await Task.Delay(100, ct).ConfigureAwait(false);
+            await Task.Delay(20, ct).ConfigureAwait(false);
             var engine = _engine;
             if (engine is null) continue;
             long nowMs = Environment.TickCount64;

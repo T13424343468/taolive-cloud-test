@@ -429,8 +429,17 @@ public sealed class LiveKernelEngine
                 var a = _pendingAudio[0];
                 _pendingAudio.RemoveAt(0);
                 if (a.Pts90k < audioStaleLimit) continue;
-                foreach (var pcm in _decoder.DecodeAudio(a.Data, a.Pts90k))
-                    OnAudioPcm?.Invoke(pcm);
+                // 音频解码异常分家（趟 vc124 无声实锤）：音频解不动不拖死同拍视频出画——
+                // 后端已按非法态整只释放重建，此处吞掉本样本继续，坏账交上层换源兜底
+                try
+                {
+                    foreach (var pcm in _decoder.DecodeAudio(a.Data, a.Pts90k))
+                        OnAudioPcm?.Invoke(pcm);
+                }
+                catch (Exception ex) when (ex is not System.OutOfMemoryException)
+                {
+                    System.Diagnostics.Trace.WriteLine($"[Aura][内核] 音频解码异常（本样本弃）：{ex.GetType().Name} {ex.Message}");
+                }
             }
             return painted;
         }

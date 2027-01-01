@@ -236,6 +236,38 @@ public class MultiSourceBoostTests
     }
 
     [Fact]
+    public async Task SharedProxy_EndlistManifest_RewritesSegments_NotRawPassthrough()
+    {
+        // 云测 53071051017 实锤：直播结束转点播（ENDLIST）早退直通吐原始分片名，内核按装载地址
+        // （代理）解析=打到代理根上 404 死循环黑屏。点播清单同样改写分片行，ENDLIST 标签原样保留。
+        var old = L3Standby.SharedSegmentLibrary.MasterEnabled;
+        L3Standby.SharedSegmentLibrary.MasterEnabled = true;
+        try
+        {
+            var lib = L3Standby.SharedSegmentLibrary.Shared;
+            var vod = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:156\n" +
+                      "#EXTINF:2.0,\nlive156.ts\n#EXTINF:2.0,\nlive157.ts\n#EXT-X-ENDLIST\n";
+            L3Standby.SegmentFetcher fetch = (url, headers, ct) =>
+                Task.FromResult(System.Text.Encoding.UTF8.GetBytes(vod));
+            await using var proxy = new L3Standby.SharedWaterProxy(
+                "http://main.example/live.m3u8", null, lib, fetch);
+            await proxy.StartAsync(CancellationToken.None);
+            using var http = new HttpClient();
+            var body = await http.GetStringAsync(proxy.ProxyUrl!);
+            var segPath = $"/seg/{Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes("http://main.example/live156.ts"))}";
+            Assert.Contains(segPath, body);              // 分片行改指本地（不吐原始名）
+            Assert.DoesNotContain("\nlive156.ts", body);
+            Assert.Contains("#EXT-X-ENDLIST", body);     // 点播标签原样保留（内核按点播化收口）
+        }
+        finally
+        {
+            L3Standby.SharedSegmentLibrary.MasterEnabled = old;
+            L3Standby.SharedSegmentLibrary.Shared.Clear();
+            L3Standby.SharedSegmentLibrary.ClearAllPools();
+        }
+    }
+
+    [Fact]
     public async Task StandbyWater_FollowsLowestVariant_AndRampsUp()
     {
         // 令 3「备路一律最低码率，上屏后逐步爬升」：备路主清单默认跟最低档，RampUp 升档

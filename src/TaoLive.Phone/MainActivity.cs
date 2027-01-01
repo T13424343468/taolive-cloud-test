@@ -2283,6 +2283,7 @@ public partial class MainActivity : Activity
     private void OnSurfaceReady(Surface surface)
     {
         _textureSurface = surface; // Holder 自有面：壳层不释放不重建，销毁沿统一走 OnSurfaceGone
+        CrashNet.Record($"[挂面取证] 壳层面句柄=0x{surface.Handle:x} 有效={surface.IsValid}");   // vc125 面身份账：与内核挂面账同号对账，屏黑一眼定贴没贴对面
         // vc53 面尺寸取证（2026-12-21 深夜老板令「渲染面为什么不是 1.5K」）：窗口面 1264x711 与面板
         // 2772x1240 对不上——把系统显示真实分辨率/当前模式/窗口密度一次落账，下轮真机日志直接定病根
         // （显示模式被系统降档 or 应用窗被信箱化，二者修法不同）。

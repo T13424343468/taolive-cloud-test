@@ -228,7 +228,7 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
         if (_surface is null) return Task.CompletedTask;
         if (_engineSink is not null) { try { _engineSink.SetOutputSurface(_surface); } catch { } }
         else _backend?.SetSurface(_surface);
-        Trace("[自研内核] 挂面完成");
+        Trace($"[自研内核] 挂面完成：面句柄=0x{_surfaceHandle:x} 有效={_surface.IsValid} 直出={_engineSink is null}");   // vc125 面身份账：屏黑先对壳层同号面
         return Task.CompletedTask;
     }
 

@@ -1,4 +1,4 @@
-using Android.Media;
+﻿using Android.Media;
 using Android.Views;
 using TaoLive.Kernel.Self.Decoding;
 
@@ -189,6 +189,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
             using var format = MediaFormat.CreateVideoFormat(VideoMimeType, InitialVideoWidth, InitialVideoHeight)!;
             codec.Configure(format, _surface, null, MediaCodecConfigFlags.None);
             codec.Start();
+            SelfKernel.TraceSink?.Invoke($"[自研内核] 解码器建面：面={(_surface is null ? "空(无面解码=屏必黑)" : $"0x{_surface.Handle:x}")} mime={VideoMimeType}");   // vc125 面身份账：解码器建在哪个面，一眼定黑屏
         }
         catch
         {

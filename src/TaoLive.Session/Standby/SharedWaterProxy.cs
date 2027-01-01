@@ -286,7 +286,9 @@ public sealed class SharedWaterProxy : IAsyncDisposable
             body = Encoding.UTF8.GetString(data);
         }
         catch { return null; }
-        if (body.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal)) return body;   // 点播/回看：不改写直通
+        // 点播/回看（ENDLIST）不再早退直通（云测 53071051017 实锤）：直通吐原始分片名，内核按
+        // 装载地址（本代理）解析分片=打到代理根上 404 死循环。直播结束转点播（ffmpeg 收尾/CDN 冻结窗）
+        // 同样走下方统一改写：分片行改指本地，ENDLIST 等标签原样保留，内核按点播化收口交上层。
         var baseUri = new Uri(_manifestUrl);
         var segments = HlsParser.ParseSegments(body, baseUri);
         string? resolution = null;

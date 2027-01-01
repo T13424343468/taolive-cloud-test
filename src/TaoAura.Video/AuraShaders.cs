@@ -103,23 +103,26 @@ void main() {
     oColor = vec4(outc, 1.0);
 }";
 
-    /// <summary>统计通道片元：把 OES 帧缩到小纹理，供 CPU 侧算亮度分布（每 N 帧一次，省电）。</summary>
+    /// <summary>统计通道片元：把 OES 帧缩到小纹理，供 CPU 侧算亮度分布（每 N 帧一次，省电）。
+    /// vc130 出口不透明化（老板令）：本程序同时是直出一段上屏与中间遍落点——原样输出纹理 alpha，
+    /// 部分驱动 YUV 外部采样 A=0，写进窗口面后备缓冲=合成器当透明层整层丢弃（GL 内容非黑、读回
+    /// RGB 非黑、屏上纯黑，vc126-129 实锤全对上）。恒写 A=1，直出路径与解码器直出同不透明口径。</summary>
     public const string StatsFragSrc = @"#version 300 es
 #extension GL_OES_EGL_image_external_essl3 : require
 precision mediump float;
 in vec2 vUv;
 uniform samplerExternalOES uTex;
 out vec4 oColor;
-void main() { oColor = texture(uTex, vUv); }";
+void main() { oColor = vec4(texture(uTex, vUv).rgb, 1.0); }";
 
     /// <summary>中性 2D 拷贝片元（短板补齐批五刀）：统计图 → 全局参数缩略图（2D→2D 直出，
-    /// 局部映射吃高分辨率统计图、全局参数吃 16x16 读回小图，两链分离）。</summary>
+    /// 局部映射吃高分辨率统计图、全局参数吃 16x16 读回小图，两链分离）。vc130 同出口不透明化口径恒写 A=1。</summary>
     public const string CopyFragSrc = @"#version 300 es
 precision mediump float;
 in vec2 vUv;
 uniform sampler2D uTex;
 out vec4 oColor;
-void main() { oColor = texture(uTex, vUv); }";
+void main() { oColor = vec4(texture(uTex, vUv).rgb, 1.0); }";
 
     /// <summary>输出通道片元：标准 EOTF 解码 + 高光软滚降 + PQ 编码（纯 SDR→HDR 转换链，调参已删）。</summary>
     public static readonly string OutputFragSrc = @"#version 300 es

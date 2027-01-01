@@ -436,6 +436,7 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
     private bool _hdrOutBlocked;         // HDR 出口读回全黑实锤旗：真=降 SDR 面不再回 HDR
     private int _hdrBlackVotes;          // 连续全黑票数（非黑清零）
     private long _hdrCheckLastMs = -1;   // 上次读回时刻（-1=未查过，首帧即查）
+    private bool _outAlphaLogged;        // vc130：出口 alpha 取证一次性账（防刷屏）
 
     // —— 设备自适应批（2026-12-08 老板令「所有依赖设备能力的都自适应」）——
 
@@ -2106,6 +2107,7 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         if (EGL14.EglQuerySurface(_dpy, _outSurface, EglWidth, _outWq, 0) && _outWq[0] > 0) _outW = _outWq[0];
         if (EGL14.EglQuerySurface(_dpy, _outSurface, EglHeight, _outHq, 0) && _outHq[0] > 0) _outH = _outHq[0];
         GLES20.GlViewport(0, 0, _outW, _outH);
+        GLES20.GlDisable(GLES20.GlBlend); // vc130 出口不透明化：帧四边形禁混合整面覆写（水印自开自关不受影响），防混合态残留把 A 通道洗成 0
         DrawFrame(fxPath, tex);
         _watermark.Draw(_outW, _outH); // 起播水印叠画在正片之后、上屏之前（3 秒自动消失，异常退场不挡播放）
         VerifyOutNotBlack(); // vc127：出口读回自愈账（HDR 面全黑降 SDR；SDR 面全黑落账定病根）
@@ -2147,8 +2149,20 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
             const int n = 16;
             using var bb = Java.Nio.ByteBuffer.AllocateDirect(n * n * 4);
             GLES20.GlReadPixels((_outW - n) / 2, (_outH - n) / 2, n, n, GLES20.GlRgba, GLES20.GlUnsignedByte, bb);
-            byte max = 0;
-            for (int i = 0; i < n * n * 4; i++) { byte b = (byte)(bb.Get(i) & 0xff); if (b > max) max = b; }
+            byte max = 0, maxA = 0;
+            for (int i = 0; i < n * n * 4; i++)
+            {
+                byte b = (byte)(bb.Get(i) & 0xff);
+                if (b > max) max = b;
+                if ((i & 3) == 3 && b > maxA) maxA = b; // 每 4 字节一组的 A 通道峰值（vc130 不透明化取证）
+            }
+            if (!_outAlphaLogged)
+            {
+                _outAlphaLogged = true;
+                AuraLog.Sink?.Invoke($"[Aura] 出口读回 alpha峰值={maxA}（vc130 不透明化取证，一次性账）");
+                if (max > 0 && maxA == 0)
+                    AuraLog.Sink?.Invoke("[Aura] 出口内容透明度=0 实锤：RGB 有内容但全透明，合成器当透明层丢弃=黑屏病根（vc130 取证）");
+            }
             if (max == 0)
             {
                 _hdrBlackVotes++;
@@ -2188,9 +2202,12 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 直出（无映射语义）统一走统计直通一段上屏（真机反复实证出画），两段管与 OES 全链退役。
         if (!fxPath)
         {
-            // HDR 输出面在班时走两段管（OES→统计直通中间 2D→Output2D 全链）：
-            // PQ 编码头只在链上存在，一段直出无编码语义；SDR 面 SDR 源维持一段直出零开销（12-13 令）。
-            if (_hdrOutActive && _fxProgram != 0)
+            // vc130 插帧上场（老板死命令「插帧真出画」）：SDR 源同样走加工/插帧链——撤 12-13
+            // 「SDR 面 SDR 源一段直出零开销」省算力捷径（真机实锤该捷径下插帧/超分零参与：
+            // vc128/129 站账「超分0步 插帧0帧」）。老板现验收口径优先，覆盖旧令。
+            // 链路与 HDR 面同构（OES→统计直通中间2D→超分→Output2D），SDR 输出编码 uHdrOut=0
+            //（uniform 跟 _hdrOutActive 走，SDR 面 sRGB 电平域，不碰 PQ）。
+            if (_fxProgram != 0)
             {
                 if (UpscaleDue)
                 {

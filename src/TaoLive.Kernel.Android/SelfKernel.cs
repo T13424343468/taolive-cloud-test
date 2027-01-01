@@ -359,6 +359,8 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
     private async Task ClockLoopAsync(CancellationToken ct)
     {
         long lastMs = Environment.TickCount64;
+        bool faultLogged = false;   // 异常落账只打一次（趟 vc124 无声实锤：钟循环无守卫，解码异常
+                                    // 静默杀死 Task.Run=钟冻结=音频到期线冻结无声、视频停摆）
         while (!ct.IsCancellationRequested)
         {
             await Task.Delay(20, ct).ConfigureAwait(false);
@@ -369,7 +371,18 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
             lastMs = nowMs;
             if (!_paused)
             {
-                engine.AdvanceClock(elapsed);
+                try
+                {
+                    engine.AdvanceClock(elapsed);
+                }
+                catch (Exception ex)
+                {
+                    if (!faultLogged)
+                    {
+                        faultLogged = true;
+                        Trace($"[自研内核] 钟拍异常（首次，循环继续）：{ex.GetType().Name} {ex.Message}");
+                    }
+                }
                 BufferLevelSink?.Invoke(engine.BufferedMs);   // 水位读数灌引擎（壳层实时对拍口径）
                 RaiseBufferingSnapshot();
             }
@@ -436,7 +449,11 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
 
         public void Enqueue(DecodedAudio pcm)
         {
-            if (_writer is null) Start(pcm);
+            if (_writer is null)
+            {
+                Trace($"[自研内核] 音频首块入队（{pcm.Pcm.Length} 短帧）→ 建出口");   // vc124 音频落账：无声先看这段在不在
+                Start(pcm);
+            }
             _queue.TryAdd(pcm);   // 满=直播弃旧不积压（TryAdd 失败即弃）
         }
 
@@ -462,7 +479,9 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
                     .SetTransferMode(AudioTrackMode.Stream)
                     .SetBufferSizeInBytes(rate * channels * 2 / 4)   // 250ms 环
                     .Build();
+                Trace($"[自研内核] 音频出口建立：state={_track?.State} rate={rate} ch={channels}");   // vc124 音频落账：建失败/未初始化在这现形
                 _track?.Play();
+                Trace($"[自研内核] 音频出口播放态：{_track?.PlayState}");   // vc124 音频落账：Play 后核对，防静默不起播
             }
             catch (Exception ex)
             {
@@ -472,6 +491,8 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
             _writer = Task.Run(() => WriteLoop(_cts.Token));
         }
 
+        private long _blocks;   // vc124 音频落账：写出块计数（首块与错误现形用）
+
         private void WriteLoop(CancellationToken ct)
         {
             foreach (var pcm in _queue.GetConsumingEnumerable(ct))
@@ -480,7 +501,14 @@ public sealed class SelfKernel : KernelBase, IPlayerKernelExtensions, IPlaybackS
                 if (track is null) continue;
                 var bytes = new byte[pcm.Pcm.Length * 2];
                 System.Buffer.BlockCopy(pcm.Pcm, 0, bytes, 0, bytes.Length);
-                try { track.Write(bytes, 0, bytes.Length); }
+                try
+                {
+                    var written = track.Write(bytes, 0, bytes.Length);
+                    _blocks++;
+                    if (_blocks == 1) Trace($"[自研内核] 音频首块写出：{written}B state={track.State}");   // vc124 音频落账
+                    else if (written < 0) Trace($"[自研内核] 音频写出错误码：{written}（块{_blocks}）");   // vc124 音频落账：负数错误码不再静默吞
+                    else if (_blocks % 375 == 0) Trace($"[自研内核] 音频写出块{_blocks}");   // vc124 音频落账：约15秒一拍心跳
+                }
                 catch (Exception ex) { Trace($"[自研内核] 音频写出失败：{ex.Message}"); }
             }
         }

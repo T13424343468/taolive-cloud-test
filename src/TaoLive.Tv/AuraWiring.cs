@@ -86,11 +86,11 @@ public static class AuraWiring
                 int dh = landscape ? DeviceCaps.ScreenShortSide : DeviceCaps.ScreenLongSide;
                 AuraVideoEngine.SetDisplayTarget(dw, dh, DeviceCaps.RefreshRate);
             }
-            // 默认关（vc131 兜底令，老板 2027-01-01「回实证直出路径保画面，引擎回炉」）：
-            // 引擎路径云机黑屏同族（vc130 手机探针定案=GL出口面上屏链路病），电视端同步回
-            // 实证直出路径（解码器直贴壳层面）保画面；引擎修到有实证再由设置页开启。
+            // 默认开（vc132 恢复，老板令「全量ok出画，引擎全程在链上」）：引擎路径黑屏根因已定案
+            // （vc130 手机探针+vc132 出口锁8bit定案=10bit EGL 窗口面合成器不合成），
+            // vc132 出口面锁 8bit 实证路径，引擎恢复默认在链上。
             AuraVideoEngine.Certified = true;
-            Enabled = prefs.GetBoolean(PrefKey, false);
+            Enabled = prefs.GetBoolean(PrefKey, true);
             // 引擎总闸启动同步（2026-12-04 真机实锤 SM8850，电视端同步手机修）：HdrEnabled 只在
             // SetEnabled 切换路径置位，冷启动装配路径漏置 → 引擎直出、映射永无产出。
             AuraVideoEngine.Current.HdrEnabled = Enabled;

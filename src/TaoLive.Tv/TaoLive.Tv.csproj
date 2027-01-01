@@ -37,7 +37,7 @@
          ③[E] 秒账异常判据收敛：原「真帧<23」绝对阈值在低帧率源每秒必触发=刷屏，改「未解释丢帧>2」口径；
          沙箱新增账面黑洞/ME 收账链/全链时序/分配落位/健壮性注入五组用例，全测零错零警。
          版本接流水 115→116 -->
-    <ApplicationVersion>117</ApplicationVersion>
+    <ApplicationVersion>118</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <AndroidApplication>true</AndroidApplication>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>

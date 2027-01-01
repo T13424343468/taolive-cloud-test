@@ -1284,37 +1284,22 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 真机驱动上窗口面创建失败/挂起（挂起=渲染线程卡死在首个窗口面，SurfaceTexture 无人消费，
         // 解码器输出队列堵死=零帧根因；模拟器 SwiftShader 宽容验不出，云测档位盲区）。
         // 统计 pbuffer 与输出窗口面共用一个双能力配置，两端都合法。
-        // ⑫10-bit 输出三级择路（2026-12-08 老板令「拉到最高、设备自适应」）：逐级探测逐级验证——
-        // ① RGBA16F（16bit 半浮点，需 EGL_EXT_pixel_format_float 扩展，旗舰芯片驱动暴露）→
-        // ② RGBA1010102（10bit 整数，主流手机 OLED 与电视面板硬件位深）→
-        // ③ RGBA8（全设备保底）。
-        // EGL 分量尺寸为最小匹配条件，低级配置不满足高级下限=天然不误选；浮点配置须显式带分量类型属性，
-        // 不带该属性时驱动不返回浮点配置（10bit 级天然隔离，不会误选 16F）。
-        // 每级「配置→上下文→统计 pbuffer」全链验证，任一环失败销毁半成品降下一级，不挡播放。
+        // vc132 出口面锁 8bit（黑屏根因定案，老板令「全量ok出画，不许关这关那」）：
+        // 病根=⑫三级择路在旗舰驱动上选中 10bit（RGBA1010102）配置建窗口面——真机证据链全对上：
+        // ①老板机（Adreno 750）每轮日志只有「16F 无配置降级」一行=10bit 配置必中，窗口面全程 10bit；
+        // ②引擎出口读回内容好（vc130 alpha峰值=255）、SwapBuffers 成功、每秒 38 拍，屏上纯黑=
+        //   合成器不合成 10bit 窗口面缓冲（GL 内容非黑、上屏纯黑，vc126-130 五包实锤）；
+        // ③直出包（vc125，解码原生窗口 API，不经 EGL）同面同机出画实锤；
+        // ④引擎历史出画设备（TCL 50V8G、云机 SwiftShader）全部无 16F/10bit 配置=落 8bit。
+        // 处置：出口面只认 8bit 实证路径（历史全出画配置），16F/10bit 择路整段退役；
+        // 位深升级待出口面在真机实证出画后另议。中间纹理精度随 _eglFloatExt=false 落 8bit（同历史实证口径）。
         var configs = new EGLConfig[1];
         int[] num = new int[1];
-        // 浮点扩展是 EGL 客户端扩展：正规查询口在 EGL_NO_DISPLAY 的客户扩展串，部分驱动不把它
-        // 重复进显示扩展串（骁龙8 Gen3 真机实锤：显示串无此串被误判中低端档锁 8bit）。两口都查，任一命中即算。
-        var extStr = EGL14.EglQueryString(_dpy, EglExtensions);
-        string? clientExt = null;
-        try { clientExt = EGL14.EglQueryString(EGL14.EglNoDisplay, EglExtensions); } catch { }
-        bool dispHas = !string.IsNullOrEmpty(extStr) && extStr.Contains("EGL_EXT_pixel_format_float", StringComparison.Ordinal);
-        bool cliHas = !string.IsNullOrEmpty(clientExt) && clientExt.Contains("EGL_EXT_pixel_format_float", StringComparison.Ordinal);
-        bool floatExt = dispHas || cliHas;
-        int[] tier16F = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglColorComponentType, EglColorComponentTypeFloat, EglRedSize, 16, EglGreenSize, 16, EglBlueSize, 16, EglNone };
-        int[] tier10 = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglRedSize, 10, EglGreenSize, 10, EglBlueSize, 10, EglAlphaSize, 2, EglNone };
         int[] tier8 = { EglSurfaceType, EglPbufferBit | EglWindowBit, EglNone };
-        // 2026-12-15 晚老板令「按设备档锁，性能最好口径」：GPU 单链中低端档（无浮点扩展，TCL 50V8G 档）
-        // 跳过 16F/10bit 直接锁 8bit 输出（10bit 中间链带宽照翻倍，性能不划算）；
-        // 旗舰（浮点扩展可用）保持三级择路现状，画质不白丢。NPU 网络超分路径落码前全设备走 GPU 链，按浮点扩展分档。
-        // 骁龙8 Gen3 真机实锤（2026-12-20）：显示串/客户串都无 EGL_EXT_pixel_format_float，扩展串当档位闸
-        // 会把旗舰误锁 8bit。改能力探测：三级全试，配置选不上自然降级——驱动有没有 16F/10bit 配置，
-        // 试一把就知道，比扩展串旁证准。TCL 50V8G 档无此配置，照样落 8bit，12-15 按档锁令意图不变。
-        var tiers = new[] { tier16F, tier10, tier8 };
-        // vc41 真机崩溃修复（2026-12-20 19:49 8 Gen3 实锤 Arg_IndexOutOfRangeException）：98e7f987 改三级
-        // 全试后 tiers 恒 3 项，名字数组却按 floatExt 裁成 1 项——第二级取 tierNames[1] 越界，InitGl 整体
-        // 崩溃降级直出。名字必须与 tiers 恒等长（探测口径=三级全试，配置选不上自然降级，名字照实报）。
-        var tierNames = new[] { "16F", "10bit", "8bit" };
+        var tiers = new[] { tier8 };
+        // vc41 真机崩溃修复（2026-12-20 19:49 8 Gen3 实锤 Arg_IndexOutOfRangeException）：名字数组
+        // 必须与 tiers 恒等长（历史教训：tiers 裁名不裁=索引越界整体崩）。锁 8bit 后恒 1 项。
+        var tierNames = new[] { "8bit" };
 
 
         int[] ctxAttribs = { EglContextClientVersion, 3, EglNone };
@@ -1401,7 +1386,9 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
         // 同机浮点扩展前科——骁龙驱动不把扩展重复进显示串，显示串+客户串任一命中即算，不再单口误判。
         string? clientExtPq = null;
         try { clientExtPq = EGL14.EglQueryString(EGL14.EglNoDisplay, EglExtensions); } catch { }
-        bool pqDisp = !string.IsNullOrEmpty(extStr) && extStr.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
+        string? dispExtPq = null;
+        try { dispExtPq = EGL14.EglQueryString(_dpy, EglExtensions); } catch { }
+        bool pqDisp = !string.IsNullOrEmpty(dispExtPq) && dispExtPq.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
         bool pqCli = !string.IsNullOrEmpty(clientExtPq) && clientExtPq.Contains("EGL_EXT_gl_colorspace_bt2020_pq", StringComparison.Ordinal);
         // vc127 真机实锤收口（vc126/127 黑屏定案）：出口读回账连续查得「画出去的内容非黑」（无全黑票），
         // 屏仍全黑=GL 画对了、屏不合成 PQ 面——8 Gen3（Adreno 750）显示串报 PQ 扩展、客户串没有，

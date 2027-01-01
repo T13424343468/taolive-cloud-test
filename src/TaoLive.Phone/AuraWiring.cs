@@ -18,11 +18,6 @@ public static class AuraWiring
     /// <summary>偏好键：音画质增强开关（默认开；老板 2026-12-03 令「所有开关都默认开」）。</summary>
     public const string PrefKey = "aura_enabled";
 
-    /// <summary>直出验证总闸（vc124 黑屏无声隔离批，老板令「快速隔离」）：真=引擎挂点恒摘除，
-    /// 解码直出窗口面（与 vc26 渲染路径同口径），音画同出闸门同步摘除不扣音。
-    /// 用途：真机直出包若出画出声→断点坐实在引擎合成→窗口面与闸门段；根修后撤回本闸。</summary>
-    internal const bool ForceDirectOut = true;
-
     /// <summary>引擎是否启用（壳层偏好读数；引擎上岗证 Certified 未过时读数不生效）。</summary>
     public static bool Enabled { get; private set; }
 
@@ -141,7 +136,7 @@ public static class AuraWiring
             TaoLive.Session.SessionTrace.Emit($"[站] 加工站装配完成：开关={(StationHub.Enabled ? "开" : "关")} 腿=CPU 先行（NPU 腿适配后置）");
             // 默认开 + 上岗证门放行（老板 2026-12-03 令「所有开关都默认开」）
             AuraVideoEngine.Certified = true;
-            Enabled = prefs.GetBoolean(PrefKey, true) && !ForceDirectOut;   // vc124 直出验证包：引擎挂点恒摘
+            Enabled = prefs.GetBoolean(PrefKey, true);
             // 引擎总闸启动同步：HdrEnabled 只在 SetEnabled 切换路径置位，冷启动装配路径漏置
             // → 引擎直出、映射永无产出（管线不建）。读开关后立即同步引擎总闸，与 SetEnabled 口径一致。
             AuraVideoEngine.Current.HdrEnabled = Enabled;
@@ -238,7 +233,7 @@ public static class AuraWiring
         {
             prefs.Edit()?.PutBoolean(PrefKey, value)?.Apply();
             // 未认证时开关只存偏好不生效（上岗证口径，防真机残留旧开关把病引擎接回画面）
-            Enabled = value && AuraVideoEngine.Certified && !ForceDirectOut;   // vc124 直出验证包：设置页开关也回直出
+            Enabled = value && AuraVideoEngine.Certified;
             AuraVideoEngine.Current.HdrEnabled = Enabled;
             // 音画同出闸门查询随引擎开关同步（引擎关=无首帧账，查询必须摘除，否则音频白扣）
             SyncAudioGate();

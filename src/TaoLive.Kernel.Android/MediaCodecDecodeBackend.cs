@@ -40,12 +40,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
 
     private int _videoWidth = 1920;   // 解码前占位（真实宽高随输出格式变更记账）
     private int _videoHeight = 1080;
-    // 在飞输出缓冲账（趟 vc124 黑屏实锤改账）：引擎会把超前钟的帧持有到 _readyFrames 等钟，
-    // 归还动作晚于后续帧出队——旧单槽 _pendingOutputIndex 被后续帧覆盖后，持有帧的
-    // 出画/弃帧动作判等失败 no-op，缓冲又被下一拍防御性归还提前收走=持有帧整批丢失
-    //（画面冻结在首帧）。改集合账：每帧缓冲由自身动作按 index 无条件恰好一次归还，
-    // 引擎各归还路径（Paint/DropLate/DropReadyFrames/换源清账）全覆盖，无防御性归还。
-    private readonly System.Collections.Generic.HashSet<int> _inFlightOutputs = new();
+    private int _pendingOutputIndex = -1;   // 在手未裁决的输出缓冲（防泄漏账）
 
     public MediaCodecDecodeBackend(Surface? surface) => _surface = surface;
 
@@ -64,7 +59,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     {
         ReleaseVideoCodec();
         ReleaseAudioCodec();
-        _inFlightOutputs.Clear();
+        _pendingOutputIndex = -1;
     }
 
     public IEnumerable<DecodedFrame> DecodeVideo(IReadOnlyList<VideoSample> samples)
@@ -136,6 +131,7 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     {
         while (true)
         {
+            DiscardPendingOutput(codec);   // 上一帧未裁决（防御性）：先归还再排，防解码器停摆
             int index = codec.DequeueOutputBuffer(info, drainAll ? DefaultDequeueTimeoutUs : 0);
             if (index == (int)MediaCodecInfoState.TryAgainLater)
                 yield break;   // 暂无输出：本拍收工
@@ -154,18 +150,29 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
             // 输出帧在手：出画/弃帧动作随帧带出，裁决权归内核（统一闸/音画同步口径）
             ulong pts90k = (ulong)System.Math.Max(0, info.PresentationTimeUs) * 90;
             int frameIndex = index;
-            _inFlightOutputs.Add(frameIndex);   // 在飞账：出画/弃帧动作归还时清，防二次归还
+            _pendingOutputIndex = frameIndex;   // 在手账：出画/弃帧动作归还时清，防二次归还
             var render = MakeRenderAction(codec, frameIndex);
             var discard = MakeDiscardAction(codec, frameIndex);
             yield return new DecodedFrame(pts90k, _videoWidth, _videoHeight, Array.Empty<byte>(), render, discard);
         }
     }
 
+    /// <summary>归还在手未裁决的输出缓冲（releaseOutputBuffer(index, false) 口径），幂等。</summary>
+    private void DiscardPendingOutput(MediaCodec codec)
+    {
+        if (_pendingOutputIndex < 0) return;
+        int index = _pendingOutputIndex;
+        _pendingOutputIndex = -1;
+        try { codec.ReleaseOutputBuffer(index, false); }
+        catch { /* 缓冲已归还等竞态：收口不掩盖主流程 */ }
+    }
+
     /// <summary>出画动作（源内核 renderOutputBuffer 口径）：releaseOutputBuffer(index, render=true) 直贴屏。
-    /// 幂等：在飞账按 index 判，已归还的缓冲不再二次归还（防 IllegalState）。</summary>
+    /// 幂等：已归还的缓冲不再二次归还（防 IllegalState）。</summary>
     private Action MakeRenderAction(MediaCodec codec, int index) => () =>
     {
-        if (!_inFlightOutputs.Remove(index)) return;   // 已归还：幂等收口
+        if (_pendingOutputIndex != index) return;
+        _pendingOutputIndex = -1;
         try { codec.ReleaseOutputBuffer(index, true); }
         catch (MediaCodec.CodecException) { throw; }   // 解码器异常不静默：交上层换源
         catch { /* 缓冲已归还等竞态：出画动作幂等收口 */ }
@@ -174,7 +181,8 @@ public sealed class MediaCodecDecodeBackend : IDecodeBackend
     /// <summary>弃帧动作（源内核 releaseOutputBuffer(index, false) 口径）：归还缓冲不贴屏。幂等。</summary>
     private Action MakeDiscardAction(MediaCodec codec, int index) => () =>
     {
-        if (!_inFlightOutputs.Remove(index)) return;   // 已归还：幂等收口
+        if (_pendingOutputIndex != index) return;
+        _pendingOutputIndex = -1;
         try { codec.ReleaseOutputBuffer(index, false); }
         catch { /* 缓冲已归还等竞态：弃帧动作幂等收口 */ }
     };

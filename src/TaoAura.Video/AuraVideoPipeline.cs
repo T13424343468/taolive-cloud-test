@@ -291,6 +291,7 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                                        // 自毁窗口面且永不重建（首帧后黑屏根因，真机 vc164 实锤）
     private readonly object _faceLock = new();
     private Surface? _target;          // 当前输出面
+    private bool _sameFaceRebuildLogged; // vc129 一次性账：同号面强制重建首沿落账（孤儿面修复在班凭证，不刷屏）
     private volatile bool _disposed;
     private volatile bool _failed;     // 渲染线程失活旗（B15）：内核据此摘引擎真降级直出
     private bool _initOk;
@@ -919,12 +920,24 @@ internal sealed partial class AuraVideoPipeline : IAuraVideoSink
                     _pendingTarget = null;
                     _pendingDirty = false;
                 }
-                if (faceDirty && !ReferenceEquals(pending, _target))
+                // vc129 换面孤儿面修复（老板令）：faceDirty 即重建，同对象也重建。
+                // 病根：换台沿系统重建原生窗口（真机实锤 1264x711→716），旧 EGL 窗出面成孤儿——
+                // GL 内容非黑、SwapBuffers 成功、屏上黑（vc126/127/128 实锤）；同对象短路=引擎继续往死面画。
+                // vc166 刀①语义不动：_pendingDirty 只在显式请求（SetOutputSurface/构造）时为真，
+                // 无请求仍不动面；摘面(null)路径行为不变（RecreateOutSurface(null) 照旧销面）。
+                if (faceDirty)
                 {
                     if (_bypassActive)
                         BypassSwitch?.Invoke(pending); // 旁路期换面：解码器直切新面（EGL 面已让出，不重建）
                     else
+                    {
+                        if (ReferenceEquals(pending, _target) && !_sameFaceRebuildLogged)
+                        {
+                            _sameFaceRebuildLogged = true; // 一次性账：同号面强制重建在班凭证（不刷屏）
+                            AuraLog.Info("[Aura] 换面沿同号面强制重建出口面（孤儿面修复在班）");
+                        }
                         RecreateOutSurface(pending);
+                    }
                     _target = pending;
                 }
 

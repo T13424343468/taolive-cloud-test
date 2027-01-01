@@ -2353,6 +2353,21 @@ public partial class MainActivity : Activity
             CrashNet.Record($"[渲染面提真] 原面 {width}x{height} → {bw}x{bh}（面板真实 {real.X}x{real.Y}）");
         }
         catch (Exception ex) { CrashNet.Record($"[渲染面提真] 异常不挡播放：{ex.Message}"); } // 提真失败不挡播放：面维持原尺寸
+        finally
+        {
+            // vc129 换面孤儿面修复（老板令）：SurfaceChanged 沿原生窗口被系统重建（真机实锤 1264x711→1264x716），
+            // 引擎此前用旧原生窗口建的 EGL 窗出面成孤儿——GL 内容非黑、屏上黑（vc126/127/128 实锤）。
+            // 沿面变化补挂新面：内核重新 SetOutputSurface，引擎销旧 EGL 面按新原生窗口重建。
+            // finally 口径：提真块四处提前 return（含最常见「面板级不动」）也必补挂，全路径不漏。
+            // 幂等：重复挂面无害；SetFixedSize 后 holder.Surface 即新面，照新面挂。
+            try { if (holder.Surface is { IsValid: true } sf) _textureSurface = sf; }
+            catch { }
+            _zeroFrameSinceMs = null; // 挂面清首帧宽限账（同 OnSurfaceReady 口径，新面出画重新起算）
+            _surfaceAttachConfirmed = false; // 挂面守卫：新面未见出画重新起算（防旧台首帧沿占住确认账，守卫永不补挂=黑屏闭环）
+            _surfaceGuardSinceMs = System.Environment.TickCount64;
+            _attachTriesTexture++; // 挂面守卫取证：换面沿挂面尝试计数
+            AttachSurfaceIfShown();
+        }
     }
 
     // —— 画质档位（接线4，老板 2026-12-02 令「按源设置」） ——————————————————
